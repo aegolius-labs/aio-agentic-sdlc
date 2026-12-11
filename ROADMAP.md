@@ -167,10 +167,13 @@ Reference Demo (`cb02a996`).
   2026-11-11). `agentic-qa-kit` supplies the evidence and does not choose.
   Nothing is built on either side yet: there is no contract version, no
   fixture and no consumer.
-- [ ] Proposal, no Intention node yet: the framework's order is the order the
-  projection shows. When composed, GitHub should display the order this
-  framework computed instead of a second ranking computed by
-  `agentic-backlog-kit` (owner direction, 2026-11-11). Today `export-abk`
+- [ ] Intention node Framework Order Projection (`fbd086a7`), awaiting owner
+  approval since 2026-12-11 (PRD `specs/framework-order-projection/`). The
+  framework's order is the order the projection shows; the owner chose on
+  2026-12-11 that the number shown is the framework's own score. When
+  composed, GitHub should display the order this framework computed instead
+  of a second ranking computed by `agentic-backlog-kit` (owner direction,
+  2026-11-11). Today `export-abk`
   hands the kit each task's impact and effort and copies impact into business
   value, and the kit computes its own Priority from them.
 
