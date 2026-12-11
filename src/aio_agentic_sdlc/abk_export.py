@@ -5,7 +5,7 @@ projection of layer 3 onto GitHub. This module writes that projection as an
 ABK manifest and nothing else: it never calls GitHub, and every write the kit
 then makes still goes through the kit's own plan, digest and apply contract.
 
-The contract (``seam-a-work`` v1, fixture ``tests/fixtures/seam-a/work.json``):
+The contract (``seam-a-work`` v2, fixture ``tests/fixtures/seam-a/work.json``):
 
 - Only diff tasks that drift triage authorizes are exported, one ABK ``Task``
   per Intention node, keyed by canonical GUID. Relationship tasks have no
@@ -20,6 +20,12 @@ The contract (``seam-a-work`` v1, fixture ``tests/fixtures/seam-a/work.json``):
   The kit sets Status only when it first projects an item, so moving an
   existing card to done takes the kit's reviewed ``--transition``;
   :func:`newly_finished` names the items that need one.
+- Version 2 adds ``framework_score`` to every exported item: the final score
+  this framework's backlog scoring (``core._compute_sorted_items``) gives its
+  diff work over the whole diff, the highest when one GUID has several tasks.
+  The kit shows it as Priority instead of recomputing one (owner decision,
+  2026-12-11). A version 1 consumer rejects the field, which is why the
+  version moved.
 """
 
 from __future__ import annotations
@@ -28,13 +34,14 @@ import copy
 from typing import Any
 from uuid import UUID
 
+from aio_agentic_sdlc.core import _compute_sorted_items
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.diffing_engine import DiffingEngine
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine, TriageDecisionSet
 from aio_agentic_sdlc.evidence import EvidenceEvaluator
 
 CONTRACT = "seam-a-work"
-CONTRACT_VERSION = 1
+CONTRACT_VERSION = 2
 ABK_SCHEMA_VERSION = 2
 ITEM_TYPE = "Task"
 READY_STATUS = "Ready"
@@ -115,6 +122,19 @@ def _item_id(guid: str, taken: set[str]) -> str:
     raise AbkExportError(f"no free ABK item id for GUID {guid}")
 
 
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-11T20:05:36+00:00","approved_by":"Felix","candidate_reality_id":"42bf9677-646d-5468-9545-ec8413ed0322","evidence_digest":"5e67d8f72e2ca4f2f82b95bda2218d1d72a3ec985e7b5c0d2f5c4a2fe90f999b","intent_id":"fbd086a7-d1c8-4744-9d66-d96b4a6ff4aa","rationale":"Felix approved this mapping on a decision card: framework_scores computes the framework's own score for exported work; claude-project:aegolius-labs-products:2026-12-11:cmsg_01H6h6R14w6V5U5ujGndShfcTf53gFDLP4uryJsRTp7DMa.","schema_version":1,"source_path":"src/aio_agentic_sdlc/abk_export.py","source_sha256":"db5996e49ce7fba7d658ebe515494ab2c30fa1896138f8eaaa12015c8851dcca","symbol_kind":"function","symbol_name":"framework_scores","symbol_sha256":"f212740f5b365c2e4dbb05d61d4933c09fb1ce5b4806443076741a2f6afd0430"}
+# aio-sdlc-node: fbd086a7-d1c8-4744-9d66-d96b4a6ff4aa
+def framework_scores(diff: dict[str, Any]) -> dict[str, float]:
+    """Final score of every diff task, from the framework's own backlog scoring."""
+
+    nodes = copy.deepcopy(diff.get("nodes", {}))
+    edges = copy.deepcopy(diff.get("edges", []))
+    if not nodes:
+        return {}
+    _compute_sorted_items(nodes, edges)
+    return {name: float(node["scores"]["final"]) for name, node in nodes.items()}
+
+
 def _closed_guids(observed_state: dict[str, Any] | None) -> set[str]:
     if not observed_state:
         return set()
@@ -159,6 +179,7 @@ def export_abk_manifest(
         if guid in authorized:
             work.setdefault(guid, []).append((name, task))
 
+    scores = framework_scores(diff)
     taken = {item["id"] for item in manual}
     exported = []
     for guid in sorted(work):
@@ -193,6 +214,9 @@ def export_abk_manifest(
                 "maturity": "ready",
                 "sprint": prior.get("sprint") if prior else None,
                 "guid": guid,
+                "framework_score": round(
+                    max(scores.get(name, 0.0) for name, _ in tasks), 2
+                ),
             }
         )
 
@@ -204,6 +228,8 @@ def export_abk_manifest(
         kept = copy.deepcopy(item)
         kept["guid"] = guid
         kept["status"] = done_statuses[0]
+        # Finished work has no place in the framework's order any more.
+        kept.pop("framework_score", None)
         if kept["id"] in taken:
             raise AbkExportError(f"ABK item id {kept['id']} is used twice")
         taken.add(kept["id"])
