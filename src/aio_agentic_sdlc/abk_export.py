@@ -122,6 +122,8 @@ def _item_id(guid: str, taken: set[str]) -> str:
     raise AbkExportError(f"no free ABK item id for GUID {guid}")
 
 
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-11T20:05:36+00:00","approved_by":"Felix","candidate_reality_id":"42bf9677-646d-5468-9545-ec8413ed0322","evidence_digest":"5e67d8f72e2ca4f2f82b95bda2218d1d72a3ec985e7b5c0d2f5c4a2fe90f999b","intent_id":"fbd086a7-d1c8-4744-9d66-d96b4a6ff4aa","rationale":"Felix approved this mapping on a decision card: framework_scores computes the framework's own score for exported work; claude-project:aegolius-labs-products:2026-12-11:cmsg_01H6h6R14w6V5U5ujGndShfcTf53gFDLP4uryJsRTp7DMa.","schema_version":1,"source_path":"src/aio_agentic_sdlc/abk_export.py","source_sha256":"db5996e49ce7fba7d658ebe515494ab2c30fa1896138f8eaaa12015c8851dcca","symbol_kind":"function","symbol_name":"framework_scores","symbol_sha256":"f212740f5b365c2e4dbb05d61d4933c09fb1ce5b4806443076741a2f6afd0430"}
+# aio-sdlc-node: fbd086a7-d1c8-4744-9d66-d96b4a6ff4aa
 def framework_scores(diff: dict[str, Any]) -> dict[str, float]:
     """Final score of every diff task, from the framework's own backlog scoring."""
 
