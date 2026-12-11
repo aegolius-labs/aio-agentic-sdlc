@@ -74,9 +74,12 @@ must name the break in its pull request and in `CHANGELOG.md`:
   `schema_version` 1 (ADR 0002). The backlog envelope carries its own
   `schema_version` (ADR 0001); a newer schema fails closed and is never
   downgraded.
-- **Federation seams**: `seam-a-work` v1 out to agentic-backlog-kit and
+- **Federation seams**: `seam-a-work` v2 out to agentic-backlog-kit and
   `abk-observed-state` v1 back (see `doc/authority-model.md`). Additive fields
-  keep the version. Removals and renames bump it.
+  keep the version when the consumer ignores fields it does not know.
+  Removals, renames, and fields the consumer would reject bump it:
+  `seam-a-work` moved to v2 for `framework_score` because the kit rejects
+  unknown item fields.
 
 Releases come from Conventional Commits merged to `main`. `feat:` cuts a minor
 version, `fix:` a patch, and `docs:` or `chore:` cuts none. Each release is a

@@ -18,6 +18,7 @@ from aio_agentic_sdlc.abk_export import (
     CONTRACT_VERSION,
     AbkExportError,
     export_abk_manifest,
+    framework_scores,
     newly_finished,
 )
 from aio_agentic_sdlc.dag_cli import cli
@@ -107,6 +108,45 @@ def test_finished_work_stays_done_until_its_issue_is_observed_closed():
         observed_state=observed,
     )
     assert [item for item in dropped["items"] if item.get("guid")] == []
+
+
+def test_abk_export_framework_score():
+    # FOP-AC1: the exported score is the framework's own final score, so it
+    # carries the dependency boost the backlog scoring gives an enabler.
+    diff = {
+        "nodes": {
+            "enabler": {"impact": 2, "effort": 3, "status": "New"},
+            "feature": {"impact": 4, "effort": 1, "status": "New"},
+        },
+        "edges": [{"from": "feature", "to": "enabler", "relation": "requires"}],
+    }
+
+    scores = framework_scores(diff)
+
+    assert scores == {"feature": 8.0, "enabler": 8.0}
+    assert diff["nodes"]["enabler"] == {"impact": 2, "effort": 3, "status": "New"}
+
+    fixture = _fixture()
+    intention, reality, evidence = _scenario()
+    manifest = export_abk_manifest(
+        intention, reality, fixture["base_manifest"], evidence=evidence
+    )
+    manual, exported = manifest["items"]
+    assert "framework_score" not in manual
+    assert exported["framework_score"] == 6.0
+
+
+def test_finished_work_drops_its_framework_score():
+    fixture = _fixture()
+    intention, reality, evidence = _scenario(recorded=True)
+
+    kept = export_abk_manifest(
+        intention, reality, fixture["manifest"], evidence=evidence
+    )
+
+    item = next(item for item in kept["items"] if item.get("guid"))
+    assert item["status"] == "Done"
+    assert "framework_score" not in item
 
 
 def test_done_work_back_in_the_diff_reopens_as_ready():

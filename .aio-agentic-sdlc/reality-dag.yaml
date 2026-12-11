@@ -68,6 +68,10 @@ nodes:
   type: component
   name: AbkExportError
   description: Raised when the base manifest or the derived work cannot be exported.
+- id: 42bf9677-646d-5468-9545-ec8413ed0322
+  type: component
+  name: framework_scores
+  description: Final score of every diff task, from the framework's own backlog scoring.
 - id: ec5f8ea2-38e9-51f7-a5ff-3f80bc43bf02
   type: component
   name: export_abk_manifest
@@ -1928,6 +1932,9 @@ edges:
   type: contains
 - source: 61272897-55df-56f2-a1ce-be2651e85384
   target: 3a381c7b-8b68-536f-8b96-19a3fc8be380
+  type: contains
+- source: 61272897-55df-56f2-a1ce-be2651e85384
+  target: 42bf9677-646d-5468-9545-ec8413ed0322
   type: contains
 - source: 61272897-55df-56f2-a1ce-be2651e85384
   target: ec5f8ea2-38e9-51f7-a5ff-3f80bc43bf02

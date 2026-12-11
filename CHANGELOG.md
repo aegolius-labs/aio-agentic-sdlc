@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Added
+
+- `dag-tool export-abk` writes `framework_score` on every exported item: the
+  final score this framework's backlog scoring gives the item's diff work,
+  computed over the whole diff so dependency boosts match the framework's own
+  order (Intention node Framework Order Projection, FOP-AC1). Agentic Backlog
+  Kit shows it as Priority instead of ranking the work a second time. Finished
+  items that stay in the manifest carry no score.
+
+### Changed
+
+- **Breaking:** the Seam A contract is now `seam-a-work` v2. Agentic Backlog
+  Kit releases before v0.23.0 reject an exported manifest because they do not
+  know `framework_score`, so upgrade the kit to v0.23.0 or later before
+  exporting. The shared fixture
+  pins the score on both sides (FOP-AC2).
+
 ## [0.51.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.51.0) (2026-11-10)
 
 ### Added
