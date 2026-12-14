@@ -3729,6 +3729,65 @@ nodes:
       rationale: Felix approved every item waiting on him and accepted the recommended
         values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
         claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+- id: fbd086a7-d1c8-4744-9d66-d96b4a6ff4aa
+  type: component
+  name: Framework Order Projection
+  domain: federation
+  description: Exports the framework's own work order to agentic-backlog-kit through
+    Seam A, so the projection shows the order this framework computed.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-11-11:owner-direction-framework-order
+      statement: When composed, GitHub should display the order this framework computed
+        instead of a second ranking computed by agentic-backlog-kit.
+    - source_type: conversation
+      reference: claude-project:aegolius-labs-products:2026-12-11:cmsg_01H6h6R14w6V5U5ujGndShfcLMTSueDejUvvDDDCT3yWBb
+      statement: Owner chose that GitHub's Priority for framework-exported items shows
+        the framework's own score.
+    - source_type: document
+      reference: .aio-agentic-sdlc/specs/framework-order-projection/prd.md
+      statement: 'PRD: Framework Order Projection.'
+    assumptions:
+    - The framework's order is the order the backlog scoring in core._compute_sorted_items
+      produces over the diff.
+    - agentic-backlog-kit rejects unknown item fields, so carrying the score is a
+      seam-a-work contract version 2.
+    ambiguities: []
+    confidence: 0.85
+    acceptance_criteria:
+    - id: FOP-AC1
+      statement: Each item export-abk writes carries framework_score, the final score
+        the framework's backlog scoring assigns to its diff work, and items without
+        a guid are unchanged.
+      required_evidence:
+      - test:abk-export-framework-score
+    - id: FOP-AC2
+      statement: The shared seam-a-work fixture pins framework_score at contract version
+        2 on both sides of the seam.
+      required_evidence:
+      - fixture:seam-a-work
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-11T19:00:00Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Created from the owner's 2026-11-11 direction and 2026-12-11 decision;
+        awaiting owner approval.
+    - revision: 2
+      recorded_at: '2026-12-11T18:51:20Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g394db76eb
+      summary: 'Approved by Felix: Felix approved the node as written on a decision
+        card; claude-project:aegolius-labs-products:2026-12-11:cmsg_01H6h6R14w6V5U5ujGndShfcHpTRvGXPuLd9fK3ez1rH3Q.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.1.dev50+g394db76eb
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-11T18:51:20Z'
+      rationale: Felix approved the node as written on a decision card; claude-project:aegolius-labs-products:2026-12-11:cmsg_01H6h6R14w6V5U5ujGndShfcHpTRvGXPuLd9fK3ez1rH3Q.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

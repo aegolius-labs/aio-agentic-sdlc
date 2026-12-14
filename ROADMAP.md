@@ -170,10 +170,15 @@ Reference Demo (`cb02a996`).
   acceptance criterion of the node, so it returns to the diff, and needs a
   named approver. Still open: the kit's export of the document and its copy
   of the fixture, and the mapping of QA Evidence Intake (`f4d2f082`).
-- [ ] Proposal, no Intention node yet: the framework's order is the order the
-  projection shows. When composed, GitHub should display the order this
-  framework computed instead of a second ranking computed by
-  `agentic-backlog-kit` (owner direction, 2026-11-11). Today `export-abk`
+- [x] Intention node Framework Order Projection (`fbd086a7`), approved by the
+  owner on 2026-12-11 (PRD `specs/framework-order-projection/`). `export-abk`
+  writes `framework_score` on every exported item, contract `seam-a-work` v2;
+  the kit side is agentic-backlog-kit R38. The
+  framework's order is the order the projection shows; the owner chose on
+  2026-12-11 that the number shown is the framework's own score. When
+  composed, GitHub should display the order this framework computed instead
+  of a second ranking computed by `agentic-backlog-kit` (owner direction,
+  2026-11-11). Today `export-abk`
   hands the kit each task's impact and effort and copies impact into business
   value, and the kit computes its own Priority from them.
 
