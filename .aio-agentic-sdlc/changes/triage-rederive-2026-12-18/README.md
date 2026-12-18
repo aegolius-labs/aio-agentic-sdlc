@@ -1,0 +1,44 @@
+# Triage decisions re-derived, 2026-12-18
+
+Status: proposed. Nothing here is recorded yet, and nothing here authorizes
+work until the owner approves it.
+
+## Why
+
+The owner's 2026-11-08 decisions (`../mapping-triage-2026-11-08/`) bind to
+the whole-DAG plan digest. The Framework Order Projection node (#180) and its
+evidence (#181) changed that digest on 2026-12-11, so `dag-tool triage
+--decisions` refuses the file as stale and triage authorizes no
+implementation. That record says to re-derive the decisions when this
+happens. `dag-tool triage-decide` refuses to re-bind a stale file silently.
+
+## What this packet proposes
+
+`proposed-decisions.json` re-checks each of the 27 items that triage lists as
+`needs_classification` today against the current code:
+
+- **20 unchanged.** Same classification and reason as on 2026-11-08.
+- **4 reclassified** from `missing_implementation` to
+  `framework_tooling_drift`, because the work was built after 2026-11-08 and
+  only the mapping can't follow it: Approval Gate and Operational Modes Config
+  (ROADMAP M3), Canonical GUID Extractor (#169) and Intent Translation
+  Benchmark (corpus v1; its approval stays the owner's review). Keeping them
+  `missing_implementation` would authorize redoing finished work.
+- **3 reasons updated**, classification kept: Cross-language Ontology
+  Portability, Product Hardening and QA Evidence Intake.
+
+That leaves 4 items authorized as `missing_implementation`: Cross-language
+Ontology Portability, Agent Runtime Portability, Product Hardening and QA
+Evidence Intake.
+
+## How it gets recorded
+
+On the owner's approval, each proposal is recorded with `dag-tool
+triage-decide` into `decisions.json` in this directory, with the owner as
+`decided_by` and the approval time as `decided_at`. Merging any change to the
+Intention DAG, the Reality DAG or the evidence ledger first (for example pull
+request 173) makes the digest change again, so the decisions are recorded against
+`main` as it stands when the owner approves, and re-checked if it moves.
+
+Durable decisions per subject (ROADMAP M2) would end this re-derivation.
+That work has no Intention node yet.

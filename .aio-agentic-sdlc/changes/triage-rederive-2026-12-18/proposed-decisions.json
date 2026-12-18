@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "status": "proposed, not recorded",
+  "proposals": [
+    {
+      "subject_key": "intent:40566eb0-0911-40cc-a1df-9ff6697734c8",
+      "name": "Approval Gate",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: approval_gate.py holds finished work for `aio-sdlc approve` unless approval_mode is bypass (ROADMAP M3). No single symbol carries the responsibility, so it cannot be mapped.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reclassified"
+    },
+    {
+      "subject_key": "intent:2e8a1562-7e77-4402-992f-f461e8c7161f",
+      "name": "Canonical GUID Extractor",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: guid_extractor.py reads comment markers and agent frontmatter (#169). It is a module, which the mapping adapter does not accept.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reclassified"
+    },
+    {
+      "subject_key": "intent:15302505-8828-525a-bebb-f72621f467a1",
+      "name": "Cross-language Ontology Portability",
+      "classification": "missing_implementation",
+      "rationale": "The TypeScript parser exists since #170 (ONTOLOGY-AC1), but dag-tool mapping writes and checks receipts in Python source only. The ontology-boundary review (ONTOLOGY-AC2) is the owner's.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reason updated"
+    },
+    {
+      "subject_key": "intent:d64fbc3a-bdde-5672-8645-4aaa75464e46",
+      "name": "Intent Translation Benchmark",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: dag-tool benchmark-intent and corpus v1 exist and CI scores them. What is left is the owner approving the corpus and thresholds (BENCHMARK-AC1), a review, not implementation.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reclassified"
+    },
+    {
+      "subject_key": "intent:7b029abd-1321-4cd7-9c1d-9e9f7b62046c",
+      "name": "Operational Modes Config",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: approval_mode in .aio-agentic-sdlc/config.json chooses gated or bypass (ROADMAP M3). Data files are never observed by the Reality generator.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reclassified"
+    },
+    {
+      "subject_key": "intent:82579715-d088-51ac-999f-4a95235b561c",
+      "name": "Product Hardening",
+      "classification": "missing_implementation",
+      "rationale": "CI installs the wheel, runs dag-tool doctor and installs the Claude Code plugin (#160, #166). The Codex plugin still has no validator CI can run, and HARDENING-AC2 needs external dogfooding reports.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reason updated"
+    },
+    {
+      "subject_key": "intent:f4d2f082-e822-4aa6-b74d-38b14bd84c87",
+      "name": "QA Evidence Intake",
+      "classification": "missing_implementation",
+      "rationale": "The Seam B consumer is written in open PR #173 and is not on main yet (ROADMAP M5).",
+      "nov_8_classification": "missing_implementation",
+      "change": "reason updated"
+    },
+    {
+      "subject_key": "intent:4d76717e-55cd-4768-b05e-06a3cce1128b",
+      "name": "AIO Agentic SDLC System",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f",
+      "name": "AST Visitor",
+      "classification": "framework_tooling_drift",
+      "rationale": "The module kind is not supported by the mapping adapter, so this exists but cannot be mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "name": "Agent Runtime Portability",
+      "classification": "missing_implementation",
+      "rationale": "RUNTIME-AC1 is met since #157 put agent invocation behind agent_runtime, but RUNTIME-AC2, Codex-native orchestration advancing one task through its lifecycle, has not been validated (ROADMAP M6).",
+      "nov_8_classification": "missing_implementation",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:54b91d55-08fe-48df-be35-445be7cd1e46",
+      "name": "Agentic Orchestrator Loop",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:908d2539-0567-41cd-9d34-260e1ef345a1",
+      "name": "Archive Directory",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:cb432b58-db06-4d49-a6ab-c11c9e86bcc2",
+      "name": "DAG Engine Container",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:2499ec97-aa53-4f54-8a55-5406403a647b",
+      "name": "DAG Schema Migrator",
+      "classification": "framework_tooling_drift",
+      "rationale": "migrate_ids_cmd in cli.py implements it, but cli.py already carries the CLI Entrypoint receipt and a file holds exactly one mapping receipt, so it cannot be mapped. Felix chose this classification on the 2026-11-08 follow-up decision card.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:48295997-8b54-4168-bccc-30d49ae766d8",
+      "name": "Implementer Agent",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:d4049c0c-4bf8-4d13-94b6-5e5410190f49",
+      "name": "Inbox Directory",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:f1009cfe-9cde-4260-9235-72886d71fa94",
+      "name": "MCP Server",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:6ff0c1eb-b872-4036-987b-20988d9b380f",
+      "name": "Research Spikes Directory",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:07e7e16c-c4d7-4f59-ac98-5d33599f0270",
+      "name": "SDLC Architect Agent",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:22822d50-4438-4b48-821f-451933f557dd",
+      "name": "SDLC Intake Agent",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:bcb5855b-46cf-475c-bf5c-5267a124e58a",
+      "name": "SDLC Researcher Agent",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:c2d35f1b-2d6c-43db-9c54-91f1f5d125f2",
+      "name": "Specs Directory",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:a6cf0410-832b-4597-a505-8fd5eb90d367",
+      "name": "Templates Directory",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:277fe548-6b99-4711-a89c-b681d262f820",
+      "name": "Unified Agent Definitions",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:64b5afea-5e38-4659-82bb-662be3f3458e",
+      "name": "Unified Configuration File",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:989b390d-aa2a-4cdc-8dc5-593b76c4b08b",
+      "name": "Version Command",
+      "classification": "framework_tooling_drift",
+      "rationale": "#158 added --version to aio-sdlc and dag-tool, and the MCP server reports its version on initialization, so the behavior exists. An argparse flag and a click option have no symbol to map, and cli.py already carries the CLI Entrypoint receipt. Felix chose this classification on the 2026-11-08 follow-up decision card.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    },
+    {
+      "subject_key": "relationship:0fea8fea-9a23-404b-a16b-a9c9c3990e1b:contains:d0307d83-371e-4bb6-925d-84a4b70beb6b",
+      "name": "relationship",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Reality DAG Generator uses the Parser Factory from another module; that is not a containment the parser emits.",
+      "nov_8_classification": "framework_tooling_drift",
+      "change": "unchanged"
+    }
+  ]
+}
