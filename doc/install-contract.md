@@ -62,7 +62,9 @@ the first start downloads the package.
 ## What is stable
 
 The project is pre-1.0. A release may still break any of the following, but it
-must name the break in its pull request and in `CHANGELOG.md`:
+must name the break in its pull request and in `CHANGELOG.md`. From 1.0 on,
+breaking any of them needs a major version (see
+[What 1.0 means](../ROADMAP.md#what-10-means)):
 
 - **Entry points**: `aio-sdlc` (also `aio-agentic-sdlc` and `agb`), `dag-tool`,
   `aio-agentic-sdlc-mcp`.
