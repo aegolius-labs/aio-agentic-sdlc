@@ -2938,7 +2938,8 @@ nodes:
   type: component
   name: Agent Runtime Portability
   domain: orchestration
-  description: Runtime adapter boundary with validated Codex-native orchestration.
+  description: 'Runtime adapter boundary with validated orchestration on every supported
+    agent harness: Claude Code first, then Codex and Antigravity.'
   intent:
     schema_version: 1
     provenance:
@@ -2955,9 +2956,16 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcBKLkmS6LaR7VFjc8aXcZXy
+      statement: The real targets are Claude Code, Codex, and Antigravity. The first
+        target is Claude Code. We should develop things to be as compatible with all
+        agent harnesses as possible, adapting only where needed.
     assumptions:
     - The deterministic kernel remains independent from any model provider or host-specific
       agent API.
+    - Harness-specific behavior lives only in the runtime adapter; everything else
+      stays harness-neutral.
     ambiguities:
     - question: Which second runtime should serve as the portability reference after
         Codex?
@@ -2973,11 +2981,19 @@ nodes:
       - test:runtime-adapter-contract
       - architecture:runtime-boundary
     - id: RUNTIME-AC2
-      statement: Codex-native orchestration advances one selected task through its
-        lifecycle without modifying canonical intent semantics.
+      statement: Claude Code, as the first target harness, advances one selected task
+        through its lifecycle through the runtime adapter without modifying canonical
+        intent semantics.
+      required_evidence:
+      - test:claude-code-orchestration-lifecycle
+      - demo:two-runtime-state-compatibility
+    - id: RUNTIME-AC3
+      statement: Codex and Antigravity each advance one selected task through the
+        same lifecycle through the same adapter contract, with harness-specific behavior
+        confined to the adapter.
       required_evidence:
       - test:codex-orchestration-lifecycle
-      - demo:two-runtime-state-compatibility
+      - test:antigravity-orchestration-lifecycle
     revision_history:
     - revision: 1
       recorded_at: '2026-07-23T16:04:00Z'
@@ -2994,15 +3010,16 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
+    - revision: 4
+      recorded_at: '2026-12-21T19:00:00Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Retargeted from Codex-only to every supported harness, Claude Code
+        first, after the owner's 2026-12-21 direction; awaiting owner approval.
+    responsible_agent: sdlc_intake
     generator_version: claude-code-project-thread
     approval:
-      state: approved
-      approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      state: review_required
 - id: 15302505-8828-525a-bebb-f72621f467a1
   type: component
   name: Cross-language Ontology Portability
@@ -3093,6 +3110,11 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcBKLkmS6LaR7VFjc8aXcZXy
+      statement: The real targets are Claude Code, Codex, and Antigravity. The first
+        target is Claude Code. We should develop things to be as compatible with all
+        agent harnesses as possible, adapting only where needed.
     assumptions:
     - Product hardening follows proof of the core intent and evidence loop rather
       than preceding it.
@@ -3105,8 +3127,8 @@ nodes:
     confidence: 0.9
     acceptance_criteria:
     - id: HARDENING-AC1
-      statement: A clean environment can install and validate the CLI, MCP server,
-        and Codex plugin through stable documented contracts.
+      statement: A clean environment can install and validate the CLI, MCP server
+        and Claude Code plugin through stable documented contracts.
       required_evidence:
       - ci:clean-install-matrix
       - test:plugin-install-smoke
@@ -3118,6 +3140,13 @@ nodes:
       - file:LICENSE
       - doc:recovery-procedure
       - report:dogfooding-evidence
+    - id: HARDENING-AC3
+      statement: The Codex and Antigravity plugins install and validate in a clean
+        environment through the same documented contracts, adapting only their thin
+        host manifests.
+      required_evidence:
+      - test:codex-plugin-install-smoke
+      - test:antigravity-plugin-install-smoke
     revision_history:
     - revision: 1
       recorded_at: '2026-07-23T16:06:00Z'
@@ -3134,15 +3163,17 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
+    - revision: 4
+      recorded_at: '2026-12-21T19:00:00Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Retargeted HARDENING-AC1 to the Claude Code plugin first and added
+        the other harnesses as HARDENING-AC3, after the owner's 2026-12-21 direction;
+        awaiting owner approval.
+    responsible_agent: sdlc_intake
     generator_version: claude-code-project-thread
     approval:
-      state: approved
-      approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      state: review_required
 - id: 9015c8a3-fd14-5598-916d-d03fcf41e415
   type: component
   name: Evidence-Gated Reconciliation Baseline
