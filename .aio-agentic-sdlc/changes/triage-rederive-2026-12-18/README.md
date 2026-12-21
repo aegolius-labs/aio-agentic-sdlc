@@ -14,7 +14,7 @@ happens. `dag-tool triage-decide` refuses to re-bind a stale file silently.
 
 ## What this packet proposes
 
-`proposed-decisions.json` re-checks each of the 27 items that triage lists as
+`proposed-decisions.json` re-checks each of the 28 items that triage lists as
 `needs_classification` today against the current code:
 
 - **20 unchanged.** Same classification and reason as on 2026-11-08.
@@ -27,6 +27,10 @@ happens. `dag-tool triage-decide` refuses to re-bind a stale file silently.
   `missing_implementation` would authorize redoing finished work.
 - **2 reasons updated**, classification kept: Cross-language Ontology
   Portability and Product Hardening.
+- **1 new node**, Durable Triage Decisions (#185, #186), proposed as
+  `framework_tooling_drift`: it is built and tested, but its responsibility
+  spans the decision model and the triage engine, so no single symbol can be
+  mapped.
 
 That leaves 3 items authorized as `missing_implementation`: Cross-language
 Ontology Portability, Agent Runtime Portability and Product Hardening.
@@ -35,10 +39,7 @@ Ontology Portability, Agent Runtime Portability and Product Hardening.
 
 On the owner's approval, each proposal is recorded with `dag-tool
 triage-decide` into `decisions.json` in this directory, with the owner as
-`decided_by` and the approval time as `decided_at`. Merging any change to the
-Intention DAG, the Reality DAG or the evidence ledger first (for example pull
-request 173) makes the digest change again, so the decisions are recorded against
-`main` as it stands when the owner approves, and re-checked if it moves.
-
-Durable decisions per subject (ROADMAP M2) would end this re-derivation.
-That work has no Intention node yet.
+`decided_by` and the approval time as `decided_at`. Since #186 that file is
+written at `schema_version` 2: each decision binds to its own subject, so
+later merges void only the decisions whose subject changed, and triage lists
+those under "Decisions to revisit".

@@ -19,14 +19,6 @@
       "change": "reclassified"
     },
     {
-      "subject_key": "intent:15302505-8828-525a-bebb-f72621f467a1",
-      "name": "Cross-language Ontology Portability",
-      "classification": "missing_implementation",
-      "rationale": "The TypeScript parser exists since #170 (ONTOLOGY-AC1), but dag-tool mapping writes and checks receipts in Python source only. The ontology-boundary review (ONTOLOGY-AC2) is the owner's.",
-      "nov_8_classification": "missing_implementation",
-      "change": "reason updated"
-    },
-    {
       "subject_key": "intent:d64fbc3a-bdde-5672-8645-4aaa75464e46",
       "name": "Intent Translation Benchmark",
       "classification": "framework_tooling_drift",
@@ -41,14 +33,6 @@
       "rationale": "Built since 2026-11-08: approval_mode in .aio-agentic-sdlc/config.json chooses gated or bypass (ROADMAP M3). Data files are never observed by the Reality generator.",
       "nov_8_classification": "missing_implementation",
       "change": "reclassified"
-    },
-    {
-      "subject_key": "intent:82579715-d088-51ac-999f-4a95235b561c",
-      "name": "Product Hardening",
-      "classification": "missing_implementation",
-      "rationale": "CI installs the wheel, runs dag-tool doctor and installs the Claude Code plugin (#160, #166). The Codex plugin still has no validator CI can run, and HARDENING-AC2 needs external dogfooding reports.",
-      "nov_8_classification": "missing_implementation",
-      "change": "reason updated"
     },
     {
       "subject_key": "intent:f4d2f082-e822-4aa6-b74d-38b14bd84c87",
@@ -99,6 +83,14 @@
       "change": "unchanged"
     },
     {
+      "subject_key": "intent:15302505-8828-525a-bebb-f72621f467a1",
+      "name": "Cross-language Ontology Portability",
+      "classification": "missing_implementation",
+      "rationale": "The TypeScript parser exists since #170 (ONTOLOGY-AC1), but dag-tool mapping writes and checks receipts in Python source only. The ontology-boundary review (ONTOLOGY-AC2) is the owner's.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reason updated"
+    },
+    {
       "subject_key": "intent:cb432b58-db06-4d49-a6ab-c11c9e86bcc2",
       "name": "DAG Engine Container",
       "classification": "framework_tooling_drift",
@@ -113,6 +105,14 @@
       "rationale": "migrate_ids_cmd in cli.py implements it, but cli.py already carries the CLI Entrypoint receipt and a file holds exactly one mapping receipt, so it cannot be mapped. Felix chose this classification on the 2026-11-08 follow-up decision card.",
       "nov_8_classification": "framework_tooling_drift",
       "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:363bbc93-bfeb-4653-8175-165e731f311a",
+      "name": "Durable Triage Decisions",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built in #186: TriageDecisionSet version 2 and DriftTriageEngine.subject_digest bind each decision to its subject, with tested evidence for DTD-AC1..3. The responsibility spans the decision model and the engine, so no single symbol carries it and it cannot be mapped.",
+      "nov_8_classification": null,
+      "change": "new node"
     },
     {
       "subject_key": "intent:48295997-8b54-4168-bccc-30d49ae766d8",
@@ -137,6 +137,14 @@
       "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
       "nov_8_classification": "framework_tooling_drift",
       "change": "unchanged"
+    },
+    {
+      "subject_key": "intent:82579715-d088-51ac-999f-4a95235b561c",
+      "name": "Product Hardening",
+      "classification": "missing_implementation",
+      "rationale": "CI installs the wheel, runs dag-tool doctor and installs the Claude Code plugin (#160, #166). The Codex plugin still has no validator CI can run, and HARDENING-AC2 needs external dogfooding reports.",
+      "nov_8_classification": "missing_implementation",
+      "change": "reason updated"
     },
     {
       "subject_key": "intent:6ff0c1eb-b872-4036-987b-20988d9b380f",
