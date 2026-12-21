@@ -1,6 +1,6 @@
 # AIO Agentic SDLC Roadmap
 
-Last updated: 2026-11-11
+Last updated: 2026-12-18
 
 ## Product goal
 
@@ -47,6 +47,29 @@ itself:
 5. The work projects one way to GitHub through `agentic-backlog-kit` (Seam A),
    and QA findings return through `agentic-qa-kit` as evidence, each given an
    explicit disposition by this framework (Seam B).
+
+## What 1.0 means
+
+The owner chose on 2026-12-18 that 1.0 is the vision, not a stable subset
+of it. Version 1.0 is released when:
+
+1. All five points of the definition of done above hold on this repository.
+   That covers the open items in M1, M2 and M4, and Seam B in M5 on both
+   sides, the kit's export included.
+2. The install contract in [doc/install-contract.md](doc/install-contract.md)
+   stops calling the project pre-1.0. From 1.0 on, a break in an entry
+   point, the MCP surface, a state file or a federation seam needs a major
+   version.
+3. The open items in M6 are met or retired with a reason, as the progress
+   rules require.
+
+These are not part of 1.0, and stay proposals until Intake records them:
+scoring inputs on intent (M4), the playbook's Intake guidance (M4), usage
+evidence (M6), the UI layer and consolidating the kits (Later).
+
+Most of what is left is a human decision: approving or retiring intent,
+approving mappings and recording triage decisions. An agent prepares each
+one as a review packet and never records it on its own word.
 
 ## Completed foundations
 
