@@ -53,10 +53,10 @@
     {
       "subject_key": "intent:f4d2f082-e822-4aa6-b74d-38b14bd84c87",
       "name": "QA Evidence Intake",
-      "classification": "missing_implementation",
-      "rationale": "The Seam B consumer is written in open PR #173 and is not on main yet (ROADMAP M5).",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built in #173: dag-tool qa propose and qa record consume aqk-findings v1. It is a module, which the mapping adapter does not accept, so it cannot be mapped. The owner chose this classification on 2026-12-21.",
       "nov_8_classification": "missing_implementation",
-      "change": "reason updated"
+      "change": "reclassified"
     },
     {
       "subject_key": "intent:4d76717e-55cd-4768-b05e-06a3cce1128b",

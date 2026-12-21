@@ -18,18 +18,18 @@ happens. `dag-tool triage-decide` refuses to re-bind a stale file silently.
 `needs_classification` today against the current code:
 
 - **20 unchanged.** Same classification and reason as on 2026-11-08.
-- **4 reclassified** from `missing_implementation` to
+- **5 reclassified** from `missing_implementation` to
   `framework_tooling_drift`, because the work was built after 2026-11-08 and
   only the mapping can't follow it: Approval Gate and Operational Modes Config
-  (ROADMAP M3), Canonical GUID Extractor (#169) and Intent Translation
-  Benchmark (corpus v1; its approval stays the owner's review). Keeping them
+  (ROADMAP M3), Canonical GUID Extractor (#169), Intent Translation
+  Benchmark (corpus v1; its approval stays the owner's review) and QA Evidence
+  Intake (#173; the owner chose this on 2026-12-21). Keeping them
   `missing_implementation` would authorize redoing finished work.
-- **3 reasons updated**, classification kept: Cross-language Ontology
-  Portability, Product Hardening and QA Evidence Intake.
+- **2 reasons updated**, classification kept: Cross-language Ontology
+  Portability and Product Hardening.
 
-That leaves 4 items authorized as `missing_implementation`: Cross-language
-Ontology Portability, Agent Runtime Portability, Product Hardening and QA
-Evidence Intake.
+That leaves 3 items authorized as `missing_implementation`: Cross-language
+Ontology Portability, Agent Runtime Portability and Product Hardening.
 
 ## How it gets recorded
 
