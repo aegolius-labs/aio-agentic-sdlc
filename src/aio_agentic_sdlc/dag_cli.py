@@ -1392,8 +1392,9 @@ def triage(intention, reality, decisions, max_items, output_format, output, acce
     required=True,
     type=click.Path(dir_okay=False),
     help=(
-        "Decision file to create, or to add to when it is bound to the current "
-        "plan digest."
+        "Decision file to create or add to. New files bind each decision to "
+        "its own subject; a version 1 file is added to only while its plan "
+        "digest is current."
     ),
 )
 @click.option(
@@ -1434,11 +1435,14 @@ def triage_decide(
     decided_at,
     acceptance,
 ):
-    """Record one person's triage decision, bound to the current plan digest.
+    """Record one person's triage decision, bound to its subject's current facts.
 
-    An existing decision file is added to only while its plan digest is
-    current. A stale file is refused, never silently re-bound: its decisions
-    were made against a different state and must be re-derived.
+    A new file is written at version 2: each decision binds to the digest of
+    its own subject, so it stays valid until that subject changes. An existing
+    version 1 file binds to the whole plan digest and is added to only while
+    that digest is current. A stale version 1 file is refused, never silently
+    re-bound: its decisions were made against a different state and must be
+    re-derived.
     """
     try:
         intent_manager = DAGManager.load(intention)
@@ -1449,19 +1453,37 @@ def triage_decide(
             evidence=_acceptance_evaluator(intention) if acceptance else None,
         )
         digest = engine.source_identity()["plan_digest"]
+        max_items = max(1, len(intent_manager.nodes) + len(intent_manager.edges))
         decision_path = guarded_file_path(decisions, create_parent=True)
         existing = []
+        per_subject = True
         if decision_path.exists():
             current = TriageDecisionSet.model_validate_json(
                 decision_path.read_text(encoding="utf-8")
             )
-            if current.plan_digest != digest:
+            per_subject = current.per_subject
+            if not per_subject and current.plan_digest != digest:
                 raise click.ClickException(
                     "the decision file is bound to an older plan digest; its "
                     "decisions must be re-derived against the current state, "
                     "so write this decision to a new file"
                 )
             existing = [d for d in current.decisions if d.subject_key != subject_key]
+        subject_digest = None
+        if per_subject:
+            subject_digest = next(
+                (
+                    i["audit"]["subject_digest"]
+                    for i in engine.analyze(max_items=max_items)["items"]
+                    if i["audit"].get("subject_key") == subject_key
+                ),
+                None,
+            )
+            if subject_digest is None:
+                raise click.ClickException(
+                    f"triage decisions reference unknown or inapplicable subjects: "
+                    f"{subject_key}"
+                )
         decision = TriageDecision(
             subject_key=subject_key,
             classification=DriftClassification(classification),
@@ -1469,19 +1491,23 @@ def triage_decide(
             evidence=list(evidence_refs),
             decided_by=decided_by,
             decided_at=_parse_aware_timestamp(decided_at, "--decided-at"),
+            subject_digest=subject_digest,
         )
         decision_set = TriageDecisionSet(
-            plan_digest=digest,
+            schema_version=2 if per_subject else 1,
+            plan_digest=None if per_subject else digest,
             decisions=sorted([*existing, decision], key=lambda d: d.subject_key),
         )
-        report = engine.analyze(
-            decisions=decision_set,
-            max_items=max(1, len(intent_manager.nodes) + len(intent_manager.edges)),
-        )
+        report = engine.analyze(decisions=decision_set, max_items=max_items)
         item = next(
             i for i in report["items"] if i["audit"].get("subject_key") == subject_key
         )
-        _write_json_atomically(decision_path, decision_set.model_dump(mode="json"))
+        if item["decision_source"] != "explicit":
+            raise click.ClickException(
+                f"triage decisions reference unknown or inapplicable subjects: "
+                f"{subject_key}"
+            )
+        _write_json_atomically(decision_path, decision_set.to_json())
         authorized = "yes" if item["implementation_authorized"] else "no"
         click.echo(
             f"Recorded {classification} for {subject_key} by {decided_by} in "

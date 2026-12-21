@@ -1,6 +1,6 @@
 # AIO Agentic SDLC Roadmap
 
-Last updated: 2026-12-18
+Last updated: 2026-12-21
 
 ## Product goal
 
@@ -128,7 +128,9 @@ has 437 nodes since TypeScript observation (#170, measured 2026-11-11).
   as a permanent observation limit. They account for most of the 32
   `framework_tooling_drift` items.
 - [ ] Make triage decisions durable per subject, so an owner's decision isn't
-  re-derived each time the whole-DAG digest changes.
+  re-derived each time the whole-DAG digest changes. Intention node Durable
+  Triage Decisions (`363bbc93`), proposed through Intake and approved by the
+  owner on 2026-12-21 (PRD `specs/durable-triage-decisions/`).
 
 ## M3: Evidence decides done
 

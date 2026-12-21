@@ -22,6 +22,13 @@
   DAG.
 - The evidence ledger gains `qa_dispositions`. A ledger without any is written
   and digested exactly as before.
+- Triage decisions bind per subject (Intention node Durable Triage Decisions).
+  `dag-tool triage-decide` writes decision files at `schema_version` 2, where
+  each decision carries the digest of its own subject. A decision survives
+  changes to other nodes, Reality and evidence (DTD-AC1). When its subject
+  changes, triage asks for that subject alone again and names the stale
+  decision under the report's new `decisions` section (DTD-AC2). Version 1
+  files keep their whole-plan digest check (DTD-AC3).
 
 ### Changed
 

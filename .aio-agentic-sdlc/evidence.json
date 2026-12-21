@@ -910,6 +910,36 @@
       "summary": "The shared seam-a-work v2 fixture, byte-identical in agentic-backlog-kit v0.23.0, pins framework_score 6.0; this repository's test produces it from the base manifest and the kit's test shows it as Priority.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-11T20:05:00Z"
+    },
+    {
+      "intent_id": "363bbc93-bfeb-4653-8175-165e731f311a",
+      "criterion_id": "DTD-AC1",
+      "reference": "test:triage-durable-subject-decision",
+      "level": "tested",
+      "locator": "tests/test_drift_triage.py::test_triage_durable_subject_decision",
+      "summary": "Adds an unrelated node, Reality node and evidence record; the plan digest changes and the version 2 decision still applies and authorizes.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-21T14:12:00Z"
+    },
+    {
+      "intent_id": "363bbc93-bfeb-4653-8175-165e731f311a",
+      "criterion_id": "DTD-AC2",
+      "reference": "test:triage-stale-subject-decision",
+      "level": "tested",
+      "locator": "tests/test_drift_triage.py::test_triage_stale_subject_decision",
+      "summary": "Edits the decided node: only that subject returns to needs_classification with stale_decision named; the other decision applies; a subject that left the diff is listed as inapplicable.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-21T14:12:00Z"
+    },
+    {
+      "intent_id": "363bbc93-bfeb-4653-8175-165e731f311a",
+      "criterion_id": "DTD-AC3",
+      "reference": "test:triage-decisions-version-compatibility",
+      "level": "tested",
+      "locator": "tests/test_drift_triage.py::test_triage_decisions_version_compatibility",
+      "summary": "Version 1 files keep the whole-plan check and refuse when stale; versions don't mix. The CLI tests in test_closed_loop_demo.py show triage-decide writes version 2.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-21T14:12:00Z"
     }
   ]
 }
