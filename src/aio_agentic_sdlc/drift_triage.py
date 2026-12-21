@@ -25,6 +25,10 @@ from aio_agentic_sdlc.evidence import EvidenceEvaluator
 from aio_agentic_sdlc.intent_ir import ApprovalState
 
 TRIAGE_SCHEMA_VERSION = 1
+# Decision files: version 1 binds the whole file to one plan digest; version 2
+# binds each decision to the digest of its own subject.
+WHOLE_PLAN_DECISIONS = 1
+PER_SUBJECT_DECISIONS = 2
 DEFAULT_MAX_ITEMS = 100
 MAX_CRITERIA = 10
 MAX_REQUIRED_EVIDENCE = 10
@@ -63,6 +67,7 @@ class TriageDecision(BaseModel):
     evidence: list[EvidenceText] = Field(min_length=1, max_length=20)
     decided_by: DecisionText
     decided_at: datetime
+    subject_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     @field_validator("decided_at")
     @classmethod
@@ -73,13 +78,53 @@ class TriageDecision(BaseModel):
 
 
 class TriageDecisionSet(BaseModel):
-    """Explicit decisions for one exact Intention/Reality plan identity."""
+    """Explicit triage decisions, bound to the facts they were made about.
+
+    Version 1 binds the whole file to one plan digest: any change to the
+    Intention DAG, the Reality DAG or the evidence ledger makes every decision
+    stale. Version 2 binds each decision to the digest of its own subject, so
+    a decision stays valid until that subject changes.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal[1] = 1
-    plan_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    schema_version: Literal[1, 2] = WHOLE_PLAN_DECISIONS
+    plan_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     decisions: list[TriageDecision] = Field(default_factory=list, max_length=10000)
+
+    @property
+    def per_subject(self) -> bool:
+        return self.schema_version == PER_SUBJECT_DECISIONS
+
+    @model_validator(mode="after")
+    def require_one_binding(self):
+        if self.per_subject:
+            if self.plan_digest is not None:
+                raise DriftTriageError(
+                    "version 2 triage decisions bind per subject and carry no "
+                    "plan_digest"
+                )
+            unbound = [d.subject_key for d in self.decisions if not d.subject_digest]
+            if unbound:
+                raise DriftTriageError(
+                    "version 2 triage decisions need a subject_digest: "
+                    + ", ".join(unbound)
+                )
+        else:
+            if self.plan_digest is None:
+                raise DriftTriageError("version 1 triage decisions need a plan_digest")
+            bound = [d.subject_key for d in self.decisions if d.subject_digest]
+            if bound:
+                raise DriftTriageError(
+                    "version 1 triage decisions bind to the plan digest and carry "
+                    "no subject_digest: " + ", ".join(bound)
+                )
+        return self
+
+    def to_json(self) -> dict[str, Any]:
+        """Serialize without empty bindings, so version 1 files stay unchanged."""
+
+        return self.model_dump(mode="json", exclude_none=True)
 
     @model_validator(mode="after")
     def reject_duplicate_subjects(self):
@@ -106,6 +151,12 @@ def _feed_digest(digest, label: str, payload: Any) -> None:
     digest.update(encoded)
 
 
+def _canonical_node_payload(canonical_id: str, node: Node) -> dict[str, Any]:
+    payload = node.model_dump(mode="json", exclude_none=True)
+    payload["id"] = canonical_id
+    return payload
+
+
 def _canonical_dag_sha256(manager: DAGManager) -> str:
     """Hash validated DAG content independently of YAML order and line endings."""
 
@@ -125,12 +176,11 @@ def _canonical_dag_sha256(manager: DAGManager) -> str:
         manager.metadata.model_dump(mode="json", exclude_none=True),
     )
     for canonical_id in sorted(canonical_nodes):
-        payload = canonical_nodes[canonical_id].model_dump(
-            mode="json",
-            exclude_none=True,
+        _feed_digest(
+            digest,
+            "node",
+            _canonical_node_payload(canonical_id, canonical_nodes[canonical_id]),
         )
-        payload["id"] = canonical_id
-        _feed_digest(digest, "node", payload)
 
     canonical_edges = []
     for edge in manager.edges:
@@ -323,20 +373,83 @@ class DriftTriageEngine:
             )
         return plan
 
+    def subject_digest(
+        self,
+        subject_key: str,
+        action: str,
+        node_ids: list[str],
+        relation: str | None = None,
+    ) -> str:
+        """Hash the facts one decision is about, and nothing else.
+
+        The facts are the subject's canonical Intention nodes, its safe action
+        (which changes when Reality gains a match or evidence moves it to
+        acceptance) and, with acceptance grading, the evidence recorded for
+        those nodes. For a relationship they also include the relation.
+        """
+
+        payload: dict[str, Any] = {
+            "subject_key": subject_key,
+            "action": action,
+            "nodes": [
+                _canonical_node_payload(node_id, self._intent_by_canonical_id[node_id])
+                for node_id in node_ids
+            ],
+        }
+        if relation is not None:
+            payload["relation"] = relation
+        if self.evidence is not None:
+            wanted = set(node_ids)
+            payload["evidence"] = sorted(
+                (
+                    record.model_dump(mode="json", exclude_none=True)
+                    for record in self.evidence.ledger.records
+                    if record.intent_id in wanted
+                ),
+                key=_canonical_json,
+            )
+        return hashlib.sha256(_canonical_json(payload)).hexdigest()
+
+    @staticmethod
+    def _current_decision(
+        decision: TriageDecision | None,
+        subject_digest: str,
+        stale: dict[str, dict[str, str]],
+    ) -> TriageDecision | None:
+        """Return the decision when it still binds to this subject's facts."""
+
+        if decision is None or decision.subject_digest is None:
+            return decision
+        if decision.subject_digest == subject_digest:
+            return decision
+        stale[decision.subject_key] = {
+            "subject_key": decision.subject_key,
+            "recorded_subject_digest": decision.subject_digest,
+            "current_subject_digest": subject_digest,
+            "decided_by": decision.decided_by,
+            "decided_at": decision.decided_at.isoformat(),
+            "classification": decision.classification.value,
+        }
+        return None
+
     @staticmethod
     def _decision_payload(decision: TriageDecision) -> dict[str, Any]:
-        return {
+        payload = {
             "rationale": decision.rationale,
             "evidence": list(decision.evidence),
             "decided_by": decision.decided_by,
             "decided_at": decision.decided_at.isoformat(),
         }
+        if decision.subject_digest is not None:
+            payload["subject_digest"] = decision.subject_digest
+        return payload
 
     def _intent_item(
         self,
         task: dict[str, Any],
         decisions: dict[str, TriageDecision],
         used_decisions: set[str],
+        stale: dict[str, dict[str, str]],
     ) -> dict[str, Any]:
         source_id = task.get("canonical_intent_id") or task["evidence"].get(
             "canonical_guid"
@@ -350,6 +463,7 @@ class DriftTriageEngine:
         subject_key = f"intent:{canonical_id}"
         approval_state = _approval_state(node)
         action = task["action"]
+        subject_digest = self.subject_digest(subject_key, action, [canonical_id])
         decision = decisions.get(subject_key)
 
         if action in {"review_mapping", "resolve_ambiguous_mapping"}:
@@ -372,12 +486,19 @@ class DriftTriageEngine:
                 "to produce and record that evidence (ADR 0003)."
             )
             decision_source = "evidence_gate"
-        elif decision is None:
+        elif (
+            decision := self._current_decision(decision, subject_digest, stale)
+        ) is None:
             classification = "needs_classification"
             reason = (
                 "Approved intent has no deterministic Reality match; explicit evidence is "
                 "required to distinguish missing implementation from tooling drift."
             )
+            if subject_key in stale:
+                reason += (
+                    " A decision was recorded for this subject, but the subject has "
+                    "changed since, so it must be decided again."
+                )
             decision_source = "pending"
         else:
             classification = decision.classification.value
@@ -404,9 +525,12 @@ class DriftTriageEngine:
             },
             "audit": {
                 "subject_key": subject_key,
+                "subject_digest": subject_digest,
                 "canonical_intent_id": canonical_id,
             },
         }
+        if subject_key in stale:
+            item["stale_decision"] = stale[subject_key]
         if decision_source == "explicit":
             item["decision"] = self._decision_payload(decision)
         return item
@@ -416,6 +540,7 @@ class DriftTriageEngine:
         task: dict[str, Any],
         decisions: dict[str, TriageDecision],
         used_decisions: set[str],
+        stale: dict[str, dict[str, str]],
     ) -> dict[str, Any]:
         relationship = task["evidence"]["relationship"]
         source_id = str(UUID(relationship["source_id"]))
@@ -424,6 +549,12 @@ class DriftTriageEngine:
         source = self._intent_by_canonical_id[source_id]
         target = self._intent_by_canonical_id[target_id]
         subject_key = f"relationship:{source_id}:{relation.value}:{target_id}"
+        subject_digest = self.subject_digest(
+            subject_key,
+            task["action"],
+            [source_id, target_id],
+            relation=relation.value,
+        )
         decision = decisions.get(subject_key)
 
         if not _is_approved(source) or not _is_approved(target):
@@ -440,12 +571,19 @@ class DriftTriageEngine:
                 f"for {source.type.value}-to-{target.type.value} endpoints."
             )
             decision_source = "observation_contract"
-        elif decision is None:
+        elif (
+            decision := self._current_decision(decision, subject_digest, stale)
+        ) is None:
             classification = "needs_classification"
             reason = (
                 "The relationship is observable in principle, but absence alone does not "
                 "prove missing implementation."
             )
+            if subject_key in stale:
+                reason += (
+                    " A decision was recorded for this subject, but the subject has "
+                    "changed since, so it must be decided again."
+                )
             decision_source = "pending"
         else:
             classification = decision.classification.value
@@ -479,10 +617,13 @@ class DriftTriageEngine:
             },
             "audit": {
                 "subject_key": subject_key,
+                "subject_digest": subject_digest,
                 "source_intent_id": source_id,
                 "target_intent_id": target_id,
             },
         }
+        if subject_key in stale:
+            item["stale_decision"] = stale[subject_key]
         if decision_source == "explicit":
             item["decision"] = self._decision_payload(decision)
         return item
@@ -497,7 +638,12 @@ class DriftTriageEngine:
 
         self._validate_limit(max_items)
         source = self.source_identity()
-        if decisions is not None and decisions.plan_digest != source["plan_digest"]:
+        per_subject = decisions is not None and decisions.per_subject
+        if (
+            decisions is not None
+            and not per_subject
+            and decisions.plan_digest != source["plan_digest"]
+        ):
             raise DriftTriageError(
                 "stale triage decisions: plan_digest does not match current DAG state"
             )
@@ -506,6 +652,7 @@ class DriftTriageEngine:
             for decision in (decisions.decisions if decisions else [])
         }
         used_decisions: set[str] = set()
+        stale: dict[str, dict[str, str]] = {}
         plan = self._full_safe_plan()
         summary = {
             "plan_tasks": plan["meta"]["total_tasks"],
@@ -521,9 +668,11 @@ class DriftTriageEngine:
 
         for task in plan["nodes"].values():
             if task["action"] == "connect_confirmed":
-                item = self._relationship_item(task, decision_index, used_decisions)
+                item = self._relationship_item(
+                    task, decision_index, used_decisions, stale
+                )
             else:
-                item = self._intent_item(task, decision_index, used_decisions)
+                item = self._intent_item(task, decision_index, used_decisions, stale)
             classification = item["classification"]
             summary[classification] += 1
             if item["implementation_authorized"]:
@@ -532,8 +681,8 @@ class DriftTriageEngine:
             if len(bucket) < max_items:
                 bucket.append(item)
 
-        unused = sorted(set(decision_index).difference(used_decisions))
-        if unused:
+        unused = sorted(set(decision_index).difference(used_decisions, stale))
+        if unused and not per_subject:
             raise DriftTriageError(
                 "triage decisions reference unknown or inapplicable subjects: "
                 + ", ".join(unused)
@@ -547,7 +696,7 @@ class DriftTriageEngine:
             items.extend(retained[classification][:remaining])
 
         total_items = summary["plan_tasks"]
-        return {
+        report = {
             "schema_version": TRIAGE_SCHEMA_VERSION,
             "source": source,
             "summary": summary,
@@ -559,6 +708,17 @@ class DriftTriageEngine:
             },
             "items": items,
         }
+        if decisions is not None:
+            # A per-subject file never fails as a whole: a changed subject is
+            # asked again, and a decision whose subject left the diff or is
+            # now gated elsewhere is reported, never applied.
+            report["decisions"] = {
+                "schema_version": decisions.schema_version,
+                "applied": len(used_decisions),
+                "stale": [stale[key] for key in sorted(stale)],
+                "inapplicable": unused,
+            }
+        return report
 
 
 def _subject_label(subject: dict[str, Any]) -> str:
@@ -600,6 +760,19 @@ def render_drift_triage(report: dict[str, Any]) -> str:
                 + ("yes" if item["implementation_authorized"] else "no"),
             ]
         )
+
+    recorded = report.get("decisions")
+    if recorded and (recorded["stale"] or recorded["inapplicable"]):
+        lines.extend(["", "Decisions to revisit"])
+        for entry in recorded["stale"]:
+            lines.append(
+                f"- {entry['subject_key']}: changed since {entry['decided_by']} "
+                f"decided {entry['classification'].replace('_', ' ')}; decide again."
+            )
+        for subject_key in recorded["inapplicable"]:
+            lines.append(
+                f"- {subject_key}: no longer awaits a decision; it is not applied."
+            )
 
     lines.extend(["", "Audit", f"Plan digest: {report['source']['plan_digest']}"])
     for item in report["items"]:

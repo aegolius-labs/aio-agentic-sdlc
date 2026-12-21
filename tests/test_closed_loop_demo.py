@@ -324,7 +324,7 @@ def _triage_decide(workspace, decisions, *, subject=None, classification=None):
     )
 
 
-def test_triage_decide_records_a_digest_bound_decision_that_authorizes(tmp_path):
+def test_triage_decide_records_a_subject_bound_decision_that_authorizes(tmp_path):
     workspace = _project_with_node(tmp_path, approve=True)
     decisions = workspace / "changes" / "decisions.json"
 
@@ -350,7 +350,12 @@ def test_triage_decide_records_a_digest_bound_decision_that_authorizes(tmp_path)
     )
     assert triage.exit_code == 0, triage.output
     report = json.loads(triage.output)
-    assert report["source"]["plan_digest"] == recorded["plan_digest"]
+    assert recorded["schema_version"] == 2
+    assert "plan_digest" not in recorded
+    assert (
+        recorded["decisions"][0]["subject_digest"]
+        == report["items"][0]["audit"]["subject_digest"]
+    )
     assert report["summary"]["actionable_implementation"] == 1
 
     # Deciding the same subject again replaces its decision, not duplicates it.
@@ -479,3 +484,55 @@ def test_trace_is_read_only(tmp_path):
     }
     assert after == before
     assert yaml.safe_load(before["intention-dag.yaml"])["nodes"]
+
+
+def test_triage_decide_decision_survives_an_unrelated_new_node(tmp_path):
+    workspace = _project_with_node(tmp_path, approve=True)
+    decisions = workspace / "decisions.json"
+    assert _triage_decide(workspace, decisions).exit_code == 0
+
+    payload = tmp_path / "other.json"
+    payload.write_text(json.dumps(intake_payload()), encoding="utf-8")
+    created = CliRunner().invoke(
+        cli,
+        [
+            "intent",
+            "create-node",
+            "--file",
+            str(workspace / "intention-dag.yaml"),
+            "--node-id",
+            "00000000-0000-4000-8000-00000000abcd",
+            "--type",
+            "component",
+            "--name",
+            "Unrelated Want",
+            "--payload-file",
+            str(payload),
+        ],
+    )
+    assert created.exit_code == 0, created.output
+
+    triage = CliRunner().invoke(
+        cli,
+        [
+            "triage",
+            "--intention",
+            str(workspace / "intention-dag.yaml"),
+            "--reality",
+            str(workspace / "reality-dag.yaml"),
+            "--decisions",
+            str(decisions),
+            "--format",
+            "json",
+        ],
+    )
+    assert triage.exit_code == 0, triage.output
+    report = json.loads(triage.output)
+    assert report["summary"]["actionable_implementation"] == 1
+    assert report["decisions"]["stale"] == []
+
+    # Deciding again after the change adds to the file instead of refusing it.
+    again = _triage_decide(
+        workspace, decisions, classification="framework_tooling_drift"
+    )
+    assert again.exit_code == 0, again.output
