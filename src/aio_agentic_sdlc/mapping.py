@@ -1,4 +1,4 @@
-"""Approval-gated promotion of fresh mapping evidence into Python source."""
+"""Approval-gated promotion of fresh mapping evidence into source files."""
 
 from __future__ import annotations
 
@@ -34,15 +34,20 @@ from aio_agentic_sdlc.reality_dag_generator import (
 )
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
 from aio_agentic_sdlc.source_markers import (
+    MAPPABLE_SUFFIXES,
     MAPPING_APPROVAL_PREFIX,
     NODE_MARKER_PREFIX,
     SYMBOL_DIGEST_FIELD,
+    TYPESCRIPT,
     MappingReceiptAnnotation,
     SourceMarkerError,
     annotation_symbol_sha256,
+    canonical_line_comment_marker,
+    comment_prefix,
     iter_canonical_node_markers,
     mapping_receipt_freshness,
     parse_mapping_receipt_annotation,
+    source_language,
     symbol_source_sha256,
 )
 from aio_agentic_sdlc.workspace import (
@@ -728,7 +733,66 @@ class MappingEngine:
             "items": matches,
         }
 
+    def _typescript_implementation_summary(
+        self, source: dict[str, Any]
+    ) -> dict[str, Any]:
+        from aio_agentic_sdlc.parsers.typescript_parser import definition_summary
+
+        source_path = self._source_path(source["path"])
+        try:
+            content = source_path.read_bytes()
+            # A confirmed definition's marker sits on marker_line and the
+            # definition starts below it; an unmarked one starts on it.
+            lines = content.decode("utf-8").splitlines()
+            first_line = source["marker_line"]
+            if 0 < first_line <= len(lines) and canonical_line_comment_marker(
+                lines[first_line - 1]
+            ):
+                first_line += 1
+            described = definition_summary(
+                content,
+                tsx=source["path"].endswith(".tsx"),
+                kind=source["symbol_kind"],
+                name=source["symbol_name"],
+                first_line=first_line,
+            )
+        except (OSError, UnicodeDecodeError, ValueError) as error:
+            raise MappingError(
+                f"candidate TypeScript source cannot be inspected: {error}"
+            ) from error
+        if described is None:
+            raise MappingError(
+                "candidate source no longer resolves to one exact TypeScript definition"
+            )
+        members = [
+            _bound_display_fields(
+                {**member, "docstring": None}, ("name", "signature", "docstring")
+            )
+            for member in described["members"][:MAX_PUBLIC_API_ITEMS]
+        ]
+        return _bound_display_fields(
+            {
+                "symbol": source["symbol_name"],
+                "kind": source["symbol_kind"],
+                "signature": described["signature"],
+                "location": f"{source['path']}:{source['definition_line']}",
+                "docstring": described["docstring"],
+                "bases": [],
+                "decorators": [],
+                "public_api": {
+                    "total": len(described["members"]),
+                    "returned": len(members),
+                    "truncated": len(described["members"]) > len(members),
+                    "items": members,
+                },
+                "related_tests": self._related_tests(source["symbol_name"]),
+            },
+            ("symbol", "kind", "signature", "location", "docstring"),
+        )
+
     def _implementation_summary(self, source: dict[str, Any]) -> dict[str, Any]:
+        if source_language(source["path"]) == TYPESCRIPT:
+            return self._typescript_implementation_summary(source)
         source_path = self._source_path(source["path"])
         try:
             content = source_path.read_text(encoding="utf-8")
@@ -990,9 +1054,15 @@ class MappingEngine:
                 f"Reconciliation classified this intent as {record['classification']}."
             )
         if implementation is not None:
+            language = (
+                "TypeScript"
+                if source_language(implementation["location"].rsplit(":", 1)[0])
+                == TYPESCRIPT
+                else "Python"
+            )
             established.append(
-                "Exactly one current Python definition resolves to the candidate source "
-                f"at {implementation['location']}."
+                f"Exactly one current {language} definition resolves to the "
+                f"candidate source at {implementation['location']}."
             )
             if implementation["related_tests"]["total"]:
                 established.append(
@@ -1160,7 +1230,9 @@ class MappingEngine:
             snapshot = self._source_snapshot(self._source_path(source["path"]))
             try:
                 markers = set(
-                    iter_canonical_node_markers(snapshot.content.decode("utf-8"))
+                    iter_canonical_node_markers(
+                        snapshot.content.decode("utf-8"), source["path"]
+                    )
                 )
             except UnicodeDecodeError as error:
                 raise MappingError("mapping source must be UTF-8") from error
@@ -1419,7 +1491,7 @@ class MappingEngine:
                 safe_directories.append(directory)
             dirs[:] = safe_directories
             for filename in sorted(files):
-                if filename.endswith(".py"):
+                if filename.endswith(MAPPABLE_SUFFIXES):
                     candidate = Path(root) / filename
                     self._require_contained(
                         candidate.resolve(),
@@ -1438,12 +1510,12 @@ class MappingEngine:
                 content = self._source_snapshot(source_path).content.decode("utf-8")
             except UnicodeDecodeError:
                 continue
+            relative = source_path.relative_to(self.project_root).as_posix()
             try:
-                markers = iter_canonical_node_markers(content)
+                markers = iter_canonical_node_markers(content, relative)
             except SourceMarkerError as error:
                 raise MappingError(str(error)) from error
             if intent_id in markers:
-                relative = source_path.relative_to(self.project_root).as_posix()
                 raise MappingError(
                     f"canonical Intent GUID already appears in source: {relative}"
                 )
@@ -1889,9 +1961,10 @@ class MappingEngine:
             separators=(",", ":"),
             ensure_ascii=False,
         )
+        prefix = comment_prefix(source_language(source["path"]))
         insertion = [
-            f"{indentation}# {MAPPING_APPROVAL_PREFIX} {receipt_json}{newline}",
-            f"{indentation}# {NODE_MARKER_PREFIX} {receipt['intent_id']}{newline}",
+            f"{indentation}{prefix} {MAPPING_APPROVAL_PREFIX} {receipt_json}{newline}",
+            f"{indentation}{prefix} {NODE_MARKER_PREFIX} {receipt['intent_id']}{newline}",
         ]
         return "".join(
             [*lines[:insertion_index], *insertion, *lines[insertion_index:]]
@@ -1914,9 +1987,10 @@ class MappingEngine:
             separators=(",", ":"),
             ensure_ascii=False,
         ).encode("utf-8")
+        prefix = b"// " if old_line.lstrip().startswith(b"//") else b"# "
         lines[index] = (
             indentation
-            + b"# "
+            + prefix
             + MAPPING_APPROVAL_PREFIX.encode("utf-8")
             + b" "
             + receipt_json
@@ -2079,6 +2153,7 @@ class MappingEngine:
                     symbol_kind=source["symbol_kind"],
                     symbol_name=source["symbol_name"],
                     start_line=source["marker_line"],
+                    source_path=source["path"],
                 )
             except SourceMarkerError as error:
                 raise MappingError(str(error)) from error

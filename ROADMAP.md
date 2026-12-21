@@ -190,8 +190,11 @@ Reference Demo (`cb02a996`).
   outside intent become Bug payloads. This framework chooses the disposition
   when it consumes a finding and records it with the reason (owner decision,
   2026-11-11). `agentic-qa-kit` supplies the evidence and does not choose.
-  Nothing is built on either side yet: there is no contract version, no
-  fixture and no consumer.
+  The framework side is built: contract `aqk-findings` v1, its fixture and
+  `dag-tool qa propose` and `qa record`. A recorded `revert-node` reopens one
+  acceptance criterion of the node, so it returns to the diff, and needs a
+  named approver. Still open: the kit's export of the document and its copy
+  of the fixture, and the mapping of QA Evidence Intake (`f4d2f082`).
 - [x] Intention node Framework Order Projection (`fbd086a7`), approved by the
   owner on 2026-12-11 (PRD `specs/framework-order-projection/`). `export-abk`
   writes `framework_score` on every exported item, contract `seam-a-work` v2;
@@ -215,9 +218,10 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
 - [x] Python and TypeScript parsers emit the same core ontology.
   `tests/test_typescript_parser.py` checks one project written in both
   languages (`tests/fixtures/mixed-python-typescript`) and GUID traceability
-  across them. Still open: the ontology-boundary review (ONTOLOGY-AC2) is the
-  owner's, and `dag-tool mapping` writes and checks receipts in Python source
-  only, so a TypeScript symbol takes its identity from a hand-written marker.
+  across them. `dag-tool mapping` reviews, approves, checks and refreshes
+  receipts in TypeScript source with `//` comments, bound to the symbol like
+  Python ones (2026-12-21). Still open: the ontology-boundary review
+  (ONTOLOGY-AC2) is the owner's.
 - [ ] A clean environment installs and validates the CLI, MCP server and both
   host plugins through documented contracts. CI installs the wheel alone and
   runs `dag-tool doctor`, which performs a real MCP handshake, and installs

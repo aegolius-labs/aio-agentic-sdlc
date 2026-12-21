@@ -134,13 +134,97 @@ class EvidenceRecord(BaseModel):
         return (self.intent_id, self.criterion_id, self.reference)
 
 
+QA_DISPOSITIONS = ("revert-node", "bug-handoff")
+
+
+class QADisposition(BaseModel):
+    """The disposition this framework chose for one QA finding (Seam B).
+
+    `revert-node` reopens one acceptance criterion of an approved Intention
+    node: evidence recorded before it no longer counts for that criterion, so
+    the node returns to the diff until fresh evidence is recorded. It needs a
+    named approver and never edits the Intention DAG. `bug-handoff` reopens
+    nothing; the finding goes to agentic-backlog-kit as a Bug payload. Choosing
+    other than the proposed disposition also needs a named approver.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: NonEmptyStr
+    session_id: NonEmptyStr
+    finding_id: NonEmptyStr
+    findings_digest: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
+    title: NonEmptyStr
+    disposition: Literal["revert-node", "bug-handoff"]
+    proposed_disposition: Literal["revert-node", "bug-handoff"]
+    intent_id: NonEmptyStr | None = None
+    criterion_id: NonEmptyStr | None = None
+    reason: NonEmptyStr
+    recorded_by: NonEmptyStr
+    recorded_at: datetime
+    approved_by: NonEmptyStr | None = None
+
+    @field_validator("intent_id")
+    @classmethod
+    def canonical_intent_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        try:
+            canonical = str(UUID(value))
+        except ValueError as exc:
+            raise EvidenceError("intent_id must be a canonical UUID") from exc
+        if canonical != value:
+            raise EvidenceError("intent_id must be a canonical lowercase UUID")
+        return value
+
+    @field_validator("recorded_at")
+    @classmethod
+    def timezone_aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise EvidenceError("recorded_at must be timezone-aware")
+        return value
+
+    @model_validator(mode="after")
+    def disposition_rules(self) -> Self:
+        if self.disposition == "revert-node":
+            if self.intent_id is None or self.criterion_id is None:
+                raise EvidenceError(
+                    "revert-node names the Intention node and the acceptance "
+                    "criterion it reopens"
+                )
+            if not self.approved_by:
+                raise EvidenceError(
+                    "revert-node requires approved_by: a person approves it"
+                )
+        elif self.criterion_id is not None:
+            raise EvidenceError("bug-handoff reopens no criterion")
+        if self.disposition != self.proposed_disposition and not self.approved_by:
+            raise EvidenceError(
+                "choosing other than the proposed disposition requires approved_by"
+            )
+        return self
+
+
 class EvidenceLedger(BaseModel):
-    """The committed evidence ledger, schema version 1."""
+    """The committed evidence ledger, schema version 1.
+
+    `qa_dispositions` is additive: a ledger without any is written, and
+    digested, exactly as before the field existed.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     schema_version: Literal[1] = EVIDENCE_SCHEMA_VERSION
     records: list[EvidenceRecord] = Field(default_factory=list)
+    qa_dispositions: list[QADisposition] = Field(default_factory=list)
+
+    def digest_payload(self) -> dict[str, Any]:
+        """The JSON form triage digests; empty dispositions are left out."""
+
+        payload = self.model_dump(mode="json")
+        if not payload["qa_dispositions"]:
+            del payload["qa_dispositions"]
+        return payload
 
 
 def load_evidence_ledger(path: str | Path) -> EvidenceLedger:
@@ -162,9 +246,10 @@ def _write_ledger(target: Path, ledger: EvidenceLedger) -> None:
     )
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            json.dump(
-                ledger.model_dump(mode="json", exclude_none=True), handle, indent=2
-            )
+            payload = ledger.model_dump(mode="json", exclude_none=True)
+            if not payload["qa_dispositions"]:
+                del payload["qa_dispositions"]
+            json.dump(payload, handle, indent=2)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
@@ -213,8 +298,22 @@ def record_evidence(
     target = guarded_file_path(ledger_path)
     with FileLock(f"{target}.lock", timeout=30):
         ledger = load_evidence_ledger(target)
+        reopened_at = max(
+            (
+                d.recorded_at
+                for d in ledger.qa_dispositions
+                if d.disposition == "revert-node"
+                and (d.intent_id, d.criterion_id)
+                == (record.intent_id, record.criterion_id)
+            ),
+            default=None,
+        )
+        # A record that predates a QA reopening of its criterion no longer
+        # counts, so fresh evidence at the same level is not a duplicate.
         if any(
-            existing.key() == record.key() and existing.level == record.level
+            existing.key() == record.key()
+            and existing.level == record.level
+            and (reopened_at is None or existing.recorded_at > reopened_at)
             for existing in ledger.records
         ):
             raise EvidenceError(
@@ -224,6 +323,48 @@ def record_evidence(
         ledger.records.append(record)
         _write_ledger(target, ledger)
         return len(ledger.records)
+
+
+def record_qa_disposition(
+    ledger_path: str | Path,
+    intention: DAGManager,
+    disposition: QADisposition,
+) -> int:
+    """Append one finding's disposition; a finding takes exactly one."""
+
+    if disposition.disposition == "revert-node":
+        node = next(
+            (
+                n
+                for n in intention.nodes.values()
+                if str(UUID(n.id)) == disposition.intent_id
+            ),
+            None,
+        )
+        if node is None or node.intent is None:
+            raise EvidenceError(
+                f"no Intention node with Intent IR has id {disposition.intent_id}"
+            )
+        if not any(
+            c.id == disposition.criterion_id for c in node.intent.acceptance_criteria
+        ):
+            raise EvidenceError(
+                f"'{node.name}' has no acceptance criterion {disposition.criterion_id}"
+            )
+    target = guarded_file_path(ledger_path)
+    with FileLock(f"{target}.lock", timeout=30):
+        ledger = load_evidence_ledger(target)
+        existing = next(
+            (d for d in ledger.qa_dispositions if d.source == disposition.source),
+            None,
+        )
+        if existing is not None:
+            raise EvidenceError(
+                f"{disposition.source} already has disposition {existing.disposition}"
+            )
+        ledger.qa_dispositions.append(disposition)
+        _write_ledger(target, ledger)
+        return len(ledger.qa_dispositions)
 
 
 def _locator_path(locator: str) -> str | None:
@@ -244,7 +385,7 @@ def _locator_missing(locator: str, project_root: str | Path) -> bool:
     return not candidate.exists()
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","identity_approval":{"approved_at":"2026-11-05T19:30:00+00:00","approved_by":"Felix","candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","evidence_digest":"074fd7132e7343161ef9a1ddf66b74e213fdef07d2a2aa26f0d11c851ff51564","intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","rationale":"EvidenceEvaluator grades acceptance evidence, which is this node's responsibility. Approved by Claude under Felix's standing approval of 2026-11-05. Identity only; acceptance criteria are graded separately.","schema_version":1,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"3da3ed486a426e083c19e225c638f6b0eabd2488f80646ad52568c14a5f152b4","symbol_kind":"class","symbol_name":"EvidenceEvaluator"},"intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","maintenance_approval":{"approved_at":"2026-11-10T12:17:12+00:00","approved_by":"Felix","evidence_digest":"756ba51565a3fe332f42d65d53db9bd5fa229c592c0133a12567ff38fb902b7f","rationale":"Felix approved the batch refresh of the 15 older mapping receipts on the 2026-11-10 decision card, at the review digests listed in .aio-agentic-sdlc/changes/symbol-receipts-2026-11-09/refresh-batch.json. Rebinds the receipt to its symbol; the approved identity is unchanged and no behavior or acceptance is claimed.","supersedes_receipt_sha256":"4568d7405351e6ba9f3330c2e1fd7afc14fc19f57339b65a59fbf063dde6070f"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"3da3ed486a426e083c19e225c638f6b0eabd2488f80646ad52568c14a5f152b4","symbol_kind":"class","symbol_name":"EvidenceEvaluator","symbol_sha256":"498b703275c728be41f070d2b724e1202472b585f269f172df3fcd353f0e79e0"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","identity_approval":{"approved_at":"2026-11-05T19:30:00+00:00","approved_by":"Felix","candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","evidence_digest":"074fd7132e7343161ef9a1ddf66b74e213fdef07d2a2aa26f0d11c851ff51564","intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","rationale":"EvidenceEvaluator grades acceptance evidence, which is this node's responsibility. Approved by Claude under Felix's standing approval of 2026-11-05. Identity only; acceptance criteria are graded separately.","schema_version":1,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"3da3ed486a426e083c19e225c638f6b0eabd2488f80646ad52568c14a5f152b4","symbol_kind":"class","symbol_name":"EvidenceEvaluator"},"intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","maintenance_approval":{"approved_at":"2026-12-21T13:54:54+00:00","approved_by":"Felix","evidence_digest":"fb1e5d46800c53c1b521cfe49717ebcd99b03fea1af5d45ed81315da01f91bb7","rationale":"Seam B (#173) edited evidence.py; the EvidenceEvaluator symbol keeps its identity. Owner approved the refresh on 2026-12-21.","supersedes_receipt_sha256":"91abe3d94a92fb5bfc211eccf1154b1c3496ab412927ef83851f5f8526e33f76"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"d36cedaa923f81dd991373ab7b5a2cb42fa1bba0bd8d2b6b05513a405abc029f","symbol_kind":"class","symbol_name":"EvidenceEvaluator","symbol_sha256":"dbb23ed0993aa50b8720c7c6e2ca3390fb49b16f39d2d58fac06e7301ad3fea2"}
 # aio-sdlc-node: 6b1b3459-38a0-5cd5-8ff4-1453f17c3d76
 class EvidenceEvaluator:
     """Grade acceptance criteria against derived levels and ledger records."""
@@ -260,6 +401,14 @@ class EvidenceEvaluator:
         self._records: dict[tuple[str, str, str], list[EvidenceRecord]] = {}
         for record in ledger.records:
             self._records.setdefault(record.key(), []).append(record)
+        # An approved revert-node QA finding reopens one criterion: only
+        # evidence recorded after the latest such finding counts for it.
+        self._reopened: dict[tuple[str, str], list[QADisposition]] = {}
+        for disposition in ledger.qa_dispositions:
+            if disposition.disposition == "revert-node":
+                self._reopened.setdefault(
+                    (disposition.intent_id, disposition.criterion_id), []
+                ).append(disposition)
 
     def _usable(self, record: EvidenceRecord) -> bool:
         return self.project_root is None or not _locator_missing(
@@ -284,10 +433,14 @@ class EvidenceEvaluator:
         broken_records = 0
         for criterion in node.intent.acceptance_criteria:
             references = []
+            reopened_by = self._reopened.get((intent_id, criterion.id), [])
+            reopened_at = max((d.recorded_at for d in reopened_by), default=None)
             for reference in criterion.required_evidence:
                 records = self._records.get((intent_id, criterion.id, reference), [])
                 usable = [r for r in records if self._usable(r)]
                 broken_records += len(records) - len(usable)
+                if reopened_at is not None:
+                    usable = [r for r in usable if r.recorded_at > reopened_at]
                 achieved = max(
                     [base, *(r.level for r in usable)], key=lambda level: level.rank
                 )
@@ -297,6 +450,10 @@ class EvidenceEvaluator:
                     needed == EvidenceLevel.MAPPED
                     and reference != f"reconciliation:intent:{intent_id}"
                     and not any(r.level.rank >= needed.rank for r in usable)
+                ):
+                    satisfied = False
+                if reopened_at is not None and not any(
+                    r.level.rank >= needed.rank for r in usable
                 ):
                     satisfied = False
                 entry = {
@@ -315,17 +472,18 @@ class EvidenceEvaluator:
             satisfied = all(entry["satisfied"] for entry in references)
             if not satisfied:
                 unverified_criteria += 1
-            criteria.append(
-                {
-                    "id": criterion.id,
-                    "level": min(
-                        (EvidenceLevel(e["achieved_level"]) for e in references),
-                        key=lambda level: level.rank,
-                    ).value,
-                    "satisfied": satisfied,
-                    "references": references,
-                }
-            )
+            entry = {
+                "id": criterion.id,
+                "level": min(
+                    (EvidenceLevel(e["achieved_level"]) for e in references),
+                    key=lambda level: level.rank,
+                ).value,
+                "satisfied": satisfied,
+                "references": references,
+            }
+            if reopened_by:
+                entry["reopened_by"] = sorted(d.source for d in reopened_by)
+            criteria.append(entry)
         returned = criteria[:max_criteria]
         result = {
             "complete": mapped and unverified_criteria == 0,
