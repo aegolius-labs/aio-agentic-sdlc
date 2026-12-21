@@ -533,3 +533,162 @@ def test_cli_triage_refuses_protected_report_output(tmp_path, protected):
     assert "protected framework state" in result.output
     assert intention_path.read_bytes() == before_intention
     assert reality_path.read_bytes() == before_reality
+
+
+DECIDED_ID = "00000000-0000-0000-0000-000000000041"
+OTHER_ID = "00000000-0000-0000-0000-000000000042"
+
+
+def _per_subject_set(engine: DriftTriageEngine, decisions: list[dict]):
+    digests = {
+        item["audit"]["subject_key"]: item["audit"]["subject_digest"]
+        for item in engine.analyze()["items"]
+    }
+    return TriageDecisionSet.model_validate(
+        {
+            "schema_version": 2,
+            "decisions": [
+                {**decision, "subject_digest": digests[decision["subject_key"]]}
+                for decision in decisions
+            ],
+        }
+    )
+
+
+def _record(intent_id: str):
+    from aio_agentic_sdlc.evidence import EvidenceRecord
+
+    return EvidenceRecord(
+        intent_id=intent_id,
+        criterion_id="AC-1",
+        reference="test:capability",
+        level="tested",
+        locator="tests/test_capability.py::test_capability",
+        summary="Exercises the capability.",
+        recorded_by="sdlc_qa",
+        recorded_at=datetime(2026, 12, 21, tzinfo=timezone.utc),
+    )
+
+
+def _evaluator(*records):
+    return EvidenceEvaluator(EvidenceLedger(records=list(records)))
+
+
+def test_triage_durable_subject_decision():
+    """DTD-AC1: a decision survives changes that are not about its subject."""
+
+    decided = _node(DECIDED_ID, "Decided capability", state=ApprovalState.APPROVED)
+    engine = DriftTriageEngine(_dag([decided]), _dag([]), evidence=_evaluator())
+    decisions = _per_subject_set(
+        engine, [_decision(f"intent:{DECIDED_ID}", "missing_implementation")]
+    )
+    assert engine.analyze(decisions=decisions)["summary"]["missing_implementation"]
+
+    other = _node(OTHER_ID, "Unrelated capability", state=ApprovalState.APPROVED)
+    changed = DriftTriageEngine(
+        _dag([decided, other]),
+        _dag([Node(id=OTHER_ID, type=NodeType.COMPONENT, name="Unrelated")]),
+        evidence=_evaluator(_record(OTHER_ID)),
+    )
+    assert (
+        changed.source_identity()["plan_digest"]
+        != engine.source_identity()["plan_digest"]
+    )
+
+    report = changed.analyze(decisions=decisions)
+
+    item = next(
+        i for i in report["items"] if i["audit"]["subject_key"].endswith(DECIDED_ID)
+    )
+    assert item["classification"] == "missing_implementation"
+    assert item["decision_source"] == "explicit"
+    assert item["implementation_authorized"] is True
+    assert item["decision"]["subject_digest"] == item["audit"]["subject_digest"]
+    assert report["decisions"] == {
+        "schema_version": 2,
+        "applied": 1,
+        "stale": [],
+        "inapplicable": [],
+    }
+
+
+def test_triage_stale_subject_decision():
+    """DTD-AC2: only the changed subject is asked again, and the report says so."""
+
+    decided = _node(DECIDED_ID, "Decided capability", state=ApprovalState.APPROVED)
+    other = _node(OTHER_ID, "Other capability", state=ApprovalState.APPROVED)
+    engine = DriftTriageEngine(_dag([decided, other]), _dag([]))
+    decisions = _per_subject_set(
+        engine,
+        [
+            _decision(f"intent:{DECIDED_ID}", "missing_implementation"),
+            _decision(f"intent:{OTHER_ID}", "framework_tooling_drift"),
+        ],
+    )
+
+    revised = decided.model_copy(update={"description": "Now does something else."})
+    report = DriftTriageEngine(_dag([revised, other]), _dag([])).analyze(
+        decisions=decisions
+    )
+
+    items = {i["audit"]["subject_key"]: i for i in report["items"]}
+    changed = items[f"intent:{DECIDED_ID}"]
+    assert changed["classification"] == "needs_classification"
+    assert changed["implementation_authorized"] is False
+    assert "decided again" in changed["reason"]
+    assert changed["stale_decision"]["classification"] == "missing_implementation"
+    assert (
+        changed["stale_decision"]["current_subject_digest"]
+        == changed["audit"]["subject_digest"]
+    )
+    assert items[f"intent:{OTHER_ID}"]["classification"] == "framework_tooling_drift"
+    assert [entry["subject_key"] for entry in report["decisions"]["stale"]] == [
+        f"intent:{DECIDED_ID}"
+    ]
+    assert report["decisions"]["applied"] == 1
+    assert "Decisions to revisit" in render_drift_triage(report)
+
+    # A subject that no longer awaits a decision is reported, not applied.
+    confirmed = DriftTriageEngine(
+        _dag([decided, other]),
+        _dag([Node(id=OTHER_ID, type=NodeType.COMPONENT, name="Other capability")]),
+    ).analyze(decisions=decisions)
+    assert confirmed["decisions"]["inapplicable"] == [f"intent:{OTHER_ID}"]
+    assert "no longer awaits a decision" in render_drift_triage(confirmed)
+
+
+def test_triage_decisions_version_compatibility():
+    """DTD-AC3: version 1 keeps its whole-plan binding; versions don't mix."""
+
+    decided = _node(DECIDED_ID, "Decided capability", state=ApprovalState.APPROVED)
+    engine = DriftTriageEngine(_dag([decided]), _dag([]))
+    decision = _decision(f"intent:{DECIDED_ID}", "missing_implementation")
+
+    whole_plan = _decision_set(engine, [decision])
+    report = engine.analyze(decisions=whole_plan)
+    assert report["decisions"]["schema_version"] == 1
+    assert report["summary"]["actionable_implementation"] == 1
+    assert "subject_digest" not in whole_plan.to_json()["decisions"][0]
+
+    other = _node(OTHER_ID, "Unrelated", state=ApprovalState.APPROVED)
+    with pytest.raises(ValueError, match="stale triage decisions"):
+        DriftTriageEngine(_dag([decided, other]), _dag([])).analyze(
+            decisions=whole_plan
+        )
+
+    with pytest.raises(ValidationError, match="need a plan_digest"):
+        TriageDecisionSet.model_validate({"schema_version": 1, "decisions": []})
+    with pytest.raises(ValidationError, match="carry no subject_digest"):
+        TriageDecisionSet.model_validate(
+            {
+                "schema_version": 1,
+                "plan_digest": "0" * 64,
+                "decisions": [{**decision, "subject_digest": "0" * 64}],
+            }
+        )
+    with pytest.raises(ValidationError, match="carry no plan_digest"):
+        TriageDecisionSet.model_validate(
+            {"schema_version": 2, "plan_digest": "0" * 64, "decisions": []}
+        )
+    with pytest.raises(ValidationError, match="need a subject_digest"):
+        TriageDecisionSet.model_validate({"schema_version": 2, "decisions": [decision]})

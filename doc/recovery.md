@@ -89,10 +89,18 @@ agent frontmatter GUIDs.
 
 ## Triage decisions
 
-Triage decisions bind to a digest of both DAGs and the evidence ledger. Any
-change makes them stale, and `stale triage decisions: plan_digest does not
-match current DAG state` refuses them. Run `dag-tool triage` again, then record
-each decision anew with `dag-tool triage-decide`. Do not edit the digest.
+A decision file at `schema_version` 2 binds each decision to its own subject.
+When a subject changes, `dag-tool triage` lists it under "Decisions to
+revisit" and treats it as unclassified; the other decisions still apply.
+Record that subject again with `dag-tool triage-decide`, which replaces its
+entry in the same file. A decision whose subject no longer awaits one is
+listed and not applied.
+
+A file at `schema_version` 1 binds to a digest of both DAGs and the evidence
+ledger. Any change makes it stale, and `stale triage decisions: plan_digest
+does not match current DAG state` refuses it. Run `dag-tool triage` again,
+then record each decision anew with `dag-tool triage-decide` into a new file,
+which is written at version 2. Do not edit a digest.
 
 ## Evidence ledger (`evidence.json`, committed)
 

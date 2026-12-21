@@ -10,6 +10,13 @@
   order (Intention node Framework Order Projection, FOP-AC1). Agentic Backlog
   Kit shows it as Priority instead of ranking the work a second time. Finished
   items that stay in the manifest carry no score.
+- Triage decisions bind per subject (Intention node Durable Triage Decisions).
+  `dag-tool triage-decide` writes decision files at `schema_version` 2, where
+  each decision carries the digest of its own subject. A decision survives
+  changes to other nodes, Reality and evidence (DTD-AC1). When its subject
+  changes, triage asks for that subject alone again and names the stale
+  decision under the report's new `decisions` section (DTD-AC2). Version 1
+  files keep their whole-plan digest check (DTD-AC3).
 
 ### Changed
 
