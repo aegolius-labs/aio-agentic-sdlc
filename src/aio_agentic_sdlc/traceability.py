@@ -131,12 +131,14 @@ def build_trace(
 
     triage_item = None
     engine = DriftTriageEngine(intention, reality, evidence=evaluator)
-    # A decision file binds to the plan it was made against. Once the work
-    # moves on it is stale for authorizing anything, but it is still the
-    # record of who authorized the work, so the trace shows it either way.
-    current = (
-        decisions is not None
-        and decisions.plan_digest == engine.source_identity()["plan_digest"]
+    # A version 1 decision file binds to the plan it was made against. Once
+    # the work moves on it is stale for authorizing anything, but it is still
+    # the record of who authorized the work, so the trace shows it either way.
+    # A version 2 file binds per subject, and triage itself sets aside a
+    # decision whose subject changed.
+    current = decisions is not None and (
+        decisions.per_subject
+        or decisions.plan_digest == engine.source_identity()["plan_digest"]
     )
     report = engine.analyze(
         decisions=decisions if current else None,

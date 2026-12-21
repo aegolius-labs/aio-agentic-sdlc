@@ -244,8 +244,12 @@ removing the blocker by hand is refused. For continuous delivery, set
 `"approval_mode": "bypass"` in `.aio-agentic-sdlc/config.json` and work
 completes as soon as it leaves the diff. Any other value is refused.
 
-`triage-decide` adds to a decision file only while its plan digest is current
-and refuses a stale one, so an old decision is never re-bound to a new state.
+`triage-decide` binds each decision to a digest of its own subject: the
+Intention node or relationship, its safe action and the evidence recorded for
+it. The decision stays valid until that subject changes. Then triage reports
+it under "Decisions to revisit" and asks for that subject alone again, so an
+old decision is never re-bound to a new state. Decision files from before
+this (`schema_version` 1) still bind to the whole plan digest.
 Generate Reality from the project root (`dag-tool generate-reality --dir .
 --system "<Intention DAG name>"`): mapping review observes the same root, so
 the Reality GUIDs then agree.
