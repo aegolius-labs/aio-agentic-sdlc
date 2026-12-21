@@ -17,6 +17,13 @@
   changes, triage asks for that subject alone again and names the stale
   decision under the report's new `decisions` section (DTD-AC2). Version 1
   files keep their whole-plan digest check (DTD-AC3).
+- `dag-tool mapping` maps TypeScript symbols (Intention node Cross-language
+  Ontology Portability). Review describes the `.ts` or `.tsx` definition, and
+  approval writes a `// aio-sdlc-mapping-approval:` receipt and
+  `// aio-sdlc-node:` marker above it, its `export` and decorators. The
+  receipt binds to the symbol's own source, so `mapping receipt check` and
+  `mapping receipt refresh` treat it like a Python receipt. Comments are read
+  from the syntax tree, so a receipt inside a string is ignored.
 
 ### Changed
 
