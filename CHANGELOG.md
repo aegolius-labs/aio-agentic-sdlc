@@ -4,6 +4,15 @@
 
 ### Added
 
+- `"runtime": "claude-code"` runs Claude Code, the first target harness, as
+  `claude -p --permission-mode acceptEdits` with the work order on stdin. A
+  headless Claude Code run denies every tool call that needs approval, so the
+  documented `["claude", "-p"]` command could read a work order but never
+  write the code. The permission mode lets it edit files in the project and
+  nothing else (Agent Runtime Portability, RUNTIME-AC2).
+- The `command` runtime finds its CLI through `PATH` first, so an
+  npm-installed CLI, a `.cmd` shim on Windows, starts by its bare name.
+
 - `dag-tool export-abk` writes `framework_score` on every exported item: the
   final score this framework's backlog scoring gives the item's diff work,
   computed over the whole diff so dependency boosts match the framework's own

@@ -1616,7 +1616,8 @@ def trace(project_path, intent_id, decisions, output_format, output):
     "--agent-command",
     help=(
         "Run a real agent CLI instead of the scripted one, for example "
-        '"claude -p". The work order arrives on its stdin.'
+        '"claude -p --permission-mode acceptEdits". The work order arrives '
+        "on its stdin, and the CLI must be able to edit files without asking."
     ),
 )
 def demo(directory, approver, yes, agent_command):

@@ -121,11 +121,17 @@ Which agent runs it is configuration, so you install only what your host needs.
 Set it in `.aio-agentic-sdlc/config.json`:
 
 ```json
-{ "runtime": "command", "runtime_command": ["claude", "-p"] }
+{ "runtime": "claude-code" }
 ```
 
-- `command` runs any agent CLI with the instructions and task on stdin, for
-  example `["claude", "-p"]` for Claude Code or `["codex", "exec", "-"]` for Codex.
+- `claude-code` runs Claude Code headless: `claude -p --permission-mode
+  acceptEdits`, with the instructions and task on stdin. A headless run denies
+  every tool call that needs approval, so the permission mode is what lets the
+  agent edit files in the project. Other shell commands and network access
+  stay denied.
+- `command` runs any other agent CLI with the instructions and task on stdin.
+  `runtime_command` is its argv, for example `["codex", "exec", "-"]`. The CLI
+  must be able to edit files without asking.
 - `antigravity` uses the Google Antigravity SDK. It's an optional extra:
   `uv tool install 'aio-agentic-sdlc[antigravity] @ git+https://github.com/aegolius-labs/aio-agentic-sdlc'`.
   When that SDK is installed and nothing is configured, it's the default.
@@ -211,7 +217,8 @@ It stops at each of the five approval gates and asks you, and records your
 name on each approval. It ends by writing `TRACEABILITY.md`, a plain-language
 report of the requirement from the stated want to its evidence. The agent is
 a scripted stand-in by default, so the demo needs no model access; pass
-`--agent-command "claude -p"` to have a real agent do the implementation.
+`--agent-command "claude -p --permission-mode acceptEdits"` to have Claude
+Code do the implementation.
 `--yes` approves every gate without asking, for unattended runs only.
 
 The same commands work on your own project:

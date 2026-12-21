@@ -215,6 +215,12 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
 - [x] Agent invocation sits behind a runtime adapter (`agent_runtime`):
   `antigravity` or any agent CLI through `command`, chosen by configuration.
   `google-antigravity` is now an optional extra.
+- [ ] Each target harness advances one task through its lifecycle through
+  the adapter. Claude Code, the first target, has its own `claude-code`
+  runtime, and `tests/test_claude_code_lifecycle.py` takes one task from
+  selection to completion through it (2026-12-21). Still open for Claude
+  Code: the two-runtime state-compatibility demo (RUNTIME-AC2). Codex and
+  Antigravity follow (RUNTIME-AC3).
 - [x] Python and TypeScript parsers emit the same core ontology.
   `tests/test_typescript_parser.py` checks one project written in both
   languages (`tests/fixtures/mixed-python-typescript`) and GUID traceability

@@ -2,6 +2,7 @@
 
 import ast
 import json
+import os
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -12,6 +13,7 @@ from aio_agentic_sdlc import agent_runtime
 from aio_agentic_sdlc.agent_runtime import (
     AgentRuntimeError,
     AntigravityRuntime,
+    ClaudeCodeRuntime,
     CommandRuntime,
     resolve_runtime,
     run_agent,
@@ -94,7 +96,9 @@ def test_default_is_antigravity_only_when_its_sdk_is_installed(tmp_path):
 
 def test_unknown_runtime_and_missing_command_fail_clearly(tmp_path, monkeypatch):
     monkeypatch.setenv(agent_runtime.RUNTIME_ENV, "copilot")
-    with pytest.raises(AgentRuntimeError, match="Supported: antigravity, command"):
+    with pytest.raises(
+        AgentRuntimeError, match="Supported: antigravity, claude-code, command"
+    ):
         resolve_runtime(str(tmp_path))
     monkeypatch.setenv(agent_runtime.RUNTIME_ENV, "command")
     with pytest.raises(AgentRuntimeError, match="runtime_command"):
@@ -114,8 +118,7 @@ async def test_command_runtime_sends_instructions_and_prompt_on_stdin(tmp_path):
     )
 
     assert received.read_text() == (
-        "You are the sdlc_orchestrator.\n\n"
-        "Execute this task: add a version command\n"
+        "You are the sdlc_orchestrator.\n\nExecute this task: add a version command\n"
     )
 
 
@@ -150,3 +153,61 @@ async def test_run_agent_dispatches_to_the_resolved_runtime(tmp_path):
         await run_agent("instructions", "prompt", project_path=str(tmp_path))
 
     assert calls == [("instructions", "prompt")]
+
+
+def test_claude_code_runtime_lets_the_headless_agent_edit_files(tmp_path):
+    root = _workspace(tmp_path, {"runtime": "claude-code"})
+
+    runtime = resolve_runtime(root)
+
+    assert isinstance(runtime, ClaudeCodeRuntime)
+    assert runtime.name == "claude-code"
+    assert runtime.argv == ["claude", "-p", "--permission-mode", "acceptEdits"]
+
+
+def test_claude_code_runtime_ignores_a_leftover_command(tmp_path, monkeypatch):
+    root = _workspace(
+        tmp_path,
+        {"runtime": "claude-code", "runtime_command": ["codex", "exec", "-"]},
+    )
+    monkeypatch.setenv(agent_runtime.COMMAND_ENV, "codex exec -")
+    assert resolve_runtime(root).argv == list(agent_runtime.CLAUDE_CODE_COMMAND)
+
+
+@pytest.mark.asyncio
+async def test_command_runtime_finds_its_cli_through_path(tmp_path, monkeypatch):
+    received = tmp_path / "stdin.txt"
+    bin_dir = _fake_cli(
+        tmp_path,
+        "agent-cli",
+        "import pathlib, sys\n"
+        f"pathlib.Path({str(received)!r}).write_text(sys.stdin.read())\n",
+    )
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+    await CommandRuntime(["agent-cli"]).run("s", "p")
+
+    assert received.read_text() == "s\n\np\n"
+
+
+def _fake_cli(tmp_path, name, body):
+    """Write an executable named ``name`` that runs ``body`` with Python.
+
+    On Windows it is a ``.cmd`` shim, as npm installs agent CLIs there.
+    """
+
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    script = bin_dir / f"{name}.py"
+    script.write_text(body, encoding="utf-8")
+    if os.name == "nt":
+        (bin_dir / f"{name}.cmd").write_text(
+            f'@"{sys.executable}" "{script}" %*\r\n', encoding="utf-8"
+        )
+    else:
+        launcher = bin_dir / name
+        launcher.write_text(
+            f'#!/bin/sh\nexec "{sys.executable}" "{script}" "$@"\n', encoding="utf-8"
+        )
+        launcher.chmod(0o755)
+    return bin_dir
