@@ -30,6 +30,17 @@ MAPPING_APPROVAL_PATTERN = re.compile(
 MAPPING_APPROVAL_CANDIDATE_PATTERN = re.compile(
     rb"^[ \t]*#\s*aio-sdlc-mapping-approval:"
 )
+LINE_COMMENT_MAPPING_APPROVAL_PATTERN = re.compile(
+    rb"^(?P<indent>[ \t]*)//\s*aio-sdlc-mapping-approval:\s*"
+    rb"(?P<payload>\{.*\})[ \t]*(?P<newline>\r?\n)?$"
+)
+LINE_COMMENT_MAPPING_APPROVAL_CANDIDATE_PATTERN = re.compile(
+    rb"^[ \t]*//\s*aio-sdlc-mapping-approval:"
+)
+PYTHON = "python"
+TYPESCRIPT = "typescript"
+TYPESCRIPT_SUFFIXES = (".ts", ".tsx")
+MAPPABLE_SUFFIXES = (".py", *TYPESCRIPT_SUFFIXES)
 _DIGEST_PATTERN = re.compile(r"^[a-f0-9]{64}$")
 _SCHEMA_ONE_FIELDS = {
     "schema_version",
@@ -81,6 +92,49 @@ class MappingReceiptAnnotation:
     annotation_neutral_bytes: bytes
     receipt_line: int
     marker_line: int
+    language: str = PYTHON
+
+
+def source_language(source_path: str) -> str:
+    """Return the language whose comment syntax a mapped source file uses."""
+
+    return TYPESCRIPT if str(source_path).endswith(TYPESCRIPT_SUFFIXES) else PYTHON
+
+
+def comment_prefix(language: str) -> str:
+    return "//" if language == TYPESCRIPT else "#"
+
+
+def _approval_pattern(language: str):
+    if language == TYPESCRIPT:
+        return LINE_COMMENT_MAPPING_APPROVAL_PATTERN
+    return MAPPING_APPROVAL_PATTERN
+
+
+def _marker_for(language: str, line: str) -> str | None:
+    if language == TYPESCRIPT:
+        return canonical_line_comment_marker(line)
+    return canonical_node_marker(line)
+
+
+def _typescript_comments(content: bytes, *, tsx: bool):
+    """Return (zero-based line, text) for every real TypeScript comment."""
+
+    from aio_agentic_sdlc.parsers.typescript_parser import parse_typescript
+
+    try:
+        tree = parse_typescript(content, tsx=tsx)
+    except (ValueError, UnicodeDecodeError) as error:
+        raise SourceMarkerError("mapping source cannot be parsed") from error
+    comments = []
+    stack = [tree.root_node]
+    while stack:
+        node = stack.pop()
+        if node.type == "comment":
+            comments.append((node.start_point.row, node.text.decode("utf-8")))
+            continue
+        stack.extend(node.children)
+    return sorted(comments)
 
 
 def _canonical_guid(value: Any, *, label: str) -> str:
@@ -137,9 +191,19 @@ def _strict_object(pairs):
     return result
 
 
-def _receipt_comment_line_indexes(content: bytes) -> list[int]:
-    """Return zero-based lines for real Python receipt-comment tokens only."""
+def _receipt_comment_line_indexes(
+    content: bytes, language: str = PYTHON, *, tsx: bool = False
+) -> list[int]:
+    """Return zero-based lines for real receipt comments only, never strings."""
 
+    if language == TYPESCRIPT:
+        return [
+            row
+            for row, text in _typescript_comments(content, tsx=tsx)
+            if LINE_COMMENT_MAPPING_APPROVAL_CANDIDATE_PATTERN.match(
+                text.encode("utf-8")
+            )
+        ]
     try:
         tokens = tokenize.tokenize(io.BytesIO(content).readline)
         return [
@@ -245,8 +309,11 @@ def parse_mapping_receipt_annotation(
     """Validate one exact receipt-marker pair and return annotation-neutral bytes."""
 
     canonical_intent_id = _canonical_guid(intent_id, label="intent_id")
+    language = source_language(source_path)
     lines = content.splitlines(keepends=True)
-    receipt_lines = _receipt_comment_line_indexes(content)
+    receipt_lines = _receipt_comment_line_indexes(
+        content, language, tsx=str(source_path).endswith(".tsx")
+    )
     if len(receipt_lines) != 1:
         qualifier = "duplicate" if len(receipt_lines) > 1 else "missing"
         raise SourceMarkerError(f"{qualifier} mapping approval receipt")
@@ -262,7 +329,7 @@ def parse_mapping_receipt_annotation(
     receipt_line = lines[receipt_index]
     if len(receipt_line) > MAX_MAPPING_RECEIPT_BYTES:
         raise SourceMarkerError("mapping approval receipt exceeds the size limit")
-    match = MAPPING_APPROVAL_PATTERN.fullmatch(receipt_line)
+    match = _approval_pattern(language).fullmatch(receipt_line)
     if match is None:
         raise SourceMarkerError("mapping approval receipt comment is malformed")
     try:
@@ -288,7 +355,7 @@ def parse_mapping_receipt_annotation(
         marker_text = lines[marker_index].decode("utf-8", errors="strict")
     except UnicodeDecodeError as error:
         raise SourceMarkerError("mapping marker must be UTF-8") from error
-    marker_guid = canonical_node_marker(marker_text)
+    marker_guid = _marker_for(language, marker_text)
     if marker_guid != canonical_intent_id:
         raise SourceMarkerError("mapping receipt marker does not match the Intent GUID")
     marker_indent = lines[marker_index][
@@ -331,6 +398,7 @@ def parse_mapping_receipt_annotation(
         annotation_neutral_bytes=neutral,
         receipt_line=receipt_index + 1,
         marker_line=marker_index + 1,
+        language=language,
     )
 
 
@@ -359,9 +427,22 @@ def canonical_line_comment_marker(line: str) -> str | None:
         return None
 
 
-def iter_canonical_node_markers(content: str):
-    """Return canonical UUIDs from actual Python comment tokens only."""
+def iter_canonical_node_markers(content: str, source_path: str = ""):
+    """Return canonical UUIDs from actual comments only, never strings.
 
+    Python comments are read by default; a ``.ts`` or ``.tsx`` source path
+    reads TypeScript ``//`` comments instead.
+    """
+
+    if source_language(source_path) == TYPESCRIPT:
+        comments = _typescript_comments(
+            content.encode("utf-8"), tsx=str(source_path).endswith(".tsx")
+        )
+        return iter(
+            marker
+            for marker in (canonical_line_comment_marker(text) for _, text in comments)
+            if marker is not None
+        )
     try:
         tokens = tokenize.generate_tokens(io.StringIO(content).readline)
         markers = []
@@ -384,6 +465,7 @@ def symbol_source_sha256(
     symbol_kind: str,
     symbol_name: str,
     start_line: int,
+    source_path: str = "",
 ) -> str:
     """Hash the exact source of the one definition that starts at ``start_line``.
 
@@ -392,8 +474,48 @@ def symbol_source_sha256(
     The digest covers only that definition's lines: moving it or editing the
     rest of the file leaves the digest unchanged, while any edit inside it,
     including a rename, changes or invalidates it.
+
+    A ``.ts`` or ``.tsx`` source path reads TypeScript, where a definition
+    starts at its decorators or its ``export``.
     """
 
+    if source_language(source_path) == TYPESCRIPT:
+        from aio_agentic_sdlc.parsers.typescript_parser import definition_spans
+
+        try:
+            spans = definition_spans(
+                neutral_content, tsx=str(source_path).endswith(".tsx")
+            )
+        except (ValueError, UnicodeDecodeError) as error:
+            raise SourceMarkerError("mapping source cannot be parsed") from error
+        matches = [
+            (first, last)
+            for kind, name, first, last in spans
+            if kind == symbol_kind and name == symbol_name and first == start_line
+        ]
+    else:
+        matches = _python_definition_spans(
+            neutral_content,
+            symbol_kind=symbol_kind,
+            symbol_name=symbol_name,
+            start_line=start_line,
+        )
+    if len(matches) != 1:
+        raise SourceMarkerError(
+            f"no single {symbol_kind} {symbol_name!r} follows its mapping marker"
+        )
+    first, last = matches[0]
+    lines = neutral_content.splitlines(keepends=True)
+    return hashlib.sha256(b"".join(lines[first - 1 : last])).hexdigest()
+
+
+def _python_definition_spans(
+    neutral_content: bytes,
+    *,
+    symbol_kind: str,
+    symbol_name: str,
+    start_line: int,
+) -> list[tuple[int, int]]:
     kinds = (
         (ast.ClassDef,)
         if symbol_kind == "class"
@@ -410,13 +532,7 @@ def symbol_source_sha256(
         first = min([node.lineno, *(item.lineno for item in node.decorator_list)])
         if first == start_line and node.end_lineno is not None:
             matches.append((first, node.end_lineno))
-    if len(matches) != 1:
-        raise SourceMarkerError(
-            f"no single {symbol_kind} {symbol_name!r} follows its mapping marker"
-        )
-    first, last = matches[0]
-    lines = neutral_content.splitlines(keepends=True)
-    return hashlib.sha256(b"".join(lines[first - 1 : last])).hexdigest()
+    return matches
 
 
 def annotation_symbol_sha256(annotation: MappingReceiptAnnotation) -> str:
@@ -426,6 +542,7 @@ def annotation_symbol_sha256(annotation: MappingReceiptAnnotation) -> str:
         symbol_kind=receipt["symbol_kind"],
         symbol_name=receipt["symbol_name"],
         start_line=annotation.receipt_line,
+        source_path=receipt["source_path"],
     )
 
 
@@ -447,13 +564,16 @@ def mapping_receipt_freshness(
     if MAPPING_APPROVAL_PREFIX.encode("utf-8") not in content:
         return None
     report: dict[str, Any] = {"source_path": source_path}
+    language = source_language(source_path)
     try:
-        indexes = _receipt_comment_line_indexes(content)
+        indexes = _receipt_comment_line_indexes(
+            content, language, tsx=str(source_path).endswith(".tsx")
+        )
         if not indexes:
             return None
         report["receipt_line"] = indexes[0] + 1
         lines = content.splitlines(keepends=True)
-        match = MAPPING_APPROVAL_PATTERN.fullmatch(lines[indexes[0]])
+        match = _approval_pattern(language).fullmatch(lines[indexes[0]])
         if match is None:
             raise SourceMarkerError("mapping approval receipt comment is malformed")
         try:

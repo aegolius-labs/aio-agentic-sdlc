@@ -367,3 +367,104 @@ class TypeScriptVisitor:
             if os.path.isfile(candidate):
                 return self.generator._resolve_module_id(candidate)
         return specifier
+
+
+def parse_typescript(content: bytes, *, tsx: bool = False):
+    """Parse TypeScript (or TSX) bytes with the grammar Reality uses."""
+
+    return Parser(TSX_LANGUAGE if tsx else TYPESCRIPT_LANGUAGE).parse(content)
+
+
+class _SpanRecorder(TypeScriptVisitor):
+    """Walk exactly the definitions Reality observes and record their spans."""
+
+    def __init__(self):
+        super().__init__(None, "module", file_path="", lines=[], source_sha256="")
+        self.spans: list[tuple[str, str, int, int]] = []
+        self.nodes: list[tuple[Node, Node]] = []
+
+    def _add_symbol(self, outer, node, *, kind, name, node_type, fallback):
+        self.nodes.append((outer, node))
+        self.spans.append(
+            (
+                kind,
+                name,
+                outer.start_point.row + 1,
+                max(outer.end_point.row, node.end_point.row) + 1,
+            )
+        )
+        return f"{self.current_scope}.{name}"
+
+    def _import(self, node):
+        return None
+
+
+def definition_spans(content: bytes, *, tsx: bool = False):
+    """Return ``(kind, name, first_line, last_line)`` for each observed definition.
+
+    The first line is where the definition starts, its decorators or
+    ``export`` included, which is where a mapping marker is placed above it.
+    """
+
+    recorder = _SpanRecorder()
+    for child in parse_typescript(content, tsx=tsx).root_node.named_children:
+        recorder.visit(child)
+    return recorder.spans
+
+
+def _signature(node: Node) -> str:
+    """The definition's header: its source up to the body, on one line."""
+
+    body = node.child_by_field_name("body")
+    if node.type == "lexical_declaration":
+        declarator = node.named_children[0]
+        value = declarator.child_by_field_name("value")
+        body = value.child_by_field_name("body") if value is not None else None
+    end = body.start_byte if body is not None else node.end_byte
+    header = node.text[: end - node.start_byte].decode("utf-8")
+    header = " ".join(header.split())
+    for suffix in ("=>", "{", "="):
+        header = header.removesuffix(suffix).rstrip()
+    return header
+
+
+def definition_summary(
+    content: bytes, *, tsx: bool, kind: str, name: str, first_line: int
+) -> dict | None:
+    """Describe the one observed definition that starts at ``first_line``.
+
+    Returns its signature, JSDoc text and, for a class, its public methods, or
+    ``None`` when no single definition matches.
+    """
+
+    recorder = _SpanRecorder()
+    for child in parse_typescript(content, tsx=tsx).root_node.named_children:
+        recorder.visit(child)
+    matches = [
+        recorder.nodes[index]
+        for index, span in enumerate(recorder.spans)
+        if span[0] == kind and span[1] == name and span[2] == first_line
+    ]
+    if len(matches) != 1:
+        return None
+    outer, node = matches[0]
+    sibling = outer.prev_named_sibling
+    docstring = None
+    while sibling is not None and sibling.type == "comment":
+        text = _text(sibling)
+        if canonical_line_comment_marker(text) is None:
+            docstring = _jsdoc_text(text)
+            break
+        sibling = sibling.prev_named_sibling
+    members = []
+    if kind == "class":
+        for (member_outer, member), span in zip(recorder.nodes, recorder.spans):
+            if (
+                member.type == "method_definition"
+                and member.parent is not None
+                and (member.parent.parent == node)
+            ):
+                members.append(
+                    {"name": span[1], "signature": _signature(member), "line": span[2]}
+                )
+    return {"signature": _signature(node), "docstring": docstring, "members": members}
