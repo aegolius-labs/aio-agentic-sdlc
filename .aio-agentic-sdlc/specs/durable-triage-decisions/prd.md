@@ -69,4 +69,4 @@ Not needed: the change stays within the existing triage engine and its canonical
 
 ## 11. Changelog
 
-- 2026-12-21: created from the owner's decision card; awaiting owner approval.
+- 2026-12-21: created from the owner's decision card and approved by the owner the same day.
