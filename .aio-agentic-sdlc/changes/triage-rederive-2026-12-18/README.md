@@ -1,7 +1,7 @@
 # Triage decisions re-derived, 2026-12-18
 
-Status: proposed. Nothing here is recorded yet, and nothing here authorizes
-work until the owner approves it.
+Status: recorded. The owner approved all 28 proposals on 2026-12-21; they are
+in `decisions.json` at `schema_version` 2.
 
 ## Why
 

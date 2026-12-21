@@ -1,0 +1,341 @@
+{
+  "schema_version": 2,
+  "decisions": [
+    {
+      "subject_key": "intent:07e7e16c-c4d7-4f59-ac98-5d33599f0270",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "be17d40e8ce93fb4e243bf73c4b88403cb8a3ad2c314a452dbbda0d00f306d30"
+    },
+    {
+      "subject_key": "intent:15302505-8828-525a-bebb-f72621f467a1",
+      "classification": "missing_implementation",
+      "rationale": "The TypeScript parser exists since #170 (ONTOLOGY-AC1), but dag-tool mapping writes and checks receipts in Python source only. The ontology-boundary review (ONTOLOGY-AC2) is the owner's.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "1e28b40e973006a5817f539e99a8c8235d4ddc4f1240a2dc1007561933607b13"
+    },
+    {
+      "subject_key": "intent:22822d50-4438-4b48-821f-451933f557dd",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "0863b5c33fd498c3edb350d11c25225262a9347e3fe20e7a2190f224d725ba14"
+    },
+    {
+      "subject_key": "intent:2499ec97-aa53-4f54-8a55-5406403a647b",
+      "classification": "framework_tooling_drift",
+      "rationale": "migrate_ids_cmd in cli.py implements it, but cli.py already carries the CLI Entrypoint receipt and a file holds exactly one mapping receipt, so it cannot be mapped. Felix chose this classification on the 2026-11-08 follow-up decision card.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "9e86d9e047d88b5a69a1ff05a35b55ca354542e514edbc07a07b1e661f4b8443"
+    },
+    {
+      "subject_key": "intent:277fe548-6b99-4711-a89c-b681d262f820",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "db2a55ea519c2a684ccb5e92f5d360f4ed6814899d18e2484a20ffe8322a970f"
+    },
+    {
+      "subject_key": "intent:2e8a1562-7e77-4402-992f-f461e8c7161f",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: guid_extractor.py reads comment markers and agent frontmatter (#169). It is a module, which the mapping adapter does not accept.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "ea659ea2892703ace73a2afb6af875ecb1b90d73d3df1df99d64aa4f40d34326"
+    },
+    {
+      "subject_key": "intent:363bbc93-bfeb-4653-8175-165e731f311a",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built in #186: TriageDecisionSet version 2 and DriftTriageEngine.subject_digest bind each decision to its subject, with tested evidence for DTD-AC1..3. The responsibility spans the decision model and the engine, so no single symbol carries it and it cannot be mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "9b494767484e230d580075aa04643df4a90afef902d076e030cfe496aea5d2be"
+    },
+    {
+      "subject_key": "intent:40566eb0-0911-40cc-a1df-9ff6697734c8",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: approval_gate.py holds finished work for `aio-sdlc approve` unless approval_mode is bypass (ROADMAP M3). No single symbol carries the responsibility, so it cannot be mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "fb2619c49cb87dee7afa7fbb980434cfd98a395136fd0b1862c555e2449f0d1a"
+    },
+    {
+      "subject_key": "intent:48295997-8b54-4168-bccc-30d49ae766d8",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "1c2c6a98de65fded1f36f2da1c356c5a621a533f88f59eaab32230474b687534"
+    },
+    {
+      "subject_key": "intent:4d76717e-55cd-4768-b05e-06a3cce1128b",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "33bd861f95345470c0fdd725542d727d166f19bd1a30c77a6677965a22b40d81"
+    },
+    {
+      "subject_key": "intent:4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "classification": "missing_implementation",
+      "rationale": "RUNTIME-AC1 is met since #157 put agent invocation behind agent_runtime, but RUNTIME-AC2, Codex-native orchestration advancing one task through its lifecycle, has not been validated (ROADMAP M6).",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "29805952f154cdc9729e4ce264d952f560b9452188b4817079f34d87f09aace4"
+    },
+    {
+      "subject_key": "intent:54b91d55-08fe-48df-be35-445be7cd1e46",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "e122dfc1b220ac60c3c1ba7385f436f580861e94ac325f46146efd9125e14c74"
+    },
+    {
+      "subject_key": "intent:64b5afea-5e38-4659-82bb-662be3f3458e",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "d778e29d834692415caca43607a151f3a9a5ee49fc0b423dd83119fb000a8fcb"
+    },
+    {
+      "subject_key": "intent:6ff0c1eb-b872-4036-987b-20988d9b380f",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "1743dcfbc7b61380f6ef729c128fce42522519f9e8983c5664e8f77ba0f97982"
+    },
+    {
+      "subject_key": "intent:7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f",
+      "classification": "framework_tooling_drift",
+      "rationale": "The module kind is not supported by the mapping adapter, so this exists but cannot be mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "50793cde08cc6c4185048bb9c1daa75b950ce7d4061a2cb426fdd3228907a378"
+    },
+    {
+      "subject_key": "intent:7b029abd-1321-4cd7-9c1d-9e9f7b62046c",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: approval_mode in .aio-agentic-sdlc/config.json chooses gated or bypass (ROADMAP M3). Data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "b4fdfcfad1becdb9c5a8ad06b9ff74652cfeccf9e0f1c21562cf7fde0aef9db6"
+    },
+    {
+      "subject_key": "intent:82579715-d088-51ac-999f-4a95235b561c",
+      "classification": "missing_implementation",
+      "rationale": "CI installs the wheel, runs dag-tool doctor and installs the Claude Code plugin (#160, #166). The Codex plugin still has no validator CI can run, and HARDENING-AC2 needs external dogfooding reports.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "2e0b788240c32f35f426b5dc841ac12f5891f820bf4b8642e6f2416534083471"
+    },
+    {
+      "subject_key": "intent:908d2539-0567-41cd-9d34-260e1ef345a1",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "621ca8dc24a6a3ac243dc9d602ce8ebbc39ab9fe40d6fbcabd6ced213edebb6e"
+    },
+    {
+      "subject_key": "intent:989b390d-aa2a-4cdc-8dc5-593b76c4b08b",
+      "classification": "framework_tooling_drift",
+      "rationale": "#158 added --version to aio-sdlc and dag-tool, and the MCP server reports its version on initialization, so the behavior exists. An argparse flag and a click option have no symbol to map, and cli.py already carries the CLI Entrypoint receipt. Felix chose this classification on the 2026-11-08 follow-up decision card.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "ad57c1cc27d6753c4ba59c6d37d1cea2cbb0bca4b34cc8fc0a7707074e40f018"
+    },
+    {
+      "subject_key": "intent:a6cf0410-832b-4597-a505-8fd5eb90d367",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "cadcce039947bf95007f467c21ea289abc539ff449245b1d1c008da3badd8080"
+    },
+    {
+      "subject_key": "intent:bcb5855b-46cf-475c-bf5c-5267a124e58a",
+      "classification": "framework_tooling_drift",
+      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "dd90c14a4b9e66c6067fe2254e055fe386d1899572992cbd2f40c0bd97113551"
+    },
+    {
+      "subject_key": "intent:c2d35f1b-2d6c-43db-9c54-91f1f5d125f2",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "c3288a05452902359bc0bb88c62337738d5cd2268c39ea037376d7764cd9d9fd"
+    },
+    {
+      "subject_key": "intent:cb432b58-db06-4d49-a6ab-c11c9e86bcc2",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "a4e355e7f98339472f79950b5742c52d972e74fd3a01d23b5b95ef0ebc120b33"
+    },
+    {
+      "subject_key": "intent:d4049c0c-4bf8-4d13-94b6-5e5410190f49",
+      "classification": "framework_tooling_drift",
+      "rationale": "Directories and data files are never observed by the Reality generator.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "d61b3477c31ac50f4d706b4a522f236adc4601a8eb86d11aea9569b4ffdf27dd"
+    },
+    {
+      "subject_key": "intent:d64fbc3a-bdde-5672-8645-4aaa75464e46",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built since 2026-11-08: dag-tool benchmark-intent and corpus v1 exist and CI scores them. What is left is the owner approving the corpus and thresholds (BENCHMARK-AC1), a review, not implementation.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "eac01bb934348666721cf5996039a77f5d2afac89965fbacbd72a11024672ccb"
+    },
+    {
+      "subject_key": "intent:f1009cfe-9cde-4260-9235-72886d71fa94",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Python Reality parser emits modules and symbols, never systems or containers, and the mapping adapter rejects module candidates, so this exists but cannot be observed or mapped.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "a64656819f6c86d4f9293c01cf75d9a1860b40efef6b3e9c99d3252fa1dbfa79"
+    },
+    {
+      "subject_key": "intent:f4d2f082-e822-4aa6-b74d-38b14bd84c87",
+      "classification": "framework_tooling_drift",
+      "rationale": "Built in #173: dag-tool qa propose and qa record consume aqk-findings v1. It is a module, which the mapping adapter does not accept, so it cannot be mapped. The owner chose this classification on 2026-12-21.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "10f12e316bcd680cb55c3298c99def33b2ab1f27b14e87adaacaab5b5ff43806"
+    },
+    {
+      "subject_key": "relationship:0fea8fea-9a23-404b-a16b-a9c9c3990e1b:contains:d0307d83-371e-4bb6-925d-84a4b70beb6b",
+      "classification": "framework_tooling_drift",
+      "rationale": "The Reality DAG Generator uses the Parser Factory from another module; that is not a containment the parser emits.",
+      "evidence": [
+        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
+        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-21T16:02:59Z",
+      "subject_digest": "a54f53131de5ed92572085d833868fd661d06e3f0da88d6868bc522df51e194b"
+    }
+  ]
+}
