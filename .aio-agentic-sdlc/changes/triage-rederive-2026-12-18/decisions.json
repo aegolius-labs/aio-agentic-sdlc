@@ -124,14 +124,13 @@
     {
       "subject_key": "intent:4f6cdecf-639d-50e5-bc6d-ad71c1750000",
       "classification": "missing_implementation",
-      "rationale": "RUNTIME-AC1 is met since #157 put agent invocation behind agent_runtime, but RUNTIME-AC2, Codex-native orchestration advancing one task through its lifecycle, has not been validated (ROADMAP M6).",
+      "rationale": "Owner approved the harness-neutral revision on decision card cmsg_01H6h6R14w6V5U5ujGndShfcLhDTbggwhfDxXw9Yden3Mb; the card's consequence re-records this item as missing_implementation.",
       "evidence": [
-        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
-        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+        ".aio-agentic-sdlc/intention-dag.yaml (revision 5)"
       ],
       "decided_by": "Felix",
-      "decided_at": "2026-12-21T16:02:59Z",
-      "subject_digest": "29805952f154cdc9729e4ce264d952f560b9452188b4817079f34d87f09aace4"
+      "decided_at": "2026-12-21T21:31:45Z",
+      "subject_digest": "01a97bf7b37b32498f71c20f85e117f0c74e82ddd171ab22684283c6aca83550"
     },
     {
       "subject_key": "intent:54b91d55-08fe-48df-be35-445be7cd1e46",
@@ -196,14 +195,13 @@
     {
       "subject_key": "intent:82579715-d088-51ac-999f-4a95235b561c",
       "classification": "missing_implementation",
-      "rationale": "CI installs the wheel, runs dag-tool doctor and installs the Claude Code plugin (#160, #166). The Codex plugin still has no validator CI can run, and HARDENING-AC2 needs external dogfooding reports.",
+      "rationale": "Owner approved the harness-neutral revision on decision card cmsg_01H6h6R14w6V5U5ujGndShfcLhDTbggwhfDxXw9Yden3Mb; the card's consequence re-records this item as missing_implementation.",
       "evidence": [
-        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
-        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+        ".aio-agentic-sdlc/intention-dag.yaml (revision 5)"
       ],
       "decided_by": "Felix",
-      "decided_at": "2026-12-21T16:02:59Z",
-      "subject_digest": "2e0b788240c32f35f426b5dc841ac12f5891f820bf4b8642e6f2416534083471"
+      "decided_at": "2026-12-21T21:31:45Z",
+      "subject_digest": "58b37dbe48612f60b6041a41635c560f141c812a0bba1f7398609944f15d45a4"
     },
     {
       "subject_key": "intent:908d2539-0567-41cd-9d34-260e1ef345a1",

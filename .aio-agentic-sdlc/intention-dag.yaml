@@ -3016,10 +3016,20 @@ nodes:
       generator_version: claude-code-project-thread
       summary: Retargeted from Codex-only to every supported harness, Claude Code
         first, after the owner's 2026-12-21 direction; awaiting owner approval.
+    - revision: 5
+      recorded_at: '2026-12-21T21:31:45Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev57+g8c544686b
+      summary: 'Approved by Felix: Owner approved the harness-neutral revision (Claude
+        Code first, Codex and Antigravity as a later criterion) on decision card cmsg_01H6h6R14w6V5U5ujGndShfcLhDTbggwhfDxXw9Yden3Mb.'
     responsible_agent: sdlc_intake
-    generator_version: claude-code-project-thread
+    generator_version: aio-agentic-sdlc/0.1.dev57+g8c544686b
     approval:
-      state: review_required
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-21T21:31:45Z'
+      rationale: Owner approved the harness-neutral revision (Claude Code first, Codex
+        and Antigravity as a later criterion) on decision card cmsg_01H6h6R14w6V5U5ujGndShfcLhDTbggwhfDxXw9Yden3Mb.
 - id: 15302505-8828-525a-bebb-f72621f467a1
   type: component
   name: Cross-language Ontology Portability
@@ -3170,10 +3180,20 @@ nodes:
       summary: Retargeted HARDENING-AC1 to the Claude Code plugin first and added
         the other harnesses as HARDENING-AC3, after the owner's 2026-12-21 direction;
         awaiting owner approval.
+    - revision: 5
+      recorded_at: '2026-12-21T21:31:45Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev57+g8c544686b
+      summary: 'Approved by Felix: Owner approved the harness-neutral revision (Claude
+        Code first, Codex and Antigravity as a later criterion) on decision card cmsg_01H6h6R14w6V5U5ujGndShfcLhDTbggwhfDxXw9Yden3Mb.'
     responsible_agent: sdlc_intake
-    generator_version: claude-code-project-thread
+    generator_version: aio-agentic-sdlc/0.1.dev57+g8c544686b
     approval:
-      state: review_required
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-21T21:31:45Z'
+      rationale: Owner approved the harness-neutral revision (Claude Code first, Codex
+        and Antigravity as a later criterion) on decision card cmsg_01H6h6R14w6V5U5ujGndShfcLhDTbggwhfDxXw9Yden3Mb.
 - id: 9015c8a3-fd14-5598-916d-d03fcf41e415
   type: component
   name: Evidence-Gated Reconciliation Baseline
