@@ -3788,6 +3788,61 @@ nodes:
       approved_by: Felix
       approved_at: '2026-12-11T18:51:20Z'
       rationale: Felix approved the node as written on a decision card; claude-project:aegolius-labs-products:2026-12-11:cmsg_01H6h6R14w6V5U5ujGndShfcHpTRvGXPuLd9fK3ez1rH3Q.
+- id: 363bbc93-bfeb-4653-8175-165e731f311a
+  type: component
+  name: Durable Triage Decisions
+  domain: verification
+  description: Binds each triage decision to its own subject's facts, so a decision
+    survives unrelated changes and only a changed subject is asked again.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: conversation
+      reference: claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcNCycDotqZz9M5NeqvTRGnW
+      statement: 'Owner chose durable triage per subject as the next SDLC milestone:
+        decisions bind to each subject''s own content, not the whole DAG, so a merge
+        no longer voids every triage decision.'
+    - source_type: document
+      reference: ROADMAP.md#m2-mapping-coverage
+      statement: Make triage decisions durable per subject, so an owner's decision
+        isn't re-derived each time the whole-DAG digest changes.
+    - source_type: document
+      reference: .aio-agentic-sdlc/specs/durable-triage-decisions/prd.md
+      statement: 'PRD: Durable Triage Decisions.'
+    assumptions:
+    - A subject's facts are its canonical Intention node, its diff task and, with
+      acceptance grading, its own evidence; for a relationship, the edge and its two
+      endpoint nodes as well.
+    - Schema version 1 decision files stay supported with their whole-plan digest.
+    ambiguities: []
+    confidence: 0.85
+    acceptance_criteria:
+    - id: DTD-AC1
+      statement: A version 2 decision stays applied when other Intention nodes, edges,
+        Reality nodes or evidence change and its own subject does not.
+      required_evidence:
+      - test:triage-durable-subject-decision
+    - id: DTD-AC2
+      statement: A version 2 decision whose subject changed is not applied; that subject
+        alone returns to needs_classification and the report names the stale decision.
+      required_evidence:
+      - test:triage-stale-subject-decision
+    - id: DTD-AC3
+      statement: Schema version 1 decision files keep the whole-plan digest check,
+        and triage-decide writes version 2 bound to current subject digests.
+      required_evidence:
+      - test:triage-decisions-version-compatibility
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-21T14:05:00Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Created from the owner's 2026-12-21 decision card and ROADMAP M2; awaiting
+        owner approval.
+    responsible_agent: sdlc_intake
+    generator_version: claude-code-project-thread
+    approval:
+      state: review_required
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46
