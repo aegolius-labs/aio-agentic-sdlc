@@ -10,6 +10,18 @@
   order (Intention node Framework Order Projection, FOP-AC1). Agentic Backlog
   Kit shows it as Priority instead of ranking the work a second time. Finished
   items that stay in the manifest carry no score.
+- Seam B, the framework side (Intention node QA Evidence Intake,
+  QA-SEAM-B-AC1). `dag-tool qa propose` reads an `agentic-qa-kit`
+  `aqk-findings` document (contract version 1, self-digest) and proposes a
+  disposition for each confirmed finding: `revert-node` when its GUID names an
+  approved Intention node, `bug-handoff` otherwise. It never matches by title
+  or id. `dag-tool qa record` records the chosen disposition and its reason in
+  the evidence ledger. `revert-node` needs a named approver and reopens one
+  acceptance criterion: evidence recorded before it stops counting, so the
+  node returns to the diff as verification work. It never edits the Intention
+  DAG.
+- The evidence ledger gains `qa_dispositions`. A ledger without any is written
+  and digested exactly as before.
 - Triage decisions bind per subject (Intention node Durable Triage Decisions).
   `dag-tool triage-decide` writes decision files at `schema_version` 2, where
   each decision carries the digest of its own subject. A decision survives
