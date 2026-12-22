@@ -87,11 +87,16 @@ def cli():
     type=click.Path(exists=True),
     help="Path to the DAG yaml file.",
 )
-def validate(file):
+@click.option(
+    "--reality",
+    is_flag=True,
+    help="The file is a Reality DAG, where code may import in a circle.",
+)
+def validate(file, reality):
     """Validates the structure and constraints of the DAG file."""
     try:
         manager = DAGManager.load(file)
-        manager.validate()
+        manager.validate(observed=reality)
         click.echo("DAG is valid.")
     except Exception as e:
         click.secho(f"Error validating DAG: {str(e)}", err=True, fg="red")

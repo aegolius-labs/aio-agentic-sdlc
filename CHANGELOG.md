@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.61.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.1) (2026-12-22)
+
+### Fixed
+
+- A project whose modules import each other in a circle works. Triage used to
+  stop with "Cycle detected", and so did `aio-sdlc apply`, `dag-tool visualize`
+  and `dag-tool doctor`. To check a Reality DAG by hand, run `dag-tool validate`
+  with the new `--reality` option.
+- The Reality DAG shows which Python modules import which. Relative imports,
+  projects with a `src` folder and `from package import module` were missed, and
+  so was any import of a module mapped as a whole, in Python and TypeScript.
+
 ## [0.61.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.0) (2026-12-22)
 
 ### Added

@@ -308,7 +308,7 @@ class DriftTriageEngine:
         """
 
         intention.validate()
-        reality.validate()
+        reality.validate(observed=True)
         self.intention = intention
         self.reality = reality
         self.evidence = evidence
