@@ -22,7 +22,8 @@ everything else it creates.
 
 Choose the agent that does the work in `.aio-agentic-sdlc/config.json`, by adding
 `"runtime": "claude-code"` or `"runtime": "codex"`. See
-[Choosing an Agent Runtime](../README.md#choosing-an-agent-runtime).
+[Choosing an Agent Runtime](../README.md#choosing-an-agent-runtime), or
+[run it on a local model](local-models.md).
 
 If you use the plugin for [Claude Code](claude-code-plugin.md),
 [Codex](codex-plugin.md) or [Antigravity](antigravity-plugin.md), say what you
