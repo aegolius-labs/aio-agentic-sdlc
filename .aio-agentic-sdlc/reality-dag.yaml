@@ -1692,6 +1692,23 @@ nodes:
   type: component
   name: source_language
   description: Return the language whose comment syntax a mapped source file uses.
+- id: 03904b18-58f9-5ab0-ab10-e544313ebec2
+  type: component
+  name: is_mappable_source
+  description: Return whether a project-relative file can carry a mapping receipt.
+- id: 9a766b02-74f5-548f-a4bf-e1450db65865
+  type: component
+  name: frontmatter_leading_comments
+  description: "Return (zero-based line, text) for the YAML comments that open an\
+    \ agent\n    definition's frontmatter.\n\n    Only the lines between the opening\
+    \ fence and the first key are read. There,\n    `#` always starts a comment, so\
+    \ text inside a value never counts.\n    "
+- id: 8629fb01-37ec-58b5-99ea-3b4ee077fa2c
+  type: component
+  name: module_annotation_line
+  description: "Return the one-based line where a whole-file annotation can be inserted.\n\
+    \n    A shebang and a Python encoding comment only work on the first lines, so\n\
+    \    they stay there.\n    "
 - id: c98095bf-5b49-562e-a4e1-c0ab0d32da19
   type: component
   name: comment_prefix
@@ -1715,7 +1732,13 @@ nodes:
   name: iter_canonical_node_markers
   description: "Return canonical UUIDs from actual comments only, never strings.\n\
     \n    Python comments are read by default; a ``.ts`` or ``.tsx`` source path\n\
-    \    reads TypeScript ``//`` comments instead.\n    "
+    \    reads TypeScript ``//`` comments instead, and a ``.md`` path reads an agent\n\
+    \    definition's leading frontmatter comments and its ``metadata.node_id``.\n\
+    \    "
+- id: b1675342-96b4-5412-b42e-8a13123dd422
+  type: component
+  name: agent_frontmatter
+  description: Return an agent definition's parsed frontmatter, or None.
 - id: e86ca9c4-4e02-5e62-8b5a-3f8650feffe3
   type: component
   name: symbol_source_sha256
@@ -1726,7 +1749,7 @@ nodes:
     \    rest of the file leaves the digest unchanged, while any edit inside it,\n\
     \    including a rename, changes or invalidates it.\n\n    A ``.ts`` or ``.tsx``\
     \ source path reads TypeScript, where a definition\n    starts at its decorators\
-    \ or its ``export``.\n    "
+    \ or its ``export``. A module or an agent is the\n    whole file.\n    "
 - id: df736232-96a5-5ac3-9962-e026eda094da
   type: component
   name: annotation_symbol_sha256
@@ -3226,6 +3249,15 @@ edges:
   target: c7a64fc3-22ae-53d0-b3de-25afbcf3bb83
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 03904b18-58f9-5ab0-ab10-e544313ebec2
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 9a766b02-74f5-548f-a4bf-e1450db65865
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 8629fb01-37ec-58b5-99ea-3b4ee077fa2c
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: c98095bf-5b49-562e-a4e1-c0ab0d32da19
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
@@ -3239,6 +3271,9 @@ edges:
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: 828c3a86-8c8c-59a9-b76b-194ea93baad6
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: b1675342-96b4-5412-b42e-8a13123dd422
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: e86ca9c4-4e02-5e62-8b5a-3f8650feffe3

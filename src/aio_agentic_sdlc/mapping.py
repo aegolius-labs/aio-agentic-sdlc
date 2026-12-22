@@ -34,16 +34,19 @@ from aio_agentic_sdlc.reality_dag_generator import (
 )
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
 from aio_agentic_sdlc.source_markers import (
-    MAPPABLE_SUFFIXES,
     MAPPING_APPROVAL_PREFIX,
     NODE_MARKER_PREFIX,
     SYMBOL_DIGEST_FIELD,
+    SYMBOL_KINDS,
     TYPESCRIPT,
+    WHOLE_FILE_KINDS,
     MappingReceiptAnnotation,
     SourceMarkerError,
+    agent_frontmatter,
     annotation_symbol_sha256,
     canonical_line_comment_marker,
     comment_prefix,
+    is_mappable_source,
     iter_canonical_node_markers,
     mapping_receipt_freshness,
     parse_mapping_receipt_annotation,
@@ -61,7 +64,7 @@ from aio_agentic_sdlc.workspace import (
 MAPPING_REVIEW_SCHEMA_VERSION = 3
 MAPPING_APPROVAL_SCHEMA_VERSION = 1
 MAPPING_RECEIPT_SCHEMA_VERSION = 2
-SUPPORTED_SYMBOL_KINDS = {"class", "function"}
+SUPPORTED_SYMBOL_KINDS = SYMBOL_KINDS
 RECEIPT_STATUSES = ("fresh", "stale", "invalid")
 SELECTION_MODES = {"automatic_name_match", "explicit_observed_guid"}
 MAX_PUBLIC_API_ITEMS = 20
@@ -577,7 +580,7 @@ class MappingEngine:
             system_name=intention.metadata.name,
         )
         try:
-            for source_path in self._iter_python_files():
+            for source_path in self._iter_mappable_files():
                 self._source_snapshot(source_path)
             reality = generator.generate()
         except MappingError:
@@ -790,7 +793,93 @@ class MappingEngine:
             ("symbol", "kind", "signature", "location", "docstring"),
         )
 
+    def _whole_file_summary(self, source: dict[str, Any]) -> dict[str, Any]:
+        """Describe a module by its public definitions, or an agent by its
+        frontmatter."""
+
+        try:
+            content = self._source_path(source["path"]).read_text(encoding="utf-8")
+            items: list[dict[str, Any]] = []
+            docstring = None
+            if source["symbol_kind"] == "agent":
+                data = agent_frontmatter(content) or {}
+                docstring = str(data.get("description") or "") or None
+                tools = data.get("tools")
+                items = [
+                    {
+                        "name": str(tool),
+                        "signature": f"tool {tool}",
+                        "line": source["definition_line"],
+                        "docstring": None,
+                    }
+                    for tool in (tools if isinstance(tools, list) else [])
+                ]
+            elif source_language(source["path"]) == TYPESCRIPT:
+                from aio_agentic_sdlc.parsers.typescript_parser import definition_spans
+
+                items = [
+                    {
+                        "name": name,
+                        "signature": f"{kind} {name}",
+                        "line": first,
+                        "docstring": None,
+                    }
+                    for kind, name, first, _last in definition_spans(
+                        content.encode("utf-8"), tsx=source["path"].endswith(".tsx")
+                    )
+                ]
+            else:
+                tree = ast.parse(content)
+                docstring = ast.get_docstring(tree, clean=True)
+                items = [
+                    {
+                        "name": node.name,
+                        "signature": f"class {node.name}"
+                        if isinstance(node, ast.ClassDef)
+                        else self._function_signature(node),
+                        "line": node.lineno,
+                        "docstring": ast.get_docstring(node, clean=True),
+                    }
+                    for node in tree.body
+                    if isinstance(
+                        node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+                    )
+                    and not node.name.startswith("_")
+                ]
+        except (OSError, UnicodeDecodeError, ValueError, SyntaxError) as error:
+            raise MappingError(
+                f"candidate source cannot be inspected: {error}"
+            ) from error
+        shown = [
+            _bound_display_fields(item, ("name", "signature", "docstring"))
+            for item in items[:MAX_PUBLIC_API_ITEMS]
+        ]
+        reference = source["symbol_name"]
+        if source["symbol_kind"] == "module":
+            reference = reference.rsplit(".", 1)[0]
+        return _bound_display_fields(
+            {
+                "symbol": source["symbol_name"],
+                "kind": source["symbol_kind"],
+                "signature": f"{source['symbol_kind']} {source['symbol_name']}",
+                "location": f"{source['path']}:{source['definition_line']}",
+                "docstring": docstring,
+                "bases": [],
+                "decorators": [],
+                "public_api": {
+                    "total": len(items),
+                    "returned": len(shown),
+                    "truncated": len(items) > len(shown),
+                    "items": shown,
+                },
+                "related_tests": self._related_tests(reference),
+            },
+            ("symbol", "kind", "signature", "location", "docstring"),
+        )
+
     def _implementation_summary(self, source: dict[str, Any]) -> dict[str, Any]:
+        if source["symbol_kind"] in WHOLE_FILE_KINDS:
+            return self._whole_file_summary(source)
         if source_language(source["path"]) == TYPESCRIPT:
             return self._typescript_implementation_summary(source)
         source_path = self._source_path(source["path"])
@@ -1060,8 +1149,13 @@ class MappingEngine:
                 == TYPESCRIPT
                 else "Python"
             )
+            what = (
+                f"{implementation['kind']} file"
+                if implementation["kind"] in WHOLE_FILE_KINDS
+                else f"{language} definition"
+            )
             established.append(
-                f"Exactly one current {language} definition resolves to the "
+                f"Exactly one current {what} resolves to the "
                 f"candidate source at {implementation['location']}."
             )
             if implementation["related_tests"]["total"]:
@@ -1223,7 +1317,7 @@ class MappingEngine:
             blockers.append("candidate does not resolve to exactly one source location")
         elif exact_candidates[0]["source"]["symbol_kind"] not in SUPPORTED_SYMBOL_KINDS:
             blockers.append(
-                "candidate source kind is not supported by the Python definition adapter"
+                "candidate source kind is not supported by the mapping adapter"
             )
         elif selection_mode == "explicit_observed_guid":
             source = exact_candidates[0]["source"]
@@ -1345,9 +1439,7 @@ class MappingEngine:
             )
         source = exact_candidates[0]["source"]
         if source["symbol_kind"] not in SUPPORTED_SYMBOL_KINDS:
-            raise MappingError(
-                "receipt refresh supports only class or function symbols"
-            )
+            raise MappingError("receipt refresh does not support this source kind")
         snapshot = self._source_snapshot(self._source_path(source["path"]))
         if snapshot.sha256 != source["source_sha256"]:
             raise MappingError("confirmed source changed during receipt review")
@@ -1460,7 +1552,7 @@ class MappingEngine:
         """Report the freshness of every source mapping receipt. Read-only."""
 
         receipts = []
-        for source_path in self._iter_python_files():
+        for source_path in self._iter_mappable_files():
             relative = source_path.relative_to(self.project_root).as_posix()
             result = mapping_receipt_freshness(
                 self._source_snapshot(source_path).content, relative
@@ -1477,7 +1569,7 @@ class MappingEngine:
             "receipts": receipts,
         }
 
-    def _iter_python_files(self):
+    def _iter_mappable_files(self):
         for root, dirs, files in os.walk(self.project_root):
             safe_directories = []
             for directory in sorted(dirs):
@@ -1491,8 +1583,10 @@ class MappingEngine:
                 safe_directories.append(directory)
             dirs[:] = safe_directories
             for filename in sorted(files):
-                if filename.endswith(MAPPABLE_SUFFIXES):
-                    candidate = Path(root) / filename
+                candidate = Path(root) / filename
+                if is_mappable_source(
+                    candidate.relative_to(self.project_root).as_posix()
+                ):
                     self._require_contained(
                         candidate.resolve(),
                         label="Mapping source",
@@ -1501,11 +1595,11 @@ class MappingEngine:
                         yield guarded_file_path(candidate)
                     except ValueError as error:
                         raise MappingError(
-                            "unsafe Python source encountered during marker scan"
+                            "unsafe source encountered during marker scan"
                         ) from error
 
     def _reject_existing_marker(self, intent_id: str) -> None:
-        for source_path in self._iter_python_files():
+        for source_path in self._iter_mappable_files():
             try:
                 content = self._source_snapshot(source_path).content.decode("utf-8")
             except UnicodeDecodeError:

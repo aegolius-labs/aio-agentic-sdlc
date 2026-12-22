@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.59.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.59.0) (2026-12-22)
+
+### Added
+
+- An Intention node can be mapped to an agent definition under
+  `.agents/agents/` or to a whole Python or TypeScript module, through the same
+  review, approval, check and refresh as a class or function. The receipt sits
+  at the top of the file and goes stale on any other edit to it.
+
+### Documented
+
+- What Reality doesn't observe: directories, data files, systems and
+  containers. This is a permanent limit, so nodes of those kinds stay
+  classified as tooling drift.
+
 ## [0.58.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.58.1) (2026-12-22)
 
 ### Fixed

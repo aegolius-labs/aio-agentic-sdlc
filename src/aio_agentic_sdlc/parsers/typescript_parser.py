@@ -29,7 +29,10 @@ from tree_sitter import Language, Node, Parser
 
 from aio_agentic_sdlc.dag_models import EdgeType, NodeType
 from aio_agentic_sdlc.source_locations import SourceLocation
-from aio_agentic_sdlc.source_markers import canonical_line_comment_marker
+from aio_agentic_sdlc.source_markers import (
+    canonical_line_comment_marker,
+    module_annotation_line,
+)
 
 from .base import BaseFileParser
 
@@ -102,6 +105,7 @@ class TypeScriptParser(BaseFileParser):
         root = tree.root_node
 
         module_uuid = None
+        module_line = module_annotation_line(content)
         for child in root.named_children:
             if child.type != "comment":
                 continue
@@ -116,6 +120,7 @@ class TypeScriptParser(BaseFileParser):
             )
             if not adjacent:
                 module_uuid = marker
+                module_line = child.start_point.row + 1
                 break
 
         module_id = (
@@ -132,7 +137,7 @@ class TypeScriptParser(BaseFileParser):
                 symbol_kind="module",
                 symbol_name=os.path.basename(file_path),
                 definition_line=1,
-                marker_line=1,
+                marker_line=module_line,
                 source_sha256=source_sha256,
             ),
         )

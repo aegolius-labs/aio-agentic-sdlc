@@ -7,7 +7,10 @@ from tree_sitter import Language, Parser, Query, QueryCursor
 
 from aio_agentic_sdlc.dag_models import EdgeType, NodeType
 from aio_agentic_sdlc.source_locations import SourceLocation
-from aio_agentic_sdlc.source_markers import canonical_node_marker
+from aio_agentic_sdlc.source_markers import (
+    canonical_node_marker,
+    module_annotation_line,
+)
 
 from .base import BaseFileParser
 
@@ -20,7 +23,7 @@ DEFINITION_TYPES = {
 }
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"68d91d09-7a15-5e5c-8387-68ac2ec30139","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"68d91d09-7a15-5e5c-8387-68ac2ec30139","evidence_digest":"a554f11c71a8625f074e1b0540fcd58bb7f1957fcde73b934e5103f21c90110a","intent_id":"9865715b-99a5-4dcb-ba92-90b03cc3cf1c","rationale":"Approved the TreeSitterParser source identity; parser responsibility, base type, and parse API match, without claiming behavioral verification.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/python_parser.py","source_sha256":"2b27f2d7d3f2908282a87bd7144a2a4160fdbf1fbf6a956c03815266a5eee949","symbol_kind":"class","symbol_name":"TreeSitterParser"},"intent_id":"9865715b-99a5-4dcb-ba92-90b03cc3cf1c","maintenance_approval":{"approved_at":"2026-11-10T12:17:12+00:00","approved_by":"Felix","evidence_digest":"c726271d43fa55bb6c83337848cb30115dae7299cc9f227fe9a2f3fc20ffd10e","rationale":"Felix approved the batch refresh of the 15 older mapping receipts on the 2026-11-10 decision card, at the review digests listed in .aio-agentic-sdlc/changes/symbol-receipts-2026-11-09/refresh-batch.json. Rebinds the receipt to its symbol; the approved identity is unchanged and no behavior or acceptance is claimed.","supersedes_receipt_sha256":"e48fb7348777d0c2c25a2df4bd9e985be4d9fb9fd74bccf44a6edaefc91c342f"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/parsers/python_parser.py","source_sha256":"e0fdb1b8f1f48c2e99bf1ae348cddcc2c74e2568de99a3c7817323960276ffc8","symbol_kind":"class","symbol_name":"TreeSitterParser","symbol_sha256":"8f606b5ae7b80cf5e47712cd9bbcad28f9758d7ae58d5e404e1d6cf9ad2359c5"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"68d91d09-7a15-5e5c-8387-68ac2ec30139","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"68d91d09-7a15-5e5c-8387-68ac2ec30139","evidence_digest":"a554f11c71a8625f074e1b0540fcd58bb7f1957fcde73b934e5103f21c90110a","intent_id":"9865715b-99a5-4dcb-ba92-90b03cc3cf1c","rationale":"Approved the TreeSitterParser source identity; parser responsibility, base type, and parse API match, without claiming behavioral verification.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/python_parser.py","source_sha256":"2b27f2d7d3f2908282a87bd7144a2a4160fdbf1fbf6a956c03815266a5eee949","symbol_kind":"class","symbol_name":"TreeSitterParser"},"intent_id":"9865715b-99a5-4dcb-ba92-90b03cc3cf1c","maintenance_approval":{"approved_at":"2026-12-22T05:46:27+00:00","approved_by":"Felix","evidence_digest":"9786afa7c05c7264a25c1b40409202ff840242129189754cd2662e76d6281ca5","rationale":"The class still parses the same files and now also reports where a whole-file mapping goes. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"f9226261934f8e17f28d733a7b5e7332ba68219631d718767c2beddaff03f401"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/parsers/python_parser.py","source_sha256":"5e45b464c343b98373b6909d475794edfcd472adb55a577a13aca6ee3ce05295","symbol_kind":"class","symbol_name":"TreeSitterParser","symbol_sha256":"11c6a7a0901b2c873cac4ddac1f45e92f5cf43776ca8f81d17dd5ad6d31f5e38"}
 # aio-sdlc-node: 9865715b-99a5-4dcb-ba92-90b03cc3cf1c
 class TreeSitterParser(BaseFileParser):
     def __init__(self, language: Language, visitor_class: type):
@@ -38,6 +41,7 @@ class TreeSitterParser(BaseFileParser):
         tree = self.parser.parse(bytes(content, "utf8"))
 
         module_uuid = None
+        module_line = module_annotation_line(content)
         cursor = QueryCursor(self.query)
         captures = cursor.captures(tree.root_node)
 
@@ -55,6 +59,7 @@ class TreeSitterParser(BaseFileParser):
             )
             if not marker_is_definition_adjacent:
                 module_uuid = marker
+                module_line = node.start_point.row + 1
                 break
 
         module_id = (
@@ -72,7 +77,7 @@ class TreeSitterParser(BaseFileParser):
                 symbol_kind="module",
                 symbol_name=os.path.basename(file_path),
                 definition_line=1,
-                marker_line=1,
+                marker_line=module_line,
                 source_sha256=hashlib.sha256(raw_content).hexdigest(),
             ),
         )

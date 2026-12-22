@@ -133,7 +133,7 @@ prove responsibility or behavior.
 `review_mapping` keeps automatic name matching when `candidate_reality_id` is omitted. When the
 names differ, Cartographer may pass one exact current observed Reality GUID as
 `candidate_reality_id`; the matching `approve_mapping` call must replay the reviewed GUID, digest,
-and `selection_mode="explicit_observed_guid"`. Only observed Python classes and functions are
+and `selection_mode="explicit_observed_guid"`. Observed Python and TypeScript classes, functions and modules, and agent definitions, are
 supported. Every exact review digest requires a separate human identity-linkage approval, and any
 intervening Intent, Reality, source, or displayed evidence change invalidates it.
 
