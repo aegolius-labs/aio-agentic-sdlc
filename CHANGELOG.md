@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.61.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.2) (2026-12-22)
+
+### Fixed
+
+- `dag-tool demo --agent-command` works with a real agent. The requirement now
+  says which function and test file the demo looks for, extra helper functions
+  no longer stop it, and the agent's output is shown instead of a silent wait.
+  It also refuses to continue when the agent wrote no tests.
+- The work order tells the agent not to retry a denied command. A small local
+  model used to repeat it for several minutes.
+
+### Documentation
+
+- [Run the agent on a local model](doc/local-models.md): Claude Code or Codex
+  on a model served by Ollama.
+
 ## [0.61.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.1) (2026-12-22)
 
 ### Fixed

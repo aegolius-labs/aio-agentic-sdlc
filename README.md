@@ -141,7 +141,8 @@ Set it in `.aio-agentic-sdlc/config.json`:
   only inside a Git repository.
 - `command` runs any other agent CLI with the instructions and task on stdin.
   `runtime_command` is its argv, for example `["my-agent", "run", "-"]`. The
-  CLI must be able to edit files without asking.
+  CLI must be able to edit files without asking. This is also how you
+  [run the agent on a local model](doc/local-models.md) through Ollama.
 - `antigravity` uses the Google Antigravity SDK. It's an optional extra:
   `uv tool install 'aio-agentic-sdlc[antigravity] @ git+https://github.com/aegolius-labs/aio-agentic-sdlc'`.
   When that SDK is installed and nothing is configured, it's the default.

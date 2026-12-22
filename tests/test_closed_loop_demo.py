@@ -8,6 +8,7 @@ the agent work order, and the plain-language trace.
 """
 
 import json
+import sys
 from datetime import datetime, timezone
 
 import pytest
@@ -153,6 +154,67 @@ def test_closed_loop_demo_refuses_a_non_empty_directory(tmp_path):
 
     with pytest.raises(DemoError, match="empty directory"):
         ClosedLoopDemo(tmp_path, approver="Reviewer", confirm=lambda _q: True).run()
+
+
+def _demo_with_agent(tmp_path, body):
+    """Run the demo with an agent that writes its own files."""
+    agent = tmp_path / "agent.py"
+    agent.write_text(
+        "import sys\nfrom pathlib import Path\n"
+        "from aio_agentic_sdlc.closed_loop_demo import scripted_agent\n"
+        "order = sys.stdin.read()\nproject = Path.cwd()\n" + body,
+        encoding="utf-8",
+    )
+    output = []
+    demo = ClosedLoopDemo(
+        tmp_path / "demo",
+        approver="Test Reviewer",
+        confirm=lambda _question: True,
+        agent_command=[sys.executable, str(agent)],
+        echo=output.append,
+    )
+    return demo, output
+
+
+def test_demo_accepts_a_real_agents_extra_helpers_and_shows_its_reply(tmp_path):
+    demo, output = _demo_with_agent(
+        tmp_path,
+        "scripted_agent(order, project)\n"
+        "source = project / 'src/demo_app/tokens.py'\n"
+        "source.write_text(source.read_text() + '\\n\\ndef helper():\\n    pass\\n')\n"
+        "assert 'verify_token(expected, provided)' in order\n"
+        "assert 'tests/test_tokens.py' in order\n"
+        "print('I could not run the tests.')\n",
+    )
+
+    assert demo.run().is_file()
+    assert "    I could not run the tests." in output
+
+
+def test_demo_refuses_an_agent_that_wrote_no_tests(tmp_path):
+    demo, _ = _demo_with_agent(
+        tmp_path,
+        "scripted_agent(order, project)\n"
+        "(project / 'tests/test_tokens.py').unlink()\n",
+    )
+
+    with pytest.raises(DemoError, match="wrote no tests in tests/test_tokens.py"):
+        demo.run()
+
+
+def test_demo_says_when_the_agent_did_not_write_the_function(tmp_path):
+    demo, _ = _demo_with_agent(tmp_path, "print('done')\n")
+
+    with pytest.raises(DemoError, match="one `verify_token` function, found: none"):
+        demo.run()
+
+
+def test_demo_shows_why_a_failing_agent_stopped(tmp_path):
+    demo, output = _demo_with_agent(tmp_path, "sys.exit('model not found')\n")
+
+    with pytest.raises(DemoError):
+        demo.run()
+    assert any("model not found" in line for line in output)
 
 
 def test_demo_command_needs_a_terminal_or_yes(tmp_path):
@@ -434,6 +496,7 @@ def test_work_order_without_an_intent_still_states_the_rules():
     assert order.startswith("Execute this task: tidy up")
     assert "Requirement:" not in order
     assert "Never edit files under .aio-agentic-sdlc/" in order
+    assert "If a command is denied, do not retry it" in order
 
 
 def test_trace_explains_what_is_missing_in_plain_language(tmp_path):

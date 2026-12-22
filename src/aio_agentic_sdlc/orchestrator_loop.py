@@ -267,6 +267,8 @@ def work_order(task, intention_dag=None):
         "those are human decisions recorded through dag-tool.",
         "- The task is done only when it leaves the diff, once a person has "
         "approved the source mapping and the required evidence is recorded.",
+        "- Run the tests if you can. If a command is denied, do not retry it or "
+        "look for a way around it: finish, and say what you could not run.",
         VARIANCE_RULE,
     ]
     return "\n".join(lines)

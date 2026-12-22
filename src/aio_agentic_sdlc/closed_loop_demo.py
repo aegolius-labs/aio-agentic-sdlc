@@ -22,7 +22,9 @@ nothing in the record claims a person approved what nobody saw.
 The default agent is a scripted stand-in (``python -m
 aio_agentic_sdlc.closed_loop_demo agent``) so the demo is deterministic and
 needs no model access. ``--agent-command "claude -p --permission-mode acceptEdits"``
-runs a real agent instead through the same ``command`` runtime.
+runs a real agent instead through the same ``command`` runtime. The recorded
+assumptions name the function and the test file, so a real agent knows where the
+demo will look for them.
 """
 
 from __future__ import annotations
@@ -41,6 +43,8 @@ import yaml
 DEMO_INTENT_ID = "9a3c2a51-6a8e-4c39-9d43-0d6f2b6a4f10"
 DEMO_DAG_NAME = "Closed-loop demo"
 DEMO_REQUIREMENT = "Token Verifier"
+DEMO_FUNCTION = "verify_token"
+DEMO_TESTS = "tests/test_tokens.py"
 DEMO_WANT = (
     "API tokens must be compared in constant time, so response timing does "
     "not leak how much of a guessed token was right."
@@ -99,7 +103,9 @@ def intake_payload() -> dict:
             }
         ],
         "assumptions": [
-            "One function performs the comparison, so one symbol implements it."
+            "One function performs the comparison, so one symbol implements it: "
+            f"`{DEMO_FUNCTION}(expected, provided)` in `src/demo_app/tokens.py`.",
+            f"Its tests use `unittest` and are in `{DEMO_TESTS}`.",
         ],
         "ambiguities": [],
         "confidence": 0.9,
@@ -150,7 +156,7 @@ def scripted_agent(stdin_text: str, project: Path) -> None:
     (tests / "test_tokens.py").write_text(AGENT_TESTS, encoding="utf-8")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-11-10T18:23:30+00:00","approved_by":"Felix","evidence_digest":"c33bda0c22c060871f6732a027996a8bdaf82dcbd9682c6d9ca47ebf47e15e41","rationale":"Felix approved refreshing this receipt on the 2026-11-10 Approval Gate decision card, at the review digest in .aio-agentic-sdlc/changes/approval-gate-2026-11-10/refresh-batch.json. The symbol keeps its approved identity; no behavior or acceptance is claimed.","supersedes_receipt_sha256":"b3593452cccec56f8711e981177f07aadabbf253b04dc9847cf8023e317fed77"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"16bdba13b5b6c2bbe4ac73af50c753f2f60745ebdd18f6cd3665db7f4559b28c","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"b144d135fdc2ff0e9d0631e573cb75637eb2fe7bde842ae40274f98c4907b9ad"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-22T15:27:29+00:00","approved_by":"Felix","evidence_digest":"423a780fdf9c0e99bf1db936b9a218f5c0b92646d82cd0aef440a609d6f24920","rationale":"Same symbol, still the node's implementation; it now also suits a real agent. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"04f751deaf7bc590341e33605c0c11f8f467276e82ded0487b4dc3a9dfbba188"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"09f0d2e70d85409cf9f5eeeb176d4dfb521071010e76d52b4adecc1e02d520cb","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"842fb45d3dd1c3ed73e95b3da799299f4551660be1ae6d21e1b84cbabf0578b9"}
 # aio-sdlc-node: cb02a996-6d3f-5610-9043-b1e768587d84
 class ClosedLoopDemo:
     """Run the loop in ``project`` with the framework's public commands."""
@@ -194,13 +200,18 @@ class ClosedLoopDemo:
         *,
         env: dict | None = None,
         quiet: bool = False,
+        live: bool = False,
     ) -> str:
+        """Run a public command; ``live`` shows its output as it arrives."""
+
         module = {
             "dag-tool": "aio_agentic_sdlc.dag_cli",
             "aio-sdlc": "aio_agentic_sdlc.cli",
         }[program]
         shown = " ".join(shlex.quote(a) for a in args)
         self.echo(f"  $ {program} {shown}")
+        if live:
+            return self._run_live(f"{program} {shown}", module, args)
         result = subprocess.run(
             [sys.executable, "-m", module, *args],
             cwd=self.project,
@@ -217,6 +228,24 @@ class ClosedLoopDemo:
             for line in result.stdout.strip().splitlines():
                 self.echo(f"    {line}")
         return result.stdout
+
+    def _run_live(self, shown: str, module: str, args: Sequence[str]) -> str:
+        lines = []
+        with subprocess.Popen(
+            [sys.executable, "-m", module, *args],
+            cwd=self.project,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            stdin=subprocess.DEVNULL,
+        ) as process:
+            for line in process.stdout:
+                lines.append(line)
+                self.echo(f"    {line.rstrip()}")
+        if process.returncode != 0:
+            raise DemoError(f"`{shown}` failed; its output is above")
+        return "".join(lines)
 
     def _gate(self, title: str, details: Sequence[str]) -> None:
         self.echo("")
@@ -409,9 +438,14 @@ class ClosedLoopDemo:
                 "nodes", []
             )
         }
+        self.echo(
+            "  A real agent can take several minutes, and longer on a local model. "
+            "Some show nothing until they finish."
+        )
         self._run(
             "aio-sdlc",
             ["apply", "--decisions", str(self.decisions.relative_to(self.project))],
+            live=True,
         )
 
         self._step(5, "Regenerate reality and approve which code implements it")
@@ -421,12 +455,14 @@ class ClosedLoopDemo:
             for node in reality.get("nodes", [])
             if node["id"] not in before and node.get("type") == "component"
         ]
-        if len(added) != 1:
+        named = [node for node in added if node["name"] == DEMO_FUNCTION]
+        if len(named) != 1:
             names = ", ".join(n["name"] for n in added) or "none"
             raise DemoError(
-                f"expected the agent to add exactly one component, found: {names}"
+                f"expected the agent to add one `{DEMO_FUNCTION}` function, "
+                f"found: {names}"
             )
-        candidate = added[0]
+        candidate = named[0]
         review = json.loads(
             self._run(
                 "dag-tool",
@@ -499,6 +535,8 @@ class ClosedLoopDemo:
             summary,
         )
         self.echo(f"    {ran}: {summary}")
+        if ran.startswith("Ran 0 ") or not (self.project / DEMO_TESTS).is_file():
+            raise DemoError(f"the agent wrote no tests in {DEMO_TESTS}")
         if tests.returncode != 0:
             raise DemoError(
                 f"the tests failed, so no evidence is recorded:\n{tests.stderr}"
@@ -519,7 +557,7 @@ class ClosedLoopDemo:
                 "--level",
                 "tested",
                 "--locator",
-                "tests/test_tokens.py",
+                DEMO_TESTS,
                 "--summary",
                 f"python -m unittest discover -s tests: {ran}, {summary}",
                 "--recorded-by",
