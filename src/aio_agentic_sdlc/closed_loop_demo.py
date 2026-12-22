@@ -45,6 +45,7 @@ DEMO_DAG_NAME = "Closed-loop demo"
 DEMO_REQUIREMENT = "Token Verifier"
 DEMO_FUNCTION = "verify_token"
 DEMO_TESTS = "tests/test_tokens.py"
+DEMO_TEST_RUNNER = "run_tests.py"
 DEMO_WANT = (
     "API tokens must be compared in constant time, so response timing does "
     "not leak how much of a guessed token was right."
@@ -61,6 +62,16 @@ import hmac
 def verify_token(expected: str, provided: str) -> bool:
     """Return whether provided matches expected, compared in constant time."""
     return hmac.compare_digest(expected.encode("utf-8"), provided.encode("utf-8"))
+'''
+
+# One fixed command, so a permission rule can allow exactly it in any shell.
+TEST_RUNNER = '''"""Run this project's tests."""
+
+import sys
+import unittest
+
+sys.path.insert(0, "src")
+unittest.main(module=None, argv=["run_tests.py", "discover", "-s", "tests"])
 '''
 
 AGENT_TESTS = """import unittest
@@ -105,7 +116,8 @@ def intake_payload() -> dict:
         "assumptions": [
             "One function performs the comparison, so one symbol implements it: "
             f"`{DEMO_FUNCTION}(expected, provided)` in `src/demo_app/tokens.py`.",
-            f"Its tests use `unittest` and are in `{DEMO_TESTS}`.",
+            f"Its tests use `unittest` and are in `{DEMO_TESTS}`. "
+            f"`python {DEMO_TEST_RUNNER}` runs them.",
         ],
         "ambiguities": [],
         "confidence": 0.9,
@@ -156,7 +168,7 @@ def scripted_agent(stdin_text: str, project: Path) -> None:
     (tests / "test_tokens.py").write_text(AGENT_TESTS, encoding="utf-8")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-22T15:27:29+00:00","approved_by":"Felix","evidence_digest":"423a780fdf9c0e99bf1db936b9a218f5c0b92646d82cd0aef440a609d6f24920","rationale":"Same symbol, still the node's implementation; it now also suits a real agent. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"04f751deaf7bc590341e33605c0c11f8f467276e82ded0487b4dc3a9dfbba188"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"09f0d2e70d85409cf9f5eeeb176d4dfb521071010e76d52b4adecc1e02d520cb","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"842fb45d3dd1c3ed73e95b3da799299f4551660be1ae6d21e1b84cbabf0578b9"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-22T16:04:02+00:00","approved_by":"Felix","evidence_digest":"ff52b1a9ec77b5f240988cabb8f315f5f22a048dfc4dce95cd99c3f5cfc48996","rationale":"The demo project gains one fixed test command; ClosedLoopDemo is still the demo. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"a05d34be39260fc31ab76221adaa21686b13ea2243d06b55b6f0979577c9f605"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"1986e209f9332b9b230e2d1cb8fd46309b38bbccfdfb6f20c90302b35289b129","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"fe0da0b3cbcd3caf75e266f5275d7266d3f4094b6b22c62c1fb652d66613b438"}
 # aio-sdlc-node: cb02a996-6d3f-5610-9043-b1e768587d84
 class ClosedLoopDemo:
     """Run the loop in ``project`` with the framework's public commands."""
@@ -317,6 +329,7 @@ class ClosedLoopDemo:
         (package / "__init__.py").write_text(
             '"""Demo application."""\n', encoding="utf-8"
         )
+        (self.project / DEMO_TEST_RUNNER).write_text(TEST_RUNNER, encoding="utf-8")
         self._run("aio-sdlc", ["init", "--yes", "--empty"], quiet=True)
         (self.workspace / "config.json").write_text(
             json.dumps(

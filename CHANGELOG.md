@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.61.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.3) (2026-12-22)
+
+### Fixed
+
+- The agent in `dag-tool demo --agent-command` can run the demo's tests. The
+  project now has one test command, `python run_tests.py`, and the requirement
+  names it, so one permission rule covers it. Agents used to spell the command
+  in ways that the rule denied.
+
+### Documentation
+
+- [Run the agent on a local model](doc/local-models.md) covers models served by
+  Unsloth.
+
 ## [0.61.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.2) (2026-12-22)
 
 ### Fixed
