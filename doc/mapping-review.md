@@ -74,3 +74,13 @@ limit, not missing work:
 
 Classify such a node as `framework_tooling_drift`, and state the requirement on
 the component that does the work.
+
+Of the relationships, Reality observes two: what contains what, and which module
+imports which. Imports are resolved only within the project. A `depends_on` that
+starts or ends at a class, function or agent is not observed, and neither are
+`calls`, `reads` and the other types. An import belongs to its file, so it can't
+say which class in the file needs it. This is a permanent limit too; classify
+such a relationship as `framework_tooling_drift`.
+
+Modules may import each other in a circle. Reality reports the circle, and
+`dag-tool validate --reality` accepts it. An Intention DAG still can't have one.

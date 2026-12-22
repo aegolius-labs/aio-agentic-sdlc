@@ -69,7 +69,17 @@ class DAGManager:
             if os.path.exists(temp_path):
                 os.unlink(temp_path)
 
-    def validate(self):
+    def validate(self, *, observed: bool = False):
+        """Check references and cycles.
+
+        Pass ``observed`` for a Reality DAG. Real code can import in a circle,
+        and Reality reports what is there, so only containment must be acyclic.
+        """
+
+        cycle_types = {EdgeType.CONTAINS}
+        if not observed:
+            cycle_types |= {EdgeType.DEPENDS_ON, EdgeType.CALLS}
+
         # Reference Integrity
         for edge in self.edges:
             if edge.source not in self.nodes:
@@ -84,7 +94,7 @@ class DAGManager:
         # Cycle detection for specific edge types
         graph = {n_id: [] for n_id in self.nodes}
         for edge in self.edges:
-            if edge.type in [EdgeType.DEPENDS_ON, EdgeType.CALLS, EdgeType.CONTAINS]:
+            if edge.type in cycle_types:
                 graph[edge.source].append(edge.target)
 
         visited = set()

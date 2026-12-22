@@ -1,5 +1,6 @@
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"77759c7c-420b-572a-a765-65c3d3479dd5","evidence_digest":"cae9195285f098f8eeb56f920bed565978d7cf0ed52a7b474dc83900f9c557c3","intent_id":"7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f","rationale":"visitors.py walks the parsed Python tree and creates the Reality nodes. Agent frontmatter is turned into nodes by the Markdown Parser instead. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/visitors.py","source_sha256":"3bbeabcc8517cdb4d8e923293536b1dec705b71a32a0dff90776d667db26e066","symbol_kind":"module","symbol_name":"visitors.py","symbol_sha256":"3bbeabcc8517cdb4d8e923293536b1dec705b71a32a0dff90776d667db26e066"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"77759c7c-420b-572a-a765-65c3d3479dd5","identity_approval":{"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"77759c7c-420b-572a-a765-65c3d3479dd5","evidence_digest":"cae9195285f098f8eeb56f920bed565978d7cf0ed52a7b474dc83900f9c557c3","intent_id":"7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f","rationale":"visitors.py walks the parsed Python tree and creates the Reality nodes. Agent frontmatter is turned into nodes by the Markdown Parser instead. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/visitors.py","source_sha256":"3bbeabcc8517cdb4d8e923293536b1dec705b71a32a0dff90776d667db26e066","symbol_kind":"module","symbol_name":"visitors.py","symbol_sha256":"3bbeabcc8517cdb4d8e923293536b1dec705b71a32a0dff90776d667db26e066"},"intent_id":"7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f","maintenance_approval":{"approved_at":"2026-12-22T08:52:46+00:00","approved_by":"Felix","evidence_digest":"ebcca2f35e04a5ec4068f788b4eedbe702d9e656a625c029162004f60d3cd646","rationale":"Same symbol, still the node's implementation; it now resolves imports between modules. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"87b13d55e8631cfea2d2fa44af53fcdd2041c85a7e867651f2f0dffdf7dd43ba"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/parsers/visitors.py","source_sha256":"edf4a62ca39fbe346a37b5e0b49b4143e528728b0c1efa4de7fb61a6882fc293","symbol_kind":"module","symbol_name":"visitors.py","symbol_sha256":"edf4a62ca39fbe346a37b5e0b49b4143e528728b0c1efa4de7fb61a6882fc293"}
 # aio-sdlc-node: 7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f
+import os
 from typing import List
 
 from tree_sitter import Node
@@ -263,33 +264,66 @@ class TreeSitterVisitor:
         self.generator._add_edge(self.current_scope, func_id, EdgeType.CONTAINS)
 
     def visit_import_statement(self, node: Node):
-        for child in node.children:
-            if child.type == "dotted_name":
-                imported_module = child.text.decode("utf8")
-                self.generator._add_edge(
-                    self.module_id, imported_module, EdgeType.DEPENDS_ON
-                )
-            elif child.type == "aliased_import":
-                for subchild in child.children:
-                    if subchild.type == "dotted_name":
-                        imported_module = subchild.text.decode("utf8")
-                        self.generator._add_edge(
-                            self.module_id, imported_module, EdgeType.DEPENDS_ON
-                        )
-                        break
+        self._note_imports([_imported_name(child) for child in _import_names(node)])
 
     def visit_import_from_statement(self, node: Node):
-        module_name_node = node.child_by_field_name("module_name")
-        if module_name_node:
-            imported_module = module_name_node.text.decode("utf8")
-            self.generator._add_edge(
-                self.module_id, imported_module, EdgeType.DEPENDS_ON
-            )
-        else:
-            for child in node.children:
-                if child.type == "dotted_name":
-                    imported_module = child.text.decode("utf8")
-                    self.generator._add_edge(
-                        self.module_id, imported_module, EdgeType.DEPENDS_ON
-                    )
-                    break
+        module = node.child_by_field_name("module_name")
+        if module is None:
+            return
+        base = module.text.decode("utf8").replace(" ", "")
+        names = [_imported_name(child) for child in _import_names(node)]
+        joint = "" if base.endswith(".") else "."
+        # `from package import name` may name a module or something in the package.
+        self._note_imports(
+            [f"{base}{joint}{name}" for name in names] or [base], fallback=base
+        )
+
+    def _note_imports(self, names: List[str], fallback: str | None = None):
+        candidates = []
+        for name in names:
+            options = self._dotted_candidates(name)
+            if fallback is not None:
+                options += self._dotted_candidates(fallback)
+            candidates.append(options)
+        self.generator._add_import(self.module_id, candidates)
+
+    def _dotted_candidates(self, name: str) -> List[str]:
+        """Return the project paths, as dotted names, an import can mean."""
+
+        folder = os.path.dirname(self.file_path)
+        relative = name.lstrip(".")
+        if relative != name:
+            for _ in range(len(name) - len(relative) - 1):
+                folder = os.path.dirname(folder)
+            if not self._inside_project(folder):
+                return []
+            prefix = self._dotted_folder(folder)
+            return [".".join(part for part in (prefix, relative) if part)]
+
+        # An absolute import starts at a folder on the path: the project root,
+        # `src`, or a folder above the file that is not itself a package.
+        roots = []
+        while self._inside_project(folder):
+            if not os.path.isfile(os.path.join(folder, "__init__.py")):
+                roots.append(self._dotted_folder(folder))
+            folder = os.path.dirname(folder)
+        roots += ["", "src"]
+        return [f"{root}.{name}" if root else name for root in roots]
+
+    def _inside_project(self, folder: str) -> bool:
+        root = self.generator.root_dir
+        return folder == root or folder.startswith(root.rstrip(os.sep) + os.sep)
+
+    def _dotted_folder(self, folder: str) -> str:
+        relative = os.path.relpath(folder, self.generator.root_dir)
+        return "" if relative == "." else relative.replace(os.sep, ".")
+
+
+def _import_names(node: Node) -> List[Node]:
+    return node.children_by_field_name("name")
+
+
+def _imported_name(node: Node) -> str:
+    if node.type == "aliased_import":
+        node = node.child_by_field_name("name")
+    return node.text.decode("utf8").replace(" ", "")

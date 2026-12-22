@@ -133,7 +133,7 @@ def check_project(project_root: Path) -> Check:
             continue
         try:
             manager = DAGManager.load(str(path))
-            manager.validate()
+            manager.validate(observed=relative == REALITY_DAG_FILE)
             if relative == INTENTION_DAG_FILE:
                 manager.validate_intent_ir(require_all=False)
             loaded.append(f"{label} ({len(manager.nodes)} nodes)")

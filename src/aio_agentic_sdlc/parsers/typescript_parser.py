@@ -350,7 +350,7 @@ class TypeScriptVisitor:
         if fragment is None:
             return
         target = self._resolve_import(_text(fragment))
-        self.generator._add_edge(self.module_id, target, EdgeType.DEPENDS_ON)
+        self.generator._add_import(self.module_id, [[target]])
 
     def _resolve_import(self, specifier: str) -> str:
         """Resolve a relative import to the module id its file would have."""

@@ -88,7 +88,7 @@ def _normalize_dag(manager: DAGManager, *, dag_name: str) -> DAGManager:
         for edge in manager.edges
     ]
     normalized = DAGManager(manager.metadata.model_copy(), nodes, edges)
-    normalized.validate()
+    normalized.validate(observed=dag_name != "Intention DAG")
     return normalized
 
 

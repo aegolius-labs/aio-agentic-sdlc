@@ -123,9 +123,10 @@ has 437 nodes since TypeScript observation (#170, measured 2026-11-11).
 - [x] Refresh stale mapping receipts after source edits, and make the stale
   state visible in CI so it does not accumulate. `dag-tool mapping receipt
   check` reports every stale receipt, and CI fails on one.
-- [ ] Emit `depends_on` relationships for component endpoints in the Reality
-  parser, or record them as a permanent observation limit (two items are
-  `framework_tooling_drift` today).
+- [x] Emit `depends_on` relationships for component endpoints in the Reality
+  parser, or record them as a permanent observation limit. Imports between
+  modules are observed; dependencies of a class or function are a permanent
+  limit (`doc/mapping-review.md`).
 - [x] Observe agents, containers, directories and data files, or record them
   as a permanent observation limit. Agent definitions and whole modules can be
   mapped since 0.59.0. Directories, data files, systems and containers are a

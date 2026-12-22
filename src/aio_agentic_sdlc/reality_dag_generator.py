@@ -64,7 +64,7 @@ def is_test_file(filename: str) -> bool:
     )
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"5f9d3dc7-cd7e-5402-86cd-356a4b6846fb","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"5f9d3dc7-cd7e-5402-86cd-356a4b6846fb","evidence_digest":"506a82e619bca8370b7af081f885edaa08bea033761e11a5b30924066e73b9f5","intent_id":"0fea8fea-9a23-404b-a16b-a9c9c3990e1b","rationale":"Approved the RealityDAGGenerator source identity; responsibility and public API match the reviewed Intention node.","schema_version":1,"source_path":"src/aio_agentic_sdlc/reality_dag_generator.py","source_sha256":"c688f5fe800d8178dae6bb861f71b8ac59e6015165e346bdecb647966371e242","symbol_kind":"class","symbol_name":"RealityDAGGenerator"},"intent_id":"0fea8fea-9a23-404b-a16b-a9c9c3990e1b","maintenance_approval":{"approved_at":"2026-11-10T12:17:12+00:00","approved_by":"Felix","evidence_digest":"dcc9c4f6970afc7efeaaea1a5862028caebd568ffaca24cb0c52ff30f1e9c174","rationale":"Felix approved the batch refresh of the 15 older mapping receipts on the 2026-11-10 decision card, at the review digests listed in .aio-agentic-sdlc/changes/symbol-receipts-2026-11-09/refresh-batch.json. Rebinds the receipt to its symbol; the approved identity is unchanged and no behavior or acceptance is claimed.","supersedes_receipt_sha256":"4782c681f9aea3d1b9b5abc9c13d324672e48257d3d791ce66d861383ecbb5fd"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/reality_dag_generator.py","source_sha256":"c63ddb9341741d19df46287eee6c05a55e2e428e7dfd3641c660a14847435981","symbol_kind":"class","symbol_name":"RealityDAGGenerator","symbol_sha256":"c208ccae3c4b394a8145a7a7c5beae5adc16797081099e52608bde9d5e9c4ac5"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"5f9d3dc7-cd7e-5402-86cd-356a4b6846fb","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"5f9d3dc7-cd7e-5402-86cd-356a4b6846fb","evidence_digest":"506a82e619bca8370b7af081f885edaa08bea033761e11a5b30924066e73b9f5","intent_id":"0fea8fea-9a23-404b-a16b-a9c9c3990e1b","rationale":"Approved the RealityDAGGenerator source identity; responsibility and public API match the reviewed Intention node.","schema_version":1,"source_path":"src/aio_agentic_sdlc/reality_dag_generator.py","source_sha256":"c688f5fe800d8178dae6bb861f71b8ac59e6015165e346bdecb647966371e242","symbol_kind":"class","symbol_name":"RealityDAGGenerator"},"intent_id":"0fea8fea-9a23-404b-a16b-a9c9c3990e1b","maintenance_approval":{"approved_at":"2026-12-22T08:52:49+00:00","approved_by":"Felix","evidence_digest":"72a67e2f36bb77ee1a153d92205442ce3524dc898f58db70b43ddfd9f0bd0d70","rationale":"Same symbol, still the node's implementation; it now resolves imports between modules. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"8e7c0f3ec2151bb992e6bfb26d1e98d2f05e1f6d9841ace582d83b8a7b3ab06f"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/reality_dag_generator.py","source_sha256":"46ef0b38f324585a169fdc51c0f4f4c5864521f56eb43bce7fbc88cc3ef8cbbc","symbol_kind":"class","symbol_name":"RealityDAGGenerator","symbol_sha256":"ffbffbf410a201ec13d312d8d9526d2dba292d5f4c3764d2f45ba25d19c90062"}
 # aio-sdlc-node: 0fea8fea-9a23-404b-a16b-a9c9c3990e1b
 class RealityDAGGenerator:
     """
@@ -78,6 +78,9 @@ class RealityDAGGenerator:
         self.nodes: Dict[str, DAGNode] = {}
         self.edges: List[Edge] = []
         self.source_locations: Dict[str, List[SourceLocation]] = {}
+
+        # Imports wait until every module is known (see _connect_imports).
+        self.imports: List[tuple[str, List[List[str]]]] = []
 
         self.parser_factory = ParserFactory()
 
@@ -178,6 +181,48 @@ class RealityDAGGenerator:
         module_path, _ = os.path.splitext(rel_path)
         return module_path.replace(os.sep, ".")
 
+    def _add_import(self, module_id: str, candidates: List[List[str]]):
+        """Note that a module imports something.
+
+        ``candidates`` lists, for each imported thing, the dotted names it can
+        have, most likely first. Names outside the project are ignored.
+        """
+
+        self.imports.append((module_id, candidates))
+
+    def _connect_imports(self):
+        """Turn the noted imports into `depends_on` edges between modules.
+
+        A module is found by its path even when an approved mapping gave it the
+        GUID of its Intention node.
+        """
+
+        modules = {}
+        for uid, locations in self.source_locations.items():
+            for location in locations:
+                if location.symbol_kind == "module":
+                    dotted = os.path.splitext(location.path)[0].replace("/", ".")
+                    modules[dotted] = uid
+        seen = set()
+        for module_id, imported in self.imports:
+            source = self._id_to_uuid(module_id)
+            for names in imported:
+                target = next(
+                    (
+                        modules[found]
+                        for name in names
+                        for found in (name, f"{name}.__init__")
+                        if found in modules
+                    ),
+                    None,
+                )
+                if target in (None, source) or (source, target) in seen:
+                    continue
+                seen.add((source, target))
+                self.edges.append(
+                    Edge(source=source, target=target, type=EdgeType.DEPENDS_ON)
+                )
+
     def _source_path(self, file_path: str) -> str:
         return os.path.relpath(file_path, self.root_dir).replace(os.sep, "/")
 
@@ -202,15 +247,7 @@ class RealityDAGGenerator:
                     file_path = os.path.join(root, file)
                     parser.parse(self, file_path)
 
-        valid_edges = []
-        for edge in self.edges:
-            if edge.type == EdgeType.DEPENDS_ON:
-                if edge.target in self.nodes:
-                    valid_edges.append(edge)
-            else:
-                valid_edges.append(edge)
-
-        self.edges = valid_edges
+        self._connect_imports()
 
         metadata = Metadata(name=self.system_name, version="1.0.0")
         return DAGManager(
