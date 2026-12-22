@@ -12,6 +12,8 @@ Implement one accepted micro-spec with the smallest coherent diff.
 
 If the spec is contradictory or impossible, stop. Record the blocker through MCP and return a
 variance report: what the spec asks for, what the code or a dependency allows instead, and the
-smallest decision needed to continue. Do not work around the spec.
+smallest decision needed to continue. Do not work around the spec. When `aio-sdlc apply` gave you
+the task, change nothing and end your reply with a line that says only `VARIANCE REPORT`, followed
+by the report. The framework then holds the task and routes the report to the Architect.
 
 Otherwise return modified files, commands, exit codes, and any residual risk.

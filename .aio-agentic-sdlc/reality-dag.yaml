@@ -94,7 +94,7 @@ nodes:
 - id: e8e80d33-d03a-5e89-99b5-166f412d4e32
   type: component
   name: run
-  description: Run one agent turn to completion; raise on failure.
+  description: Run one agent turn, return the agent's reply; raise on failure.
 - id: 26504515-f14f-598b-84c0-519805469e2e
   type: component
   name: AntigravityRuntime
@@ -142,7 +142,7 @@ nodes:
 - id: 8cfea047-cf9e-5796-9de3-764bd93d26ff
   type: component
   name: run_agent
-  description: Run one agent turn on the configured runtime.
+  description: Run one agent turn on the configured runtime and return its reply.
 - id: 553c596a-6285-532c-81cf-5a561a3992a3
   type: module
   name: antigravity_compat.py
@@ -1474,6 +1474,10 @@ nodes:
   type: component
   name: triage_subject_key
   description: Return the drift-triage subject key for a safe diff task, or None.
+- id: 7ddb4343-1a3c-5c90-8806-ff74df2f35d8
+  type: component
+  name: intent_node
+  description: Return the Intention node a task was cut from, or None.
 - id: 174cedd7-b91a-52cb-a15f-2500f918900b
   type: component
   name: workspace_evidence
@@ -1510,7 +1514,7 @@ nodes:
 - id: aa788b5d-b918-5414-b688-a1db5fda7ea4
   type: component
   name: execute_task_with_agent
-  description: "Run the task on the configured agent runtime as the sdlc_orchestrator.\n\
+  description: "Run the task on the configured runtime and return the agent's reply.\n\
     \n    The runtime is chosen by configuration (see ``agent_runtime``), so the\n\
     \    loop has no dependency on any one vendor's SDK.\n    "
 - id: 47757762-ac3c-582e-a93a-0bee49c1de94
@@ -1521,8 +1525,10 @@ nodes:
     \    3. Sets task status to 'In Progress' via core.set_status().\n    4. Awaits\
     \ execute_task_with_agent(task).\n    5. Blocks the task as awaiting evidence\
     \ (or 'Blocked' on failure). An\n       agent returning is not evidence; the next\
-    \ ingest completes the task\n       only if it has left the diff.\n\n    Returns\
-    \ the executed task's name, or None when nothing is authorized.\n    "
+    \ ingest completes the task\n       only if it has left the diff. If the agent\
+    \ returned a variance report,\n       the task is held with that report instead\
+    \ (see ``variance``).\n\n    Returns the executed task's name, or None when nothing\
+    \ is authorized.\n    "
 - id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
   name: qa_findings.py
@@ -1875,6 +1881,30 @@ nodes:
   type: component
   name: render_trace_markdown
   description: Render a trace for a reader who does not know the framework.
+- id: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  type: module
+  name: variance.py
+  description: Module 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+- id: e42676f8-3dcf-5203-84d3-8fb807674c13
+  type: component
+  name: variance_report
+  description: Return the report an agent's reply ends with, or None.
+- id: a97d7470-621b-5cd7-9d75-24c820bf662e
+  type: component
+  name: intent_revision
+  description: Return the current revision of a node's intent.
+- id: 36d2df09-9897-520a-a212-00731472d26d
+  type: component
+  name: hold_for_variance
+  description: Block the task with the report and put the report in the inbox.
+- id: b47550e1-d3ce-59f1-b2d1-4e31111cad3d
+  type: component
+  name: release_variance
+  description: Clear a variance report that no longer applies.
+- id: 8731213a-53c3-5aaa-a192-e205dc0ae0ca
+  type: component
+  name: release_if_revised
+  description: Release a held task once its intent has a newer revision.
 - id: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: module
   name: workspace.py
@@ -3117,6 +3147,9 @@ edges:
   target: f57d62b8-7a86-5f3f-9851-47345f57ce14
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: 7ddb4343-1a3c-5c90-8806-ff74df2f35d8
+  type: contains
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 174cedd7-b91a-52cb-a15f-2500f918900b
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
@@ -3355,6 +3388,24 @@ edges:
   type: contains
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: ff1366e5-7159-51ff-b13d-9a97251b4c51
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  type: contains
+- source: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  target: e42676f8-3dcf-5203-84d3-8fb807674c13
+  type: contains
+- source: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  target: a97d7470-621b-5cd7-9d75-24c820bf662e
+  type: contains
+- source: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  target: 36d2df09-9897-520a-a212-00731472d26d
+  type: contains
+- source: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  target: b47550e1-d3ce-59f1-b2d1-4e31111cad3d
+  type: contains
+- source: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  target: 8731213a-53c3-5aaa-a192-e205dc0ae0ca
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14

@@ -15,11 +15,18 @@ from aio_agentic_sdlc.evidence import (
     EvidenceLedger,
     load_evidence_ledger,
 )
+from aio_agentic_sdlc.variance import (
+    VARIANCE_RULE,
+    hold_for_variance,
+    release_if_revised,
+    release_variance,
+    variance_report,
+)
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, REALITY_DAG_FILE
 
 # Backlog-entry fields that belong to execution, not to the diff. Re-ingesting
 # the diff must not reset them, or in-flight work would lose its state.
-EXECUTION_FIELDS = ("status", "blockers")
+EXECUTION_FIELDS = ("status", "blockers", "variance")
 
 # Actions the safe diff emits. A backlog item carrying one was cut from the
 # diff, so the diff alone decides whether it is still work (ROADMAP M4).
@@ -68,6 +75,19 @@ def triage_subject_key(task):
         return None
     try:
         return f"intent:{UUID(str(canonical_id))}"
+    except ValueError:
+        return None
+
+
+def intent_node(dag, task):
+    """Return the Intention node a task was cut from, or None."""
+
+    canonical_id = task.get("canonical_intent_id") if isinstance(task, dict) else None
+    if not canonical_id:
+        return None
+    try:
+        wanted = UUID(str(canonical_id))
+        return next((n for n in dag.nodes.values() if UUID(n.id) == wanted), None)
     except ValueError:
         return None
 
@@ -140,6 +160,7 @@ def ingest_diff(decisions=None):
                 for field in EXECUTION_FIELDS:
                     if field in prior:
                         task[field] = prior[field]
+            release_if_revised(task, intent_node(intention_dag, task))
             if AWAITING_APPROVAL in task.get("blockers", []):
                 # Back in the diff before anyone approved it: it is work again.
                 task["blockers"] = [
@@ -161,6 +182,7 @@ def ingest_diff(decisions=None):
         item["blockers"] = [
             b for b in item.get("blockers", []) if b != AWAITING_EVIDENCE
         ]
+        release_variance(item)
         item["implementation_authorized"] = False
         if item.get("status") == "Completed":
             continue
@@ -207,18 +229,10 @@ def work_order(task, intention_dag=None):
     )
     lines = [f"Execute this task: {task_desc}"]
     node = None
-    canonical_id = task.get("canonical_intent_id") if isinstance(task, dict) else None
-    if canonical_id:
+    if isinstance(task, dict) and task.get("canonical_intent_id"):
         try:
             dag = intention_dag or DAGManager.load(INTENTION_DAG_FILE)
-            node = next(
-                (
-                    n
-                    for n in dag.nodes.values()
-                    if str(UUID(n.id)) == str(UUID(str(canonical_id)))
-                ),
-                None,
-            )
+            node = intent_node(dag, task)
         except (OSError, ValueError):
             node = None
     if node is not None:
@@ -253,18 +267,19 @@ def work_order(task, intention_dag=None):
         "those are human decisions recorded through dag-tool.",
         "- The task is done only when it leaves the diff, once a person has "
         "approved the source mapping and the required evidence is recorded.",
+        VARIANCE_RULE,
     ]
     return "\n".join(lines)
 
 
 async def execute_task_with_agent(task):
-    """Run the task on the configured agent runtime as the sdlc_orchestrator.
+    """Run the task on the configured runtime and return the agent's reply.
 
     The runtime is chosen by configuration (see ``agent_runtime``), so the
     loop has no dependency on any one vendor's SDK.
     """
 
-    await run_agent(
+    return await run_agent(
         "You are the sdlc_orchestrator. Please execute the following task.",
         work_order(task),
     )
@@ -283,7 +298,8 @@ async def main_loop(decisions=None):
     4. Awaits execute_task_with_agent(task).
     5. Blocks the task as awaiting evidence (or 'Blocked' on failure). An
        agent returning is not evidence; the next ingest completes the task
-       only if it has left the diff.
+       only if it has left the diff. If the agent returned a variance report,
+       the task is held with that report instead (see ``variance``).
 
     Returns the executed task's name, or None when nothing is authorized.
     """
@@ -307,8 +323,14 @@ async def main_loop(decisions=None):
     core.set_status(task_name, "In Progress")
 
     try:
-        await execute_task_with_agent(task)
-        core.add_blocker(task_name, AWAITING_EVIDENCE)
+        report = variance_report(await execute_task_with_agent(task))
+        if report is None:
+            core.add_blocker(task_name, AWAITING_EVIDENCE)
+        else:
+            node = None
+            if task.get("canonical_intent_id"):
+                node = intent_node(DAGManager.load(INTENTION_DAG_FILE), task)
+            hold_for_variance(task_name, report, node)
     except Exception as e:
         core.set_status(task_name, "Blocked")
         raise e

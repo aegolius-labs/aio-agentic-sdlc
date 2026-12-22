@@ -1480,6 +1480,26 @@
       "summary": "Each kind is reported with its place.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-22T07:16:59Z"
+    },
+    {
+      "intent_id": "483abc2c-fab5-460f-9cd7-47bc25e0d3b3",
+      "criterion_id": "VARIANCE-AC1",
+      "reference": "test:variance-holds-the-task",
+      "level": "tested",
+      "locator": "tests/test_variance.py::test_a_variance_report_holds_the_task_until_the_intent_is_revised",
+      "summary": "A scripted agent reports a variance through the real apply command; the task is held, then released by an approved revision. No model ran.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T08:39:45Z"
+    },
+    {
+      "intent_id": "483abc2c-fab5-460f-9cd7-47bc25e0d3b3",
+      "criterion_id": "VARIANCE-AC2",
+      "reference": "test:variance-reaches-the-architect",
+      "level": "tested",
+      "locator": "tests/test_variance.py::test_a_variance_report_holds_the_task_until_the_intent_is_revised",
+      "summary": "The document is in the inbox with the node ID and the report; test_plan_inbox.py shows plan hands inbox documents to the Architect.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T08:39:45Z"
     }
   ]
 }

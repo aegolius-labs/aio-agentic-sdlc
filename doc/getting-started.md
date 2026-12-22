@@ -77,6 +77,10 @@ aio-sdlc apply --decisions .aio-agentic-sdlc/changes/decisions.json
 Run the project's tests, then run the `generate-reality` command from step 2
 again.
 
+If the agent finds that the requirement can't be built as written, `apply` says
+why and holds the task. Revise the requirement, or run `aio-sdlc plan` to have
+the Architect propose a revision. Then approve it and repeat decision 2.
+
 ## 4. Show that it is done
 
 ```bash

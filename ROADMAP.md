@@ -1,6 +1,6 @@
 # AIO Agentic SDLC Roadmap
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## Product goal
 
@@ -91,17 +91,17 @@ one as a review packet and never records it on its own word.
 
 ## M1: Intent review
 
-Goal: the diff can authorize work. Since the owner's review on 2026-11-05
-(#145), 45 nodes are approved, 6 rejected and 11 still `review_required`, so
-intent approval no longer blocks most of the diff. The owner's 2026-11-08
-packet then mapped or classified the 35 approved items that were waiting, so
-the blocker is now what Reality can't observe (M2).
+Goal: the diff can authorize work. As of 2026-12-22, 48 nodes are approved, 16
+are rejected and none is left at `review_required`.
 
-- [ ] Review every `review_required` node: approve, revise or retire each.
+- [x] Review every `review_required` node: approve, revise or retire each.
   The grouped proposal is in
   [doc/reviews/intent-review-2026-10-15.md](doc/reviews/intent-review-2026-10-15.md).
   The owner's review in #145 left 45 of the 62 nodes approved and 6 rejected;
-  11 remain, deferred by that review (measured 2026-11-11).
+  that review deferred 11. On 2026-12-22 the Variance Report Router was
+  revised, approved and built, and the other 10 were rejected with a reason
+  each. A rejected node can be proposed again
+  (`.aio-agentic-sdlc/changes/deferred-intent-2026-12-22/`).
 - [x] Resolve the nodes that contradict other documents: the licensing and
   EULA nodes against `COMMERCIAL.md`, and the QA swarm nodes against the
   authority model's layer 5. Rejected or revised in #145.
@@ -266,8 +266,9 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   integrations into third-party tools, a terminal UI, a web app, or a mix. It
   is revisited once more of M4 and M5 is complete. It is a view over the
   layers in [doc/authority-model.md](doc/authority-model.md), so what it shows
-  never becomes intent except through Intake. The `TUI Dashboard` node is
-  still `review_required` and is one candidate form, not the decision.
+  never becomes intent except through Intake. The `TUI Dashboard` node
+  was rejected as premature, not as the answer: the chosen form comes back as
+  new intent.
 - Consolidating the kits into this repository. The owner raised it on
   2026-11-11. Federation stays the decision until the conditions in
   [doc/authority-model.md](doc/authority-model.md#revisiting-this-decision)

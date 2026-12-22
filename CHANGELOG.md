@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.61.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.0) (2026-12-22)
+
+### Added
+
+- `aio-sdlc apply` handles a requirement that can't be built as written. The
+  agent ends its reply with a variance report; the task is held with that
+  reason instead of waiting for evidence that will never come, and the report
+  goes to the inbox, where `aio-sdlc plan` gives it to the Architect. An
+  approved revision releases the task, or `aio-sdlc unblock` if the report is
+  wrong.
+
+### Changed
+
+- An agent runtime returns the agent's reply. An `AgentRuntime` written outside
+  this package has to return a string to report a variance; one that returns
+  nothing still works.
+
 ## [0.60.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.60.0) (2026-12-22)
 
 ### Added
