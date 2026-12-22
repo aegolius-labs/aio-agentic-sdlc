@@ -90,3 +90,17 @@ def test_intake_writes_requirements_and_no_code():
     assert not {"run_command", "write_to_file", "replace_file_content"} & set(
         frontmatter["tools"]
     )
+
+
+def test_the_researcher_cites_evidence_and_makes_no_decision_or_edit():
+    frontmatter, body = _antigravity("sdlc_researcher")
+    role = " ".join(_role("sdlc_researcher").split())
+
+    assert "Cite sources and distinguish facts from inferences" in role
+    assert "Do not make product scope decisions" in role
+    assert "prefer official or primary sources, cite evidence" in body
+    assert "search_web" in frontmatter["tools"]
+    assert f"{MCP_PREFIX}generate_document" in frontmatter["tools"]
+    assert not {"run_command", "write_to_file", "replace_file_content"} & set(
+        frontmatter["tools"]
+    )

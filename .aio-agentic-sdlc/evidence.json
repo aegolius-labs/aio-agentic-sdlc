@@ -1150,6 +1150,156 @@
       "summary": "The Antigravity definition has the document tool and no tool that edits files or runs commands. Codex has the instruction but no tool list to check.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-22T05:54:39Z"
+    },
+    {
+      "intent_id": "fa35fa8a-b6b5-40ca-9080-b31421117e37",
+      "criterion_id": "DIFF-AC1",
+      "reference": "test:diff-grades-acceptance",
+      "level": "tested",
+      "locator": "tests/test_acceptance_diff.py::test_confirmed_node_without_evidence_stays_in_the_diff",
+      "summary": "A mapped node without evidence stays in the diff; the same file shows complete evidence takes it out.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:15:56Z"
+    },
+    {
+      "intent_id": "fa35fa8a-b6b5-40ca-9080-b31421117e37",
+      "criterion_id": "DIFF-AC2",
+      "reference": "test:diff-never-infers-creation-or-deletion",
+      "level": "tested",
+      "locator": "tests/test_reconciliation.py::test_safe_diff_requests_review_and_never_infers_creation_or_deletion",
+      "summary": "The default policy proposes review work only.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:15:56Z"
+    },
+    {
+      "intent_id": "0fea8fea-9a23-404b-a16b-a9c9c3990e1b",
+      "criterion_id": "REALITY-AC1",
+      "reference": "test:reality-observes-source",
+      "level": "tested",
+      "locator": "tests/test_reality_generator.py::test_reality_generator_basic",
+      "summary": "Modules, entities, components and endpoints are found in a file whose imports and names could not run. test_reality_generator_agents covers agents.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:15:59Z"
+    },
+    {
+      "intent_id": "0fea8fea-9a23-404b-a16b-a9c9c3990e1b",
+      "criterion_id": "REALITY-AC2",
+      "reference": "test:reality-excludes-noise",
+      "level": "tested",
+      "locator": "tests/test_reality_generator.py::test_test_directories_are_excluded_from_reality",
+      "summary": "Test directories are left out; neighbouring tests cover framework state, caches and noise directories.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:00Z"
+    },
+    {
+      "intent_id": "f24b7477-032b-4f93-abcf-9b1c70627900",
+      "criterion_id": "CLI-AC1",
+      "reference": "test:cli-plan-prints-the-diff",
+      "level": "tested",
+      "locator": "tests/test_plan_inbox.py::test_plan_instructs_the_architect_and_archives_what_it_covered",
+      "summary": "With a scripted architect, plan prints a diff that contains the new node.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:03Z"
+    },
+    {
+      "intent_id": "f24b7477-032b-4f93-abcf-9b1c70627900",
+      "criterion_id": "CLI-AC2",
+      "reference": "test:cli-apply-runs-authorized-work",
+      "level": "tested",
+      "locator": "tests/test_two_runtime_state.py::test_two_runtimes_share_one_project_state",
+      "summary": "Each apply hands one item to the runtime; a further apply reports no authorized work.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:04Z"
+    },
+    {
+      "intent_id": "bcb5855b-46cf-475c-bf5c-5267a124e58a",
+      "criterion_id": "RESEARCHER-AC1",
+      "reference": "test:researcher-cites-and-does-not-decide",
+      "level": "tested",
+      "locator": "tests/test_agent_definitions.py::test_the_researcher_cites_evidence_and_makes_no_decision_or_edit",
+      "summary": "The role text and tool list say so. No model ran.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:07Z"
+    },
+    {
+      "intent_id": "6506870b-b262-4f54-b6e9-43de4a873a55",
+      "criterion_id": "ARCHIVER-AC1",
+      "reference": "test:archiver-moves-without-overwriting",
+      "level": "tested",
+      "locator": "tests/test_archiver.py::test_archive_name_collision",
+      "summary": "A second document with the same name gets its own name and the first is unchanged; test_archive_creates_archive_dir shows the move.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:10Z"
+    },
+    {
+      "intent_id": "5a81e63d-85c7-4704-a0b1-e076367b2fd1",
+      "criterion_id": "TEMPLATE-AC1",
+      "reference": "test:template-renders-and-keeps-old-content",
+      "level": "tested",
+      "locator": "tests/test_templating_engine.py::test_generate_document_overwrite_retains_old_content_in_private_recovery",
+      "summary": "Overwriting keeps the earlier bytes in the recovery directory; test_generate_document covers rendering.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:12Z"
+    },
+    {
+      "intent_id": "685b1d12-3eed-48f6-9fa8-b8ec88a5587f",
+      "criterion_id": "TRACE-AC1",
+      "reference": "test:traceability-reports-broken-links",
+      "level": "tested",
+      "locator": "tests/test_traceability_validator.py::test_a_link_to_an_unknown_node_is_a_problem_wherever_it_is",
+      "summary": "Unknown IDs in source, an agent and a nested spec are reported; the next test covers malformed and duplicate IDs.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:16Z"
+    },
+    {
+      "intent_id": "685b1d12-3eed-48f6-9fa8-b8ec88a5587f",
+      "criterion_id": "TRACE-AC2",
+      "reference": "test:traceability-leaves-the-diff-alone",
+      "level": "tested",
+      "locator": "tests/test_traceability_validator.py::test_the_diff_is_not_a_traceability_problem",
+      "summary": "A project with unbuilt intent and unrequested code passes.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:17Z"
+    },
+    {
+      "intent_id": "d0307d83-371e-4bb6-925d-84a4b70beb6b",
+      "criterion_id": "FACTORY-AC1",
+      "reference": "test:parser-factory-picks-by-extension",
+      "level": "tested",
+      "locator": "tests/test_parser_factory.py::test_each_supported_extension_has_its_parser",
+      "summary": ".py, .md, .ts and .tsx get their parsers; the next test shows .rs gets none.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:20Z"
+    },
+    {
+      "intent_id": "9865715b-99a5-4dcb-ba92-90b03cc3cf1c",
+      "criterion_id": "TREESITTER-AC1",
+      "reference": "test:tree-sitter-reads-node-markers",
+      "level": "tested",
+      "locator": "tests/test_reality_generator.py::test_reality_generator_python_guid_extraction",
+      "summary": "A marker at the top of a file becomes the module node ID.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:24Z"
+    },
+    {
+      "intent_id": "a937dc0f-c261-461a-975f-03950289be88",
+      "criterion_id": "MARKDOWN-AC1",
+      "reference": "test:markdown-parser-reads-agents",
+      "level": "tested",
+      "locator": "tests/test_reality_generator.py::test_reality_generator_agent_guid_extraction",
+      "summary": "An agent file with a node ID becomes an agent node under that ID.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:27Z"
+    },
+    {
+      "intent_id": "7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f",
+      "criterion_id": "VISITOR-AC1",
+      "reference": "test:visitor-classifies-definitions",
+      "level": "tested",
+      "locator": "tests/test_reality_generator.py::test_mock_patch_decorator_is_not_an_endpoint",
+      "summary": "A patch decorator is not an endpoint; neighbouring tests cover real endpoints, class types and expression trees.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T06:16:30Z"
     }
   ]
 }

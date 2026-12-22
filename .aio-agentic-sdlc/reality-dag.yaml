@@ -380,7 +380,9 @@ nodes:
 - id: 685b1d12-3eed-48f6-9fa8-b8ec88a5587f
   type: component
   name: TraceabilityValidator
-  description: Class TraceabilityValidator
+  description: "Check that every place naming an Intention node names one that exists.\n\
+    \n    A node with no implementation, or code no node asks for, is not a problem\n\
+    \    here: that is the diff, which reconciliation reports.\n    "
 - id: 5a7a7605-59ec-53a2-950b-6fa1a6262bdb
   type: component
   name: __init__
@@ -388,7 +390,7 @@ nodes:
 - id: 08ffd22c-95b2-59da-b865-f91919682f56
   type: component
   name: validate
-  description: Function validate
+  description: Return the problems, and notes that need no action by themselves.
 - id: 51038e11-df2c-549d-b731-bd99dd919ed5
   type: module
   name: dag_cli.py
@@ -1369,7 +1371,7 @@ nodes:
 - id: 6dfd771b-0f2d-56bf-9ce9-714b1f7f3887
   type: component
   name: validate_traceability
-  description: Validate that canonical specs align with both DAGs via GUID frontmatter.
+  description: Validate that every node named in source, agents and specs exists.
 - id: a938fadb-83a2-54ff-a2fc-4faa73191a6e
   type: component
   name: reconcile_dags

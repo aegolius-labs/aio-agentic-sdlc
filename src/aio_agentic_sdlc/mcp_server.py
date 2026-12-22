@@ -786,25 +786,21 @@ def validate_traceability(
         ".", description="Absolute path to the project directory"
     ),
 ) -> str:
-    """Validate that canonical specs align with both DAGs via GUID frontmatter."""
+    """Validate that every node named in source, agents and specs exists."""
     try:
         from .core import TraceabilityValidator
+        from .guid_extractor import GuidExtractionError
 
-        intention_path = os.path.join(project_path, INTENTION_DAG_FILE)
-        reality_path = os.path.join(project_path, REALITY_DAG_FILE)
-        specs_dir = os.path.join(project_path, SPECS_DIR)
-        code_dir = os.path.join(project_path, "src")
-        validator = TraceabilityValidator(
-            intention_path=intention_path,
-            reality_path=reality_path,
-            specs_dir=specs_dir,
-            code_dir=code_dir,
+        problems, notes = TraceabilityValidator(project_path).validate()
+        lines = (
+            ["Traceability problems found:", *problems]
+            if problems
+            else ["Traceability validation passed."]
         )
-        errors = validator.validate()
-        if not errors:
-            return "Traceability validation passed. No drift detected."
-        return "Traceability Drift Detected:\n" + "\n".join(errors)
-    except (DAGNotFoundError, DAGValidationError, ValidationError) as e:
+        if notes:
+            lines += ["Not linked to a node (information only):", *notes]
+        return "\n".join(lines)
+    except GuidExtractionError as e:
         return _expected_error(f"Error validating traceability: {str(e)}")
 
 

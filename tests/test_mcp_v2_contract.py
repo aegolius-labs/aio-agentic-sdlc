@@ -89,7 +89,7 @@ EXPECTED_TOOL_DESCRIPTIONS = {
     "update_task": "Update an existing task in the project backlog.",
     "update_task_status": "Quickly update the status of an existing task.",
     "validate_intent": "Validate Intent IR payloads and coverage in the canonical Intention DAG.",
-    "validate_traceability": "Validate that canonical specs align with both DAGs via GUID frontmatter.",
+    "validate_traceability": "Validate that every node named in source, agents and specs exists.",
     "visualize_dag": "Render canonical DAG evidence without mutating project state.",
 }
 
@@ -1113,7 +1113,8 @@ async def test_v2_client_exercises_every_published_tool(mode, tmp_path, monkeypa
         traceability = await call_success(
             "validate_traceability", {"project_path": project_path}
         )
-        assert traceability.startswith("Traceability Drift Detected:")
+        assert traceability.startswith("Traceability validation passed.")
+        assert "specs/promote-me.md does not name an Intention node" in traceability
 
         await call_success(
             "remove_task", {"name": "Protocol task", "project_path": project_path}

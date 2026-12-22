@@ -106,7 +106,10 @@ the blocker is now what Reality can't observe (M2).
   EULA nodes against `COMMERCIAL.md`, and the QA swarm nodes against the
   authority model's layer 5. Rejected or revised in #145.
 - [ ] Replace the mechanically copied acceptance criteria on approved nodes
-  with criteria that name their required evidence.
+  with criteria that name their required evidence. The 11 mapped nodes are
+  done (`.aio-agentic-sdlc/changes/evidence-criteria-2026-12-22/`), so a
+  mapping alone no longer counts as finished work. 16 unmapped nodes remain,
+  all classified as tooling drift (measured 2026-12-22).
 - [x] Intention DAG self-consistency check as a new read-only tool (#12).
 
 ## M2: Mapping coverage

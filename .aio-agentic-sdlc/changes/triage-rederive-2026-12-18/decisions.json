@@ -327,25 +327,24 @@
     {
       "subject_key": "relationship:0fea8fea-9a23-404b-a16b-a9c9c3990e1b:contains:7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f",
       "classification": "framework_tooling_drift",
-      "rationale": "The generator uses the visitor from another module; that is not a containment the parser emits. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.",
+      "rationale": "The generator uses the visitor from another module; that is not a containment the parser emits. Only the nodes' criteria changed since the last decision. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.",
       "evidence": [
         "src/aio_agentic_sdlc/parsers/visitors.py"
       ],
       "decided_by": "Felix",
-      "decided_at": "2026-12-22T05:48:40Z",
-      "subject_digest": "e6ba5f92490fb7eb3b053aac4043bf57daa45de21f45efd1bd9a6de8d804c8ee"
+      "decided_at": "2026-12-22T06:18:05Z",
+      "subject_digest": "6c8c23849c0e4b49f0b24d6b24b9ea4e64921ee5cd0e83344be8ad3f07709859"
     },
     {
       "subject_key": "relationship:0fea8fea-9a23-404b-a16b-a9c9c3990e1b:contains:d0307d83-371e-4bb6-925d-84a4b70beb6b",
       "classification": "framework_tooling_drift",
-      "rationale": "The Reality DAG Generator uses the Parser Factory from another module; that is not a containment the parser emits.",
+      "rationale": "The generator uses the Parser Factory from another module; that is not a containment the parser emits. Only the nodes' criteria changed since the last decision. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.",
       "evidence": [
-        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
-        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+        "src/aio_agentic_sdlc/parsers/factory.py"
       ],
       "decided_by": "Felix",
-      "decided_at": "2026-12-21T16:02:59Z",
-      "subject_digest": "a54f53131de5ed92572085d833868fd661d06e3f0da88d6868bc522df51e194b"
+      "decided_at": "2026-12-22T06:18:06Z",
+      "subject_digest": "c13581a28a3ac442e9ae2fba07f51f6922bc29c1ea0d7baae1050f2b5642612e"
     }
   ]
 }
