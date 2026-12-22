@@ -52,7 +52,11 @@ def _claude(claude, profile, *args):
 
 
 async def _handshake(command, args, cwd):
-    server = StdioServerParameters(command=command, args=args, cwd=cwd)
+    # The SDK passes only a few variables by default. uvx may have to download
+    # build requirements, and needs the machine's proxy and certificate settings.
+    server = StdioServerParameters(
+        command=command, args=args, cwd=cwd, env=dict(os.environ)
+    )
     async with asyncio.timeout(180):
         async with Client(stdio_client(server), raise_exceptions=True) as client:
             tools = await client.list_tools()
