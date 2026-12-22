@@ -130,10 +130,9 @@ has 437 nodes since TypeScript observation (#170, measured 2026-11-11).
   permanent limit (`doc/mapping-review.md`).
 - [x] Map the agent and module nodes that this unblocked: SDLC Researcher
   Agent, AST Visitor and QA Evidence Intake.
-- [ ] Bring three agent definitions and their Intention nodes back in line, then
-  map them. The Architect, Implementer and Intake nodes ask for things their
-  definitions don't do, such as moving processed PRDs, returning Variance
-  Reports and writing PRDs to the inbox. Mapping them now would mark them done.
+- [x] Bring three agent definitions and their Intention nodes back in line, then
+  map them. The Architect, Implementer and Intake nodes now state what the
+  intent-first workflow asks of each (`changes/agent-definitions-2026-12-22/`).
 - [x] Make triage decisions durable per subject, so an owner's decision isn't
   re-derived each time the whole-DAG digest changes. Intention node Durable
   Triage Decisions (`363bbc93`), proposed through Intake and approved by the

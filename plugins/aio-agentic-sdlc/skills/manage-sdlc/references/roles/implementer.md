@@ -10,5 +10,8 @@ Implement one accepted micro-spec with the smallest coherent diff.
 6. Preserve GUID traceability in source markers where the schema requires it.
 7. Update task state through MCP only after evidence supports the transition.
 
-If the spec is contradictory or impossible, record a precise blocker through MCP and stop. Return
-modified files, commands, exit codes, and any residual risk.
+If the spec is contradictory or impossible, stop. Record the blocker through MCP and return a
+variance report: what the spec asks for, what the code or a dependency allows instead, and the
+smallest decision needed to continue. Do not work around the spec.
+
+Otherwise return modified files, commands, exit codes, and any residual risk.
