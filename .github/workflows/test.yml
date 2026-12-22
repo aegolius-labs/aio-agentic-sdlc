@@ -60,9 +60,22 @@ jobs:
         run: uv run --no-sync dag-tool mapping receipt check --project-path . --format github
 
   clean-install:
-    name: Clean install (wheel, no dev dependencies)
-    runs-on: ubuntu-latest
+    name: Clean install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    env:
+      # System macOS Python may omit the SQLite extension API required by sqlite-vec.
+      UV_MANAGED_PYTHON: 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,15 +88,17 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Build the wheel and install it alone
+      - name: Build the wheel and install it alone, without dev dependencies
         run: |
           uv build --wheel --out-dir "$RUNNER_TEMP/dist"
           uv venv "$RUNNER_TEMP/clean"
           VIRTUAL_ENV="$RUNNER_TEMP/clean" uv pip install "$RUNNER_TEMP"/dist/*.whl
+          if [ "$RUNNER_OS" = Windows ]; then scripts=Scripts; else scripts=bin; fi
+          echo "CLEAN_BIN=$RUNNER_TEMP/clean/$scripts" >> "$GITHUB_ENV"
 
       - name: Run the installed entry points in an empty project
         run: |
-          bin="$RUNNER_TEMP/clean/bin"
+          bin="$CLEAN_BIN"
           project="$RUNNER_TEMP/project"
           mkdir "$project"
           cd "$project"
@@ -97,26 +112,26 @@ jobs:
       - name: Check the installation with dag-tool doctor
         run: |
           cd "$RUNNER_TEMP/project"
-          "$RUNNER_TEMP/clean/bin/dag-tool" doctor --format json > "$RUNNER_TEMP/doctor.json"
+          "$CLEAN_BIN/dag-tool" doctor --format json > "$RUNNER_TEMP/doctor.json"
           jq -e '.passed and ([.checks[] | select(.name == "MCP server") | .data.tools | length] == [24])' \
             "$RUNNER_TEMP/doctor.json"
 
       - name: Close the loop from the installed wheel
         run: |
-          "$RUNNER_TEMP/clean/bin/dag-tool" demo --directory "$RUNNER_TEMP/demo" \
+          "$CLEAN_BIN/dag-tool" demo --directory "$RUNNER_TEMP/demo" \
             --approver "CI clean install" --yes
           grep -q "Status: done" "$RUNNER_TEMP/demo/TRACEABILITY.md"
 
       - name: Score the packaged benchmark reference from the installed wheel
         run: |
-          bin="$RUNNER_TEMP/clean/bin"
+          bin="$CLEAN_BIN"
           reference="$("$bin/python" -c 'from aio_agentic_sdlc.intent_benchmark import default_corpus_path as p; print(p() / "reference")')"
           "$bin/dag-tool" benchmark-intent score --translations "$reference"
 
   host-plugins:
     name: Host plugins (validate and install)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -132,12 +147,16 @@ jobs:
           claude plugin validate .claude-plugin/marketplace.json
           claude plugin validate plugins/aio-agentic-sdlc/skills --strict
 
-      - name: Install the plugin from this checkout into an empty profile
-        run: |
-          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-profile"
-          marketplace="$(jq -r .name .claude-plugin/marketplace.json)"
-          claude plugin marketplace add "$GITHUB_WORKSPACE"
-          claude plugin install "aio-agentic-sdlc@$marketplace"
-          claude plugin list | tee "$RUNNER_TEMP/plugins.txt"
-          grep -q "aio-agentic-sdlc@$marketplace" "$RUNNER_TEMP/plugins.txt"
-          grep -q "enabled" "$RUNNER_TEMP/plugins.txt"
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: true
+          python-version: '3.12'
+
+      - name: Synchronize development environment
+        run: uv sync --frozen --group dev
+
+      - name: Install the plugin into an empty profile and start its MCP server
+        env:
+          AIO_SDLC_REQUIRE_PLUGIN_SMOKE: 'true'
+        run: uv run --no-sync pytest -W error tests/test_plugin_install_smoke.py

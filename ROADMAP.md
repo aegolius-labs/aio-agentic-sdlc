@@ -229,10 +229,11 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   Python ones (2026-12-21). Still open: the ontology-boundary review
   (ONTOLOGY-AC2) is the owner's.
 - [ ] A clean environment installs and validates the CLI, MCP server and both
-  host plugins through documented contracts. CI installs the wheel alone and
-  runs `dag-tool doctor`, which performs a real MCP handshake, and installs
-  the Claude Code plugin into an empty profile
-  ([install contract](doc/install-contract.md),
+  host plugins through documented contracts. On Linux, Windows and macOS, CI
+  installs the wheel alone and runs `dag-tool doctor`, which performs a real
+  MCP handshake. It also installs the Claude Code plugin into an empty profile
+  and starts the MCP server that plugin declares, which covers Claude Code,
+  the first target (HARDENING-AC1) ([install contract](doc/install-contract.md),
   [recovery](doc/recovery.md)). The Codex plugin has no validator CI can run,
   so it is covered only by the manifest parity tests.
 - [ ] Proposal, no Intention node yet: record opt-in usage evidence under the
