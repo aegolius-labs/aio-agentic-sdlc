@@ -33,8 +33,9 @@ dag-tool doctor
 | project | the current directory has no `.aio-agentic-sdlc/`, or every state file in it loads and validates |
 
 Use `--format json` for scripts, `--no-mcp` to skip starting the server, and
-`--project <dir>` to check another directory. CI runs `doctor` from the
-installed wheel alone and requires the 24 MCP tools.
+`--project <dir>` to check another directory. On Linux, Windows and macOS, CI
+installs the wheel alone, runs `doctor`, requires the 24 MCP tools, and closes
+the demo loop.
 
 To see the whole loop work after that, run `dag-tool demo --directory <empty dir>
 --approver "<your name>"` (see the README).
@@ -50,14 +51,17 @@ To see the whole loop work after that, run `dag-tool demo --directory <empty dir
 The Claude Code manifests declare no version on purpose. Claude Code treats a
 declared version as a cache key, so a number that stays the same blocks every
 update. CI validates the Claude Code manifests and skills with Claude Code's
-bundled validator, then installs the plugin from the checkout into an empty
-profile. CI does not install the Codex or Antigravity plugins, because neither
+bundled validator, installs the plugin from the checkout into an empty profile,
+and completes an MCP handshake with the server the installed plugin declares
+(`tests/test_plugin_install_smoke.py`). CI does not install the Codex or Antigravity plugins, because neither
 host offers a validator that can run there. `tests/test_host_manifest_parity.py`
 keeps all three manifests consistent.
 
 Every host plugin starts the MCP server with `uvx --from
 git+https://github.com/aegolius-labs/aio-agentic-sdlc aio-agentic-sdlc-mcp`, so
-the first start downloads the package.
+the first start downloads the package. Claude Code gives a server 30 seconds to
+start. If the first start times out on a slow connection, start Claude Code once
+with a longer limit, for example `MCP_TIMEOUT=120000 claude`.
 
 ## What is stable
 
