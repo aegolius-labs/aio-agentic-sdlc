@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.59.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.59.2) (2026-12-22)
+
+### Fixed
+
+- `validate_traceability` reports only broken links: a node ID in source, an
+  agent definition or a spec that is malformed, claimed twice or missing from
+  the Intention DAG. It used to report every piece of code that no node asks
+  for, which is the diff, and it never read the source or specs in subfolders.
+  A spec that names no node is listed for information. In the Python API,
+  `TraceabilityValidator` now takes the project path and returns problems and
+  notes.
+
 ## [0.59.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.59.1) (2026-12-22)
 
 ### Fixed

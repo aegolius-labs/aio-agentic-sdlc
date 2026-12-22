@@ -1,5 +1,6 @@
 import heapq
-import os
+import re
+from pathlib import Path
 
 import yaml
 
@@ -8,7 +9,13 @@ from .state import find_requires_cycle
 from .state import load_backlog as _load_backlog
 from .state import mutate_backlog as _mutate_backlog
 from .state import save_backlog as _save_backlog
-from .workspace import INTENTION_DAG_FILE, REALITY_DAG_FILE, SPECS_DIR
+from .workspace import INTENTION_DAG_FILE, SPECS_DIR
+
+# How a spec names the node it belongs to, in frontmatter or as a marker.
+SPEC_NODE_CLAIM = re.compile(
+    r"\b(?:aio-sdlc-node|node_id)[\"']?\s*:\s*[\"']?"
+    r"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b"
+)
 
 VALID_STATUSES = ("New", "In Progress", "Completed", "Blocked")
 
@@ -588,61 +595,63 @@ def remove_item(name, project_path="."):
     return _mutate_backlog(project_path, operation="backlog.remove", mutator=mutate)
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"4332ee05-cded-51dc-b884-7249af9d97cd","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"4332ee05-cded-51dc-b884-7249af9d97cd","evidence_digest":"785fb78003c07acecef12413f387caffdf6eb17b2676b55ee734a51006195c08","intent_id":"685b1d12-3eed-48f6-9fa8-b8ec88a5587f","rationale":"Approved the TraceabilityValidator source identity; responsibility and validate API match, without claiming behavioral verification.","schema_version":1,"source_path":"src/aio_agentic_sdlc/core.py","source_sha256":"89b340f7032a84e0c9e7f032814ee15441ed06d4e4409e8d3d790ed6585faa2d","symbol_kind":"class","symbol_name":"TraceabilityValidator"},"intent_id":"685b1d12-3eed-48f6-9fa8-b8ec88a5587f","maintenance_approval":{"approved_at":"2026-11-10T12:17:12+00:00","approved_by":"Felix","evidence_digest":"63b8d4bcc40b4586bcea9f5fc365bb5965d6ad2b1de382185b967fc8e701c583","rationale":"Felix approved the batch refresh of the 15 older mapping receipts on the 2026-11-10 decision card, at the review digests listed in .aio-agentic-sdlc/changes/symbol-receipts-2026-11-09/refresh-batch.json. Rebinds the receipt to its symbol; the approved identity is unchanged and no behavior or acceptance is claimed.","supersedes_receipt_sha256":"4f459d5bdd80cdd27614fefd4df938761a575b9b8e802f0395f2d14bced43417"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/core.py","source_sha256":"fb80e2a41f5392af2501ef9111a478f1b9a0261083ac2d1ca5823a22c8757a89","symbol_kind":"class","symbol_name":"TraceabilityValidator","symbol_sha256":"dde53865e67cffd77964f73f2a45f45849a53a7536d06f05b599d04b8bb67603"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"4332ee05-cded-51dc-b884-7249af9d97cd","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"4332ee05-cded-51dc-b884-7249af9d97cd","evidence_digest":"785fb78003c07acecef12413f387caffdf6eb17b2676b55ee734a51006195c08","intent_id":"685b1d12-3eed-48f6-9fa8-b8ec88a5587f","rationale":"Approved the TraceabilityValidator source identity; responsibility and validate API match, without claiming behavioral verification.","schema_version":1,"source_path":"src/aio_agentic_sdlc/core.py","source_sha256":"89b340f7032a84e0c9e7f032814ee15441ed06d4e4409e8d3d790ed6585faa2d","symbol_kind":"class","symbol_name":"TraceabilityValidator"},"intent_id":"685b1d12-3eed-48f6-9fa8-b8ec88a5587f","maintenance_approval":{"approved_at":"2026-12-22T06:16:56+00:00","approved_by":"Felix","evidence_digest":"241026126bc9495a2522033c1d4eaad8744afe35820df3ef3f635b0400dbebcb","rationale":"The class still validates node links; it now reads source, agents and nested specs and leaves the diff to reconciliation. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"6fb5e3013ac5848cb6c4ce2f82c8b13dcade5ed65f7ec438e3d97bafb8f79517"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/core.py","source_sha256":"63460745376683057275e5f88e6563d2208ef8d8c8208990745c4d0f57a0c07c","symbol_kind":"class","symbol_name":"TraceabilityValidator","symbol_sha256":"6b9fbd17b096c076b9a8b9b1e3dea6054c3406d21b8a17b8888b55fa7e1befe8"}
 # aio-sdlc-node: 685b1d12-3eed-48f6-9fa8-b8ec88a5587f
 class TraceabilityValidator:
-    def __init__(
-        self,
-        intention_path=INTENTION_DAG_FILE,
-        reality_path=REALITY_DAG_FILE,
-        specs_dir=SPECS_DIR,
-        code_dir="src",
-    ):
-        self.intention_path = intention_path
-        self.reality_path = reality_path
-        self.specs_dir = specs_dir
-        self.code_dir = code_dir
+    """Check that every place naming an Intention node names one that exists.
 
-    def validate(self):
-        errors = []
-        intention_ids = self._get_dag_ids(self.intention_path)
-        reality_ids = self._get_dag_ids(self.reality_path)
+    A node with no implementation, or code no node asks for, is not a problem
+    here: that is the diff, which reconciliation reports.
+    """
 
-        # 1. Intention vs Reality
-        if os.path.exists(self.reality_path):
-            for i_id in intention_ids:
-                if i_id not in reality_ids:
-                    errors.append(
-                        f"Traceability Error: Intention Node {i_id} is missing in Reality DAG."
-                    )
+    def __init__(self, project_path="."):
+        self.root = Path(project_path)
 
-            for r_id in reality_ids:
-                if r_id not in intention_ids:
-                    errors.append(
-                        f"Traceability Error: Reality Node {r_id} is missing in Intention DAG."
-                    )
+    def validate(self) -> tuple[list[str], list[str]]:
+        """Return the problems, and notes that need no action by themselves."""
 
-        # 2. Specs linkage
-        if os.path.exists(self.specs_dir):
-            for filename in os.listdir(self.specs_dir):
-                if filename.endswith(".md"):
-                    filepath = os.path.join(self.specs_dir, filename)
-                    with open(filepath, "r", encoding="utf-8") as f:
-                        content = f.read()
-                        found = any(i_id in content for i_id in intention_ids)
-                        if not found and intention_ids:
-                            errors.append(
-                                f"Traceability Error: Spec {filename} does not reference any known Node ID."
-                            )
+        from .guid_extractor import scan_project
 
-        return errors
+        scan = scan_project(self.root)
+        problems = [
+            f"{item['path']}:{item['line']} has a malformed node marker: "
+            f"{item['text']}"
+            for item in scan["malformed"]
+        ]
+        problems += [
+            f"Node {guid} is claimed more than once: {', '.join(places)}"
+            for guid, places in scan["duplicates"].items()
+        ]
+        problems += [
+            f"{item['path']}:{item['line']} names node {item['guid']}, which the "
+            "Intention DAG does not define"
+            for item in scan["unknown"]
+        ]
 
-    def _get_dag_ids(self, path):
-        if not os.path.exists(path):
+        notes = []
+        known = self._intention_ids()
+        specs = self.root / SPECS_DIR
+        for path in sorted(specs.rglob("*.md")) if specs.is_dir() else []:
+            if path.is_symlink():
+                continue
+            name = path.relative_to(self.root).as_posix()
+            text = path.read_text(encoding="utf-8", errors="replace").lower()
+            claimed = set(SPEC_NODE_CLAIM.findall(text))
+            problems += [
+                f"{name} names node {guid}, which the Intention DAG does not define"
+                for guid in sorted(claimed - known)
+            ]
+            if not claimed and not any(guid in text for guid in known):
+                notes.append(f"{name} does not name an Intention node")
+        return problems, notes
+
+    def _intention_ids(self) -> set[str]:
+        path = self.root / INTENTION_DAG_FILE
+        if not path.is_file():
             return set()
-        with open(path, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f) or {}
-            nodes = data.get("nodes", [])
-            return {
-                str(n.get("id")) for n in nodes if isinstance(n, dict) and "id" in n
-            }
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return {
+            str(node["id"]).lower()
+            for node in data.get("nodes") or []
+            if isinstance(node, dict) and "id" in node
+        }

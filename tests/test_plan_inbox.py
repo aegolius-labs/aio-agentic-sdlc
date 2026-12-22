@@ -15,7 +15,7 @@ from tests.test_intake_intent_node import payload as payload  # noqa: F401
 
 
 def test_plan_instructs_the_architect_and_archives_what_it_covered(
-    tmp_path, monkeypatch, payload  # noqa: F811
+    tmp_path, monkeypatch, capsys, payload  # noqa: F811
 ):
     monkeypatch.chdir(tmp_path)
     state = tmp_path / ".aio-agentic-sdlc"
@@ -50,3 +50,5 @@ def test_plan_instructs_the_architect_and_archives_what_it_covered(
     assert "invoices.md" in prompt
     assert [p.name for p in (state / "archive").iterdir()] == ["invoices.md"]
     assert [p.name for p in (state / "inbox").iterdir()] == ["ignored.md"]
+    diff = json.loads(capsys.readouterr().out)
+    assert any("Invoice Export" in name for name in diff["nodes"])

@@ -23,7 +23,7 @@ Reconcile intended architecture with repository reality through deterministic to
    `approve_mapping` only after an authorized human explicitly approves that exact identity linkage
    and supplies the approver identity, timezone-aware time, and rationale. Never infer approval or
    approve ambiguous, unmapped, unsupported, stale, or mismatched evidence.
-7. Run `validate_traceability` against the generated Reality DAG, Intention DAG, specs, and source.
+7. Run `validate_traceability` to find node IDs in source, agents or specs that the Intention DAG does not define.
 8. Classify mismatches as reality drift, intention drift, or framework-tooling drift.
 9. Run `triage_reconciliation_drift` before routing work. Withhold non-approved intent, reject stale
    decision digests, and send only explicitly actionable missing implementation to the orchestrator.
