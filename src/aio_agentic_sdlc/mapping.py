@@ -834,9 +834,11 @@ class MappingEngine:
                 items = [
                     {
                         "name": node.name,
-                        "signature": f"class {node.name}"
-                        if isinstance(node, ast.ClassDef)
-                        else self._function_signature(node),
+                        "signature": (
+                            f"class {node.name}"
+                            if isinstance(node, ast.ClassDef)
+                            else self._function_signature(node)
+                        ),
                         "line": node.lineno,
                         "docstring": ast.get_docstring(node, clean=True),
                     }
