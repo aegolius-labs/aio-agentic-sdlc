@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [0.58.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.58.1) (2026-12-22)
+
+### Fixed
+
+- `aio-sdlc init` no longer fills the backlog with generic tasks nobody asked
+  for, such as "Setup CI/CD Pipeline". It still imports tasks listed in
+  Open-Spec or Spec-Kit files.
+- `init` keeps the local backlog, journal and locks out of Git with
+  `.aio-agentic-sdlc/.gitignore`.
+- The skill `init` writes describes the current workflow and links to the right
+  repository. The old one told agents to add tasks by hand and used an outdated
+  repository name. Claude Code now gets it too, in `.claude/skills/`.
+- An agent handed authorized missing work is told to implement it. The work
+  order used to ask it to investigate before proposing anything.
+
+### Added
+
+- [Your first requirement](doc/getting-started.md): the whole loop on your own
+  project, step by step.
+
 ## [0.58.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.58.0) (2026-12-22)
 
 ### Added

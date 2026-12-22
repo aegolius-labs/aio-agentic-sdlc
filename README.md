@@ -2,6 +2,8 @@
 
 An agentic SDLC framework whose backlog is the computed diff between an Intention DAG (what the software should be) and a Reality DAG (what it is). A person states what they want, the framework records it as approved intent, and agents work the diff until Reality satisfies it. See [doc/VISION.md](doc/VISION.md) for the goal and [ROADMAP.md](ROADMAP.md) for how far it has come.
 
+To use it on your own project, follow [Your first requirement](doc/getting-started.md).
+
 The diff's work items are held in a strict, deterministic JSON backlog instead of Markdown files that an LLM must re-prioritize. A deterministic Impact/Effort/Dependency scoring engine orders them: it calculates recursive dependency scores, sorts topologically so prerequisites come first, and generates human-readable Markdown exports.
 
 Two companion kits federate with the framework and also work on their own: [agentic-backlog-kit](https://github.com/aegolius-labs/agentic-backlog-kit) projects the work one way onto GitHub Issues and Projects, and [agentic-qa-kit](https://github.com/aegolius-labs/agentic-qa-kit) returns QA evidence. [doc/authority-model.md](doc/authority-model.md) defines how they compose.
@@ -97,11 +99,10 @@ Once installed, you can invoke the CLI natively:
 
 ```bash
 agb init
-agb add "my-feature" --impact 5 --effort 3 --category "Security"
-agb prioritize
-agb export
-agb migrate-state --retire-legacy
+dag-tool doctor
 ```
+
+[Your first requirement](doc/getting-started.md) goes on from here.
 
 *(Note: `aio-agentic-sdlc` can also be used if you prefer the full name)*
 
@@ -113,6 +114,11 @@ validation) without a prompt, or can choose them explicitly:
 agb init --hierarchy deep --validation strict
 agb init --yes   # never prompt, even in a terminal
 ```
+
+The backlog starts empty, because work comes from the diff. `init` imports only
+tasks you already listed in Open-Spec or Spec-Kit files, and `--empty` skips
+those too. It also writes a short skill for agents that lack the plugin, and a
+`.gitignore` for the local state.
 
 ### Choosing an Agent Runtime
 

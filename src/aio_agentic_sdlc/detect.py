@@ -1,38 +1,7 @@
+"""Import tasks a person already listed in another spec format."""
+
 import os
 import re
-
-
-def detect_frameworks(cwd="."):
-    """Analyze the current working directory to detect the tech stack."""
-    frameworks = []
-
-    # Node.js / JavaScript
-    if os.path.exists(os.path.join(cwd, "package.json")):
-        frameworks.append("node")
-        if os.path.exists(os.path.join(cwd, "yarn.lock")):
-            frameworks.append("yarn")
-        elif os.path.exists(os.path.join(cwd, "pnpm-lock.yaml")):
-            frameworks.append("pnpm")
-        else:
-            frameworks.append("npm")
-
-    # Python
-    pyproject_path = os.path.join(cwd, "pyproject.toml")
-    requirements_path = os.path.join(cwd, "requirements.txt")
-    if os.path.exists(pyproject_path) or os.path.exists(requirements_path):
-        frameworks.append("python")
-        uses_uv = os.path.exists(os.path.join(cwd, "uv.lock"))
-        if not uses_uv and os.path.exists(pyproject_path):
-            with open(pyproject_path, encoding="utf-8") as pyproject_file:
-                uses_uv = "uv" in pyproject_file.read()
-        if uses_uv:
-            frameworks.append("uv")
-
-    # Rust
-    if os.path.exists(os.path.join(cwd, "Cargo.toml")):
-        frameworks.append("rust")
-
-    return frameworks
 
 
 def seed_from_openspec(cwd="."):
@@ -86,89 +55,10 @@ def seed_from_speckit(cwd="."):
     return items
 
 
-def generate_seed_backlog(frameworks, cwd="."):
-    """Generate a dictionary of seed items based on detected frameworks and specs."""
-    items = {}
+def import_existing_tasks(cwd="."):
+    """Return the tasks listed in Open-Spec or Spec-Kit files, if any.
 
-    # Try SDD framework parsing first
-    openspec_items = seed_from_openspec(cwd)
-    if openspec_items:
-        items.update(openspec_items)
-
-    speckit_items = seed_from_speckit(cwd)
-    if speckit_items:
-        items.update(speckit_items)
-
-    # If SDD found tasks, do not add universal baselines to avoid clutter
-    if items:
-        return items
-
-    # Universal baselines if no spec parsing succeeded
-    items["Initial Project Documentation"] = {
-        "impact": 5,
-        "effort": 2,
-        "category": "Documentation",
-        "requires": [],
-        "ai_driven": True,
-        "status": "New",
-        "blockers": [],
-        "scores": {},
-    }
-
-    if "node" in frameworks:
-        items["Configure ESLint/Prettier"] = {
-            "impact": 4,
-            "effort": 2,
-            "category": "Code Quality",
-            "requires": [],
-            "ai_driven": True,
-            "status": "New",
-            "blockers": [],
-            "scores": {},
-        }
-        items["Setup CI/CD Pipeline (Node)"] = {
-            "impact": 5,
-            "effort": 3,
-            "category": "Infrastructure",
-            "requires": ["Configure ESLint/Prettier"],
-            "ai_driven": True,
-            "status": "New",
-            "blockers": [],
-            "scores": {},
-        }
-
-    if "python" in frameworks:
-        items["Configure Pytest infrastructure"] = {
-            "impact": 4,
-            "effort": 2,
-            "category": "Testing",
-            "requires": [],
-            "ai_driven": True,
-            "status": "New",
-            "blockers": [],
-            "scores": {},
-        }
-        items["Configure Linting (Ruff/Flake8)"] = {
-            "impact": 4,
-            "effort": 1,
-            "category": "Code Quality",
-            "requires": [],
-            "ai_driven": True,
-            "status": "New",
-            "blockers": [],
-            "scores": {},
-        }
-
-    if "rust" in frameworks:
-        items["Configure Clippy and Rustfmt"] = {
-            "impact": 4,
-            "effort": 1,
-            "category": "Code Quality",
-            "requires": [],
-            "ai_driven": True,
-            "status": "New",
-            "blockers": [],
-            "scores": {},
-        }
-
-    return items
+    Nothing else seeds a backlog: work comes from the diff between intent and
+    Reality, never from a guess about what a project should have.
+    """
+    return {**seed_from_openspec(cwd), **seed_from_speckit(cwd)}

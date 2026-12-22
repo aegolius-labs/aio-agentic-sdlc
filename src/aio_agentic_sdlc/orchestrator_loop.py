@@ -222,6 +222,13 @@ def work_order(task, intention_dag=None):
         except (OSError, ValueError):
             node = None
     if node is not None:
+        if task.get("action") == "investigate_intent":
+            # Only authorized work gets here: a person already decided that the
+            # implementation is missing, so there is nothing left to investigate.
+            lines = [
+                "Implement the approved requirement below. A person confirmed "
+                "that nothing implements it yet."
+            ]
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
         if node.description:
             lines.append(f"Description: {node.description}")
