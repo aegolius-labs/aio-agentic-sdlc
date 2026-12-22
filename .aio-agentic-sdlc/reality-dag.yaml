@@ -89,11 +89,11 @@ nodes:
   type: component
   name: AgentRuntimeError
   description: Raised when no runtime is configured or the selected one fails.
-- id: bcdcecde-40d9-509a-883b-1ef654133f2d
+- id: 4f6cdecf-639d-50e5-bc6d-ad71c1750000
   type: component
   name: AgentRuntime
   description: The stable contract every runtime implements.
-- id: ba2c444a-ac4d-52c4-b7f3-cf3cac81523d
+- id: e8e80d33-d03a-5e89-99b5-166f412d4e32
   type: component
   name: run
   description: Run one agent turn to completion; raise on failure.
@@ -121,6 +121,22 @@ nodes:
   type: component
   name: run
   description: Function run
+- id: fcce37dd-1096-589c-9a26-10a2294c3066
+  type: component
+  name: ClaudeCodeRuntime
+  description: Claude Code headless, allowed to edit files in the project.
+- id: dfa24708-7a49-5be2-b367-c2830eb641cf
+  type: component
+  name: __init__
+  description: Function __init__
+- id: 0be08735-8950-5e8f-b6f2-091711e63f65
+  type: component
+  name: CodexRuntime
+  description: Codex headless, allowed to write in the project.
+- id: 6d07dd9a-a816-5771-8530-ef319ac6e393
+  type: component
+  name: __init__
+  description: Function __init__
 - id: b9c84b59-15af-5c77-959e-ab2cbc5480fa
   type: component
   name: resolve_runtime
@@ -503,10 +519,13 @@ nodes:
 - id: 4fc69c67-0705-5eb9-b270-073c19357546
   type: component
   name: triage_decide
-  description: "Record one person's triage decision, bound to the current plan digest.\n\
-    \n    An existing decision file is added to only while its plan digest is\n  \
-    \  current. A stale file is refused, never silently re-bound: its decisions\n\
-    \    were made against a different state and must be re-derived.\n    "
+  description: "Record one person's triage decision, bound to its subject's current\
+    \ facts.\n\n    A new file is written at version 2: each decision binds to the\
+    \ digest of\n    its own subject, so it stays valid until that subject changes.\
+    \ An existing\n    version 1 file binds to the whole plan digest and is added\
+    \ to only while\n    that digest is current. A stale version 1 file is refused,\
+    \ never silently\n    re-bound: its decisions were made against a different state\
+    \ and must be\n    re-derived.\n    "
 - id: 4def43f9-e737-5578-8456-9a4092f3e6c1
   type: component
   name: trace
@@ -828,7 +847,23 @@ nodes:
 - id: a00508c0-8d80-5141-9091-fc285bc04464
   type: entity
   name: TriageDecisionSet
-  description: Explicit decisions for one exact Intention/Reality plan identity.
+  description: "Explicit triage decisions, bound to the facts they were made about.\n\
+    \n    Version 1 binds the whole file to one plan digest: any change to the\n \
+    \   Intention DAG, the Reality DAG or the evidence ledger makes every decision\n\
+    \    stale. Version 2 binds each decision to the digest of its own subject, so\n\
+    \    a decision stays valid until that subject changes.\n    "
+- id: a6c4c44e-690d-5fa7-9fb1-03cca0a9046f
+  type: component
+  name: per_subject
+  description: Function per_subject
+- id: 7b8e1e0d-6976-54d2-9261-fb425f6fb7f2
+  type: component
+  name: require_one_binding
+  description: Function require_one_binding
+- id: 8574b53b-e916-50f3-8c1e-1a13f973e11a
+  type: component
+  name: to_json
+  description: Serialize without empty bindings, so version 1 files stay unchanged.
 - id: ae27108b-dcad-5db0-9b57-87f79cd1a654
   type: component
   name: reject_duplicate_subjects
@@ -848,6 +883,15 @@ nodes:
   type: component
   name: source_identity
   description: Function source_identity
+- id: 840b6e4a-a72e-5f4b-9de5-ca0f2b1238b9
+  type: component
+  name: subject_digest
+  description: "Hash the facts one decision is about, and nothing else.\n\n      \
+    \  The facts are the subject's canonical Intention nodes, its safe action\n  \
+    \      (which changes when Reality gains a match or evidence moves it to\n   \
+    \     acceptance) and, with acceptance grading, the evidence recorded for\n  \
+    \      those nodes. For a relationship they also include the relation.\n     \
+    \   "
 - id: d98476ca-bfb2-5aab-be2b-e61a1ca5de0a
   type: component
   name: analyze
@@ -1647,6 +1691,14 @@ nodes:
   type: component
   name: MappingReceiptAnnotation
   description: One validated adjacent receipt-marker pair and its neutral source bytes.
+- id: c7a64fc3-22ae-53d0-b3de-25afbcf3bb83
+  type: component
+  name: source_language
+  description: Return the language whose comment syntax a mapped source file uses.
+- id: c98095bf-5b49-562e-a4e1-c0ab0d32da19
+  type: component
+  name: comment_prefix
+  description: Function comment_prefix
 - id: 28f4eb8a-1809-51e9-8f04-827b00f3808f
   type: component
   name: parse_mapping_receipt_annotation
@@ -1664,7 +1716,9 @@ nodes:
 - id: 828c3a86-8c8c-59a9-b76b-194ea93baad6
   type: component
   name: iter_canonical_node_markers
-  description: Return canonical UUIDs from actual Python comment tokens only.
+  description: "Return canonical UUIDs from actual comments only, never strings.\n\
+    \n    Python comments are read by default; a ``.ts`` or ``.tsx`` source path\n\
+    \    reads TypeScript ``//`` comments instead.\n    "
 - id: e86ca9c4-4e02-5e62-8b5a-3f8650feffe3
   type: component
   name: symbol_source_sha256
@@ -1673,7 +1727,9 @@ nodes:
     \    definition, decorators included, starts on the line the receipt occupied.\n\
     \    The digest covers only that definition's lines: moving it or editing the\n\
     \    rest of the file leaves the digest unchanged, while any edit inside it,\n\
-    \    including a rename, changes or invalidates it.\n    "
+    \    including a rename, changes or invalidates it.\n\n    A ``.ts`` or ``.tsx``\
+    \ source path reads TypeScript, where a definition\n    starts at its decorators\
+    \ or its ``export``.\n    "
 - id: df736232-96a5-5ac3-9962-e026eda094da
   type: component
   name: annotation_symbol_sha256
@@ -1935,6 +1991,30 @@ nodes:
   type: component
   name: visit
   description: Function visit
+- id: 4e01527c-d041-563b-94a2-0a4c8f2b3a97
+  type: component
+  name: parse_typescript
+  description: Parse TypeScript (or TSX) bytes with the grammar Reality uses.
+- id: fdc13922-6427-5132-9117-8a5ce4e1bca4
+  type: component
+  name: _SpanRecorder
+  description: Walk exactly the definitions Reality observes and record their spans.
+- id: be5d4235-6738-5451-9799-e088608332fc
+  type: component
+  name: __init__
+  description: Function __init__
+- id: 60bb0e0b-4baf-5865-bbf3-9c2360c3cf02
+  type: component
+  name: definition_spans
+  description: "Return ``(kind, name, first_line, last_line)`` for each observed definition.\n\
+    \n    The first line is where the definition starts, its decorators or\n    ``export``\
+    \ included, which is where a mapping marker is placed above it.\n    "
+- id: 8ff5d241-1bfe-5c12-ba48-053e2f6d1547
+  type: component
+  name: definition_summary
+  description: "Describe the one observed definition that starts at ``first_line``.\n\
+    \n    Returns its signature, JSDoc text and, for a class, its public methods,\
+    \ or\n    ``None`` when no single definition matches.\n    "
 - id: 77759c7c-420b-572a-a765-65c3d3479dd5
   type: module
   name: visitors.py
@@ -2036,10 +2116,10 @@ edges:
   target: 9959961a-95ef-53b8-86f7-3fd804ce173b
   type: contains
 - source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
-  target: bcdcecde-40d9-509a-883b-1ef654133f2d
+  target: 4f6cdecf-639d-50e5-bc6d-ad71c1750000
   type: contains
-- source: bcdcecde-40d9-509a-883b-1ef654133f2d
-  target: ba2c444a-ac4d-52c4-b7f3-cf3cac81523d
+- source: 4f6cdecf-639d-50e5-bc6d-ad71c1750000
+  target: e8e80d33-d03a-5e89-99b5-166f412d4e32
   type: contains
 - source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
   target: 26504515-f14f-598b-84c0-519805469e2e
@@ -2058,6 +2138,18 @@ edges:
   type: contains
 - source: 4106f39a-02d2-596f-9fd6-52aaa62100ad
   target: 3900c3e0-b8b4-5c81-b4f7-fe6972d6ebd0
+  type: contains
+- source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  target: fcce37dd-1096-589c-9a26-10a2294c3066
+  type: contains
+- source: fcce37dd-1096-589c-9a26-10a2294c3066
+  target: dfa24708-7a49-5be2-b367-c2830eb641cf
+  type: contains
+- source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  target: 0be08735-8950-5e8f-b6f2-091711e63f65
+  type: contains
+- source: 0be08735-8950-5e8f-b6f2-091711e63f65
+  target: 6d07dd9a-a816-5771-8530-ef319ac6e393
   type: contains
 - source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
   target: b9c84b59-15af-5c77-959e-ab2cbc5480fa
@@ -2561,6 +2653,15 @@ edges:
   target: a00508c0-8d80-5141-9091-fc285bc04464
   type: contains
 - source: a00508c0-8d80-5141-9091-fc285bc04464
+  target: a6c4c44e-690d-5fa7-9fb1-03cca0a9046f
+  type: contains
+- source: a00508c0-8d80-5141-9091-fc285bc04464
+  target: 7b8e1e0d-6976-54d2-9261-fb425f6fb7f2
+  type: contains
+- source: a00508c0-8d80-5141-9091-fc285bc04464
+  target: 8574b53b-e916-50f3-8c1e-1a13f973e11a
+  type: contains
+- source: a00508c0-8d80-5141-9091-fc285bc04464
   target: ae27108b-dcad-5db0-9b57-87f79cd1a654
   type: contains
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
@@ -2571,6 +2672,9 @@ edges:
   type: contains
 - source: 6b59aab2-6bbf-56ca-bbe1-6d9708794bd1
   target: 8e1fd93b-b18e-5bb1-ac83-4e3ffc4d96a6
+  type: contains
+- source: 6b59aab2-6bbf-56ca-bbe1-6d9708794bd1
+  target: 840b6e4a-a72e-5f4b-9de5-ca0f2b1238b9
   type: contains
 - source: 6b59aab2-6bbf-56ca-bbe1-6d9708794bd1
   target: d98476ca-bfb2-5aab-be2b-e61a1ca5de0a
@@ -3119,6 +3223,12 @@ edges:
   target: 644e3c3e-dcb1-5faa-bc1a-f845d15b681d
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: c7a64fc3-22ae-53d0-b3de-25afbcf3bb83
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: c98095bf-5b49-562e-a4e1-c0ab0d32da19
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: 28f4eb8a-1809-51e9-8f04-827b00f3808f
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
@@ -3312,6 +3422,21 @@ edges:
   type: contains
 - source: 9522b48f-e0b9-5be7-965a-2acf6f749b15
   target: 6ead6573-df54-5793-bc9f-1df744986f3e
+  type: contains
+- source: 1aff7c5f-a080-5009-a02b-f07a256aad13
+  target: 4e01527c-d041-563b-94a2-0a4c8f2b3a97
+  type: contains
+- source: 1aff7c5f-a080-5009-a02b-f07a256aad13
+  target: fdc13922-6427-5132-9117-8a5ce4e1bca4
+  type: contains
+- source: fdc13922-6427-5132-9117-8a5ce4e1bca4
+  target: be5d4235-6738-5451-9799-e088608332fc
+  type: contains
+- source: 1aff7c5f-a080-5009-a02b-f07a256aad13
+  target: 60bb0e0b-4baf-5865-bbf3-9c2360c3cf02
+  type: contains
+- source: 1aff7c5f-a080-5009-a02b-f07a256aad13
+  target: 8ff5d241-1bfe-5c12-ba48-053e2f6d1547
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 77759c7c-420b-572a-a765-65c3d3479dd5

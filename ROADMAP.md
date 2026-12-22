@@ -125,12 +125,13 @@ has 437 nodes since TypeScript observation (#170, measured 2026-11-11).
   parser, or record them as a permanent observation limit (two items are
   `framework_tooling_drift` today).
 - [ ] Observe agents, containers, directories and data files, or record them
-  as a permanent observation limit. They account for most of the 32
+  as a permanent observation limit. They account for most of the 41
   `framework_tooling_drift` items.
-- [ ] Make triage decisions durable per subject, so an owner's decision isn't
+- [x] Make triage decisions durable per subject, so an owner's decision isn't
   re-derived each time the whole-DAG digest changes. Intention node Durable
   Triage Decisions (`363bbc93`), proposed through Intake and approved by the
-  owner on 2026-12-21 (PRD `specs/durable-triage-decisions/`).
+  owner on 2026-12-21 (PRD `specs/durable-triage-decisions/`), built in
+  #186.
 
 ## M3: Evidence decides done
 

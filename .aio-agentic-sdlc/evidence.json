@@ -940,6 +940,146 @@
       "summary": "Version 1 files keep the whole-plan check and refuse when stale; versions don't mix. The CLI tests in test_closed_loop_demo.py show triage-decide writes version 2.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-21T14:12:00Z"
+    },
+    {
+      "intent_id": "4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "criterion_id": "RUNTIME-AC1",
+      "reference": "test:runtime-adapter-contract",
+      "level": "tested",
+      "locator": "tests/test_agent_runtime.py::test_runtime_imports_live_only_behind_the_adapter",
+      "summary": "No module outside the adapter imports a vendor agent SDK. The other tests in this file cover runtime selection, failure reporting and each runtime's command.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "criterion_id": "RUNTIME-AC1",
+      "reference": "architecture:runtime-boundary",
+      "level": "structural",
+      "locator": "src/aio_agentic_sdlc/agent_runtime.py::AgentRuntime",
+      "summary": "AgentRuntime is the contract every runtime implements; the module docstring states the boundary and each harness's one adaptation.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "criterion_id": "RUNTIME-AC2",
+      "reference": "test:claude-code-orchestration-lifecycle",
+      "level": "tested",
+      "locator": "tests/test_harness_lifecycle.py::test_harness_takes_one_task_through_its_lifecycle[claude-code]",
+      "summary": "Runs the closed-loop demo through the real Claude Code software with a local server in place of the model: one task goes from intent to evidence and completes, and the intent's criteria and provenance come through unchanged. It does not measure model quality. tests/test_claude_code_lifecycle.py covers the same path without the CLI.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "criterion_id": "RUNTIME-AC2",
+      "reference": "demo:two-runtime-state-compatibility",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_two_runtime_state.py::test_two_runtimes_share_one_project_state",
+      "summary": "Two runtimes take turns on one project, in both orders: the second keeps the first one's task state, and intent, Reality and decisions stay byte-identical. The CLIs are stand-ins here.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "criterion_id": "RUNTIME-AC3",
+      "reference": "test:codex-orchestration-lifecycle",
+      "level": "tested",
+      "locator": "tests/test_harness_lifecycle.py::test_harness_takes_one_task_through_its_lifecycle[codex]",
+      "summary": "Runs the closed-loop demo through the real Codex software with a local server in place of the model: one task goes from intent to evidence and completes, and the intent's criteria and provenance come through unchanged. It does not measure model quality.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "4f6cdecf-639d-50e5-bc6d-ad71c1750000",
+      "criterion_id": "RUNTIME-AC3",
+      "reference": "test:antigravity-orchestration-lifecycle",
+      "level": "tested",
+      "locator": "tests/test_harness_lifecycle.py::test_harness_takes_one_task_through_its_lifecycle[antigravity]",
+      "summary": "Runs the closed-loop demo through the real Antigravity SDK software with a local server in place of the model: one task goes from intent to evidence and completes, and the intent's criteria and provenance come through unchanged. It does not measure model quality.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC1",
+      "reference": "ci:clean-install-matrix",
+      "level": "behaviorally_verified",
+      "locator": "https://github.com/aegolius-labs/aio-agentic-sdlc/actions/runs/50947705246",
+      "summary": "Run on main at c8622ea: the wheel alone installs on Linux, Windows and macOS, and dag-tool doctor completes a real MCP handshake on each.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC1",
+      "reference": "test:plugin-install-smoke",
+      "level": "tested",
+      "locator": "tests/test_plugin_install_smoke.py::test_plugin_installs_and_its_mcp_server_starts[claude-code]",
+      "summary": "Installs the plugin from this checkout into an empty Claude Code profile with the real CLI, then completes an MCP handshake with the server the installed plugin declares and finds all 24 tools.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC1",
+      "reference": "artifact:release-contract-documentation",
+      "level": "structural",
+      "locator": "doc/install-contract.md",
+      "summary": "States what a release contains, how to install and check it, and how each host plugin is versioned.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC2",
+      "reference": "file:LICENSE",
+      "level": "structural",
+      "locator": "LICENSE.md",
+      "summary": "PolyForm Noncommercial License 1.0.0, with commercial terms in COMMERCIAL.md. The file is LICENSE.md rather than LICENSE.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC2",
+      "reference": "doc:recovery-procedure",
+      "level": "structural",
+      "locator": "doc/recovery.md",
+      "summary": "Lists each refusal an adopter can meet, what it means and how to recover.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC2",
+      "reference": "report:dogfooding-evidence",
+      "level": "structural",
+      "locator": "doc/dogfooding.md",
+      "summary": "What building this repository with the framework caught, demonstrated and has not shown, linked to the committed records. No outside adopter has reviewed it.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC3",
+      "reference": "test:codex-plugin-install-smoke",
+      "level": "tested",
+      "locator": "tests/test_plugin_install_smoke.py::test_plugin_installs_and_its_mcp_server_starts[codex]",
+      "summary": "Installs the plugin from this checkout into an empty Codex profile with the real CLI, then completes an MCP handshake with the server the installed plugin declares and finds all 24 tools.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "82579715-d088-51ac-999f-4a95235b561c",
+      "criterion_id": "HARDENING-AC3",
+      "reference": "test:antigravity-plugin-install-smoke",
+      "level": "tested",
+      "locator": "tests/test_plugin_install_smoke.py::test_plugin_installs_and_its_mcp_server_starts[antigravity]",
+      "summary": "Installs the plugin from this checkout into an empty Antigravity profile with the real CLI, then completes an MCP handshake with the server the installed plugin declares and finds all 24 tools. It also fails if Antigravity reports a tool or field it can't use.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:35:08Z"
     }
   ]
 }
