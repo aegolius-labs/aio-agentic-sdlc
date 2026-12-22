@@ -250,7 +250,6 @@ def _require_cli(name):
 
 
 def _claude_code(monkeypatch, home, url):
-    _require_cli("claude")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
     monkeypatch.setenv("ANTHROPIC_BASE_URL", url)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
@@ -259,7 +258,6 @@ def _claude_code(monkeypatch, home, url):
 
 
 def _codex(monkeypatch, home, url):
-    _require_cli("codex")
     monkeypatch.setenv("CODEX_HOME", str(home))
     (home / "config.toml").write_text(
         'model = "mock"\n'
@@ -281,19 +279,22 @@ def _antigravity(monkeypatch, home, url):
 
 
 HARNESSES = {
-    agent_runtime.CLAUDE_CODE: _claude_code,
-    agent_runtime.CODEX: _codex,
-    agent_runtime.ANTIGRAVITY: _antigravity,
+    agent_runtime.CLAUDE_CODE: ("claude", _claude_code),
+    agent_runtime.CODEX: ("codex", _codex),
+    agent_runtime.ANTIGRAVITY: (None, _antigravity),
 }
 
 
 @pytest.mark.parametrize("runtime", HARNESSES)
 def test_harness_takes_one_task_through_its_lifecycle(runtime, tmp_path, monkeypatch):
+    cli, configure = HARNESSES[runtime]
+    if cli:
+        _require_cli(cli)
     project = tmp_path / "work" / "demo"
     home = tmp_path / "home"
     home.mkdir()
     server = ModelServer(project)
-    HARNESSES[runtime](monkeypatch, home, server.url)
+    configure(monkeypatch, home, server.url)
     monkeypatch.setenv(agent_runtime.RUNTIME_ENV, runtime)
     monkeypatch.delenv(agent_runtime.COMMAND_ENV, raising=False)
     for name in ("NO_PROXY", "no_proxy"):
