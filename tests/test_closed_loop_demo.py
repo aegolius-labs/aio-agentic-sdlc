@@ -184,6 +184,9 @@ def test_demo_accepts_a_real_agents_extra_helpers_and_shows_its_reply(tmp_path):
         "source.write_text(source.read_text() + '\\n\\ndef helper():\\n    pass\\n')\n"
         "assert 'verify_token(expected, provided)' in order\n"
         "assert 'tests/test_tokens.py' in order\n"
+        "assert '`python run_tests.py` runs them' in order\n"
+        "import subprocess\n"
+        "subprocess.run([sys.executable, 'run_tests.py'], check=True)\n"
         "print('I could not run the tests.')\n",
     )
 
