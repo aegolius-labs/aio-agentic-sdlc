@@ -19,10 +19,21 @@ Runtimes:
 
 - ``antigravity``: the Google Antigravity SDK (``pip install
   'aio-agentic-sdlc[antigravity]'``).
+- ``claude-code``: Claude Code's ``claude -p``, the first target harness.
+  It is the ``command`` runtime with Claude Code's one needed adaptation: a
+  headless run denies every tool call that needs approval, so without a
+  permission mode the agent could read the work order but write nothing.
+  ``--permission-mode acceptEdits`` lets it edit files in the project and
+  nothing more; other shell commands and network access stay denied. It
+  ignores ``runtime_command``: use ``command`` for any other argv.
 - ``command``: any agent CLI. ``runtime_command`` in config.json (or
   ``AIO_SDLC_RUNTIME_COMMAND``, a shell-style string) is the argv. The prompt,
-  preceded by the system instructions, is written to the command's stdin, so
-  ``["claude", "-p"]`` or ``["codex", "exec", "-"]`` work unchanged.
+  preceded by the system instructions, is written to the command's stdin. The
+  CLI must be able to edit files without asking, for example ``["claude",
+  "-p", "--permission-mode", "acceptEdits"]``.
+
+Every runtime gets the same two strings and the same stdin contract; what a
+harness needs beyond that stays in its runtime class.
 """
 
 from __future__ import annotations
@@ -31,13 +42,16 @@ import asyncio
 import importlib.util
 import os
 import shlex
+import shutil
 from typing import Protocol, Sequence
 
 RUNTIME_ENV = "AIO_SDLC_RUNTIME"
 COMMAND_ENV = "AIO_SDLC_RUNTIME_COMMAND"
 ANTIGRAVITY = "antigravity"
+CLAUDE_CODE = "claude-code"
 COMMAND = "command"
-RUNTIMES = (ANTIGRAVITY, COMMAND)
+RUNTIMES = (ANTIGRAVITY, CLAUDE_CODE, COMMAND)
+CLAUDE_CODE_COMMAND = ("claude", "-p", "--permission-mode", "acceptEdits")
 
 
 class AgentRuntimeError(RuntimeError):
@@ -90,9 +104,13 @@ class CommandRuntime:
         return f"{system_instructions.strip()}\n\n{prompt.strip()}\n"
 
     async def run(self, system_instructions: str, prompt: str) -> None:
+        # Resolve through PATH (and PATHEXT on Windows) first: an npm-installed
+        # CLI is a .cmd shim there, which a bare name cannot start.
+        executable = shutil.which(self.argv[0]) or self.argv[0]
         try:
             process = await asyncio.create_subprocess_exec(
-                *self.argv,
+                executable,
+                *self.argv[1:],
                 stdin=asyncio.subprocess.PIPE,
             )
         except OSError as exc:
@@ -106,6 +124,15 @@ class CommandRuntime:
             raise AgentRuntimeError(
                 f"Runtime command {self.argv[0]!r} exited with {process.returncode}."
             )
+
+
+class ClaudeCodeRuntime(CommandRuntime):
+    """Claude Code headless, allowed to edit files in the project."""
+
+    name = CLAUDE_CODE
+
+    def __init__(self):
+        super().__init__(CLAUDE_CODE_COMMAND)
 
 
 def _config(project_path: str) -> dict:
@@ -134,13 +161,15 @@ def resolve_runtime(project_path: str = ".") -> AgentRuntime:
         if not _antigravity_installed():
             raise AgentRuntimeError(
                 'No agent runtime is configured. Set "runtime" in '
-                '.aio-agentic-sdlc/config.json to "command" with '
-                '"runtime_command" (for example ["claude", "-p"]), or '
+                '.aio-agentic-sdlc/config.json to "claude-code", or to '
+                '"command" with "runtime_command" for another agent CLI, or '
                 "install 'aio-agentic-sdlc[antigravity]'."
             )
         name = ANTIGRAVITY
     if name == ANTIGRAVITY:
         return AntigravityRuntime()
+    if name == CLAUDE_CODE:
+        return ClaudeCodeRuntime()
     if name == COMMAND:
         command = os.environ.get(COMMAND_ENV)
         argv = shlex.split(command) if command else config.get("runtime_command")
