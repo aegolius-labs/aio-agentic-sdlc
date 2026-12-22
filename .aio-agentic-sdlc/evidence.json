@@ -1080,6 +1080,36 @@
       "summary": "Installs the plugin from this checkout into an empty Antigravity profile with the real CLI, then completes an MCP handshake with the server the installed plugin declares and finds all 24 tools. It also fails if Antigravity reports a tool or field it can't use.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-22T04:35:08Z"
+    },
+    {
+      "intent_id": "22822d50-4438-4b48-821f-451933f557dd",
+      "criterion_id": "INTAKE-AC1",
+      "reference": "test:intake-reviewable-node",
+      "level": "tested",
+      "locator": "tests/test_intake_intent_node.py::test_a_stated_want_becomes_a_node_that_waits_for_review",
+      "summary": "Creates a node from the payload in the skill text and finds it at review_required with the person's words as provenance. Other tests in the file check that the payload shows every field and that each host's route into Intake reaches the guide. No model ran, so this does not show how well an agent follows the guide.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:48:01Z"
+    },
+    {
+      "intent_id": "22822d50-4438-4b48-821f-451933f557dd",
+      "criterion_id": "INTAKE-AC1",
+      "reference": "doc:intent-node-guide",
+      "level": "structural",
+      "locator": "plugins/aio-agentic-sdlc/skills/manage-sdlc/references/intent-node.md",
+      "summary": "The payload, how to record the node and how the person decides, in the skill every host shares.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:48:01Z"
+    },
+    {
+      "intent_id": "22822d50-4438-4b48-821f-451933f557dd",
+      "criterion_id": "INTAKE-AC2",
+      "reference": "test:intake-cannot-approve",
+      "level": "tested",
+      "locator": "tests/test_intake_intent_node.py::test_a_new_node_cannot_arrive_already_decided",
+      "summary": "create_intent_node refuses an approved or rejected payload and leaves the DAG unchanged; test_a_person_approves_the_recorded_node_as_the_guide_says covers the separate decision.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T04:48:01Z"
     }
   ]
 }

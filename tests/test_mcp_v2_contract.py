@@ -987,13 +987,18 @@ async def test_v2_client_exercises_every_published_tool(mode, tmp_path, monkeypa
         )
         assert "existing.md" in duplicate_result
 
+        # A new node waits for review; the revision below carries the approval.
+        new_intent = {
+            **_intent_payload(revision=1),
+            "approval": {"state": "review_required"},
+        }
         await call_success(
             "create_intent_node",
             {
                 "node_id": node_id,
                 "node_type": "component",
                 "name": "ProtocolComponent",
-                "payload_json": json.dumps(_intent_payload(revision=1)),
+                "payload_json": json.dumps(new_intent),
                 "project_path": project_path,
             },
         )

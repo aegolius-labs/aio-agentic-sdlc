@@ -1,0 +1,92 @@
+# Recording a stated want as an Intention node
+
+A want becomes work only after it is an Intention node and a person has approved it. Intake drafts
+the node, the main agent records it, and the person decides.
+
+## 1. Draft the payload
+
+Use exactly these fields. An unknown field fails validation.
+
+```json
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "conversation:2026-01-15",
+      "statement": "Let customers export their invoices as CSV."
+    }
+  ],
+  "assumptions": ["Only the invoice list is exported, not the PDF files."],
+  "ambiguities": [
+    {"question": "Is there a limit on how many invoices one export holds?", "status": "open"}
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "INVOICE-EXPORT-AC1",
+      "statement": "A customer downloads a CSV file with one row for each of their own invoices.",
+      "required_evidence": ["test:invoice-csv-export"]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-15T14:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the person's request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {"state": "review_required"}
+}
+```
+
+- Quote the person in `provenance`. Do not paraphrase their words.
+- Put every requirement and constraint they stated in `acceptance_criteria`, one testable statement
+  each. Add none they did not state.
+- Record what you filled in yourself under `assumptions`, and every question still open under
+  `ambiguities`. Never resolve an ambiguity for them.
+- `required_evidence` names what will prove the criterion, as `<kind>:<slug>`. Use `test:` for
+  behavior and `review:` for a judgment only a person can make.
+- `generator_version` must match the one in the latest revision.
+
+## 2. Record the node
+
+Generate a new UUID for `node_id`. Use `component` for one capability, and a wider or narrower type
+only when it fits better: `system`, `container`, `module`, `endpoint`, `entity` or `agent`. Name the
+node after the capability, not the task.
+
+Call `create_intent_node` with the payload. The CLI form is:
+
+```bash
+uv run dag-tool intent create-node --file .aio-agentic-sdlc/intention-dag.yaml \
+  --node-id <guid> --type component --name "<capability>" --description "<one sentence>" \
+  --payload-file <payload.json>
+```
+
+A new node can't be recorded as approved or rejected. If the project has no Intention DAG yet, use
+the CLI form: it creates the file. If the want changes an existing node, revise that node with
+`set_intent` instead of creating a second one, and set its approval back to `review_required`.
+
+Then add its relationships with `dag-tool edge add`, and run `check_intent_consistency` and fix what
+it reports.
+
+## 3. Ask the person to decide
+
+Run `review_intent` and show the person the name, their own words, the criteria, the assumptions and
+the open questions. Answer their questions, and revise with `set_intent` if they change something.
+
+Record the decision only after they make it. It is theirs, so never infer it from silence or from an
+earlier approval of something else:
+
+```bash
+uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+  --state approved --decided-by "<the person>" --decided-at <timezone-aware-iso-timestamp> \
+  --rationale "<why, in their words>" --expected-revision <current revision>
+```
+
+An approved node with no implementation appears in the diff. Continue at reality reconciliation in
+[pipeline.md](pipeline.md).

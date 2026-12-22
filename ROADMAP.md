@@ -155,8 +155,11 @@ Intention node: Explicit Evidence Model (`6b1b3459`).
 Intention nodes: Intent Translation Benchmark (`d64fbc3a`), Closed-loop
 Reference Demo (`cb02a996`).
 
-- [ ] Intake turns a stated want into a reviewable Intention node through the
-  Intent IR tools.
+- [x] Intake turns a stated want into a reviewable Intention node through the
+  Intent IR tools (SDLC Intake Agent, `22822d50`). The shared skill carries the
+  exact payload, how to record it and how the person decides, and the tools
+  refuse a new node that is already approved. How well a signed-in agent
+  follows it is not measured yet.
 - [x] The backlog equals the diff: tasks that leave the diff leave the
   execution queue instead of accumulating, and a completed task that
   reappears in the diff reopens.

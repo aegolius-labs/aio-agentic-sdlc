@@ -7,6 +7,9 @@ Identify the authoritative input: direct prompt, `.aio-agentic-sdlc/inbox/`,
 backlog. For new requirements, follow [roles/intake.md](roles/intake.md). Do not invent missing
 product decisions when they would materially change scope.
 
+Record the result as an Intention node at `review_required`, and ask the person to approve it, as
+[intent-node.md](intent-node.md) describes. Unapproved intent authorizes no implementation.
+
 ## 2. Architecture and planning
 
 Follow [roles/architect.md](roles/architect.md). Ground the breakdown in the accepted PRD and fresh
