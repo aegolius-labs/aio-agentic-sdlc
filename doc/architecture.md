@@ -153,9 +153,9 @@ Candidates always require approval. The engine does not use semantic similarity 
 mappings and does not mutate either DAG. Reality nodes without a confirmed GUID are reported as
 `unclassified_reality`; they are not deletion evidence.
 
-Unique Python class and function candidates can pass through a separate approval-gated mapping
+Unique class, function, module and agent candidates can pass through a separate approval-gated mapping
 transition. Automatic normalized name/type matching remains the default, while an explicit current
-observed Reality GUID can select one differently named class or function. The engine independently
+observed Reality GUID can select one differently named candidate. The engine independently
 resolves that GUID from a fresh Reality scan; caller-supplied source paths, symbols, and line numbers
 are never trusted.
 
@@ -167,7 +167,7 @@ unsupported, duplicate-marker, or escaping-path evidence fails without mutation,
 post-write Reality confirmation restores the original source bytes.
 
 An already confirmed marker can enter a separate receipt-maintenance flow. Read-only receipt review
-requires one uniquely confirmed class/function marker and one adjacent parseable receipt, then
+requires one uniquely confirmed marker and one adjacent parseable receipt, then
 binds the current marker, receipt, source bytes, Intent, and fresh Reality observation into a new
 digest. Explicit refresh approval preserves the marker byte-for-byte and atomically replaces only
 the adjacent receipt. Candidate and receipt decisions establish source identity only; they do not

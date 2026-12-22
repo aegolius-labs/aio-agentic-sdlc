@@ -124,9 +124,16 @@ has 437 nodes since TypeScript observation (#170, measured 2026-11-11).
 - [ ] Emit `depends_on` relationships for component endpoints in the Reality
   parser, or record them as a permanent observation limit (two items are
   `framework_tooling_drift` today).
-- [ ] Observe agents, containers, directories and data files, or record them
-  as a permanent observation limit. They account for most of the 41
-  `framework_tooling_drift` items.
+- [x] Observe agents, containers, directories and data files, or record them
+  as a permanent observation limit. Agent definitions and whole modules can be
+  mapped since 0.59.0. Directories, data files, systems and containers are a
+  permanent limit (`doc/mapping-review.md`).
+- [x] Map the agent and module nodes that this unblocked: SDLC Researcher
+  Agent, AST Visitor and QA Evidence Intake.
+- [ ] Bring three agent definitions and their Intention nodes back in line, then
+  map them. The Architect, Implementer and Intake nodes ask for things their
+  definitions don't do, such as moving processed PRDs, returning Variance
+  Reports and writing PRDs to the inbox. Mapping them now would mark them done.
 - [x] Make triage decisions durable per subject, so an owner's decision isn't
   re-derived each time the whole-DAG digest changes. Intention node Durable
   Triage Decisions (`363bbc93`), proposed through Intake and approved by the

@@ -46,7 +46,7 @@ nodes:
   name: sdlc_qa
   description: Subagent responsible for comprehensive testing, fuzzing, and adversarial
     code validation.
-- id: bdf19ef6-c810-53c0-8562-914d4bc3b507
+- id: bcb5855b-46cf-475c-bf5c-5267a124e58a
   type: agent
   name: sdlc_researcher
   description: Subagent responsible for deep technical and product viability research,
@@ -1523,35 +1523,35 @@ nodes:
     \ (or 'Blocked' on failure). An\n       agent returning is not evidence; the next\
     \ ingest completes the task\n       only if it has left the diff.\n\n    Returns\
     \ the executed task's name, or None when nothing is authorized.\n    "
-- id: 463c1ba1-1575-5638-8a42-c7b9c49f81da
+- id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
   name: qa_findings.py
-  description: Module src.aio_agentic_sdlc.qa_findings
-- id: 0c4bc8d4-afee-560b-a77f-7419a3c11b49
+  description: Module f4d2f082-e822-4aa6-b74d-38b14bd84c87
+- id: dc4e6336-5f63-5fd9-9551-60c01d1badae
   type: component
   name: FindingsError
   description: Raised when a findings document or a disposition violates Seam B.
-- id: a3c5b06a-29cf-5906-9023-44512d508b3a
+- id: 8a7a1e01-c82e-5fa8-8d2b-9ac99432b9d8
   type: component
   name: findings_digest
   description: 'Return the kit''s digest of a document: canonical JSON without `digest`.'
-- id: 1c089197-3598-51e5-b34a-ad56097fd093
+- id: 58a86d0a-f093-579d-bf19-3247f14eb647
   type: component
   name: finding_source
   description: The kit's stable source string for one finding.
-- id: 3e9daba5-f321-5789-b489-ba707d67a96f
+- id: 1434fc31-05f7-532f-a63c-9f2367adc943
   type: component
   name: validate_findings
   description: Return the document unchanged if it honours contract v1, else raise.
-- id: 5a536de6-a6ca-5a2c-b75d-c9d3d642a4f9
+- id: d0ff9a03-5315-5efd-a6d4-d09d5ae0d8cd
   type: component
   name: load_findings
   description: Read and validate one findings document from disk.
-- id: 125da752-1879-5481-a9da-8a93a805b824
+- id: 54b469e2-ae4a-5f63-877d-4c19d090e817
   type: component
   name: propose_dispositions
   description: Propose a disposition for every finding; read-only.
-- id: d9f90307-a11f-5139-8795-fc9499fbdbdb
+- id: 445727f8-b8bd-5384-b275-29699377e07b
   type: component
   name: record_disposition
   description: "Record the chosen disposition of one finding, with its reason.\n\n\
@@ -1559,7 +1559,7 @@ nodes:
     \    is refused unless the finding names an approved node. The record goes into\n\
     \    the evidence ledger under its lock; the Intention DAG is never written.\n\
     \    "
-- id: 2940ea32-9f6c-5202-a662-3f54652cdefa
+- id: 18ffcac8-bb4f-5b23-9973-402ba48be5f0
   type: component
   name: render_proposals
   description: A short human brief of the proposals.
@@ -1692,6 +1692,23 @@ nodes:
   type: component
   name: source_language
   description: Return the language whose comment syntax a mapped source file uses.
+- id: 03904b18-58f9-5ab0-ab10-e544313ebec2
+  type: component
+  name: is_mappable_source
+  description: Return whether a project-relative file can carry a mapping receipt.
+- id: 9a766b02-74f5-548f-a4bf-e1450db65865
+  type: component
+  name: frontmatter_leading_comments
+  description: "Return (zero-based line, text) for the YAML comments that open an\
+    \ agent\n    definition's frontmatter.\n\n    Only the lines between the opening\
+    \ fence and the first key are read. There,\n    `#` always starts a comment, so\
+    \ text inside a value never counts.\n    "
+- id: 8629fb01-37ec-58b5-99ea-3b4ee077fa2c
+  type: component
+  name: module_annotation_line
+  description: "Return the one-based line where a whole-file annotation can be inserted.\n\
+    \n    A shebang and a Python encoding comment only work on the first lines, so\n\
+    \    they stay there.\n    "
 - id: c98095bf-5b49-562e-a4e1-c0ab0d32da19
   type: component
   name: comment_prefix
@@ -1715,7 +1732,13 @@ nodes:
   name: iter_canonical_node_markers
   description: "Return canonical UUIDs from actual comments only, never strings.\n\
     \n    Python comments are read by default; a ``.ts`` or ``.tsx`` source path\n\
-    \    reads TypeScript ``//`` comments instead.\n    "
+    \    reads TypeScript ``//`` comments instead, and a ``.md`` path reads an agent\n\
+    \    definition's leading frontmatter comments and its ``metadata.node_id``.\n\
+    \    "
+- id: b1675342-96b4-5412-b42e-8a13123dd422
+  type: component
+  name: agent_frontmatter
+  description: Return an agent definition's parsed frontmatter, or None.
 - id: e86ca9c4-4e02-5e62-8b5a-3f8650feffe3
   type: component
   name: symbol_source_sha256
@@ -1726,7 +1749,7 @@ nodes:
     \    rest of the file leaves the digest unchanged, while any edit inside it,\n\
     \    including a rename, changes or invalidates it.\n\n    A ``.ts`` or ``.tsx``\
     \ source path reads TypeScript, where a definition\n    starts at its decorators\
-    \ or its ``export``.\n    "
+    \ or its ``export``. A module or an agent is the\n    whole file.\n    "
 - id: df736232-96a5-5ac3-9962-e026eda094da
   type: component
   name: annotation_symbol_sha256
@@ -2018,39 +2041,39 @@ nodes:
   description: "Describe the one observed definition that starts at ``first_line``.\n\
     \n    Returns its signature, JSDoc text and, for a class, its public methods,\
     \ or\n    ``None`` when no single definition matches.\n    "
-- id: 77759c7c-420b-572a-a765-65c3d3479dd5
+- id: 7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f
   type: module
   name: visitors.py
-  description: Module src.aio_agentic_sdlc.parsers.visitors
-- id: f940e565-358a-54d9-b22d-2d3dc93382ed
+  description: Module 7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f
+- id: dfa6552b-6123-566c-b97b-04fbb12486cc
   type: component
   name: TreeSitterVisitor
   description: Class TreeSitterVisitor
-- id: b2c9b52c-3eb0-59be-a79d-57fd478111cb
+- id: f1f451cb-92f3-5e07-96bf-81c873955318
   type: component
   name: __init__
   description: Function __init__
-- id: 1f196eb5-db49-5594-a60f-671f0350e77d
+- id: 87fd3eea-1dbf-5ef9-82ef-9217f5180fbb
   type: component
   name: visit
   description: Function visit
-- id: 4078ec42-8c14-589d-a261-870f8fed2284
+- id: 83d624e2-a2d9-56a0-9b55-29c7e9a8eed2
   type: component
   name: visit_decorated_definition
   description: Function visit_decorated_definition
-- id: 003cc972-7a3b-54e2-af38-26ce8f54dd07
+- id: e0038670-a56f-5210-a05e-b59c336c7db5
   type: component
   name: visit_class_definition
   description: Function visit_class_definition
-- id: af759edf-5b26-5c59-a4ff-11f5909f2744
+- id: aa835a08-b283-5a68-ab33-1c79ecee950d
   type: component
   name: visit_function_definition
   description: Function visit_function_definition
-- id: 38bea82c-9eee-5138-b71f-427670a8e1c2
+- id: 458a937f-f77e-5989-ab6f-7d31e9838b65
   type: component
   name: visit_import_statement
   description: Function visit_import_statement
-- id: 13ff4d02-e93c-5cae-b42a-528a248a5907
+- id: 7457cb61-84fd-5f3f-8ea0-d14c7982b07f
   type: component
   name: visit_import_from_statement
   description: Function visit_import_from_statement
@@ -2089,7 +2112,7 @@ edges:
   target: bdffa5b3-fa12-54cf-99c0-a567938595f5
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
-  target: bdf19ef6-c810-53c0-8562-914d4bc3b507
+  target: bcb5855b-46cf-475c-bf5c-5267a124e58a
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 1f2db192-e092-5b9f-b281-878f83be11a1
@@ -3112,31 +3135,31 @@ edges:
   target: 47757762-ac3c-582e-a93a-0bee49c1de94
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
-  target: 463c1ba1-1575-5638-8a42-c7b9c49f81da
+  target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: 0c4bc8d4-afee-560b-a77f-7419a3c11b49
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: dc4e6336-5f63-5fd9-9551-60c01d1badae
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: a3c5b06a-29cf-5906-9023-44512d508b3a
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: 8a7a1e01-c82e-5fa8-8d2b-9ac99432b9d8
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: 1c089197-3598-51e5-b34a-ad56097fd093
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: 58a86d0a-f093-579d-bf19-3247f14eb647
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: 3e9daba5-f321-5789-b489-ba707d67a96f
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: 1434fc31-05f7-532f-a63c-9f2367adc943
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: 5a536de6-a6ca-5a2c-b75d-c9d3d642a4f9
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: d0ff9a03-5315-5efd-a6d4-d09d5ae0d8cd
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: 125da752-1879-5481-a9da-8a93a805b824
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: 54b469e2-ae4a-5f63-877d-4c19d090e817
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: d9f90307-a11f-5139-8795-fc9499fbdbdb
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: 445727f8-b8bd-5384-b275-29699377e07b
   type: contains
-- source: 463c1ba1-1575-5638-8a42-c7b9c49f81da
-  target: 2940ea32-9f6c-5202-a662-3f54652cdefa
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: 18ffcac8-bb4f-5b23-9973-402ba48be5f0
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
@@ -3226,6 +3249,15 @@ edges:
   target: c7a64fc3-22ae-53d0-b3de-25afbcf3bb83
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 03904b18-58f9-5ab0-ab10-e544313ebec2
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 9a766b02-74f5-548f-a4bf-e1450db65865
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 8629fb01-37ec-58b5-99ea-3b4ee077fa2c
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: c98095bf-5b49-562e-a4e1-c0ab0d32da19
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
@@ -3239,6 +3271,9 @@ edges:
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: 828c3a86-8c8c-59a9-b76b-194ea93baad6
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: b1675342-96b4-5412-b42e-8a13123dd422
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: e86ca9c4-4e02-5e62-8b5a-3f8650feffe3
@@ -3442,31 +3477,31 @@ edges:
   target: 8ff5d241-1bfe-5c12-ba48-053e2f6d1547
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
-  target: 77759c7c-420b-572a-a765-65c3d3479dd5
+  target: 7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f
   type: contains
-- source: 77759c7c-420b-572a-a765-65c3d3479dd5
-  target: f940e565-358a-54d9-b22d-2d3dc93382ed
+- source: 7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f
+  target: dfa6552b-6123-566c-b97b-04fbb12486cc
   type: contains
-- source: f940e565-358a-54d9-b22d-2d3dc93382ed
-  target: b2c9b52c-3eb0-59be-a79d-57fd478111cb
+- source: dfa6552b-6123-566c-b97b-04fbb12486cc
+  target: f1f451cb-92f3-5e07-96bf-81c873955318
   type: contains
-- source: f940e565-358a-54d9-b22d-2d3dc93382ed
-  target: 1f196eb5-db49-5594-a60f-671f0350e77d
+- source: dfa6552b-6123-566c-b97b-04fbb12486cc
+  target: 87fd3eea-1dbf-5ef9-82ef-9217f5180fbb
   type: contains
-- source: f940e565-358a-54d9-b22d-2d3dc93382ed
-  target: 4078ec42-8c14-589d-a261-870f8fed2284
+- source: dfa6552b-6123-566c-b97b-04fbb12486cc
+  target: 83d624e2-a2d9-56a0-9b55-29c7e9a8eed2
   type: contains
-- source: f940e565-358a-54d9-b22d-2d3dc93382ed
-  target: 003cc972-7a3b-54e2-af38-26ce8f54dd07
+- source: dfa6552b-6123-566c-b97b-04fbb12486cc
+  target: e0038670-a56f-5210-a05e-b59c336c7db5
   type: contains
-- source: f940e565-358a-54d9-b22d-2d3dc93382ed
-  target: af759edf-5b26-5c59-a4ff-11f5909f2744
+- source: dfa6552b-6123-566c-b97b-04fbb12486cc
+  target: aa835a08-b283-5a68-ab33-1c79ecee950d
   type: contains
-- source: f940e565-358a-54d9-b22d-2d3dc93382ed
-  target: 38bea82c-9eee-5138-b71f-427670a8e1c2
+- source: dfa6552b-6123-566c-b97b-04fbb12486cc
+  target: 458a937f-f77e-5989-ab6f-7d31e9838b65
   type: contains
-- source: f940e565-358a-54d9-b22d-2d3dc93382ed
-  target: 13ff4d02-e93c-5cae-b42a-528a248a5907
+- source: dfa6552b-6123-566c-b97b-04fbb12486cc
+  target: 7457cb61-84fd-5f3f-8ea0-d14c7982b07f
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 16d66432-6381-537d-bff9-e8b1562f8de4

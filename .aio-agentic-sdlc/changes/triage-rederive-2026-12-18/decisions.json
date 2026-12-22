@@ -325,6 +325,17 @@
       "subject_digest": "10f12e316bcd680cb55c3298c99def33b2ab1f27b14e87adaacaab5b5ff43806"
     },
     {
+      "subject_key": "relationship:0fea8fea-9a23-404b-a16b-a9c9c3990e1b:contains:7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f",
+      "classification": "framework_tooling_drift",
+      "rationale": "The generator uses the visitor from another module; that is not a containment the parser emits. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.",
+      "evidence": [
+        "src/aio_agentic_sdlc/parsers/visitors.py"
+      ],
+      "decided_by": "Felix",
+      "decided_at": "2026-12-22T05:48:40Z",
+      "subject_digest": "e6ba5f92490fb7eb3b053aac4043bf57daa45de21f45efd1bd9a6de8d804c8ee"
+    },
+    {
       "subject_key": "relationship:0fea8fea-9a23-404b-a16b-a9c9c3990e1b:contains:d0307d83-371e-4bb6-925d-84a4b70beb6b",
       "classification": "framework_tooling_drift",
       "rationale": "The Reality DAG Generator uses the Parser Factory from another module; that is not a containment the parser emits.",

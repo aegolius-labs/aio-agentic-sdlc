@@ -13,6 +13,8 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+import yaml
+
 NODE_MARKER_PREFIX = "aio-sdlc-node:"
 MAPPING_APPROVAL_PREFIX = "aio-sdlc-mapping-approval:"
 MAX_MAPPING_RECEIPT_BYTES = 16 * 1024
@@ -39,8 +41,13 @@ LINE_COMMENT_MAPPING_APPROVAL_CANDIDATE_PATTERN = re.compile(
 )
 PYTHON = "python"
 TYPESCRIPT = "typescript"
+MARKDOWN = "markdown"
 TYPESCRIPT_SUFFIXES = (".ts", ".tsx")
 MAPPABLE_SUFFIXES = (".py", *TYPESCRIPT_SUFFIXES)
+AGENT_DIRECTORY = ".agents/agents/"
+# A definition is part of a file; a module or an agent is the whole file.
+WHOLE_FILE_KINDS = {"module", "agent"}
+SYMBOL_KINDS = {"class", "function", *WHOLE_FILE_KINDS}
 _DIGEST_PATTERN = re.compile(r"^[a-f0-9]{64}$")
 _SCHEMA_ONE_FIELDS = {
     "schema_version",
@@ -98,7 +105,52 @@ class MappingReceiptAnnotation:
 def source_language(source_path: str) -> str:
     """Return the language whose comment syntax a mapped source file uses."""
 
-    return TYPESCRIPT if str(source_path).endswith(TYPESCRIPT_SUFFIXES) else PYTHON
+    if str(source_path).endswith(TYPESCRIPT_SUFFIXES):
+        return TYPESCRIPT
+    return MARKDOWN if str(source_path).endswith(".md") else PYTHON
+
+
+def is_mappable_source(source_path: str) -> bool:
+    """Return whether a project-relative file can carry a mapping receipt."""
+
+    return source_path.endswith(MAPPABLE_SUFFIXES) or (
+        source_path.endswith(".md") and source_path.startswith(AGENT_DIRECTORY)
+    )
+
+
+def frontmatter_leading_comments(content: str) -> list[tuple[int, str]]:
+    """Return (zero-based line, text) for the YAML comments that open an agent
+    definition's frontmatter.
+
+    Only the lines between the opening fence and the first key are read. There,
+    `#` always starts a comment, so text inside a value never counts.
+    """
+
+    lines = content.splitlines()
+    if not lines or lines[0].rstrip() != "---":
+        return []
+    comments = []
+    for index, line in enumerate(lines[1:], start=1):
+        if not line.startswith("#"):
+            break
+        comments.append((index, line))
+    return comments
+
+
+def module_annotation_line(content: str) -> int:
+    """Return the one-based line where a whole-file annotation can be inserted.
+
+    A shebang and a Python encoding comment only work on the first lines, so
+    they stay there.
+    """
+
+    lines = content.splitlines()
+    index = 1 if lines and lines[0].startswith("#!") else 0
+    if index < len(lines) and re.match(
+        r"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+", lines[index]
+    ):
+        index += 1
+    return index + 1
 
 
 def comment_prefix(language: str) -> str:
@@ -204,6 +256,16 @@ def _receipt_comment_line_indexes(
                 text.encode("utf-8")
             )
         ]
+    if language == MARKDOWN:
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise SourceMarkerError("mapping source must be UTF-8") from error
+        return [
+            row
+            for row, comment in frontmatter_leading_comments(text)
+            if MAPPING_APPROVAL_CANDIDATE_PATTERN.match(comment.encode("utf-8"))
+        ]
     try:
         tokens = tokenize.tokenize(io.BytesIO(content).readline)
         return [
@@ -241,8 +303,10 @@ def _validate_schema_one(receipt: dict[str, Any]) -> dict[str, Any]:
     _canonical_guid(receipt["intent_id"], label="intent_id")
     _canonical_guid(receipt["candidate_reality_id"], label="candidate_reality_id")
     _require_text(receipt["source_path"], label="source_path")
-    if receipt["symbol_kind"] not in {"class", "function"}:
-        raise SourceMarkerError("mapping receipt symbol_kind must be class or function")
+    if receipt["symbol_kind"] not in SYMBOL_KINDS:
+        raise SourceMarkerError(
+            "mapping receipt symbol_kind must be class, function, module or agent"
+        )
     _require_text(receipt["symbol_name"], label="symbol_name")
     _require_digest(receipt["source_sha256"], label="source_sha256")
     _require_digest(receipt["evidence_digest"], label="evidence_digest")
@@ -260,8 +324,10 @@ def _validate_schema_two(receipt: dict[str, Any]) -> dict[str, Any]:
     _canonical_guid(receipt["intent_id"], label="intent_id")
     _canonical_guid(receipt["candidate_reality_id"], label="candidate_reality_id")
     _require_text(receipt["source_path"], label="source_path")
-    if receipt["symbol_kind"] not in {"class", "function"}:
-        raise SourceMarkerError("mapping receipt symbol_kind must be class or function")
+    if receipt["symbol_kind"] not in SYMBOL_KINDS:
+        raise SourceMarkerError(
+            "mapping receipt symbol_kind must be class, function, module or agent"
+        )
     _require_text(receipt["symbol_name"], label="symbol_name")
     _require_digest(receipt["source_sha256"], label="source_sha256")
     identity = receipt["identity_approval"]
@@ -431,8 +497,12 @@ def iter_canonical_node_markers(content: str, source_path: str = ""):
     """Return canonical UUIDs from actual comments only, never strings.
 
     Python comments are read by default; a ``.ts`` or ``.tsx`` source path
-    reads TypeScript ``//`` comments instead.
+    reads TypeScript ``//`` comments instead, and a ``.md`` path reads an agent
+    definition's leading frontmatter comments and its ``metadata.node_id``.
     """
+
+    if source_language(source_path) == MARKDOWN:
+        return iter(_agent_markers(content))
 
     if source_language(source_path) == TYPESCRIPT:
         comments = _typescript_comments(
@@ -459,6 +529,51 @@ def iter_canonical_node_markers(content: str, source_path: str = ""):
         ) from error
 
 
+def agent_frontmatter(content: str) -> dict[str, Any] | None:
+    """Return an agent definition's parsed frontmatter, or None."""
+
+    if not content.startswith("---"):
+        return None
+    parts = content.split("---", 2)
+    if len(parts) < 3:
+        return None
+    try:
+        data = yaml.safe_load(parts[1])
+    except yaml.YAMLError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _agent_markers(content: str) -> list[str]:
+    markers = [
+        marker
+        for _, comment in frontmatter_leading_comments(content)
+        if (marker := canonical_node_marker(comment)) is not None
+    ]
+    metadata = (agent_frontmatter(content) or {}).get("metadata")
+    if isinstance(metadata, dict):
+        try:
+            markers.append(str(UUID(str(metadata.get("node_id")))))
+        except ValueError:
+            pass
+    return markers
+
+
+def _whole_file_sha256(content: bytes, *, kind: str, name: str, path: str) -> str:
+    """Hash a module or an agent definition, whose source is the whole file."""
+
+    if kind == "module":
+        current = path.rsplit("/", 1)[-1]
+    else:
+        try:
+            current = (agent_frontmatter(content.decode("utf-8")) or {}).get("name")
+        except UnicodeDecodeError as error:
+            raise SourceMarkerError("mapping source must be UTF-8") from error
+    if current != name:
+        raise SourceMarkerError(f"the file no longer defines {kind} {name!r}")
+    return hashlib.sha256(content).hexdigest()
+
+
 def symbol_source_sha256(
     neutral_content: bytes,
     *,
@@ -476,8 +591,14 @@ def symbol_source_sha256(
     including a rename, changes or invalidates it.
 
     A ``.ts`` or ``.tsx`` source path reads TypeScript, where a definition
-    starts at its decorators or its ``export``.
+    starts at its decorators or its ``export``. A module or an agent is the
+    whole file.
     """
+
+    if symbol_kind in WHOLE_FILE_KINDS:
+        return _whole_file_sha256(
+            neutral_content, kind=symbol_kind, name=symbol_name, path=source_path
+        )
 
     if source_language(source_path) == TYPESCRIPT:
         from aio_agentic_sdlc.parsers.typescript_parser import definition_spans

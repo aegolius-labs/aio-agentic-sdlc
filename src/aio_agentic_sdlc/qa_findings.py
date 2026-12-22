@@ -1,3 +1,5 @@
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","evidence_digest":"7ec258abb458091612ae00438ab7ae11a41bdd9eb17363b2db45787bb0a81e6d","intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","rationale":"qa_findings.py reads the agentic-qa-kit export and routes each finding to a disposition. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516"}
+# aio-sdlc-node: f4d2f082-e822-4aa6-b74d-38b14bd84c87
 """Consume agentic-qa-kit findings as evidence and choose their disposition (Seam B).
 
 The kit exports confirmed findings as an `aqk-findings` document. This module

@@ -403,7 +403,7 @@ The default human view presents names and reasons first and leaves GUIDs and has
 audit section. Use `--format json` for automation, `--decisions <file>` for explicit classifications,
 and `--output <file>` for an atomically written derived report.
 
-Map one unique Python class or function only through a fresh review followed by a separate human
+Map one unique class, function, module or agent definition only through a fresh review followed by a separate human
 approval. Automatic name matching remains the default:
 
 ```bash
@@ -462,7 +462,7 @@ human approval; approval of one candidate or receipt never authorizes another. R
 preserves the canonical marker and replaces only its adjacent receipt. A receipt binds to its
 mapped symbol's own source, decorators included, so editing the rest of the file leaves it fresh
 and any edit inside the symbol makes it stale. Receipts written before 2026-11-09 bind to the whole
-file until refreshed. Only observed Python classes and functions are supported. Use these tools or their
+file until refreshed. See [what can be mapped](doc/mapping-review.md#what-can-be-mapped). Use these tools or their
 Python API equivalents—never insert, replace, or repair mapping markers and receipts manually.
 
 ### Projecting work to GitHub (Seam A)

@@ -6,7 +6,9 @@ A file claims an Intention node in one of two ways:
   `// aio-sdlc-node: <uuid>` in TypeScript, found with Tree-Sitter, so a
   marker inside a string or docstring never counts;
 - an agent definition's YAML frontmatter, `metadata.node_id: <uuid>` or a
-  top-level `aio-sdlc-node: <uuid>`, read with PyYAML. Agent definitions are
+  top-level `aio-sdlc-node: <uuid>`, read with PyYAML, or the
+  `# aio-sdlc-node: <uuid>` comment an approved mapping writes above the first
+  key. Agent definitions are
   the Markdown files under `.agents/agents/`, the same files Reality observes
   as agents.
 
@@ -40,16 +42,17 @@ from aio_agentic_sdlc.reality_dag_generator import (
     is_test_file,
 )
 from aio_agentic_sdlc.source_markers import (
+    AGENT_DIRECTORY,
     NODE_MARKER_PREFIX,
     canonical_line_comment_marker,
     canonical_node_marker,
+    frontmatter_leading_comments,
 )
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 
 COMMENT = "comment"
 FRONTMATTER = "frontmatter"
 _MARKER_CANDIDATE = re.compile(r"^(#|//)\s*aio-sdlc-node\s*:")
-AGENT_DIRECTORY = ".agents/agents/"
 _FRONTMATTER_KEY = NODE_MARKER_PREFIX.rstrip(":")
 
 
@@ -165,6 +168,14 @@ def extract_frontmatter_markers(
 
     markers: list[GuidMarker] = []
     malformed: list[MalformedMarker] = []
+    for row, comment in frontmatter_leading_comments(text):
+        if not _MARKER_CANDIDATE.match(comment):
+            continue
+        guid = canonical_node_marker(comment)
+        if guid is None:
+            malformed.append(MalformedMarker(path, row + 1, COMMENT, comment.strip()))
+        else:
+            markers.append(GuidMarker(guid, path, row + 1, COMMENT))
     for key, value in values:
         line = _key_line(block, key, first_line)
         guid = _canonical(value)

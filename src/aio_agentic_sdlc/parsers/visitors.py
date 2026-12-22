@@ -1,3 +1,5 @@
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"77759c7c-420b-572a-a765-65c3d3479dd5","evidence_digest":"cae9195285f098f8eeb56f920bed565978d7cf0ed52a7b474dc83900f9c557c3","intent_id":"7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f","rationale":"visitors.py walks the parsed Python tree and creates the Reality nodes. Agent frontmatter is turned into nodes by the Markdown Parser instead. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/visitors.py","source_sha256":"3bbeabcc8517cdb4d8e923293536b1dec705b71a32a0dff90776d667db26e066","symbol_kind":"module","symbol_name":"visitors.py","symbol_sha256":"3bbeabcc8517cdb4d8e923293536b1dec705b71a32a0dff90776d667db26e066"}
+# aio-sdlc-node: 7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f
 from typing import List
 
 from tree_sitter import Node

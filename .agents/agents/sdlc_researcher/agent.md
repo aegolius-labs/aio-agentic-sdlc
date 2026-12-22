@@ -1,4 +1,6 @@
 ---
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"bdf19ef6-c810-53c0-8562-914d4bc3b507","evidence_digest":"dc2577b4c28eceaad75462f0eec54eae569e66dea3100bb4e650df7598f09b26","intent_id":"bcb5855b-46cf-475c-bf5c-5267a124e58a","rationale":"This agent definition is the researcher the Architect calls for technical spikes. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":".agents/agents/sdlc_researcher/agent.md","source_sha256":"f20ef35e7c437a564f1b03a8314892c5f76c5e4f5cfa3d56764af9cb5e43afc5","symbol_kind":"agent","symbol_name":"sdlc_researcher","symbol_sha256":"f20ef35e7c437a564f1b03a8314892c5f76c5e4f5cfa3d56764af9cb5e43afc5"}
+# aio-sdlc-node: bcb5855b-46cf-475c-bf5c-5267a124e58a
 name: "sdlc_researcher"
 description: "Subagent responsible for deep technical and product viability research, acting as a Research Swarm Orchestrator."
 tools:

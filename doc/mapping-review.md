@@ -16,7 +16,7 @@ The default output is a human decision brief in this order:
 
 1. **What is intended:** responsibility, approval state, confidence, acceptance criteria, and named
    relationships to other Intention nodes.
-2. **What exists:** exact Python class or function, source location, docstring, bases, public API,
+2. **What exists:** exact class, function, module or agent definition, source location, docstring, bases, public API,
    and bounded test functions that contain an exact symbol reference.
 3. **What was established:** unique structural and source-location facts.
 4. **What still needs human judgment:** responsibility equivalence, behavioral evidence, each
@@ -40,3 +40,35 @@ uv run dag-tool mapping review `
 The evidence digest binds the full reviewed Intent semantics, the exact candidate source hash, the
 human decision brief, and displayed related-test evidence. The approval command regenerates the
 review under lock and rejects changed evidence.
+
+## What can be mapped
+
+| Reality observes | Mapped to | The receipt goes stale when |
+| --- | --- | --- |
+| A Python or TypeScript class or function | That definition | The definition changes |
+| A Python or TypeScript module | The whole file | Anything in the file changes |
+| An agent definition under `.agents/agents/` | The whole file | Anything in the file changes |
+
+The Intention node must have the same type as the candidate. A file holds one
+receipt, so a module that already holds a mapped class can't be mapped as well.
+A module receipt goes at the top of the file. It needs a docstring, an import or
+other code below it, because a marker directly above a definition claims that
+definition instead.
+
+In an agent definition, the receipt is two YAML comments above the first
+frontmatter key, so the values the host reads don't change.
+
+## What Reality does not observe
+
+Directories, data files, systems and containers never become Reality nodes with
+a source location, so nodes of those kinds can't be mapped. This is a permanent
+limit, not missing work:
+
+- A directory or a data file existing says nothing about whether the software
+  does what the node asks for. The code that reads and writes it does, and that
+  code can be mapped.
+- A system or a container is a boundary around many files. No single source
+  location is its implementation.
+
+Classify such a node as `framework_tooling_drift`, and state the requirement on
+the component that does the work.

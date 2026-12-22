@@ -61,7 +61,7 @@ for complete limits, totals, truncation, and evidence. Keep `max_items`, `max_ed
 generation exactly matches the loaded canonical Reality DAG; visualization does not establish
 behavioral verification.
 
-Mapping is a review-first approval gate for observed Python classes and functions only. Before
+Mapping is a review-first approval gate for observed Python and TypeScript classes, functions and modules, and agent definitions. Before
 asking for identity approval, present a human or Mermaid `comparison` from `visualize_dag`, then run
 `review_mapping` immediately before presenting the decision. The decision brief must show intended
 responsibility and acceptance criteria, actual symbol documentation and public API, related tests,
