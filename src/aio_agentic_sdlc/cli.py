@@ -412,6 +412,8 @@ https://github.com/aegolius-labs/aio-agentic-sdlc/blob/main/plugins/aio-agentic-
 - Quote the document in the node's provenance, and give the document's path as the reference.
 - Set the approval to review_required. Never approve a node: the person decides.
 - Do not add backlog tasks. Tasks come from the difference between approved intent and the code.
+- A document titled "Variance report" says that an existing node could not be built as written. Do
+  not create a node for it. Propose a new revision of that node with `dag-tool intent set`.
 - Never edit files under {WORKSPACE_DIR}/ by hand.
 """
 
@@ -498,6 +500,7 @@ def plan_cmd(args):
 def apply_cmd(args):
     import asyncio
 
+    from .core import load_backlog
     from .dag_store import guarded_file_path
     from .drift_triage import TriageDecisionSet
     from .orchestrator_loop import main_loop
@@ -510,7 +513,18 @@ def apply_cmd(args):
                 decision_path.read_text(encoding="utf-8")
             )
         executed = asyncio.run(main_loop(decisions))
-        if executed:
+        item = ((load_backlog() or {}).get("nodes") or {}).get(executed) or {}
+        if item.get("variance"):
+            print(
+                f"Apply stopped at '{executed}': the agent reported that it can't be "
+                f"built as written.\n\n{item['variance']['report']}\n\n"
+                f"The report is in {item['variance']['document']}. Revise the intent "
+                "(dag-tool intent set), or run `aio-sdlc plan` to have the Architect "
+                "propose a revision. Once the revision is approved and triaged, the "
+                "next apply tries again. If the report is wrong, run `aio-sdlc unblock "
+                f'"{executed}" "Variance report"`.'
+            )
+        elif executed:
             print(
                 f"Apply executed '{executed}'. It is blocked as awaiting evidence "
                 "until a later apply no longer finds it in the diff; then it "

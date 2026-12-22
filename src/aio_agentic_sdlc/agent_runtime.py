@@ -6,7 +6,7 @@ the agent is configuration, not code: every runtime-specific import lives
 behind :class:`AgentRuntime`, so a Claude Code or Codex user never needs
 another vendor's SDK installed.
 
-A runtime only executes work. It never decides that work is done: completion
+A runtime only executes work and returns the agent's reply. It never decides that work is done: completion
 still comes from the diff and the evidence ledger (ADR 0003).
 
 Selection, first match wins:
@@ -44,10 +44,12 @@ harness needs beyond that stays in its runtime class.
 from __future__ import annotations
 
 import asyncio
+import codecs
 import importlib.util
 import os
 import shlex
 import shutil
+import sys
 from typing import Protocol, Sequence
 
 RUNTIME_ENV = "AIO_SDLC_RUNTIME"
@@ -65,15 +67,15 @@ class AgentRuntimeError(RuntimeError):
     """Raised when no runtime is configured or the selected one fails."""
 
 
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T04:28:49+00:00","approved_by":"Felix","candidate_reality_id":"bcdcecde-40d9-509a-883b-1ef654133f2d","evidence_digest":"c2d4b3eed712cda64611bd1f390a6a9d6f14df50fd2af0239fd2650f7f1a4de9","intent_id":"4f6cdecf-639d-50e5-bc6d-ad71c1750000","rationale":"AgentRuntime is the stable adapter contract every harness runtime implements, which is this node's responsibility. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).","schema_version":1,"source_path":"src/aio_agentic_sdlc/agent_runtime.py","source_sha256":"8b0564449f0fbe1087375adf6cfdbd38dff7796963e97034363c056688a6310f","symbol_kind":"class","symbol_name":"AgentRuntime","symbol_sha256":"64a5521f87d35e8faf17d1440d49abd5d75b0212302c3c7ef8ada3885a82a484"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"bcdcecde-40d9-509a-883b-1ef654133f2d","identity_approval":{"approved_at":"2026-12-22T04:28:49+00:00","approved_by":"Felix","candidate_reality_id":"bcdcecde-40d9-509a-883b-1ef654133f2d","evidence_digest":"c2d4b3eed712cda64611bd1f390a6a9d6f14df50fd2af0239fd2650f7f1a4de9","intent_id":"4f6cdecf-639d-50e5-bc6d-ad71c1750000","rationale":"AgentRuntime is the stable adapter contract every harness runtime implements, which is this node's responsibility. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).","schema_version":1,"source_path":"src/aio_agentic_sdlc/agent_runtime.py","source_sha256":"8b0564449f0fbe1087375adf6cfdbd38dff7796963e97034363c056688a6310f","symbol_kind":"class","symbol_name":"AgentRuntime","symbol_sha256":"64a5521f87d35e8faf17d1440d49abd5d75b0212302c3c7ef8ada3885a82a484"},"intent_id":"4f6cdecf-639d-50e5-bc6d-ad71c1750000","maintenance_approval":{"approved_at":"2026-12-22T08:40:45+00:00","approved_by":"Felix","evidence_digest":"41e170ea95bc4a7b45010d59624ebcd9c71f001d9d1a9726ea3b3cbe0be2ce23","rationale":"The adapter contract now also returns the agent's reply; its responsibility is unchanged. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"74262ff8f6b59e2870d6d7d89ff2d3f292393ae1bf1b11d2a1e4da2ebcf61464"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/agent_runtime.py","source_sha256":"e7749b11abd886dca75aa57b16b2a96baf1b4dac7c077d365619fa0c83aeb635","symbol_kind":"class","symbol_name":"AgentRuntime","symbol_sha256":"f5fe32ed721f4d010f1f6327f163863882251e64248bf6770f8e6a4ed9641f3d"}
 # aio-sdlc-node: 4f6cdecf-639d-50e5-bc6d-ad71c1750000
 class AgentRuntime(Protocol):
     """The stable contract every runtime implements."""
 
     name: str
 
-    async def run(self, system_instructions: str, prompt: str) -> None:
-        """Run one agent turn to completion; raise on failure."""
+    async def run(self, system_instructions: str, prompt: str) -> str:
+        """Run one agent turn, return the agent's reply; raise on failure."""
 
 
 class AntigravityRuntime:
@@ -81,7 +83,7 @@ class AntigravityRuntime:
 
     name = ANTIGRAVITY
 
-    async def run(self, system_instructions: str, prompt: str) -> None:
+    async def run(self, system_instructions: str, prompt: str) -> str:
         try:
             from google.antigravity import Agent
 
@@ -95,7 +97,33 @@ class AntigravityRuntime:
             # chat() returns a lazy stream at once. Leaving this block stops the
             # agent, so read the stream to its end or no work gets done.
             response = await agent.chat(prompt)
-            await response.text()
+            return await response.text()
+
+
+async def _feed(stdin: asyncio.StreamWriter, text: str) -> None:
+    """Write the prompt; a CLI that stops reading early is not an error."""
+
+    try:
+        stdin.write(text.encode("utf-8"))
+        await stdin.drain()
+    except (BrokenPipeError, ConnectionResetError):
+        pass
+    stdin.close()
+
+
+async def _show(stdout: asyncio.StreamReader) -> str:
+    """Pass the agent's output on as it arrives, and return all of it."""
+
+    decoder = codecs.getincrementaldecoder("utf-8")("replace")
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    parts = []
+    while chunk := await stdout.read(4096):
+        parts.append(decoder.decode(chunk))
+        # A console that can't show a character must not stop the agent.
+        sys.stdout.write(parts[-1].encode(encoding, "replace").decode(encoding))
+        sys.stdout.flush()
+    parts.append(decoder.decode(b"", final=True))
+    return "".join(parts)
 
 
 class CommandRuntime:
@@ -115,7 +143,7 @@ class CommandRuntime:
     def compose(system_instructions: str, prompt: str) -> str:
         return f"{system_instructions.strip()}\n\n{prompt.strip()}\n"
 
-    async def run(self, system_instructions: str, prompt: str) -> None:
+    async def run(self, system_instructions: str, prompt: str) -> str:
         # Resolve through PATH (and PATHEXT on Windows) first: an npm-installed
         # CLI is a .cmd shim there, which a bare name cannot start.
         executable = shutil.which(self.argv[0]) or self.argv[0]
@@ -124,18 +152,22 @@ class CommandRuntime:
                 executable,
                 *self.argv[1:],
                 stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
             )
         except OSError as exc:
             raise AgentRuntimeError(
                 f"Could not start runtime command {self.argv[0]!r}: {exc}"
             ) from exc
-        await process.communicate(
-            self.compose(system_instructions, prompt).encode("utf-8")
+        _, reply = await asyncio.gather(
+            _feed(process.stdin, self.compose(system_instructions, prompt)),
+            _show(process.stdout),
         )
+        await process.wait()
         if process.returncode != 0:
             raise AgentRuntimeError(
                 f"Runtime command {self.argv[0]!r} exited with {process.returncode}."
             )
+        return reply
 
 
 class ClaudeCodeRuntime(CommandRuntime):
@@ -204,7 +236,7 @@ def resolve_runtime(project_path: str = ".") -> AgentRuntime:
 
 async def run_agent(
     system_instructions: str, prompt: str, *, project_path: str = "."
-) -> None:
-    """Run one agent turn on the configured runtime."""
+) -> str:
+    """Run one agent turn on the configured runtime and return its reply."""
 
-    await resolve_runtime(project_path).run(system_instructions, prompt)
+    return await resolve_runtime(project_path).run(system_instructions, prompt)

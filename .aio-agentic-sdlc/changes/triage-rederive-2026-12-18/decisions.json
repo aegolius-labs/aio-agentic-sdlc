@@ -137,8 +137,8 @@
         "tests/test_orchestrator_loop.py::test_main_loop_executes_only_authorized_work"
       ],
       "decided_by": "Felix",
-      "decided_at": "2026-12-22T07:17:56Z",
-      "subject_digest": "6fdc235ea1e5077699f9a256cebdf5e8a941876dcd3c487b530608783af32304"
+      "decided_at": "2026-12-22T08:41:11Z",
+      "subject_digest": "252f9d6081a2fa9635251d03a90bc3e3175d09005f54a9183fd25e5dae766b86"
     },
     {
       "subject_key": "intent:64b5afea-5e38-4659-82bb-662be3f3458e",

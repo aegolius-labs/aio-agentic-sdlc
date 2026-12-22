@@ -147,15 +147,29 @@ nodes:
         name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
         instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.'
+    - revision: 5
+      recorded_at: '2026-12-22T08:40:33Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Dropped the link to Session Report Compiler and Shared State Store,
+        which is now rejected.
+    - revision: 6
+      recorded_at: '2026-12-22T08:40:36Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: Only the link to Session Report Compiler and Shared
+        State Store changed. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_intake
     generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-22T07:16:08Z'
-      rationale: The criteria describe what the component does and name a test for
-        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
-        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+      approved_at: '2026-12-22T08:40:36Z'
+      rationale: Only the link to Session Report Compiler and Shared State Store changed.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
 - id: cb432b58-db06-4d49-a6ab-c11c9e86bcc2
   type: container
@@ -518,12 +532,27 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:46Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: apply hands out one authorized item at a time,
+        and each harness runs its own subagents. Nothing needs a second scheduler
+        yet. It can be proposed again. Recommended by Claude and recorded under Felix''s
+        2026-12-22 instruction to go with Claude''s recommendations on all decisions
+        (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it
+        individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:46Z'
+      rationale: apply hands out one authorized item at a time, and each harness runs
+        its own subagents. Nothing needs a second scheduler yet. It can be proposed
+        again. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 7b029abd-1321-4cd7-9c1d-9e9f7b62046c
   type: entity
   name: Operational Modes Config
@@ -708,16 +737,29 @@ nodes:
         already enforces. Recommended by Claude and recorded under Felix''s 2026-12-22
         instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.'
+    - revision: 7
+      recorded_at: '2026-12-22T08:40:36Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Dropped the link to Agent Personas Config, which is now rejected.
+    - revision: 8
+      recorded_at: '2026-12-22T08:40:38Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: Only the link to Agent Personas Config changed.
+        Recommended by Claude and recorded under Felix''s 2026-12-22 instruction to
+        go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_intake
     generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-22T05:54:38Z'
-      rationale: The new criteria describe the workflow the framework already enforces.
-        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
-        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
-        He did not review it individually.
+      approved_at: '2026-12-22T08:40:38Z'
+      rationale: Only the link to Agent Personas Config changed. Recommended by Claude
+        and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations
+        on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He
+        did not review it individually.
 - id: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   type: agent
   name: SDLC Architect Agent
@@ -973,16 +1015,29 @@ nodes:
         name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
         instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.'
+    - revision: 5
+      recorded_at: '2026-12-22T08:40:39Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Dropped the link to Daemon Watcher, which is now rejected.
+    - revision: 6
+      recorded_at: '2026-12-22T08:40:40Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: Only the link to Daemon Watcher changed. Recommended
+        by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_intake
     generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-22T06:16:03Z'
-      rationale: The criteria describe what the component does and name a test for
-        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
-        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
-        He did not review it individually.
+      approved_at: '2026-12-22T08:40:40Z'
+      rationale: Only the link to Daemon Watcher changed. Recommended by Claude and
+        recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations
+        on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He
+        did not review it individually.
 - id: b4e6a8f3-a7f7-489e-8192-6d969a8fa6dd
   type: entity
   name: Subagent Output Templates
@@ -1021,12 +1076,26 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:48Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: It only feeds the Session Report Compiler, which
+        is rejected. The shared role text already says what each role returns. It
+        can be proposed again. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:48Z'
+      rationale: It only feeds the Session Report Compiler, which is rejected. The
+        shared role text already says what each role returns. It can be proposed again.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 37c790a3-75a2-4533-9384-889a06a9e573
   type: component
   name: Agent Format Migrator
@@ -1279,12 +1348,26 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:48Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: Custom agent names and personalities have no user
+        asking for them, and they would split the one role text all hosts share. It
+        can be proposed again. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:48Z'
+      rationale: Custom agent names and personalities have no user asking for them,
+        and they would split the one role text all hosts share. It can be proposed
+        again. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 900f5127-2c5e-46e1-890e-991ef7b27043
   type: component
   name: Commercial Licensing Enforcer
@@ -1488,12 +1571,28 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:49Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: plan and apply run when a person or a harness starts
+        them. A background process that starts agents without anyone asking is a risk
+        without a user. It can be proposed again. Recommended by Claude and recorded
+        under Felix''s 2026-12-22 instruction to go with Claude''s recommendations
+        on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He
+        did not review it individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:49Z'
+      rationale: plan and apply run when a person or a harness starts them. A background
+        process that starts agents without anyone asking is a risk without a user.
+        It can be proposed again. Recommended by Claude and recorded under Felix's
+        2026-12-22 instruction to go with Claude's recommendations on all decisions
+        (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it
+        individually.
 - id: f1009cfe-9cde-4260-9235-72886d71fa94
   type: container
   name: MCP Server
@@ -1722,11 +1821,11 @@ nodes:
         go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
 - id: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
-  type: component
+  type: module
   name: Variance Report Router
   domain: orchestration
-  description: Captures spec pushback from implementers and routes it to the Architect
-    for dynamic SDD revision.
+  description: Holds a task whose agent reported that its requirement can't be built,
+    and routes the report to the Architect through the inbox.
   intent:
     schema_version: 1
     provenance:
@@ -1737,21 +1836,27 @@ nodes:
     - source_type: imported_spec
       reference: .aio-agentic-sdlc/intention-dag.yaml#edge:483abc2c-fab5-460f-9cd7-47bc25e0d3b3:calls:07e7e16c-c4d7-4f59-ac98-5d33599f0270
       statement: Routes pushback to architect for spec revision
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
-    ambiguities:
-    - question: Does this mechanically compiled payload fully capture the original
-        intent for Variance Report Router?
-      status: open
-    confidence: 0.65
+    - The agent reports in its reply, because no other channel works in every harness
+      without extra permissions.
+    ambiguities: []
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-483abc2c-fab5-460f-9cd7-47bc25e0d3b3-AC1
-      statement: Captures spec pushback from implementers and routes it to the Architect
-        for dynamic SDD revision.
+    - id: VARIANCE-AC1
+      statement: When an agent returns a variance report, the task is held with the
+        reason and is not handed out again until its intent is revised or a person
+        releases it.
       required_evidence:
-      - reconciliation:intent:483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+      - test:variance-holds-the-task
+    - id: VARIANCE-AC2
+      statement: The report becomes an inbox document that names the node, so `plan`
+        gives it to the Architect.
+      required_evidence:
+      - test:variance-reaches-the-architect
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1759,12 +1864,31 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
-    responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:42Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Stated the behavior and its evidence in place of the copied criterion.
+    - revision: 3
+      recorded_at: '2026-12-22T08:39:44Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The Implementer already returns variance reports,
+        and nothing received them: apply left the task waiting for evidence that would
+        never come. Recommended by Claude and recorded under Felix''s 2026-12-22 instruction
+        to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:44Z'
+      rationale: 'The Implementer already returns variance reports, and nothing received
+        them: apply left the task waiting for evidence that would never come. Recommended
+        by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
 - id: 40566eb0-0911-40cc-a1df-9ff6697734c8
   type: module
   name: Approval Gate
@@ -1878,12 +2002,27 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:46Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: It only serves the Parallel Task Runner, which
+        is rejected. Git already handles file conflicts, and DAG writes are locked
+        and revision-checked. It can be proposed again. Recommended by Claude and
+        recorded under Felix''s 2026-12-22 instruction to go with Claude''s recommendations
+        on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He
+        did not review it individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:46Z'
+      rationale: It only serves the Parallel Task Runner, which is rejected. Git already
+        handles file conflicts, and DAG writes are locked and revision-checked. It
+        can be proposed again. Recommended by Claude and recorded under Felix's 2026-12-22
+        instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 54a600df-269a-42b2-a7e1-62f2a6687169
   type: agent
   name: Specialized QA Agents
@@ -2125,12 +2264,26 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:47Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: It only summarizes parallel sessions, which the
+        framework does not run. It can be proposed again. Recommended by Claude and
+        recorded under Felix''s 2026-12-22 instruction to go with Claude''s recommendations
+        on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He
+        did not review it individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:47Z'
+      rationale: It only summarizes parallel sessions, which the framework does not
+        run. It can be proposed again. Recommended by Claude and recorded under Felix's
+        2026-12-22 instruction to go with Claude's recommendations on all decisions
+        (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it
+        individually.
 - id: a187faf6-c03a-4657-9ac6-9319e51499b8
   type: component
   name: Telemetry Module
@@ -2169,12 +2322,27 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:50Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: Usage collection that is on unless switched off
+        contradicts the opt-in usage evidence contract the owner approved on 2026-11-07.
+        It can be proposed again. Recommended by Claude and recorded under Felix''s
+        2026-12-22 instruction to go with Claude''s recommendations on all decisions
+        (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it
+        individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:50Z'
+      rationale: Usage collection that is on unless switched off contradicts the opt-in
+        usage evidence contract the owner approved on 2026-11-07. It can be proposed
+        again. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 415fa500-6e50-488d-97ee-39ec4a9b2255
   type: endpoint
   name: Telemetry Backend
@@ -2207,12 +2375,26 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:51Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: It only serves the Telemetry Module, which is rejected.
+        The usage evidence contract keeps the data local. It can be proposed again.
+        Recommended by Claude and recorded under Felix''s 2026-12-22 instruction to
+        go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:51Z'
+      rationale: It only serves the Telemetry Module, which is rejected. The usage
+        evidence contract keeps the data local. It can be proposed again. Recommended
+        by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 09497db1-e4c8-43f3-8c27-ee8577b2b59f
   type: component
   name: TUI Dashboard
@@ -2248,12 +2430,26 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:51Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: The owner wants a UI layer but has not chosen its
+        form (doc/VISION.md). Intake records the chosen form as new intent. It can
+        be proposed again. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:51Z'
+      rationale: The owner wants a UI layer but has not chosen its form (doc/VISION.md).
+        Intake records the chosen form as new intent. It can be proposed again. Recommended
+        by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: ea4ceb31-1218-43b9-becc-333e69e98abe
   type: entity
   name: Shared State Store
@@ -2286,12 +2482,25 @@ nodes:
       generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
       summary: Mechanically migrated preserved legacy intent; human review remains
         required.
+    - revision: 2
+      recorded_at: '2026-12-22T08:39:52Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Rejected by Felix: It only feeds the TUI Dashboard, which is rejected.
+        It can be proposed again. Recommended by Claude and recorded under Felix''s
+        2026-12-22 instruction to go with Claude''s recommendations on all decisions
+        (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it
+        individually.'
     responsible_agent: sdlc_cartographer
-    generator_version: aio-agentic-sdlc/legacy-intent-migration-v1
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
-      state: review_required
-      rationale: Mechanical migration preserves available sources but does not claim
-        semantic completeness.
+      state: rejected
+      approved_by: Felix
+      approved_at: '2026-12-22T08:39:52Z'
+      rationale: It only feeds the TUI Dashboard, which is rejected. It can be proposed
+        again. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 989b390d-aa2a-4cdc-8dc5-593b76c4b08b
   type: component
   name: Version Command
@@ -4630,14 +4839,8 @@ edges:
 - source: 64b5afea-5e38-4659-82bb-662be3f3458e
   target: 45b34e7b-3c77-48f9-9b7c-8ec541243767
   type: contains
-- source: 22822d50-4438-4b48-821f-451933f557dd
-  target: 45b34e7b-3c77-48f9-9b7c-8ec541243767
-  type: reads
 - source: 900f5127-2c5e-46e1-890e-991ef7b27043
   target: da3ee4cb-c37b-40f1-a1c4-93c24822e597
-  type: calls
-- source: f24b7477-032b-4f93-abcf-9b1c70627900
-  target: 10d4c0ba-de03-49ac-ae0e-41048fd557ed
   type: calls
 - source: 10d4c0ba-de03-49ac-ae0e-41048fd557ed
   target: d4049c0c-4bf8-4d13-94b6-5e5410190f49
@@ -4692,9 +4895,6 @@ edges:
 - source: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   target: 6ff0c1eb-b872-4036-987b-20988d9b380f
   type: reads
-- source: 54b91d55-08fe-48df-be35-445be7cd1e46
-  target: b9c4304e-70cd-47de-a94c-dcfbbca66335
-  type: calls
 - source: b9c4304e-70cd-47de-a94c-dcfbbca66335
   target: b4e6a8f3-a7f7-489e-8192-6d969a8fa6dd
   type: reads
@@ -4714,9 +4914,6 @@ edges:
 - source: 09497db1-e4c8-43f3-8c27-ee8577b2b59f
   target: ea4ceb31-1218-43b9-becc-333e69e98abe
   type: reads
-- source: 54b91d55-08fe-48df-be35-445be7cd1e46
-  target: ea4ceb31-1218-43b9-becc-333e69e98abe
-  type: writes
 - source: f24b7477-032b-4f93-abcf-9b1c70627900
   target: 989b390d-aa2a-4cdc-8dc5-593b76c4b08b
   type: calls
