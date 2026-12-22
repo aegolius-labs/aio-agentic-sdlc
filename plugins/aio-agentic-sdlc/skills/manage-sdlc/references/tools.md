@@ -26,6 +26,8 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Refresh an exact reviewed receipt | `refresh_mapping_receipt` | `uv run dag-tool mapping receipt refresh ...` |
 | Create intent node | `create_intent_node` | `uv run dag-tool intent create-node ...` |
 | Revise Intent IR | `set_intent` | `uv run dag-tool intent set ...` |
+| Record a person's approval or rejection of intent | CLI only | `uv run dag-tool intent decide ...` |
+| Relate two intent nodes | CLI only | `uv run dag-tool edge add ...` |
 | Inventory legacy intent | Not yet exposed | `uv run dag-tool intent inventory ...` |
 | Plan legacy Intent IR migration | Not yet exposed | `uv run dag-tool intent plan-migration ...` |
 | Apply legacy Intent IR migration | Not yet exposed | `uv run dag-tool intent apply-migration ...` |

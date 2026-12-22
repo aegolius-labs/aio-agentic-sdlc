@@ -11,7 +11,9 @@ architecture, implementation, review, and coordination.
 ## Select the workflow
 
 - For feature ideation, discovery, or PRD work, read
-  [references/roles/intake.md](references/roles/intake.md) and the researcher role it links to.
+  [references/roles/intake.md](references/roles/intake.md) and the researcher role it links to. Then
+  record the result as an Intention node and ask the person to approve it, following
+  [references/intent-node.md](references/intent-node.md).
 - For implementation, bug fixes, or end-to-end delivery, read
   [references/pipeline.md](references/pipeline.md) and
   [references/roles/orchestrator.md](references/roles/orchestrator.md).

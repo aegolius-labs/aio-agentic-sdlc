@@ -37,6 +37,11 @@ def create_intent_node_file(
         raise IntentStoreError(
             "new canonical intent node must contain exactly revision 1"
         )
+    if node.intent.approval.state in DECISION_STATES:
+        raise IntentStoreError(
+            "a new intent node must be review_required or draft; a person "
+            "decides it afterwards with `dag-tool intent decide`"
+        )
 
     def create(manager):
         manager.add_node(node)

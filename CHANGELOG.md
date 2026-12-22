@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.58.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.58.0) (2026-12-22)
+
+### Added
+
+- The shared skill now takes a stated want all the way to an Intention node:
+  the exact Intent IR payload, how to record it, and how the person approves
+  it (`references/intent-node.md`). Intake used to stop at a PRD.
+
+### Changed
+
+- A new Intention node can't be created already approved or rejected.
+  `create_intent_node` and `dag-tool intent create-node` refuse it; record the
+  person's decision afterwards with `dag-tool intent decide`.
+
 ## [0.57.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.57.1) (2026-12-22)
 
 ### Fixed

@@ -28,14 +28,14 @@
     {
       "subject_key": "intent:22822d50-4438-4b48-821f-451933f557dd",
       "classification": "framework_tooling_drift",
-      "rationale": "Observed from .agents/agents/*.md, but agent files have no source location, so the node cannot be mapped.",
+      "rationale": "INTAKE-AC1 and AC2 are built and evidenced. The agent is observed from .agents/agents/*.md, but agent files have no source location, so the node still cannot be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.",
       "evidence": [
-        ".aio-agentic-sdlc/changes/triage-rederive-2026-12-18/proposed-decisions.json",
-        "claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfcWLk8GBtQ7kqxpqxnxnBDfY"
+        ".agents/agents/sdlc_intake/agent.md",
+        "tests/test_intake_intent_node.py"
       ],
       "decided_by": "Felix",
-      "decided_at": "2026-12-21T16:02:59Z",
-      "subject_digest": "0863b5c33fd498c3edb350d11c25225262a9347e3fe20e7a2190f224d725ba14"
+      "decided_at": "2026-12-22T04:48:01Z",
+      "subject_digest": "1dd3416dfb20454624dbdb7ecc0c5ec680b0ab760698064b2c025f7a5144066d"
     },
     {
       "subject_key": "intent:2499ec97-aa53-4f54-8a55-5406403a647b",

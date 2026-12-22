@@ -500,6 +500,10 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: document
+      reference: ROADMAP.md#m4-the-closed-loop
+      statement: Intake turns a stated want into a reviewable Intention node through
+        the Intent IR tools.
     assumptions:
     - The preserved node description is the complete locally available statement of
       legacy intent.
@@ -517,6 +521,18 @@ nodes:
         .aio-agentic-sdlc/inbox/ safely without writing execution code
       required_evidence:
       - reconciliation:intent:22822d50-4438-4b48-821f-451933f557dd
+    - id: INTAKE-AC1
+      statement: The shared skill gives every host the exact Intent IR payload and
+        the steps that turn a person's stated want into one Intention node at review_required,
+        quoting their words as provenance.
+      required_evidence:
+      - test:intake-reviewable-node
+      - doc:intent-node-guide
+    - id: INTAKE-AC2
+      statement: 'Intake can''t approve: a new Intention node that is already approved
+        or rejected is refused, and a person decides it in a separate step.'
+      required_evidence:
+      - test:intake-cannot-approve
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -529,15 +545,31 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T04:48:01Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Added criteria for turning a stated want into a reviewable Intention
+        node (ROADMAP M4).
+    - revision: 4
+      recorded_at: '2026-12-22T04:48:01Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria state the first ROADMAP M4 outcome
+        and add nothing beyond it. Recommended by Claude and recorded under Felix''s
+        2026-12-22 instruction to go with Claude''s recommendations on all decisions
+        (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it
+        individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T04:48:01Z'
+      rationale: The criteria state the first ROADMAP M4 outcome and add nothing beyond
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   type: agent
   name: SDLC Architect Agent

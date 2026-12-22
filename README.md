@@ -298,8 +298,8 @@ Instead of relying on token-heavy LLM context windows or external integrations, 
   modules, classes, functions and methods, with `contains` and `depends_on`
   edges. TypeScript-only concepts such as interfaces, type aliases, enums and
   `.d.ts` files are not observed, and a `// aio-sdlc-node: <uuid>` comment marks
-  identity the way `# aio-sdlc-node:` does in Python. Mapping approval and
-  receipts are Python-only for now.
+  identity the way `# aio-sdlc-node:` does in Python. `dag-tool mapping`
+  reviews and approves symbols in both languages.
 - **Canonical Traceability**: PRDs in `.aio-agentic-sdlc/specs/` are anchored to both DAGs using `aio-sdlc-node` GUID tags, allowing subagents to detect architectural drift and execute Just-In-Time (JIT) TDD loops from explicit evidence.
 
 Intent IR can be validated strictly or reviewed without reading raw YAML:
