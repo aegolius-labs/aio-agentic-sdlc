@@ -6,56 +6,54 @@ nodes:
   type: system
   name: AIO Agentic SDLC
   description: Root project system
-- id: 01972ce1-dba9-54a3-9f75-771d02ad2cec
+- id: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   type: agent
   name: sdlc_architect
-  description: Subagent responsible for software architecture research, component
-    breakdown, generating SDDs, and updating the Intention DAG.
+  description: Turn accepted requirements into reviewable Intention nodes and just-in-time
+    specs.
 - id: c5136308-b1db-530b-99f3-6c1956c46d5e
   type: agent
   name: sdlc_cartographer
-  description: Subagent responsible for invoking the Reality DAG Generator and calculating
-    the Backlog Diff using the framework CLI tools.
+  description: Generate the Reality DAG, validate traceability, classify drift, and
+    promote specs.
 - id: 0e159810-cde1-5fb7-9250-9e1e63b47898
   type: agent
   name: sdlc_devops
-  description: Subagent responsible for strict VCS operations, selective staging,
-    Conventional Commits, Conventional Branches, and Pull Request generation.
-- id: e45f0d86-76ad-5d0f-a05e-150921499094
+  description: Perform authorized branch, selective staging, commit, push, and pull-request
+    work.
+- id: 48295997-8b54-4168-bccc-30d49ae766d8
   type: agent
   name: sdlc_implementer
-  description: Subagent responsible for executing code changes using Test-Driven Development
-    based on Architect plans.
-- id: 3dc0533b-0263-5cf9-aef5-46b0afef9161
+  description: Implement one accepted micro-spec with test-driven, minimal code changes.
+- id: 22822d50-4438-4b48-821f-451933f557dd
   type: agent
   name: sdlc_intake
-  description: Acts as a product manager. Distills user requirements into formal Product
-    Requirement Documents (PRDs) under .aio-agentic-sdlc/specs/<feature-name>/.
+  description: Interview for requirements, detect overlap, research viability, and
+    generate PRDs.
 - id: 6d9e067b-64b4-5188-9e71-6b66a981676b
   type: agent
   name: sdlc_linter
-  description: Subagent responsible for static analysis, code formatting, security
-    checks, and linting.
+  description: Run configured formatting, linting, type, complexity, and static-security
+    checks.
 - id: fe0d8f57-f8d2-5d80-9680-e2f44c137f0a
   type: agent
   name: sdlc_orchestrator
-  description: The central Orchestrator agent that manages the Software Development
-    Life Cycle, delegating work to specialized subagents.
+  description: Coordinate the complete AIO Agentic SDLC pipeline and its specialist
+    agents.
 - id: bdffa5b3-fa12-54cf-99c0-a567938595f5
   type: agent
   name: sdlc_qa
-  description: Subagent responsible for comprehensive testing, fuzzing, and adversarial
-    code validation.
+  description: Falsify implementation claims through requirements, runtime, static,
+    and adversarial QA.
 - id: bcb5855b-46cf-475c-bf5c-5267a124e58a
   type: agent
   name: sdlc_researcher
-  description: Subagent responsible for deep technical and product viability research,
-    acting as a Research Swarm Orchestrator.
+  description: Research product or technical decisions using current primary evidence.
 - id: 1f2db192-e092-5b9f-b281-878f83be11a1
   type: agent
   name: sdlc_scribe
-  description: Subagent responsible for updating user-facing documentation (README,
-    CONTRIBUTING, docs/) to align with reality before delivery.
+  description: Align user-facing documentation with accepted, verified repository
+    behavior.
 - id: 391a970e-235c-5c2e-9563-704be8eea2dc
   type: module
   name: __init__.py
@@ -2088,7 +2086,7 @@ nodes:
     \ all H2 headers (lines starting with '## ').\n    "
 edges:
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
-  target: 01972ce1-dba9-54a3-9f75-771d02ad2cec
+  target: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: c5136308-b1db-530b-99f3-6c1956c46d5e
@@ -2097,10 +2095,10 @@ edges:
   target: 0e159810-cde1-5fb7-9250-9e1e63b47898
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
-  target: e45f0d86-76ad-5d0f-a05e-150921499094
+  target: 48295997-8b54-4168-bccc-30d49ae766d8
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
-  target: 3dc0533b-0263-5cf9-aef5-46b0afef9161
+  target: 22822d50-4438-4b48-821f-451933f557dd
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 6d9e067b-64b4-5188-9e71-6b66a981676b

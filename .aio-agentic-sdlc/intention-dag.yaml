@@ -474,8 +474,8 @@ nodes:
   type: agent
   name: SDLC Intake Agent
   domain: ux
-  description: Chats with the user, distills ideas into PRDs, and writes them to .aio-agentic-sdlc/inbox/
-    safely without writing execution code
+  description: Interviews the person, checks for overlap, writes a PRD from the template,
+    and drafts an Intention node for review, without writing code.
   intent:
     schema_version: 1
     provenance:
@@ -504,23 +504,21 @@ nodes:
       reference: ROADMAP.md#m4-the-closed-loop
       statement: Intake turns a stated want into a reviewable Intention node through
         the Intent IR tools.
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The older statement described steps the workflow no longer has. Intent-first
+      work replaced hand-made tasks, and the framework archives PRDs, not the agent.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for SDLC Intake Agent?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-22822d50-4438-4b48-821f-451933f557dd-AC1
-      statement: Chats with the user, distills ideas into PRDs, and writes them to
-        .aio-agentic-sdlc/inbox/ safely without writing execution code
-      required_evidence:
-      - reconciliation:intent:22822d50-4438-4b48-821f-451933f557dd
     - id: INTAKE-AC1
       statement: The shared skill gives every host the exact Intent IR payload and
         the steps that turn a person's stated want into one Intention node at review_required,
@@ -533,6 +531,11 @@ nodes:
         or rejected is refused, and a person decides it in a separate step.'
       required_evidence:
       - test:intake-cannot-approve
+    - id: INTAKE-AC3
+      statement: Intake writes requirements through the document template and has
+        no tool that edits files or runs commands.
+      required_evidence:
+      - test:intake-writes-no-code
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -560,23 +563,36 @@ nodes:
         2026-12-22 instruction to go with Claude''s recommendations on all decisions
         (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it
         individually.'
+    - revision: 5
+      recorded_at: '2026-12-22T05:54:37Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence and match the intent-first workflow.
+    - revision: 6
+      recorded_at: '2026-12-22T05:54:38Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The new criteria describe the workflow the framework
+        already enforces. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
     responsible_agent: sdlc_intake
     generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-22T04:48:01Z'
-      rationale: The criteria state the first ROADMAP M4 outcome and add nothing beyond
-        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
-        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+      approved_at: '2026-12-22T05:54:38Z'
+      rationale: The new criteria describe the workflow the framework already enforces.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
 - id: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   type: agent
   name: SDLC Architect Agent
   domain: core
-  description: Reads PRDs from .aio-agentic-sdlc/inbox/, performs technical research,
-    maps new architectural nodes into .aio-agentic-sdlc/intention-dag.yaml, and moves
-    processed PRDs to .aio-agentic-sdlc/specs/.
+  description: Turns an accepted PRD into researched, related Intention nodes that
+    wait for review, and writes micro-specs just in time for authorized work.
   intent:
     schema_version: 1
     provenance:
@@ -602,24 +618,31 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The older statement described steps the workflow no longer has. Intent-first
+      work replaced hand-made tasks, and the framework archives PRDs, not the agent.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for SDLC Architect Agent?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-07e7e16c-c4d7-4f59-ac98-5d33599f0270-AC1
-      statement: Reads PRDs from .aio-agentic-sdlc/inbox/, performs technical research,
-        maps new architectural nodes into .aio-agentic-sdlc/intention-dag.yaml, and
-        moves processed PRDs to .aio-agentic-sdlc/specs/.
+    - id: ARCHITECT-AC1
+      statement: The Architect states each component as an Intention node at review_required
+        that quotes the PRD. It never approves a node and never adds backlog tasks.
       required_evidence:
-      - reconciliation:intent:07e7e16c-c4d7-4f59-ac98-5d33599f0270
+      - test:architect-proposes-intent
+    - id: ARCHITECT-AC2
+      statement: '`aio-sdlc plan` gives the Architect the documents in the inbox and
+        archives only those an Intention node cites.'
+      required_evidence:
+      - test:plan-archives-cited-documents
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -632,15 +655,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T05:54:31Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence and match the intent-first workflow.
+    - revision: 4
+      recorded_at: '2026-12-22T05:54:32Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The new criteria describe the workflow the framework
+        already enforces. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T05:54:32Z'
+      rationale: The new criteria describe the workflow the framework already enforces.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: d4049c0c-4bf8-4d13-94b6-5e5410190f49
   type: entity
   name: Inbox Directory
@@ -1365,8 +1403,8 @@ nodes:
   type: agent
   name: Implementer Agent
   domain: core
-  description: Swarm agent that implements SDDs, returning Variance Reports if technical
-    roadblocks occur.
+  description: Implements one authorized micro-spec test first, and stops with a variance
+    report when the spec cannot be built as written.
   intent:
     schema_version: 1
     provenance:
@@ -1379,23 +1417,26 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The older statement described steps the workflow no longer has. Intent-first
+      work replaced hand-made tasks, and the framework archives PRDs, not the agent.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Implementer Agent?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.55
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-48295997-8b54-4168-bccc-30d49ae766d8-AC1
-      statement: Swarm agent that implements SDDs, returning Variance Reports if technical
-        roadblocks occur.
+    - id: IMPLEMENTER-AC1
+      statement: When a micro-spec is contradictory or impossible, the Implementer
+        stops and returns a variance report instead of working around it.
       required_evidence:
-      - reconciliation:intent:48295997-8b54-4168-bccc-30d49ae766d8
+      - test:implementer-variance-report
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1408,15 +1449,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T05:54:34Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence and match the intent-first workflow.
+    - revision: 4
+      recorded_at: '2026-12-22T05:54:35Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The new criteria describe the workflow the framework
+        already enforces. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T05:54:35Z'
+      rationale: The new criteria describe the workflow the framework already enforces.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
   type: component
   name: Variance Report Router

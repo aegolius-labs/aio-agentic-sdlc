@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.59.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.59.1) (2026-12-22)
+
+### Fixed
+
+- The Antigravity role agents named MCP tools that don't exist and described an
+  older workflow. They now carry the same short instructions as the Codex ones
+  and point at the shared role text.
+- The Architect role proposes Intention nodes for review. It used to add
+  backlog tasks by hand, which skips the diff and the approval gate.
+- `aio-sdlc plan` gives the Architect real instructions. It looked for a prompt
+  file that never existed and sent one generic sentence instead. It now
+  archives an inbox document once an Intention node cites it.
+- The Implementer role returns a variance report when a spec can't be built.
+
 ## [0.59.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.59.0) (2026-12-22)
 
 ### Added

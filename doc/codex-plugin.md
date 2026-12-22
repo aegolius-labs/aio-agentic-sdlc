@@ -22,7 +22,7 @@ The plugin separates concerns as follows:
 
 | Existing Antigravity surface | Codex surface | Migration behavior |
 | --- | --- | --- |
-| `.agents/agents/*/agent.md` | `.codex/agents/*.toml` | Direct project-scoped named-agent mapping |
+| `.agents/agents/*/agent.md` | `.codex/agents/*.toml` | The same instructions for both hosts; `tests/test_agent_definitions.py` fails if they drift |
 | Agent prompt bodies | Skill role references | Portable fallback loaded only when a workflow needs that role |
 | `.agents/workflows/sdlc-pipeline.md` | `manage-sdlc` pipeline reference | Routes intake, architecture, implementation, QA, and delivery |
 | `.agents/rules/*.md` | Root `AGENTS.md` and skill safeguards | Applies durable repository invariants and task-specific constraints |

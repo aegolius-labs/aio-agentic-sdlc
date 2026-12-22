@@ -29,6 +29,7 @@ from .workspace import (
     INBOX_DIR,
     INTENTION_DAG_FILE,
     REALITY_DAG_FILE,
+    WORKSPACE_DIR,
     ensure_workspace,
     ignore_local_state,
     migrate_legacy_workspace,
@@ -401,26 +402,28 @@ def next_cmd(args):
         print(json.dumps(result, indent=2))
 
 
-async def _run_architect_subagent(inbox_files):
-    import os
+ARCHITECT_INSTRUCTIONS = f"""You are the technical architect for this repository. Do not write production code.
 
+Turn each requirements document into the components the software needs. State each component as one
+Intention node that waits for a person's review, with `dag-tool intent create-node --file
+{INTENTION_DAG_FILE}`. The payload format is at
+https://github.com/aegolius-labs/aio-agentic-sdlc/blob/main/plugins/aio-agentic-sdlc/skills/manage-sdlc/references/intent-node.md
+
+- Quote the document in the node's provenance, and give the document's path as the reference.
+- Set the approval to review_required. Never approve a node: the person decides.
+- Do not add backlog tasks. Tasks come from the difference between approved intent and the code.
+- Never edit files under {WORKSPACE_DIR}/ by hand.
+"""
+
+
+async def _run_architect_subagent(inbox_files):
     from aio_agentic_sdlc.agent_runtime import run_agent
 
-    prompt_path = os.path.join(
-        ".agents", "agents", "sdlc_architect", "system_prompt.md"
-    )
-    try:
-        with open(prompt_path, "r", encoding="utf-8") as f:
-            system_instructions = f.read()
-    except FileNotFoundError:
-        system_instructions = "You are the Technical Architect."
-
     files_str = ", ".join(inbox_files)
-    prompt = (
-        f"Process the following PRDs from {INBOX_DIR}/: {files_str}. "
-        f"Map them to {INTENTION_DAG_FILE}."
+    await run_agent(
+        ARCHITECT_INSTRUCTIONS,
+        f"Turn these requirements documents into Intention nodes: {files_str}.",
     )
-    await run_agent(system_instructions, prompt)
 
 
 def plan_cmd(args):
@@ -456,6 +459,11 @@ def plan_cmd(args):
                                     dag_nodes.add(n["id"])
                                 if "name" in n:
                                     dag_nodes.add(n["name"])
+                                intent = n.get("intent") or {}
+                                for source in intent.get("provenance") or []:
+                                    reference = str(source.get("reference", ""))
+                                    path = reference.split("#", 1)[0]
+                                    dag_nodes.add(path.rsplit("/", 1)[-1])
                             else:
                                 dag_nodes.add(str(n))
                     elif isinstance(nodes, dict):

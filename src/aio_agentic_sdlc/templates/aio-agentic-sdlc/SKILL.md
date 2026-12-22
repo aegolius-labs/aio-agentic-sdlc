@@ -21,7 +21,9 @@ Run `dag-tool` and `aio-sdlc` directly. If they are not installed, prefix each
 command with `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc`.
 
 1. **The person wants something built.** Record it as intent that waits for
-   review with `dag-tool intent create-node`. Show it to them, and record their
+   review with `dag-tool intent create-node`. The
+   [payload format](https://github.com/aegolius-labs/aio-agentic-sdlc/blob/main/plugins/aio-agentic-sdlc/skills/manage-sdlc/references/intent-node.md)
+   has an example to copy. Show the node to them, and record their
    decision with `dag-tool intent decide`.
 2. **Find the work.** `dag-tool generate-reality`, then `dag-tool triage`. The
    person decides whether an implementation is really missing, and

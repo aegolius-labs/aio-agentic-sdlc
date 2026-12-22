@@ -1110,6 +1110,46 @@
       "summary": "create_intent_node refuses an approved or rejected payload and leaves the DAG unchanged; test_a_person_approves_the_recorded_node_as_the_guide_says covers the separate decision.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-22T04:48:01Z"
+    },
+    {
+      "intent_id": "07e7e16c-c4d7-4f59-ac98-5d33599f0270",
+      "criterion_id": "ARCHITECT-AC1",
+      "reference": "test:architect-proposes-intent",
+      "level": "tested",
+      "locator": "tests/test_agent_definitions.py::test_the_architect_proposes_intent_and_never_adds_tasks",
+      "summary": "The shared role, both hosts' definitions and the instructions plan sends all say this, and the Antigravity definition has the node tool but no task or approval tool. No model ran.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T05:54:39Z"
+    },
+    {
+      "intent_id": "07e7e16c-c4d7-4f59-ac98-5d33599f0270",
+      "criterion_id": "ARCHITECT-AC2",
+      "reference": "test:plan-archives-cited-documents",
+      "level": "tested",
+      "locator": "tests/test_plan_inbox.py::test_plan_instructs_the_architect_and_archives_what_it_covered",
+      "summary": "With a scripted architect, plan archives the document a node cites and leaves the other in the inbox.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T05:54:39Z"
+    },
+    {
+      "intent_id": "48295997-8b54-4168-bccc-30d49ae766d8",
+      "criterion_id": "IMPLEMENTER-AC1",
+      "reference": "test:implementer-variance-report",
+      "level": "tested",
+      "locator": "tests/test_agent_definitions.py::test_the_implementer_stops_with_a_variance_report",
+      "summary": "The shared role and the host definitions tell the agent to stop and return a variance report. No model ran.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T05:54:39Z"
+    },
+    {
+      "intent_id": "22822d50-4438-4b48-821f-451933f557dd",
+      "criterion_id": "INTAKE-AC3",
+      "reference": "test:intake-writes-no-code",
+      "level": "tested",
+      "locator": "tests/test_agent_definitions.py::test_intake_writes_requirements_and_no_code",
+      "summary": "The Antigravity definition has the document tool and no tool that edits files or runs commands. Codex has the instruction but no tool list to check.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T05:54:39Z"
     }
   ]
 }
