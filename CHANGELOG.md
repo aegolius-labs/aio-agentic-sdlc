@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.60.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.60.0) (2026-12-22)
+
+### Added
+
+- `dag-tool node update --type` changes a node's type. A node must have the same
+  type as the code it is mapped to, so a component that turned out to be a whole
+  module could not be mapped before. As with a name, an approved node must be
+  moved back to review first.
+
 ## [0.59.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.59.2) (2026-12-22)
 
 ### Fixed

@@ -6,7 +6,8 @@ nodes:
   type: system
   name: AIO Agentic SDLC System
   domain: sdlc
-  description: Dual-DAG reconciliation engine for autonomous software development
+  description: Turns approved intent into work by comparing it with the code, and
+    carries that work to an approved finish.
   intent:
     schema_version: 1
     provenance:
@@ -18,22 +19,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for AIO Agentic SDLC System?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.55
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-4d76717e-55cd-4768-b05e-06a3cce1128b-AC1
-      statement: Dual-DAG reconciliation engine for autonomous software development
+    - id: SYSTEM-AC1
+      statement: One requirement goes from an empty directory through intent, approval,
+        diff, implementation and evidence to a completed task.
       required_evidence:
-      - reconciliation:intent:4d76717e-55cd-4768-b05e-06a3cce1128b
+      - test:system-closed-loop
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -46,20 +52,35 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:03Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:05Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:05Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 54b91d55-08fe-48df-be35-445be7cd1e46
   type: container
   name: Agentic Orchestrator Loop
   domain: orchestration
-  description: Main orchestrator binding the calculated Diff to the SDLC Pipeline
+  description: Hands authorized work from the diff to an agent, one item at a time.
   intent:
     schema_version: 1
     provenance:
@@ -80,22 +101,26 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Agentic Orchestrator Loop?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-54b91d55-08fe-48df-be35-445be7cd1e46-AC1
-      statement: Main orchestrator binding the calculated Diff to the SDLC Pipeline
+    - id: ORCHESTRATOR-AC1
+      statement: The loop runs only work that triage authorized.
       required_evidence:
-      - reconciliation:intent:54b91d55-08fe-48df-be35-445be7cd1e46
+      - test:orchestrator-runs-authorized-work-only
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -108,20 +133,35 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:06Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:08Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:08Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: cb432b58-db06-4d49-a6ab-c11c9e86bcc2
   type: container
   name: DAG Engine Container
   domain: core
-  description: Core container for DAG management and difference calculation
+  description: Loads, validates and changes the DAG files, and compares them.
   intent:
     schema_version: 1
     provenance:
@@ -136,22 +176,26 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for DAG Engine Container?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-cb432b58-db06-4d49-a6ab-c11c9e86bcc2-AC1
-      statement: Core container for DAG management and difference calculation
+    - id: DAGENGINE-AC1
+      statement: A change that would create a dependency cycle is refused.
       required_evidence:
-      - reconciliation:intent:cb432b58-db06-4d49-a6ab-c11c9e86bcc2
+      - test:dag-engine-refuses-cycles
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -164,15 +208,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:10Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:11Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:11Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
   name: QA Evidence Intake
@@ -469,7 +528,8 @@ nodes:
   type: entity
   name: Operational Modes Config
   domain: orchestration
-  description: Configuration for approval gates vs bypass mode for continuous delivery
+  description: 'The `approval_mode` setting: `gated`, the default, or `bypass` for
+    continuous delivery.'
   intent:
     schema_version: 1
     provenance:
@@ -484,22 +544,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Operational Modes Config?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-7b029abd-1321-4cd7-9c1d-9e9f7b62046c-AC1
-      statement: Configuration for approval gates vs bypass mode for continuous delivery
+    - id: MODES-AC1
+      statement: Work is gated unless the project chooses bypass, and an unknown mode
+        is refused.
       required_evidence:
-      - reconciliation:intent:7b029abd-1321-4cd7-9c1d-9e9f7b62046c
+      - test:modes-fail-closed
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -512,15 +577,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:13Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:15Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:15Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 22822d50-4438-4b48-821f-451933f557dd
   type: agent
   name: SDLC Intake Agent
@@ -757,23 +837,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Inbox Directory?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-d4049c0c-4bf8-4d13-94b6-5e5410190f49-AC1
-      statement: Directory containing new, unprocessed Product Requirement Documents
-        (PRDs).
+    - id: INBOX-AC1
+      statement: A document in the inbox reaches the Architect when `plan` runs, and
+        stays there until an Intention node cites it.
       required_evidence:
-      - reconciliation:intent:d4049c0c-4bf8-4d13-94b6-5e5410190f49
+      - test:inbox-feeds-plan
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -786,15 +870,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:16Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:17Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:17Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: f24b7477-032b-4f93-abcf-9b1c70627900
   type: component
   name: CLI Entrypoint
@@ -994,8 +1093,8 @@ nodes:
   type: entity
   name: Unified Agent Definitions
   domain: core
-  description: Standardized agent definitions using the unified agent.md format with
-    YAML frontmatter and markdown instructions.
+  description: Role agents for each host, which carry the same short instructions
+    and point at one shared role text.
   intent:
     schema_version: 1
     provenance:
@@ -1011,23 +1110,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Unified Agent Definitions?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-277fe548-6b99-4711-a89c-b681d262f820-AC1
-      statement: Standardized agent definitions using the unified agent.md format
-        with YAML frontmatter and markdown instructions.
+    - id: AGENTDEF-AC1
+      statement: Every role exists for each host that has agent definitions, with
+        the same instructions.
       required_evidence:
-      - reconciliation:intent:277fe548-6b99-4711-a89c-b681d262f820
+      - test:agent-definitions-agree
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1040,21 +1143,35 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:19Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:21Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:21Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 64b5afea-5e38-4659-82bb-662be3f3458e
   type: entity
   name: Unified Configuration File
   domain: core
-  description: Project-local configuration at .aio-agentic-sdlc/config.json, replacing
-    legacy external tracker configuration.
+  description: Project-local configuration at .aio-agentic-sdlc/config.json.
   intent:
     schema_version: 1
     provenance:
@@ -1070,23 +1187,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Unified Configuration File?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-64b5afea-5e38-4659-82bb-662be3f3458e-AC1
-      statement: Project-local configuration at .aio-agentic-sdlc/config.json, replacing
-        legacy external tracker configuration.
+    - id: CONFIG-AC1
+      statement: '`init` writes the configuration in the workspace, and an old tracker
+        setting cannot redirect the backlog.'
       required_evidence:
-      - reconciliation:intent:64b5afea-5e38-4659-82bb-662be3f3458e
+      - test:config-is-local
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1099,15 +1220,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:23Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:25Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:25Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 45b34e7b-3c77-48f9-9b7c-8ec541243767
   type: entity
   name: Agent Personas Config
@@ -1362,8 +1498,8 @@ nodes:
   type: container
   name: MCP Server
   domain: orchestration
-  description: Primary MCP-First interface for agents, exposing dynamic resources
-    (e.g., the diff backlog) and core tools.
+  description: 'Serves the framework to agents over MCP: the backlog as a resource,
+    and tools for backlog, intent, mapping and reconciliation.'
   intent:
     schema_version: 1
     provenance:
@@ -1379,23 +1515,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for MCP Server?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-f1009cfe-9cde-4260-9235-72886d71fa94-AC1
-      statement: Primary MCP-First interface for agents, exposing dynamic resources
-        (e.g., the diff backlog) and core tools.
+    - id: MCP-AC1
+      statement: The installed server starts over stdio and serves every documented
+        tool and the backlog resource.
       required_evidence:
-      - reconciliation:intent:f1009cfe-9cde-4260-9235-72886d71fa94
+      - test:mcp-serves-its-surface
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1408,21 +1548,36 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:26Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:28Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:28Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: c2d35f1b-2d6c-43db-9c54-91f1f5d125f2
   type: entity
   name: Specs Directory
   domain: core
-  description: Directory storing deterministic Markdown Software Design Documents
-    natively bound to the DAG.
+  description: Where accepted specs are kept. A spec can name the Intention node it
+    belongs to.
   intent:
     schema_version: 1
     provenance:
@@ -1435,23 +1590,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Specs Directory?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.55
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-c2d35f1b-2d6c-43db-9c54-91f1f5d125f2-AC1
-      statement: Directory storing deterministic Markdown Software Design Documents
-        natively bound to the DAG.
+    - id: SPECS-AC1
+      statement: Promoting a spec moves it here, and a node ID in a spec that the
+        Intention DAG does not define is reported.
       required_evidence:
-      - reconciliation:intent:c2d35f1b-2d6c-43db-9c54-91f1f5d125f2
+      - test:specs-are-promoted-and-checked
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1464,15 +1623,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:29Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:31Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:31Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 48295997-8b54-4168-bccc-30d49ae766d8
   type: agent
   name: Implementer Agent
@@ -1592,10 +1766,11 @@ nodes:
       rationale: Mechanical migration preserves available sources but does not claim
         semantic completeness.
 - id: 40566eb0-0911-40cc-a1df-9ff6697734c8
-  type: component
+  type: module
   name: Approval Gate
   domain: orchestration
-  description: Pauses pipeline before merging for user review, bypassable via configuration.
+  description: Holds finished work until a person approves it, unless the project
+    chooses bypass.
   intent:
     schema_version: 1
     provenance:
@@ -1607,22 +1782,31 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Approval Gate?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.55
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-40566eb0-0911-40cc-a1df-9ff6697734c8-AC1
-      statement: Pauses pipeline before merging for user review, bypassable via configuration.
+    - id: GATE-AC1
+      statement: Work that left the diff waits until a named person approves it, and
+        nothing else completes it.
       required_evidence:
-      - reconciliation:intent:40566eb0-0911-40cc-a1df-9ff6697734c8
+      - test:gate-holds-finished-work
+    - id: GATE-AC2
+      statement: In bypass mode, work completes as soon as it leaves the diff.
+      required_evidence:
+      - test:gate-bypass-completes
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1635,15 +1819,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:33Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:36Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:36Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 5a916efe-75ec-4b0d-a8de-79fcd8e5035c
   type: component
   name: Conflict Resolution Manager
@@ -1823,7 +2022,7 @@ nodes:
   type: entity
   name: Research Spikes Directory
   domain: core
-  description: Output location for Research Spikes generated by the Researcher Agent.
+  description: Where research documents are kept.
   intent:
     schema_version: 1
     provenance:
@@ -1835,22 +2034,26 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Research Spikes Directory?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.55
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-6ff0c1eb-b872-4036-987b-20988d9b380f-AC1
-      statement: Output location for Research Spikes generated by the Researcher Agent.
+    - id: SPIKES-AC1
+      statement: The directory exists as soon as the workspace is set up.
       required_evidence:
-      - reconciliation:intent:6ff0c1eb-b872-4036-987b-20988d9b380f
+      - test:spikes-directory-exists
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1863,15 +2066,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:38Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:40Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:40Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: b9c4304e-70cd-47de-a94c-dcfbbca66335
   type: component
   name: Session Report Compiler
@@ -2092,23 +2310,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Version Command?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.55
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-989b390d-aa2a-4cdc-8dc5-593b76c4b08b-AC1
-      statement: CLI and MCP entrypoint for safely reporting framework version before
-        initialization.
+    - id: VERSION-AC1
+      statement: Each command-line tool and the MCP server report the installed version,
+        without a workspace.
       required_evidence:
-      - reconciliation:intent:989b390d-aa2a-4cdc-8dc5-593b76c4b08b
+      - test:version-is-reported
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -2121,15 +2343,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:42Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:43Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:43Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 908d2539-0567-41cd-9d34-260e1ef345a1
   type: entity
   name: Archive Directory
@@ -2150,23 +2387,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Archive Directory?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-908d2539-0567-41cd-9d34-260e1ef345a1-AC1
-      statement: Storage for successfully processed Product Requirement Documents
-        (PRDs).
+    - id: ARCHIVE-AC1
+      statement: '`plan` moves an inbox document here once an Intention node cites
+        it.'
       required_evidence:
-      - reconciliation:intent:908d2539-0567-41cd-9d34-260e1ef345a1
+      - test:archive-receives-cited-documents
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -2179,15 +2420,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:44Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:45Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:45Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 6506870b-b262-4f54-b6e9-43de4a873a55
   type: component
   name: PRD Archiver
@@ -2283,23 +2539,26 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Templates Directory?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.55
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-a6cf0410-832b-4597-a505-8fd5eb90d367-AC1
-      statement: Centralized storage for structured Markdown templates (PRD, SDD,
-        Research Spike).
+    - id: TEMPLATES-AC1
+      statement: The templates ship with the installed package and are used by name.
       required_evidence:
-      - reconciliation:intent:a6cf0410-832b-4597-a505-8fd5eb90d367
+      - test:templates-ship-with-the-package
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -2312,15 +2571,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:47Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:48Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:48Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 5a81e63d-85c7-4704-a0b1-e076367b2fd1
   type: component
   name: Artifact Templating Engine
@@ -2495,8 +2769,7 @@ nodes:
   type: component
   name: DAG Schema Migrator
   domain: core
-  description: Tooling to migrate existing DAG schema states to enforce strict GUID/Integer
-    node IDs and eliminate fuzzy string matching.
+  description: Replaces old text node IDs with UUIDs in both DAGs.
   intent:
     schema_version: 1
     provenance:
@@ -2512,23 +2785,27 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for DAG Schema Migrator?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-2499ec97-aa53-4f54-8a55-5406403a647b-AC1
-      statement: Tooling to migrate existing DAG schema states to enforce strict GUID/Integer
-        node IDs and eliminate fuzzy string matching.
+    - id: MIGRATOR-AC1
+      statement: A node keeps one ID across both DAGs, and a failed migration leaves
+        both files as they were.
       required_evidence:
-      - reconciliation:intent:2499ec97-aa53-4f54-8a55-5406403a647b
+      - test:migrator-is-consistent
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -2541,15 +2818,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:50Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:52Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:52Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: d0307d83-371e-4bb6-925d-84a4b70beb6b
   type: component
   name: Parser Factory
@@ -2864,11 +3156,10 @@ nodes:
         to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
 - id: 2e8a1562-7e77-4402-992f-f461e8c7161f
-  type: component
+  type: module
   name: Canonical GUID Extractor
   domain: core
-  description: Extracts 'aio-sdlc-node' UUIDs from code comments via Tree-Sitter and
-    agent frontmatters via PyYAML.
+  description: Finds the node IDs written in source comments and agent frontmatter.
   intent:
     schema_version: 1
     provenance:
@@ -2887,23 +3178,32 @@ nodes:
       statement: Keep working on everything you can, consider my approval given for
         anything waiting on me, recommended values are good for whatever decision
         cards are outstanding
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
+      statement: I'm gonna go with your recommendations on all decisions until we
+        have a usable set of products across the board.
     assumptions:
-    - The preserved node description is the complete locally available statement of
-      legacy intent.
-    - Existing graph relationships remain authoritative structural context.
+    - The copied criterion only repeated the description, so a source mapping alone
+      counted as done. These criteria state what the component does today and name
+      the test that shows it.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Canonical GUID Extractor?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.65
+    confidence: 0.8
     acceptance_criteria:
-    - id: LEGACY-2e8a1562-7e77-4402-992f-f461e8c7161f-AC1
-      statement: Extracts 'aio-sdlc-node' UUIDs from code comments via Tree-Sitter
-        and agent frontmatters via PyYAML.
+    - id: GUID-AC1
+      statement: Markers are read from comments and agent frontmatter, never from
+        strings.
       required_evidence:
-      - reconciliation:intent:2e8a1562-7e77-4402-992f-f461e8c7161f
+      - test:guids-come-from-comments
+    - id: GUID-AC2
+      statement: Duplicate, unknown and malformed markers are reported with file and
+        line.
+      required_evidence:
+      - test:guids-report-problems
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -2916,15 +3216,30 @@ nodes:
       actor: sdlc_cartographer
       generator_version: claude-code-project-thread
       summary: Approved at owner review of the 2026-10-15 packet.
-    responsible_agent: sdlc_cartographer
-    generator_version: claude-code-project-thread
+    - revision: 3
+      recorded_at: '2026-12-22T07:16:54Z'
+      actor: sdlc_intake
+      generator_version: claude-code-project-thread
+      summary: Replaced the mechanically copied criterion with ones that name their
+        evidence.
+    - revision: 4
+      recorded_at: '2026-12-22T07:16:57Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The criteria describe what the component does and
+        name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-11-05T18:30:00Z'
-      rationale: Felix approved every item waiting on him and accepted the recommended
-        values in the 2026-10-15 intent review packet (doc/reviews/intent-review-2026-10-15.md);
-        claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5.
+      approved_at: '2026-12-22T07:16:57Z'
+      rationale: The criteria describe what the component does and name a test for
+        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
+        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 1525a991-0ffa-4f82-b5a1-b23602346ca4
   type: endpoint
   name: Health Check Endpoint
