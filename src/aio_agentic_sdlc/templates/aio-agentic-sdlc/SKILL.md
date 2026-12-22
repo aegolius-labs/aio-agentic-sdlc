@@ -1,32 +1,41 @@
 ---
 name: aio-agentic-sdlc
-description: "Deterministic 3D Matrix Backlog Manager for Agentic Workflows. Use this skill to interact with the project backlog."
+description: "Work in a repository that uses the AIO Agentic SDLC. Use when the person states something they want built, asks what to work on next, or asks what is done."
 ---
 
-# Agentic Backlog Skill
+# AIO Agentic SDLC in this repository
 
-This project utilizes `aio-agentic-sdlc` natively via the Model Context Protocol (MCP).
+The work in this repository is the difference between what the software should
+be (`.aio-agentic-sdlc/intention-dag.yaml`) and what it is
+(`.aio-agentic-sdlc/reality-dag.yaml`). Tasks
+come from that difference, not from a list someone writes.
 
-## Instructions
+If the `manage-sdlc` skill is available, use it instead of this one. It covers
+the whole workflow. It comes with the plugin for Claude Code, Codex and
+Antigravity:
+<https://github.com/aegolius-labs/aio-agentic-sdlc#installation--configuration>
 
-**Primary Method (MCP Server):**
-If you have the MCP tools (`add_task`, `get_next_task`, `update_task_status`, `prioritize_backlog`, etc.) available in your context, **use them directly**. They are superior to the CLI.
+## Without the plugin
 
-If they are NOT available, you MUST instruct the user to configure their IDE (VS Code, Cursor, Claude Desktop, etc.) to run the MCP server directly from GitHub. Provide them with this exact configuration snippet for their `mcp.json` (or equivalent configuration file):
+Run `dag-tool` and `aio-sdlc` directly. If they are not installed, prefix each
+command with `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc`.
 
-```json
-"mcpServers": {
-  "aio-agentic-sdlc": {
-    "command": "uvx",
-    "args": ["--from", "git+https://github.com/aegolius-labs/aio-agentic-sdlc-cli", "aio-agentic-sdlc-mcp"]
-  }
-}
-```
+1. **The person wants something built.** Record it as intent that waits for
+   review with `dag-tool intent create-node`. Show it to them, and record their
+   decision with `dag-tool intent decide`.
+2. **Find the work.** `dag-tool generate-reality`, then `dag-tool triage`. The
+   person decides whether an implementation is really missing, and
+   `dag-tool triage-decide` records it.
+3. **Do the work.** `aio-sdlc apply` hands authorized work to the configured
+   agent.
+4. **Show that it is done.** `dag-tool mapping review`, `dag-tool evidence
+   record`, then `aio-sdlc approve`. `dag-tool trace` explains one requirement
+   from the stated want to its evidence.
 
-**Fallback Method (CLI):**
-If MCP setup is impossible or the user prefers a terminal workflow, interact with the project backlog directly via GitHub using `uvx`:
+Each command explains its options with `--help`.
 
-* **View next task:** `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc-cli aio-agentic-sdlc next`
-* **Add a task:** `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc-cli aio-agentic-sdlc add "<task name>" --impact <1-5> --effort <1-5> --category "<category>"`
-* **Update status:** `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc-cli aio-agentic-sdlc status "<task name>" "<New|In Progress|Completed|Blocked>"`
-* **Prioritize:** `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc-cli aio-agentic-sdlc prioritize`
+## Rules
+
+- Never edit `.aio-agentic-sdlc/` files by hand.
+- Intent, triage, mapping and completion are the person's decisions. Record one
+  only after they made it.

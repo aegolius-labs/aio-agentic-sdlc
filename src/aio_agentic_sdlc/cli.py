@@ -30,6 +30,7 @@ from .workspace import (
     INTENTION_DAG_FILE,
     REALITY_DAG_FILE,
     ensure_workspace,
+    ignore_local_state,
     migrate_legacy_workspace,
 )
 
@@ -55,14 +56,16 @@ def _inject_agent_skills():
         )
         return
 
-    skill_dir = os.path.join(".agents", "skills", "aio-agentic-sdlc")
-    os.makedirs(skill_dir, exist_ok=True)
+    # Claude Code reads .claude/skills; Codex and Antigravity read .agents/skills.
+    for host_dir in (".agents", ".claude"):
+        skill_dir = os.path.join(host_dir, "skills", "aio-agentic-sdlc")
+        os.makedirs(skill_dir, exist_ok=True)
 
-    skill_file = os.path.join(skill_dir, "SKILL.md")
-    with open(skill_file, "w", encoding="utf-8") as f:
-        f.write(content)
+        skill_file = os.path.join(skill_dir, "SKILL.md")
+        with open(skill_file, "w", encoding="utf-8") as f:
+            f.write(content)
 
-    print(f"Success! Injected agent skill into {skill_file}")
+        print(f"Success! Injected agent skill into {skill_file}")
 
 
 def _inject_platform_rules(platforms_str):
@@ -211,32 +214,24 @@ def init_cmd(args):
     }
 
     ensure_workspace()
+    ignore_local_state()
     save_config(config)
 
     if not os.path.exists(BACKLOG_FILE):
         nodes = {}
         if not getattr(args, "empty", False):
-            try:
-                from .detect import detect_frameworks, generate_seed_backlog
+            from .detect import import_existing_tasks
 
-                frameworks = detect_frameworks()
-                if frameworks:
-                    print(
-                        f"[Info] Detected frameworks: {', '.join(frameworks)}",
-                        file=sys.stderr,
-                    )
-                items = generate_seed_backlog(frameworks)
-                for name, i in items.items():
-                    nodes[name] = i
-                    nodes[name]["item_type"] = "Task"
-            except ImportError:
-                pass
+            for name, item in import_existing_tasks().items():
+                nodes[name] = {**item, "item_type": "Task"}
 
         data = {"nodes": nodes, "edges": []}
         save_backlog(data, operation="backlog.initialize")
 
         if nodes:
-            print(f"Success! Initialized {BACKLOG_FILE} with {len(nodes)} seed items.")
+            print(
+                f"Success! Initialized {BACKLOG_FILE} with {len(nodes)} imported tasks."
+            )
         else:
             print(f"Success! Initialized empty {BACKLOG_FILE}")
     else:
@@ -716,7 +711,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-11-10T18:23:30+00:00","approved_by":"Felix","evidence_digest":"3b2f67c1de2e58847f1b4f0c7aff1e93a65ddbc3ad64209cf6cdaab99e343da9","rationale":"Felix approved refreshing this receipt on the 2026-11-10 Approval Gate decision card, at the review digest in .aio-agentic-sdlc/changes/approval-gate-2026-11-10/refresh-batch.json. The symbol keeps its approved identity; no behavior or acceptance is claimed.","supersedes_receipt_sha256":"d96b7f393441ad9acd4c9787e86abecae62fc18d5880deaccee760114d627d59"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"3620b6e0b4e2c00cdf279f25aefea9dff189849290a8cc43e3c6e81f2ee3d6c0","symbol_kind":"function","symbol_name":"main","symbol_sha256":"9651cc3e62335922f6cffa557e2599c64d1b5b121202ef91ee6e551de1be23dc"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-22T05:41:55+00:00","approved_by":"Felix","evidence_digest":"a05d1be7cdd1d3c61153e79ae89d8d629f95267132bdd71a15ca19d59b1fa033","rationale":"Only the help text of init --empty changed; main is still the CLI entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"996f74ffd5d3c4139016453182a0fc39c9d340edd2be2df8b5a94bc7579b85cb"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"4bca27bd9d2b03af1394eff6ec2e029c4e5eb86be5b06301ff68779858e415d5","symbol_kind":"function","symbol_name":"main","symbol_sha256":"e2a2a66929d5f5146aadcb1209b6264036ea27a79368d8542b75c4414f662096"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -734,7 +729,7 @@ def main():
     p_init.add_argument(
         "--empty",
         action="store_true",
-        help="Skip auto-detecting frameworks for seed items",
+        help="Do not import tasks from Open-Spec or Spec-Kit files",
     )
     p_init.add_argument(
         "--hierarchy",

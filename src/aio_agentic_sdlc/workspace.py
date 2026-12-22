@@ -40,6 +40,18 @@ OPERATIONAL_DIRECTORIES = (
     RESEARCH_SPIKES_DIR,
 )
 
+LOCAL_STATE_IGNORE = """\
+# Local execution state, rebuilt from the committed files beside it.
+backlog.json
+backlog.md
+state-audit.jsonl
+semantic-cache.db*
+*.lock
+backups/
+legacy/
+local/
+"""
+
 LEGACY_PATHS = {
     "backlog.json": BACKLOG_FILE,
     ".aio-agentic-sdlc.json": CONFIG_FILE,
@@ -103,6 +115,18 @@ def ensure_workspace(project_path: str | Path = ".") -> Path:
                     f"Framework workspace path must be a real directory: {relative}."
                 )
     return root
+
+
+def ignore_local_state(project_path: str | Path = ".") -> None:
+    """Keep local execution state out of the project's Git history.
+
+    The DAGs, evidence, configuration and change records are meant to be
+    committed. An existing file is the project's own and stays as it is.
+    """
+
+    path = workspace_file_path(project_path, f"{WORKSPACE_DIR}/.gitignore")
+    if not _lexists(path):
+        path.write_text(LOCAL_STATE_IGNORE, encoding="utf-8")
 
 
 def _lexists(path: Path) -> bool:

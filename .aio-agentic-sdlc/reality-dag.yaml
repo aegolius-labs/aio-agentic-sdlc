@@ -774,10 +774,6 @@ nodes:
   type: module
   name: detect.py
   description: Module src.aio_agentic_sdlc.detect
-- id: 1439a387-5fac-5026-8cb9-d879e62efccb
-  type: component
-  name: detect_frameworks
-  description: Analyze the current working directory to detect the tech stack.
 - id: bcc62278-0533-561f-bd0a-4357b34e876c
   type: component
   name: seed_from_openspec
@@ -786,11 +782,12 @@ nodes:
   type: component
   name: seed_from_speckit
   description: Parse Spec-Kit Markdown into backlog items.
-- id: dc01d5ee-931b-586b-8dac-6f821a02bb95
+- id: 6b1f6299-4efa-548f-94e3-d1ae2ae22848
   type: component
-  name: generate_seed_backlog
-  description: Generate a dictionary of seed items based on detected frameworks and
-    specs.
+  name: import_existing_tasks
+  description: "Return the tasks listed in Open-Spec or Spec-Kit files, if any.\n\n\
+    \    Nothing else seeds a backlog: work comes from the diff between intent and\n\
+    \    Reality, never from a guess about what a project should have.\n    "
 - id: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   type: module
   name: diffing_engine.py
@@ -1879,6 +1876,12 @@ nodes:
   type: component
   name: ensure_workspace
   description: Create the canonical framework workspace and operational directories.
+- id: c4eea837-826b-5c8e-9c3b-a6d2a35fa13d
+  type: component
+  name: ignore_local_state
+  description: "Keep local execution state out of the project's Git history.\n\n \
+    \   The DAGs, evidence, configuration and change records are meant to be\n   \
+    \ committed. An existing file is the project's own and stays as it is.\n    "
 - id: 7ac2310a-050b-5ea8-b231-7672e93de8fc
   type: component
   name: workspace_file_path
@@ -2602,16 +2605,13 @@ edges:
   target: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
   type: contains
 - source: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
-  target: 1439a387-5fac-5026-8cb9-d879e62efccb
-  type: contains
-- source: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
   target: bcc62278-0533-561f-bd0a-4357b34e876c
   type: contains
 - source: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
   target: 5d246f57-dc0d-51d5-b855-df74fd119e47
   type: contains
 - source: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
-  target: dc01d5ee-931b-586b-8dac-6f821a02bb95
+  target: 6b1f6299-4efa-548f-94e3-d1ae2ae22848
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
@@ -3338,6 +3338,9 @@ edges:
   type: contains
 - source: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   target: b91f06f9-2899-5a9a-81db-70a2499d4c28
+  type: contains
+- source: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  target: c4eea837-826b-5c8e-9c3b-a6d2a35fa13d
   type: contains
 - source: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   target: 7ac2310a-050b-5ea8-b231-7672e93de8fc

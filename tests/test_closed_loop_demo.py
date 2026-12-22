@@ -412,6 +412,22 @@ def test_work_order_carries_the_intent_and_keeps_approval_with_people(tmp_path):
     assert "Do not approve intent" in order
 
 
+def test_authorized_missing_work_says_implement_not_investigate(tmp_path):
+    workspace = _project_with_node(tmp_path, approve=True)
+    dag = DAGManager.load(str(workspace / "intention-dag.yaml"))
+    task = {
+        "action": "investigate_intent",
+        "description": "Establish implementation evidence before proposing creation.",
+        "canonical_intent_id": DEMO_INTENT_ID,
+    }
+
+    order = orchestrator_loop.work_order(task, dag)
+
+    assert order.startswith("Implement the approved requirement below.")
+    assert "before proposing creation" not in order
+    assert "Requirement: Token Verifier (component)" in order
+
+
 def test_work_order_without_an_intent_still_states_the_rules():
     order = orchestrator_loop.work_order({"description": "tidy up"})
 
