@@ -220,9 +220,11 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   runtime, and `tests/test_claude_code_lifecycle.py` takes one task from
   selection to completion through it (2026-12-21).
   `tests/test_two_runtime_state.py` hands one project's state from the
-  `claude-code` runtime to another harness's CLI and back (2026-12-22). Both
-  use stand-in CLIs; a run with the real Claude Code needs a signed-in account.
-  Codex and Antigravity lifecycles follow (RUNTIME-AC3).
+  `claude-code` runtime to another harness's CLI and back (2026-12-22).
+  `tests/test_harness_lifecycle.py` runs the same loop through the real Claude
+  Code CLI, Codex CLI and Antigravity SDK, with a local server in place of the
+  model (RUNTIME-AC2, RUNTIME-AC3). How well each model does the work is a
+  separate question, which only signed-in runs answer.
 - [x] Python and TypeScript parsers emit the same core ontology.
   `tests/test_typescript_parser.py` checks one project written in both
   languages (`tests/fixtures/mixed-python-typescript`) and GUID traceability
@@ -233,11 +235,10 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
 - [ ] A clean environment installs and validates the CLI, MCP server and both
   host plugins through documented contracts. On Linux, Windows and macOS, CI
   installs the wheel alone and runs `dag-tool doctor`, which performs a real
-  MCP handshake. It also installs the Claude Code plugin into an empty profile
-  and starts the MCP server that plugin declares, which covers Claude Code,
-  the first target (HARDENING-AC1) ([install contract](doc/install-contract.md),
-  [recovery](doc/recovery.md)). The Codex plugin has no validator CI can run,
-  so it is covered only by the manifest parity tests.
+  MCP handshake. It also installs the Claude Code and Codex plugins into empty
+  profiles and starts the MCP server each one declares (HARDENING-AC1 and the
+  Codex half of AC3) ([install contract](doc/install-contract.md),
+  [recovery](doc/recovery.md)). Still open: installing the Antigravity plugin.
 - [ ] Proposal, no Intention node yet: record opt-in usage evidence under the
   organization's
   [usage evidence contract](https://github.com/aegolius-labs/.github/blob/main/docs/usage-evidence.md).

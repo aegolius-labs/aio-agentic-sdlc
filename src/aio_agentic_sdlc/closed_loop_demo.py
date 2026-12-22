@@ -21,8 +21,8 @@ nothing in the record claims a person approved what nobody saw.
 
 The default agent is a scripted stand-in (``python -m
 aio_agentic_sdlc.closed_loop_demo agent``) so the demo is deterministic and
-needs no model access. ``--agent-command "claude -p"`` runs a real agent
-instead through the same ``command`` runtime.
+needs no model access. ``--agent-command "claude -p --permission-mode acceptEdits"``
+runs a real agent instead through the same ``command`` runtime.
 """
 
 from __future__ import annotations

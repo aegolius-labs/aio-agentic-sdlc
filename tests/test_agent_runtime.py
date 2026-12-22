@@ -14,6 +14,7 @@ from aio_agentic_sdlc.agent_runtime import (
     AgentRuntimeError,
     AntigravityRuntime,
     ClaudeCodeRuntime,
+    CodexRuntime,
     CommandRuntime,
     resolve_runtime,
     run_agent,
@@ -97,7 +98,7 @@ def test_default_is_antigravity_only_when_its_sdk_is_installed(tmp_path):
 def test_unknown_runtime_and_missing_command_fail_clearly(tmp_path, monkeypatch):
     monkeypatch.setenv(agent_runtime.RUNTIME_ENV, "copilot")
     with pytest.raises(
-        AgentRuntimeError, match="Supported: antigravity, claude-code, command"
+        AgentRuntimeError, match="Supported: antigravity, claude-code, codex, command"
     ):
         resolve_runtime(str(tmp_path))
     monkeypatch.setenv(agent_runtime.RUNTIME_ENV, "command")
@@ -165,13 +166,29 @@ def test_claude_code_runtime_lets_the_headless_agent_edit_files(tmp_path):
     assert runtime.argv == ["claude", "-p", "--permission-mode", "acceptEdits"]
 
 
-def test_claude_code_runtime_ignores_a_leftover_command(tmp_path, monkeypatch):
+def test_codex_runtime_lets_the_headless_agent_write_files(tmp_path):
+    root = _workspace(tmp_path, {"runtime": "codex"})
+
+    runtime = resolve_runtime(root)
+
+    assert isinstance(runtime, CodexRuntime)
+    assert runtime.name == "codex"
+    assert runtime.argv == ["codex", "exec", "--sandbox", "workspace-write", "-"]
+
+
+@pytest.mark.parametrize(
+    ("name", "argv"),
+    [
+        ("claude-code", agent_runtime.CLAUDE_CODE_COMMAND),
+        ("codex", agent_runtime.CODEX_COMMAND),
+    ],
+)
+def test_named_runtimes_ignore_a_leftover_command(tmp_path, monkeypatch, name, argv):
     root = _workspace(
-        tmp_path,
-        {"runtime": "claude-code", "runtime_command": ["codex", "exec", "-"]},
+        tmp_path, {"runtime": name, "runtime_command": ["other-agent", "run"]}
     )
-    monkeypatch.setenv(agent_runtime.COMMAND_ENV, "codex exec -")
-    assert resolve_runtime(root).argv == list(agent_runtime.CLAUDE_CODE_COMMAND)
+    monkeypatch.setenv(agent_runtime.COMMAND_ENV, "other-agent run")
+    assert resolve_runtime(root).argv == list(argv)
 
 
 @pytest.mark.asyncio

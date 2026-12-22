@@ -129,9 +129,13 @@ Set it in `.aio-agentic-sdlc/config.json`:
   every tool call that needs approval, so the permission mode is what lets the
   agent edit files in the project. Other shell commands and network access
   stay denied.
+- `codex` runs Codex headless: `codex exec --sandbox workspace-write -`, with
+  the same input. Codex's default sandbox is read-only, so the flag is what
+  lets the agent write in the project. Network access stays off. Codex runs
+  only inside a Git repository.
 - `command` runs any other agent CLI with the instructions and task on stdin.
-  `runtime_command` is its argv, for example `["codex", "exec", "-"]`. The CLI
-  must be able to edit files without asking.
+  `runtime_command` is its argv, for example `["my-agent", "run", "-"]`. The
+  CLI must be able to edit files without asking.
 - `antigravity` uses the Google Antigravity SDK. It's an optional extra:
   `uv tool install 'aio-agentic-sdlc[antigravity] @ git+https://github.com/aegolius-labs/aio-agentic-sdlc'`.
   When that SDK is installed and nothing is configured, it's the default.

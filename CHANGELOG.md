@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.57.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.57.0) (2026-12-22)
+
+### Added
+
+- `"runtime": "codex"` runs Codex as `codex exec --sandbox workspace-write -`
+  with the work order on stdin. The documented `["codex", "exec", "-"]`
+  command ran in Codex's default read-only sandbox, so the agent could read a
+  work order but never write the code (Agent Runtime Portability,
+  RUNTIME-AC3).
+
+### Fixed
+
+- The `antigravity` runtime now waits for the agent to finish. It closed the
+  session as soon as the prompt was sent, so the agent did no work and no
+  error was reported.
+
+## [0.56.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.56.0) (2026-12-22)
+
 ### Added
 
 - `"runtime": "claude-code"` runs Claude Code, the first target harness, as
@@ -13,12 +31,22 @@
 - The `command` runtime finds its CLI through `PATH` first, so an
   npm-installed CLI, a `.cmd` shim on Windows, starts by its bare name.
 
-- `dag-tool export-abk` writes `framework_score` on every exported item: the
-  final score this framework's backlog scoring gives the item's diff work,
-  computed over the whole diff so dependency boosts match the framework's own
-  order (Intention node Framework Order Projection, FOP-AC1). Agentic Backlog
-  Kit shows it as Priority instead of ranking the work a second time. Finished
-  items that stay in the manifest carry no score.
+## [0.55.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.55.0) (2026-12-21)
+
+### Added
+
+- `dag-tool mapping` maps TypeScript symbols (Intention node Cross-language
+  Ontology Portability). Review describes the `.ts` or `.tsx` definition, and
+  approval writes a `// aio-sdlc-mapping-approval:` receipt and
+  `// aio-sdlc-node:` marker above it, its `export` and decorators. The
+  receipt binds to the symbol's own source, so `mapping receipt check` and
+  `mapping receipt refresh` treat it like a Python receipt. Comments are read
+  from the syntax tree, so a receipt inside a string is ignored.
+
+## [0.54.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.54.0) (2026-12-21)
+
+### Added
+
 - Seam B, the framework side (Intention node QA Evidence Intake,
   QA-SEAM-B-AC1). `dag-tool qa propose` reads an `agentic-qa-kit`
   `aqk-findings` document (contract version 1, self-digest) and proposes a
@@ -31,6 +59,11 @@
   DAG.
 - The evidence ledger gains `qa_dispositions`. A ledger without any is written
   and digested exactly as before.
+
+## [0.53.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.53.0) (2026-12-21)
+
+### Added
+
 - Triage decisions bind per subject (Intention node Durable Triage Decisions).
   `dag-tool triage-decide` writes decision files at `schema_version` 2, where
   each decision carries the digest of its own subject. A decision survives
@@ -38,13 +71,17 @@
   changes, triage asks for that subject alone again and names the stale
   decision under the report's new `decisions` section (DTD-AC2). Version 1
   files keep their whole-plan digest check (DTD-AC3).
-- `dag-tool mapping` maps TypeScript symbols (Intention node Cross-language
-  Ontology Portability). Review describes the `.ts` or `.tsx` definition, and
-  approval writes a `// aio-sdlc-mapping-approval:` receipt and
-  `// aio-sdlc-node:` marker above it, its `export` and decorators. The
-  receipt binds to the symbol's own source, so `mapping receipt check` and
-  `mapping receipt refresh` treat it like a Python receipt. Comments are read
-  from the syntax tree, so a receipt inside a string is ignored.
+
+## [0.52.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.52.0) (2026-12-11)
+
+### Added
+
+- `dag-tool export-abk` writes `framework_score` on every exported item: the
+  final score this framework's backlog scoring gives the item's diff work,
+  computed over the whole diff so dependency boosts match the framework's own
+  order (Intention node Framework Order Projection, FOP-AC1). Agentic Backlog
+  Kit shows it as Priority instead of ranking the work a second time. Finished
+  items that stay in the manifest carry no score.
 
 ### Changed
 
