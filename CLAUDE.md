@@ -120,24 +120,25 @@ When a conclusion implies the framework's own design is wrong, check the ADRs an
 change records under `.aio-agentic-sdlc/changes/` before asserting it. The design is
 usually deliberate and documented.
 
-## Corpus state as of 2026-11-08
+## Corpus state as of 2026-12-22
 
 Stale quickly — re-measure rather than trusting these numbers.
 
 | | |
 | --- | --- |
-| Intention nodes | 62 (101 edges), all carrying Intent IR |
-| Approval states | 45 `approved`, 11 `review_required`, 6 `rejected` (owner review, #145) |
-| Reality nodes | 437 (measured 2026-11-11, after TypeScript observation in #170; tests excluded since #102) |
-| Confirmed nodes | 18; 15 mapping receipts (19 files carry `# aio-sdlc-node:` markers) |
+| Intention nodes | 64 (101 edges), all carrying Intent IR |
+| Approval states | 47 `approved`, 11 `review_required`, 6 `rejected` |
+| Reality nodes | 471 (tests excluded since #102) |
+| Confirmed nodes | 21; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
 that were unconfirmed and unclassified (`.aio-agentic-sdlc/changes/mapping-triage-2026-11-08/`).
-Triage now authorizes 17 items. The remaining bottleneck is the **Reality observation gap**:
-agents, containers, directories and data files can't be observed or mapped, so 32 items
-sit as `framework_tooling_drift`. Triage decisions also bind to the whole-DAG digest
-and go stale on any DAG or evidence change.
+Triage now authorizes 2 items, and both wait on a person's review. The remaining
+bottleneck is the **Reality observation gap**: agents, containers, directories and data
+files can't be observed or mapped. They make up most of the 41 items that sit as
+`framework_tooling_drift`. Each triage decision binds to its own subject, so it goes stale
+only when that node or its evidence changes.
 
 A roughly 1:5 Intention-to-Reality node ratio is expected, not a defect: Intention nodes are
 architectural components, Reality nodes are individual symbols.

@@ -65,6 +65,8 @@ class AgentRuntimeError(RuntimeError):
     """Raised when no runtime is configured or the selected one fails."""
 
 
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T04:28:49+00:00","approved_by":"Felix","candidate_reality_id":"bcdcecde-40d9-509a-883b-1ef654133f2d","evidence_digest":"c2d4b3eed712cda64611bd1f390a6a9d6f14df50fd2af0239fd2650f7f1a4de9","intent_id":"4f6cdecf-639d-50e5-bc6d-ad71c1750000","rationale":"AgentRuntime is the stable adapter contract every harness runtime implements, which is this node's responsibility. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).","schema_version":1,"source_path":"src/aio_agentic_sdlc/agent_runtime.py","source_sha256":"8b0564449f0fbe1087375adf6cfdbd38dff7796963e97034363c056688a6310f","symbol_kind":"class","symbol_name":"AgentRuntime","symbol_sha256":"64a5521f87d35e8faf17d1440d49abd5d75b0212302c3c7ef8ada3885a82a484"}
+# aio-sdlc-node: 4f6cdecf-639d-50e5-bc6d-ad71c1750000
 class AgentRuntime(Protocol):
     """The stable contract every runtime implements."""
 

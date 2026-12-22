@@ -194,14 +194,15 @@
     },
     {
       "subject_key": "intent:82579715-d088-51ac-999f-4a95235b561c",
-      "classification": "missing_implementation",
-      "rationale": "Owner approved the harness-neutral revision on decision card cmsg_01H6h6R14w6V5U5ujGndShfcLhDTbggwhfDxXw9Yden3Mb; the card's consequence re-records this item as missing_implementation.",
+      "classification": "framework_tooling_drift",
+      "rationale": "All three criteria are built and evidenced. The responsibility spans CI, documentation, licensing and manifests, so no symbol carries it and it cannot be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).",
       "evidence": [
-        ".aio-agentic-sdlc/intention-dag.yaml (revision 5)"
+        ".aio-agentic-sdlc/evidence.json",
+        "doc/dogfooding.md"
       ],
       "decided_by": "Felix",
-      "decided_at": "2026-12-21T21:31:45Z",
-      "subject_digest": "58b37dbe48612f60b6041a41635c560f141c812a0bba1f7398609944f15d45a4"
+      "decided_at": "2026-12-22T04:28:49Z",
+      "subject_digest": "a39e193fa40834531c37bfbfc9c7de7cd659facb4409ee101617c27f02a2db22"
     },
     {
       "subject_key": "intent:908d2539-0567-41cd-9d34-260e1ef345a1",

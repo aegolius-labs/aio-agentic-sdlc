@@ -188,7 +188,9 @@ real MCP handshake with the installed server, and loads the project's state
 files when run inside a project. It exits 1 on any failure. The
 [installation and release contract](doc/install-contract.md) lists what stays
 stable across releases, and [recovery procedures](doc/recovery.md) explain each
-refusal the tooling can give and how to recover.
+refusal the tooling can give and how to recover. [What using the framework
+on itself has shown](doc/dogfooding.md) covers what it caught and what is still
+unproven.
 
 ### Check the node markers
 
