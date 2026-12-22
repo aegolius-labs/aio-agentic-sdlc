@@ -1300,6 +1300,186 @@
       "summary": "A patch decorator is not an endpoint; neighbouring tests cover real endpoints, class types and expression trees.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-22T06:16:30Z"
+    },
+    {
+      "intent_id": "4d76717e-55cd-4768-b05e-06a3cce1128b",
+      "criterion_id": "SYSTEM-AC1",
+      "reference": "test:system-closed-loop",
+      "level": "tested",
+      "locator": "tests/test_closed_loop_demo.py::test_closed_loop_demo_reproduces_one_requirement_from_an_empty_directory",
+      "summary": "A scripted agent takes one requirement through the whole loop. No model ran.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:06Z"
+    },
+    {
+      "intent_id": "54b91d55-08fe-48df-be35-445be7cd1e46",
+      "criterion_id": "ORCHESTRATOR-AC1",
+      "reference": "test:orchestrator-runs-authorized-work-only",
+      "level": "tested",
+      "locator": "tests/test_orchestrator_loop.py::test_main_loop_executes_only_authorized_work",
+      "summary": "Unauthorized items in the same diff are not run.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:09Z"
+    },
+    {
+      "intent_id": "cb432b58-db06-4d49-a6ab-c11c9e86bcc2",
+      "criterion_id": "DAGENGINE-AC1",
+      "reference": "test:dag-engine-refuses-cycles",
+      "level": "tested",
+      "locator": "tests/test_dag_manager.py::test_cycle_detection",
+      "summary": "A cycle raises a validation error.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:12Z"
+    },
+    {
+      "intent_id": "7b029abd-1321-4cd7-9c1d-9e9f7b62046c",
+      "criterion_id": "MODES-AC1",
+      "reference": "test:modes-fail-closed",
+      "level": "tested",
+      "locator": "tests/test_approval_gate.py::test_an_unknown_mode_fails_closed",
+      "summary": "An unknown mode raises an error; neighbouring tests cover the gated default and bypass.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:16Z"
+    },
+    {
+      "intent_id": "d4049c0c-4bf8-4d13-94b6-5e5410190f49",
+      "criterion_id": "INBOX-AC1",
+      "reference": "test:inbox-feeds-plan",
+      "level": "tested",
+      "locator": "tests/test_plan_inbox.py::test_plan_instructs_the_architect_and_archives_what_it_covered",
+      "summary": "The uncited document stays in the inbox.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:18Z"
+    },
+    {
+      "intent_id": "277fe548-6b99-4711-a89c-b681d262f820",
+      "criterion_id": "AGENTDEF-AC1",
+      "reference": "test:agent-definitions-agree",
+      "level": "tested",
+      "locator": "tests/test_agent_definitions.py::test_both_hosts_give_an_agent_the_same_instructions",
+      "summary": "Checked for every Codex and Antigravity role; a neighbouring test checks that none is missing.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:22Z"
+    },
+    {
+      "intent_id": "64b5afea-5e38-4659-82bb-662be3f3458e",
+      "criterion_id": "CONFIG-AC1",
+      "reference": "test:config-is-local",
+      "level": "tested",
+      "locator": "tests/test_local_authority.py::test_legacy_github_config_cannot_redirect_backlog_operations",
+      "summary": "Tasks stay in the workspace and the old setting is gone after migration; the next test covers init.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:25Z"
+    },
+    {
+      "intent_id": "f1009cfe-9cde-4260-9235-72886d71fa94",
+      "criterion_id": "MCP-AC1",
+      "reference": "test:mcp-serves-its-surface",
+      "level": "tested",
+      "locator": "tests/test_mcp_v2_contract.py::test_real_stdio_entrypoint_serves_the_preserved_surface",
+      "summary": "The installed executable lists the expected tools and returns the backlog.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:29Z"
+    },
+    {
+      "intent_id": "c2d35f1b-2d6c-43db-9c54-91f1f5d125f2",
+      "criterion_id": "SPECS-AC1",
+      "reference": "test:specs-are-promoted-and-checked",
+      "level": "tested",
+      "locator": "tests/test_mcp_v2_contract.py::test_v2_client_exercises_every_published_tool",
+      "summary": "promote_spec moves the file here; test_traceability_validator.py covers unknown IDs in specs.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:32Z"
+    },
+    {
+      "intent_id": "40566eb0-0911-40cc-a1df-9ff6697734c8",
+      "criterion_id": "GATE-AC1",
+      "reference": "test:gate-holds-finished-work",
+      "level": "tested",
+      "locator": "tests/test_approval_gate.py::test_the_gate_cannot_be_bypassed_through_status_or_blockers",
+      "summary": "Setting the status or removing the blocker is refused; neighbouring tests show the wait and the recorded approver.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:37Z"
+    },
+    {
+      "intent_id": "40566eb0-0911-40cc-a1df-9ff6697734c8",
+      "criterion_id": "GATE-AC2",
+      "reference": "test:gate-bypass-completes",
+      "level": "tested",
+      "locator": "tests/test_approval_gate.py::test_bypass_completes_work_as_soon_as_it_leaves_the_diff",
+      "summary": "No approval is asked for in bypass mode.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:37Z"
+    },
+    {
+      "intent_id": "6ff0c1eb-b872-4036-987b-20988d9b380f",
+      "criterion_id": "SPIKES-AC1",
+      "reference": "test:spikes-directory-exists",
+      "level": "tested",
+      "locator": "tests/test_workspace_layout.py::test_ensure_workspace_eagerly_creates_operational_directories",
+      "summary": "Setting up the workspace creates it.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:41Z"
+    },
+    {
+      "intent_id": "989b390d-aa2a-4cdc-8dc5-593b76c4b08b",
+      "criterion_id": "VERSION-AC1",
+      "reference": "test:version-is-reported",
+      "level": "tested",
+      "locator": "tests/test_version_command.py::test_installed_entrypoint_reports_version",
+      "summary": "Runs the installed command in an empty directory; neighbouring tests cover dag-tool and the MCP server.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:43Z"
+    },
+    {
+      "intent_id": "908d2539-0567-41cd-9d34-260e1ef345a1",
+      "criterion_id": "ARCHIVE-AC1",
+      "reference": "test:archive-receives-cited-documents",
+      "level": "tested",
+      "locator": "tests/test_plan_inbox.py::test_plan_instructs_the_architect_and_archives_what_it_covered",
+      "summary": "Only the cited document is in the archive.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:46Z"
+    },
+    {
+      "intent_id": "a6cf0410-832b-4597-a505-8fd5eb90d367",
+      "criterion_id": "TEMPLATES-AC1",
+      "reference": "test:templates-ship-with-the-package",
+      "level": "tested",
+      "locator": "tests/test_mcp_server.py::test_mcp_generate_document",
+      "summary": "The document tool renders the bundled SDD template by name.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:49Z"
+    },
+    {
+      "intent_id": "2499ec97-aa53-4f54-8a55-5406403a647b",
+      "criterion_id": "MIGRATOR-AC1",
+      "reference": "test:migrator-is-consistent",
+      "level": "tested",
+      "locator": "tests/test_migrate_ids_adversarial.py::test_migrate_ids_maintains_cross_file_consistency",
+      "summary": "Both files get the same new ID; neighbouring tests cover rollback and duplicates.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:53Z"
+    },
+    {
+      "intent_id": "2e8a1562-7e77-4402-992f-f461e8c7161f",
+      "criterion_id": "GUID-AC1",
+      "reference": "test:guids-come-from-comments",
+      "level": "tested",
+      "locator": "tests/test_guid_extractor.py::test_comment_markers_come_from_comments_only",
+      "summary": "A marker inside a string is ignored; neighbouring tests cover frontmatter.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:58Z"
+    },
+    {
+      "intent_id": "2e8a1562-7e77-4402-992f-f461e8c7161f",
+      "criterion_id": "GUID-AC2",
+      "reference": "test:guids-report-problems",
+      "level": "tested",
+      "locator": "tests/test_guid_extractor.py::test_scan_reports_duplicates_unknown_and_malformed",
+      "summary": "Each kind is reported with its place.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-22T07:16:59Z"
     }
   ]
 }

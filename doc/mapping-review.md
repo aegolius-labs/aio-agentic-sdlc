@@ -49,7 +49,9 @@ review under lock and rejects changed evidence.
 | A Python or TypeScript module | The whole file | Anything in the file changes |
 | An agent definition under `.agents/agents/` | The whole file | Anything in the file changes |
 
-The Intention node must have the same type as the candidate. A file holds one
+The Intention node must have the same type as the candidate. If the type is
+wrong, move the node back to review, change it with
+`dag-tool node update --type`, and have it approved again. A file holds one
 receipt, so a module that already holds a mapped class can't be mapped as well.
 A module receipt goes at the top of the file. It needs a docstring, an import or
 other code below it, because a marker directly above a definition claims that

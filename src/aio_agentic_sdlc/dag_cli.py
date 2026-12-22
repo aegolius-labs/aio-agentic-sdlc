@@ -1925,16 +1925,23 @@ def node_add(file, id, type, name, domain, description):
     help="Path to the DAG yaml file.",
 )
 @click.option("--id", required=True, help="Node ID")
+@click.option(
+    "--type",
+    "node_type",
+    type=click.Choice([t.value for t in NodeType]),
+    help="Node Type",
+)
 @click.option("--name", help="Node Name")
 @click.option("--domain", help="Node Domain")
 @click.option("--description", help="Node Description")
-def node_update(file, id, name, domain, description):
+def node_update(file, id, node_type, name, domain, description):
     """Update an existing node."""
     try:
         mutate_dag_file(
             file,
             lambda manager: manager.update_node(
                 id,
+                type=node_type,
                 name=name,
                 domain=domain,
                 description=description,

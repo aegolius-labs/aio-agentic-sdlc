@@ -32,5 +32,24 @@ He didn't review any of them individually.
 ## Not covered
 
 - 14 specs name no Intention node. The validator lists them for information.
-- 16 approved nodes still hold a copied criterion. None of them is mapped.
 - The Researcher's criterion checks its instructions and tools. No model ran.
+
+## Second part: the sixteen unmapped nodes
+
+- Each now has criteria that name a test, with the evidence recorded.
+- The Approval Gate and the Canonical GUID Extractor are whole modules. They
+  were typed as components, so nothing could be mapped to them. They are now
+  typed as modules and mapped, and both are done.
+- The other fourteen stay classified as tooling drift: directories, data files,
+  systems and containers that Reality never observes, a command-line flag, and
+  a function in a file that already holds a receipt.
+- Triage has nothing left to classify, and still authorizes the same three
+  items.
+
+These were also recorded in Felix's name under the same instruction, and he
+didn't review them individually: sixteen node revisions, two mappings, and
+fifteen triage decisions. One of those decisions is new: the Reality DAG
+Generator "contains" the GUID Extractor, which it only uses.
+
+Evidence on a node that can't be mapped is a record for people. The diff grades
+evidence only on mapped nodes.

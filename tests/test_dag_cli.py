@@ -127,6 +127,21 @@ def test_cli_node_update(sample_dag_file):
     )
 
 
+def test_cli_node_update_changes_the_type(sample_dag_file):
+    node_id = "00000000-0000-0000-0000-0000000000a1"
+    arguments = ["node", "update", "--file", sample_dag_file, "--id", node_id]
+    before = DAGManager.load(sample_dag_file).get_node(node_id)
+
+    refused = CliRunner().invoke(cli, [*arguments, "--type", "folder"])
+    result = CliRunner().invoke(cli, [*arguments, "--type", "module"])
+
+    assert refused.exit_code != 0
+    assert result.exit_code == 0, result.output
+    after = DAGManager.load(sample_dag_file).get_node(node_id)
+    assert after == before.model_copy(update={"type": NodeType.MODULE})
+    assert after.type != before.type
+
+
 def test_cli_node_remove(sample_dag_file):
     runner = CliRunner()
     result = runner.invoke(

@@ -1,3 +1,5 @@
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T07:17:18+00:00","approved_by":"Felix","candidate_reality_id":"adced954-4f7c-59a4-ac03-2b7dbb0a2167","evidence_digest":"a98c02445c1c5084a6ea37bf10608f8071667d9abfc7291ad2985383c13303d1","intent_id":"2e8a1562-7e77-4402-992f-f461e8c7161f","rationale":"This module is the extractor: it reads both kinds of marker and reports the problems. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/guid_extractor.py","source_sha256":"b13b919074277dbc1a43336efda60f500c608202ea1e3b79ff909ee048e4e87b","symbol_kind":"module","symbol_name":"guid_extractor.py","symbol_sha256":"b13b919074277dbc1a43336efda60f500c608202ea1e3b79ff909ee048e4e87b"}
+# aio-sdlc-node: 2e8a1562-7e77-4402-992f-f461e8c7161f
 """The Canonical GUID Extractor: find every Intention GUID the project claims.
 
 A file claims an Intention node in one of two ways:
