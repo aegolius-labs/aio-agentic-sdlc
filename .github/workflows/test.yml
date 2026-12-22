@@ -159,6 +159,22 @@ jobs:
       - name: Install Codex
         run: npm install --global @openai/codex@0.179.0
 
+      # The official installer only offers the latest version, so this downloads
+      # the pinned release and its published checksum from the same source.
+      - name: Install Antigravity
+        env:
+          RELEASE: 1.6.1-5833254750781440
+          SHA512: 30b9f46b8d3574f6b264ea4599d98ef026e32b46e0bcb1605221d8e2796968adf7ab5e5fafefde73719bca5fc3cc481fdc2716061d0463c76961533e3ebcf2c0
+        run: |
+          archive="$RUNNER_TEMP/antigravity.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+            "https://storage.googleapis.com/antigravity-public/antigravity-cli/$RELEASE/linux-x64/cli_linux_x64.tar.gz"
+          echo "$SHA512  $archive" | sha512sum --check
+          mkdir "$RUNNER_TEMP/antigravity"
+          tar --extract --gzip --file "$archive" --directory "$RUNNER_TEMP/antigravity"
+          mv "$RUNNER_TEMP/antigravity/antigravity" "$RUNNER_TEMP/antigravity/agy"
+          echo "$RUNNER_TEMP/antigravity" >> "$GITHUB_PATH"
+
       # No account or model spend: a local server stands in for each model.
       - name: Install the plugins and run a task through each real harness
         env:

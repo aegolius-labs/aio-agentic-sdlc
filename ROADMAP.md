@@ -232,13 +232,13 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   receipts in TypeScript source with `//` comments, bound to the symbol like
   Python ones (2026-12-21). Still open: the ontology-boundary review
   (ONTOLOGY-AC2) is the owner's.
-- [ ] A clean environment installs and validates the CLI, MCP server and both
-  host plugins through documented contracts. On Linux, Windows and macOS, CI
+- [x] A clean environment installs and validates the CLI, MCP server and all
+  three host plugins through documented contracts. On Linux, Windows and macOS, CI
   installs the wheel alone and runs `dag-tool doctor`, which performs a real
-  MCP handshake. It also installs the Claude Code and Codex plugins into empty
-  profiles and starts the MCP server each one declares (HARDENING-AC1 and the
-  Codex half of AC3) ([install contract](doc/install-contract.md),
-  [recovery](doc/recovery.md)). Still open: installing the Antigravity plugin.
+  MCP handshake. On Linux it also installs the Claude Code, Codex and
+  Antigravity plugins into empty profiles and starts the MCP server each one
+  declares (HARDENING-AC1, HARDENING-AC3) ([install contract](doc/install-contract.md),
+  [recovery](doc/recovery.md)).
 - [ ] Proposal, no Intention node yet: record opt-in usage evidence under the
   organization's
   [usage evidence contract](https://github.com/aegolius-labs/.github/blob/main/docs/usage-evidence.md).
