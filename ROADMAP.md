@@ -218,9 +218,11 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
 - [ ] Each target harness advances one task through its lifecycle through
   the adapter. Claude Code, the first target, has its own `claude-code`
   runtime, and `tests/test_claude_code_lifecycle.py` takes one task from
-  selection to completion through it (2026-12-21). Still open for Claude
-  Code: the two-runtime state-compatibility demo (RUNTIME-AC2). Codex and
-  Antigravity follow (RUNTIME-AC3).
+  selection to completion through it (2026-12-21).
+  `tests/test_two_runtime_state.py` hands one project's state from the
+  `claude-code` runtime to another harness's CLI and back (2026-12-22). Both
+  use stand-in CLIs; a run with the real Claude Code needs a signed-in account.
+  Codex and Antigravity lifecycles follow (RUNTIME-AC3).
 - [x] Python and TypeScript parsers emit the same core ontology.
   `tests/test_typescript_parser.py` checks one project written in both
   languages (`tests/fixtures/mixed-python-typescript`) and GUID traceability
