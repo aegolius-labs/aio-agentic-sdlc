@@ -64,9 +64,10 @@ dag-tool demo --directory local-demo --approver "Your Name" --agent-command "oll
 ```
 
 If it stops, it says at which step. A step can fail because of what the model
-wrote. For example, a 4-billion-parameter model wrote the right function here
-but left a wrong test, and the demo refused to record it as evidence. That tells
-you the model is too weak for the task, not that the setup is wrong.
+wrote. For example, a 4-billion-parameter model finished the demo here in one
+run. In another it left a wrong test, and the demo refused to record it as
+evidence. That tells you the model is too weak for the task, not that the setup
+is wrong.
 
 ## Use it in a project
 
@@ -133,3 +134,4 @@ follows that better than it guesses.
 | `Prompt is too long` | The context length is too small. Raise `--context-length` for Unsloth. For Ollama, repeat step 2 and restart it. |
 | `System message must be at the beginning` | The model was imported from a GGUF file and uses the file's own template. Use the version from Ollama's library, or add matching `RENDERER` and `PARSER` lines to its Modelfile. |
 | `unrecognized_model` | Harmless. Claude Code doesn't know the model's name. |
+| A `memory` folder in the project | A small model can save Claude Code's own notes in the wrong place. Delete the folder, and set `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` before you run the SDLC. |
