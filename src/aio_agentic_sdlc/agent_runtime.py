@@ -26,6 +26,11 @@ Runtimes:
   ``--permission-mode acceptEdits`` lets it edit files in the project and
   nothing more; other shell commands and network access stay denied. It
   ignores ``runtime_command``: use ``command`` for any other argv.
+- ``codex``: OpenAI Codex's ``codex exec``, with its one needed adaptation.
+  Its default sandbox is read-only, so the agent could write nothing.
+  ``--sandbox workspace-write`` lets it write in the project (and temporary
+  directories) and keeps network access off. It also ignores
+  ``runtime_command``. Codex refuses to run outside a Git repository.
 - ``command``: any agent CLI. ``runtime_command`` in config.json (or
   ``AIO_SDLC_RUNTIME_COMMAND``, a shell-style string) is the argv. The prompt,
   preceded by the system instructions, is written to the command's stdin. The
@@ -49,9 +54,11 @@ RUNTIME_ENV = "AIO_SDLC_RUNTIME"
 COMMAND_ENV = "AIO_SDLC_RUNTIME_COMMAND"
 ANTIGRAVITY = "antigravity"
 CLAUDE_CODE = "claude-code"
+CODEX = "codex"
 COMMAND = "command"
-RUNTIMES = (ANTIGRAVITY, CLAUDE_CODE, COMMAND)
+RUNTIMES = (ANTIGRAVITY, CLAUDE_CODE, CODEX, COMMAND)
 CLAUDE_CODE_COMMAND = ("claude", "-p", "--permission-mode", "acceptEdits")
+CODEX_COMMAND = ("codex", "exec", "--sandbox", "workspace-write", "-")
 
 
 class AgentRuntimeError(RuntimeError):
@@ -83,7 +90,10 @@ class AntigravityRuntime:
                 "pip install 'aio-agentic-sdlc[antigravity]'."
             ) from exc
         async with Agent(local_agent_config(system_instructions)) as agent:
-            await agent.chat(prompt)
+            # chat() returns a lazy stream at once. Leaving this block stops the
+            # agent, so read the stream to its end or no work gets done.
+            response = await agent.chat(prompt)
+            await response.text()
 
 
 class CommandRuntime:
@@ -135,6 +145,15 @@ class ClaudeCodeRuntime(CommandRuntime):
         super().__init__(CLAUDE_CODE_COMMAND)
 
 
+class CodexRuntime(CommandRuntime):
+    """Codex headless, allowed to write in the project."""
+
+    name = CODEX
+
+    def __init__(self):
+        super().__init__(CODEX_COMMAND)
+
+
 def _config(project_path: str) -> dict:
     from aio_agentic_sdlc.config import load_config
 
@@ -161,7 +180,7 @@ def resolve_runtime(project_path: str = ".") -> AgentRuntime:
         if not _antigravity_installed():
             raise AgentRuntimeError(
                 'No agent runtime is configured. Set "runtime" in '
-                '.aio-agentic-sdlc/config.json to "claude-code", or to '
+                '.aio-agentic-sdlc/config.json to "claude-code" or "codex", or to '
                 '"command" with "runtime_command" for another agent CLI, or '
                 "install 'aio-agentic-sdlc[antigravity]'."
             )
@@ -170,6 +189,8 @@ def resolve_runtime(project_path: str = ".") -> AgentRuntime:
         return AntigravityRuntime()
     if name == CLAUDE_CODE:
         return ClaudeCodeRuntime()
+    if name == CODEX:
+        return CodexRuntime()
     if name == COMMAND:
         command = os.environ.get(COMMAND_ENV)
         argv = shlex.split(command) if command else config.get("runtime_command")

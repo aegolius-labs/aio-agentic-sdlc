@@ -1,14 +1,15 @@
-"""HARDENING-AC1: the Claude Code plugin installs and its MCP server starts.
+"""HARDENING-AC1 and AC3: host plugins install and their MCP server starts.
 
-Claude Code installs the plugin from this checkout into an empty profile. The
-test then starts the MCP server the way the *installed* plugin declares it,
-so a manifest that installs but points at a server that can't start fails
-here. Only the package source is replaced: the shipped configuration fetches
-the default branch from GitHub, which is not the code under test.
+Claude Code and Codex each install the plugin from this checkout into an
+empty profile. The test then starts the MCP server the way the *installed*
+plugin declares it, so a manifest that installs but points at a server that
+can't start fails here. Only the package source is replaced: the shipped
+configuration fetches the default branch from GitHub, which is not the code
+under test.
 
-It needs the ``claude`` and ``uvx`` commands but no signed-in account, and
-skips without them. CI sets ``AIO_SDLC_REQUIRE_PLUGIN_SMOKE`` so that a
-missing command fails there instead of skipping.
+It needs the host's CLI and ``uvx`` but no signed-in account, and skips
+without them. CI sets ``AIO_SDLC_REQUIRE_HARNESSES`` so that a missing
+command fails there instead of skipping.
 """
 
 import asyncio
@@ -31,16 +32,16 @@ def _require(command):
     path = shutil.which(command)
     if path is None:
         reason = f"{command} is not installed"
-        if os.environ.get("AIO_SDLC_REQUIRE_PLUGIN_SMOKE"):
+        if os.environ.get("AIO_SDLC_REQUIRE_HARNESSES"):
             pytest.fail(reason)
         pytest.skip(reason)
     return path
 
 
-def _claude(claude, profile, *args):
+def _plugin(cli, home_variable, profile, *args):
     result = subprocess.run(
-        [claude, "plugin", *args],
-        env={**os.environ, "CLAUDE_CONFIG_DIR": str(profile)},
+        [cli, "plugin", *args],
+        env={**os.environ, home_variable: str(profile)},
         cwd=profile,
         capture_output=True,
         encoding="utf-8",
@@ -63,22 +64,50 @@ async def _handshake(command, args, cwd):
             return client.server_info.name, {tool.name for tool in tools.tools}
 
 
-def test_claude_code_plugin_installs_and_its_mcp_server_starts(tmp_path):
-    claude = _require("claude")
+def _marketplace(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))["name"]
+
+
+def _install_in_claude_code(profile):
+    def run(*args):
+        return _plugin(_require("claude"), "CLAUDE_CONFIG_DIR", profile, *args)
+
+    plugin_id = f"{PLUGIN}@{_marketplace('.claude-plugin/marketplace.json')}"
+    run("marketplace", "add", str(ROOT))
+    run("install", plugin_id)
+    (installed,) = json.loads(run("list", "--json"))
+    assert installed["id"] == plugin_id
+    assert installed["enabled"] is True
+    return Path(installed["installPath"])
+
+
+def _install_in_codex(profile):
+    def run(*args):
+        return _plugin(_require("codex"), "CODEX_HOME", profile, *args)
+
+    plugin_id = f"{PLUGIN}@{_marketplace('.agents/plugins/marketplace.json')}"
+    run("marketplace", "add", str(ROOT))
+    added = json.loads(run("add", plugin_id, "--json"))
+    (installed,) = json.loads(run("list", "--json"))["installed"]
+    assert installed["pluginId"] == plugin_id
+    assert installed["enabled"] is True
+    return Path(added["installedPath"])
+
+
+@pytest.mark.parametrize(
+    "install",
+    [
+        pytest.param(_install_in_claude_code, id="claude-code"),
+        pytest.param(_install_in_codex, id="codex"),
+    ],
+)
+def test_plugin_installs_and_its_mcp_server_starts(install, tmp_path):
     uvx = _require("uvx")
     profile = tmp_path / "profile"
     profile.mkdir()
-    marketplace = json.loads(
-        (ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
-    )["name"]
 
-    _claude(claude, profile, "marketplace", "add", str(ROOT))
-    _claude(claude, profile, "install", f"{PLUGIN}@{marketplace}")
-    (installed,) = json.loads(_claude(claude, profile, "list", "--json"))
+    plugin = install(profile)
 
-    assert installed["id"] == f"{PLUGIN}@{marketplace}"
-    assert installed["enabled"] is True
-    plugin = Path(installed["installPath"])
     assert plugin.is_relative_to(profile), "the profile is not isolated"
     assert (plugin / "skills" / "manage-sdlc" / "SKILL.md").is_file()
 

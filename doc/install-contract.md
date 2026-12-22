@@ -51,10 +51,11 @@ To see the whole loop work after that, run `dag-tool demo --directory <empty dir
 The Claude Code manifests declare no version on purpose. Claude Code treats a
 declared version as a cache key, so a number that stays the same blocks every
 update. CI validates the Claude Code manifests and skills with Claude Code's
-bundled validator, installs the plugin from the checkout into an empty profile,
-and completes an MCP handshake with the server the installed plugin declares
-(`tests/test_plugin_install_smoke.py`). CI does not install the Codex or Antigravity plugins, because neither
-host offers a validator that can run there. `tests/test_host_manifest_parity.py`
+bundled validator. It then installs the plugin from the checkout into an empty
+Claude Code profile and an empty Codex profile, and completes an MCP handshake
+with the server each installed plugin declares
+(`tests/test_plugin_install_smoke.py`). CI does not install the Antigravity
+plugin yet. `tests/test_host_manifest_parity.py`
 keeps all three manifests consistent.
 
 Every host plugin starts the MCP server with `uvx --from

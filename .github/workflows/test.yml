@@ -156,7 +156,13 @@ jobs:
       - name: Synchronize development environment
         run: uv sync --frozen --group dev
 
-      - name: Install the plugin into an empty profile and start its MCP server
+      - name: Install Codex
+        run: npm install --global @openai/codex@0.179.0
+
+      # No account or model spend: a local server stands in for each model.
+      - name: Install the plugins and run a task through each real harness
         env:
-          AIO_SDLC_REQUIRE_PLUGIN_SMOKE: 'true'
-        run: uv run --no-sync pytest -W error tests/test_plugin_install_smoke.py
+          AIO_SDLC_REQUIRE_HARNESSES: 'true'
+        run: >-
+          uv run --no-sync pytest -W error
+          tests/test_plugin_install_smoke.py tests/test_harness_lifecycle.py
