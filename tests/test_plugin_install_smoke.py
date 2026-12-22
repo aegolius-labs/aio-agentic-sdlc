@@ -1,7 +1,7 @@
 """HARDENING-AC1 and AC3: host plugins install and their MCP server starts.
 
-Claude Code and Codex each install the plugin from this checkout into an
-empty profile. The test then starts the MCP server the way the *installed*
+Claude Code, Codex and Antigravity each install the plugin from this checkout
+into an empty profile. The test then starts the MCP server the way the *installed*
 plugin declares it, so a manifest that installs but points at a server that
 can't start fails here. Only the package source is replaced: the shipped
 configuration fetches the default branch from GitHub, which is not the code
@@ -78,7 +78,7 @@ def _install_in_claude_code(profile):
     (installed,) = json.loads(run("list", "--json"))
     assert installed["id"] == plugin_id
     assert installed["enabled"] is True
-    return Path(installed["installPath"])
+    return Path(installed["installPath"]) / ".mcp.json"
 
 
 def _install_in_codex(profile):
@@ -91,7 +91,24 @@ def _install_in_codex(profile):
     (installed,) = json.loads(run("list", "--json"))["installed"]
     assert installed["pluginId"] == plugin_id
     assert installed["enabled"] is True
-    return Path(added["installedPath"])
+    return Path(added["installedPath"]) / ".mcp.json"
+
+
+def _install_in_antigravity(profile):
+    def run(*args):
+        # Antigravity has no setting for its profile; it follows the home folder.
+        home = "USERPROFILE" if os.name == "nt" else "HOME"
+        return _plugin(_require("agy"), home, profile, *args)
+
+    # Installing drops what Antigravity can't use and still succeeds, and only
+    # validation says so.
+    report = run("validate", str(ROOT / "plugins" / PLUGIN))
+    assert "won't load" not in report, report
+    assert "is ignored" not in report, report
+    run("install", str(ROOT))
+    assert f"- {PLUGIN} (enabled)" in run("list")
+    installed = profile / ".gemini" / "config" / "plugins" / PLUGIN
+    return installed / "mcp_config.json"
 
 
 @pytest.mark.parametrize(
@@ -99,6 +116,7 @@ def _install_in_codex(profile):
     [
         pytest.param(_install_in_claude_code, id="claude-code"),
         pytest.param(_install_in_codex, id="codex"),
+        pytest.param(_install_in_antigravity, id="antigravity"),
     ],
 )
 def test_plugin_installs_and_its_mcp_server_starts(install, tmp_path):
@@ -106,13 +124,14 @@ def test_plugin_installs_and_its_mcp_server_starts(install, tmp_path):
     profile = tmp_path / "profile"
     profile.mkdir()
 
-    plugin = install(profile)
+    config = install(profile)
+    plugin = config.parent
 
     assert plugin.is_relative_to(profile), "the profile is not isolated"
     assert (plugin / "skills" / "manage-sdlc" / "SKILL.md").is_file()
 
-    servers = json.loads((plugin / ".mcp.json").read_text(encoding="utf-8"))
-    server = servers["mcpServers"][PLUGIN]
+    servers = json.loads(config.read_text(encoding="utf-8"))["mcpServers"]
+    (server,) = servers.values()
     assert server["command"] == "uvx"
     assert GIT_SOURCE in server["args"]
     args = [str(ROOT) if arg == GIT_SOURCE else arg for arg in server["args"]]

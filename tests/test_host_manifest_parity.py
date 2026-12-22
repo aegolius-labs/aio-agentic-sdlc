@@ -10,10 +10,13 @@ discovers `skills/` there. `agy plugin install` on the repository root or its
 git URL finds the top-level `plugins/` folder and installs this directory.
 """
 
+import asyncio
 import json
 import re
 import unittest
 from pathlib import Path
+
+from aio_agentic_sdlc import mcp_server
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPO_ROOT / "plugins" / "aio-agentic-sdlc"
@@ -103,8 +106,21 @@ class TestAntigravityManifest(unittest.TestCase):
     def test_declares_no_version_that_could_drift(self):
         self.assertNotIn("version", self.antigravity)
 
-    def test_mcp_config_matches_the_other_hosts(self):
-        self.assertEqual(_load(ANTIGRAVITY_MCP), _load(PLUGIN_MCP))
+    def test_mcp_config_launches_the_same_server_as_the_other_hosts(self):
+        (antigravity,) = _load(ANTIGRAVITY_MCP)["mcpServers"].values()
+        (other,) = _load(PLUGIN_MCP)["mcpServers"].values()
+        for field in ("command", "args"):
+            self.assertEqual(antigravity[field], other[field], field)
+        self.assertEqual(antigravity["timeoutSeconds"], other["tool_timeout_sec"])
+
+    def test_every_tool_name_fits_antigravitys_limit(self):
+        """Antigravity skips a tool whose prefixed name passes 64 characters."""
+        (server,) = _load(ANTIGRAVITY_MCP)["mcpServers"]
+        prefix = f"mcp_{self.antigravity['name']}_{server}_"
+        tools = asyncio.run(mcp_server.mcp.list_tools())
+        too_long = [tool.name for tool in tools if len(prefix + tool.name) > 64]
+        self.assertTrue(tools)
+        self.assertEqual(too_long, [])
 
 
 class TestMarketplaceEntries(unittest.TestCase):

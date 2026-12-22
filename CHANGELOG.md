@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.57.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.57.1) (2026-12-22)
+
+### Fixed
+
+- Antigravity now loads all 24 MCP tools. It puts the plugin and server names
+  in front of each tool name and skips a name longer than 64 characters, so
+  `triage_reconciliation_drift` was missing. The server is now named `sdlc` in
+  Antigravity's `mcp_config.json` only.
+- Antigravity's configuration sets `timeoutSeconds`. It ignored the two
+  timeout fields copied from the other hosts, so a tool call stopped after
+  three minutes instead of five.
+
 ## [0.57.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.57.0) (2026-12-22)
 
 ### Added
