@@ -8,6 +8,7 @@ from aio_agentic_sdlc import agent_runtime
 from aio_agentic_sdlc.cli import ARCHITECT_INSTRUCTIONS
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.orchestrator_loop import work_order
+from aio_agentic_sdlc.qa_step import QA_INSTRUCTIONS
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER, variance_report
 
 from .test_agent_runtime import _fake_cli
@@ -25,6 +26,9 @@ OBJECTING_AGENT = """\
 import json, pathlib, sys
 
 order = sys.stdin.read()
+if {qa!r} in order:
+    print("QA PASSED\\nThe stand-in checked nothing.")
+    raise SystemExit
 log = pathlib.Path({log!r})
 seen = log.read_text(encoding="utf-8") if log.exists() else ""
 with log.open("a", encoding="utf-8") as calls:
@@ -38,7 +42,11 @@ if not seen:
 @pytest.fixture
 def project(tmp_path):
     made = Project(tmp_path)
-    _fake_cli(tmp_path, "claude", OBJECTING_AGENT.format(log=str(made.log)))
+    _fake_cli(
+        tmp_path,
+        "claude",
+        OBJECTING_AGENT.format(log=str(made.log), qa=QA_INSTRUCTIONS),
+    )
     return made
 
 

@@ -17,6 +17,7 @@ import pytest
 from aio_agentic_sdlc import agent_runtime
 from aio_agentic_sdlc.closed_loop_demo import _now, intake_payload
 from aio_agentic_sdlc.orchestrator_loop import AWAITING_EVIDENCE
+from aio_agentic_sdlc.qa_step import QA_INSTRUCTIONS
 
 from .test_agent_runtime import _fake_cli
 
@@ -31,7 +32,11 @@ REQUIREMENTS = {
 FAKE_AGENT = """\
 import json, pathlib, sys
 
-call = {{"harness": {name!r}, "argv": sys.argv[1:], "work_order": sys.stdin.read()}}
+order = sys.stdin.read()
+if {qa!r} in order:
+    print("QA PASSED\\nThe stand-in checked nothing.")
+    raise SystemExit
+call = {{"harness": {name!r}, "argv": sys.argv[1:], "work_order": order}}
 with pathlib.Path({log!r}).open("a", encoding="utf-8") as log:
     log.write(json.dumps(call) + "\\n")
 """
@@ -51,7 +56,9 @@ class Project:
         self.log = root / "calls.jsonl"
         for name in RUNTIMES:
             bin_dir = _fake_cli(
-                root, name, FAKE_AGENT.format(name=name, log=str(self.log))
+                root,
+                name,
+                FAKE_AGENT.format(name=name, log=str(self.log), qa=QA_INSTRUCTIONS),
             )
         self.path = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
         self._authorize_two_requirements()

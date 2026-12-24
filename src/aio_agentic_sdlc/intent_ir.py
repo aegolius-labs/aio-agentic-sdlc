@@ -13,6 +13,8 @@ from pydantic import (
     model_validator,
 )
 
+from aio_agentic_sdlc.intent_scoring import ScoringInputs
+
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
@@ -105,7 +107,7 @@ class Approval(IntentModel):
         return self
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"4e7e0f73-3eae-5f42-866a-a1d999e70a85","identity_approval":{"approved_at":"2026-11-08T19:08:23+00:00","approved_by":"Felix","candidate_reality_id":"4e7e0f73-3eae-5f42-866a-a1d999e70a85","evidence_digest":"b4987cd86eae183512d08f78911dcea5b703f705e4c1a409bd23e2020085eba1","intent_id":"7bcd1683-2a10-5cbc-ab91-440ea920eaf1","rationale":"Felix approved the 2026-11-08 mapping and triage packet on its decision card: IntentIR is the implementation identity of 'Intent IR v1'. Evidence digest unchanged since the packet. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/intent_ir.py","source_sha256":"a6616795f296fbb99474f0283218ce44e3b13fa6669c9993ed18b254b65912e1","symbol_kind":"class","symbol_name":"IntentIR"},"intent_id":"7bcd1683-2a10-5cbc-ab91-440ea920eaf1","maintenance_approval":{"approved_at":"2026-11-10T12:17:12+00:00","approved_by":"Felix","evidence_digest":"78b1a66ee1d36390790660a655f940aa6415922c01a9b19c30458bb53aa78a66","rationale":"Felix approved the batch refresh of the 15 older mapping receipts on the 2026-11-10 decision card, at the review digests listed in .aio-agentic-sdlc/changes/symbol-receipts-2026-11-09/refresh-batch.json. Rebinds the receipt to its symbol; the approved identity is unchanged and no behavior or acceptance is claimed.","supersedes_receipt_sha256":"134f71f28e8ee654488bac7b57010ebd9bfe62ea957cdcd7be041bd959b03ffe"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/intent_ir.py","source_sha256":"a6616795f296fbb99474f0283218ce44e3b13fa6669c9993ed18b254b65912e1","symbol_kind":"class","symbol_name":"IntentIR","symbol_sha256":"7b2b79294ebfe6d893781cd89b2a24c7b9fd9296b066be1dc501ea717dc4c660"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"4e7e0f73-3eae-5f42-866a-a1d999e70a85","identity_approval":{"approved_at":"2026-11-08T19:08:23+00:00","approved_by":"Felix","candidate_reality_id":"4e7e0f73-3eae-5f42-866a-a1d999e70a85","evidence_digest":"b4987cd86eae183512d08f78911dcea5b703f705e4c1a409bd23e2020085eba1","intent_id":"7bcd1683-2a10-5cbc-ab91-440ea920eaf1","rationale":"Felix approved the 2026-11-08 mapping and triage packet on its decision card: IntentIR is the implementation identity of 'Intent IR v1'. Evidence digest unchanged since the packet. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/intent_ir.py","source_sha256":"a6616795f296fbb99474f0283218ce44e3b13fa6669c9993ed18b254b65912e1","symbol_kind":"class","symbol_name":"IntentIR"},"intent_id":"7bcd1683-2a10-5cbc-ab91-440ea920eaf1","maintenance_approval":{"approved_at":"2026-12-24T22:09:34.055645+00:00","approved_by":"Felix","evidence_digest":"0b4ec505d0a9fb3678259ce7c5a6c8de9721e1e3f617109906b77d611afa19f0","rationale":"IntentIR gained the optional scoring field; it is still the Intent IR payload. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"858d7afb2cd43c517db82655a1902a98e65d0bf0630f6d37ac14a98229ac0762"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/intent_ir.py","source_sha256":"c864e331290ef4f2f7b27328c0b09a8626f6acc7ff5ab91e0c42d03e150fbd69","symbol_kind":"class","symbol_name":"IntentIR","symbol_sha256":"a0145fac6d9a4dce80d30efdf66420fdb2f515302eda169d7a90cc0d1af2f4cb"}
 # aio-sdlc-node: 7bcd1683-2a10-5cbc-ab91-440ea920eaf1
 class IntentIR(IntentModel):
     """Canonical Intent IR v1 payload attached to an Intention DAG node."""
@@ -120,6 +122,7 @@ class IntentIR(IntentModel):
     responsible_agent: NonEmptyStr
     generator_version: NonEmptyStr
     approval: Approval
+    scoring: ScoringInputs | None = None
 
     @model_validator(mode="after")
     def validate_revision_history(self) -> Self:

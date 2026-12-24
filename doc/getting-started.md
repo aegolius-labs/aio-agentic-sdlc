@@ -17,6 +17,10 @@ aio-sdlc init
 dag-tool doctor
 ```
 
+`init` asks when finished work counts as delivered: when it is merged, for work
+that isn't published, or when it is released. It suggests an answer from whether
+the project already publishes releases.
+
 `init` keeps local state out of Git with `.aio-agentic-sdlc/.gitignore`. Commit
 everything else it creates.
 
@@ -75,6 +79,11 @@ dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \
 aio-sdlc apply --decisions .aio-agentic-sdlc/changes/decisions.json
 ```
 
+A second agent then tries to break what the first one built. If it can, the task
+goes back to the builder with the reproduction, at most twice. Then `apply` stops
+and shows you the report. This costs at least one more agent run for each task. To
+turn it off, add `"qa_step": "off"` to `.aio-agentic-sdlc/config.json`.
+
 Run the project's tests, then run the `generate-reality` command from step 2
 again.
 
@@ -123,5 +132,28 @@ aio-sdlc approve "<task name>" --approved-by "Your Name" --rationale "It works."
 dag-tool trace --intent-id <guid>
 ```
 
+If the work misses a criterion, send it back. The next `apply` gives the agent
+your reason, and the evidence that missed the problem can't close it again:
+
+```bash
+aio-sdlc refuse "<task name>" --criterion INVOICE-EXPORT-AC1 \
+  --refused-by "Your Name" --reason "It leaves out refunded invoices."
+```
+
+If it meets every criterion and you want something else, revise the requirement
+instead.
+
+## 5. Record where it went
+
+Once the accepted work is merged, or released if you chose that:
+
+```bash
+aio-sdlc deliver "<task name>" --commit <sha> --pull-request <link> \
+  --release <version> --recorded-by "Your Name"
+```
+
+`--pull-request` and `--release` are optional. The command only records: it never
+pushes, merges or releases.
+
 `trace` explains the requirement from what you asked for to the evidence that it
-is done.
+is done, and to where it was delivered.

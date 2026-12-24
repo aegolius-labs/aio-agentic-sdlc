@@ -6,6 +6,7 @@ import yaml
 
 from aio_agentic_sdlc.dag_models import Edge, EdgeType, Metadata, Node
 from aio_agentic_sdlc.intent_ir import ApprovalState
+from aio_agentic_sdlc.intent_scoring import describe_scoring
 
 
 class DAGValidationError(ValueError):
@@ -153,6 +154,7 @@ class DAGManager:
                     f"## {node.name} ({node.id})",
                     f"Confidence: {intent.confidence:.2f}",
                     f"Approval: {intent.approval.state.value}",
+                    describe_scoring(intent),
                     f"Responsible agent: {intent.responsible_agent}",
                     f"Generator: {intent.generator_version}",
                     "Provenance:",

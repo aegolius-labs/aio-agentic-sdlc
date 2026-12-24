@@ -31,12 +31,16 @@ def test_flags_choose_hierarchy_and_validation_without_prompting(tmp_path, monke
     monkeypatch.setattr(sys, "stdin", _Terminal())
     monkeypatch.setattr("builtins.input", _fail_on_prompt)
 
-    _run(monkeypatch, "--hierarchy", "deep", "--validation", "strict")
+    _run(
+        monkeypatch, "--hierarchy", "deep", "--validation", "strict",
+        "--delivered-when", "release",
+    )  # fmt: skip
 
     config = _config(tmp_path)
     assert config["core"]["validation_mode"] == "strict"
     assert config["hierarchy"]["1"] == ["Initiative"]
     assert config["hierarchy"]["7"] == ["SubTask"]
+    assert config["delivered_when"] == "release"
 
 
 def test_yes_uses_defaults_even_on_a_terminal(tmp_path, monkeypatch):

@@ -35,6 +35,7 @@ from aio_agentic_sdlc.closed_loop_demo import (
     intake_payload,
 )
 from aio_agentic_sdlc.dag_manager import DAGManager
+from aio_agentic_sdlc.qa_step import QA_INSTRUCTIONS
 
 WRITE_WITH_PYTHON = (
     "from pathlib import Path; "
@@ -59,11 +60,18 @@ class ModelServer(ThreadingHTTPServer):
             project / "tests" / "test_tokens.py": AGENT_TESTS,
         }
         self.prompts = []
+        self.checks = 0
         self.tool_results = []
 
     @property
     def url(self):
         return f"http://127.0.0.1:{self.server_address[1]}"
+
+    def closing_words(self, body):
+        if QA_INSTRUCTIONS not in json.dumps(body):
+            return "Done."
+        self.checks += 1
+        return "QA PASSED\nThe mock model checked nothing."
 
     def anthropic(self, body):
         results = [
@@ -74,9 +82,9 @@ class ModelServer(ThreadingHTTPServer):
             if block.get("type") == "tool_result"
         ]
         can_write = "Write" in {tool.get("name") for tool in body.get("tools", [])}
-        if results or not can_write:
+        if results or not can_write or QA_INSTRUCTIONS in json.dumps(body):
             self.tool_results += results
-            content = [{"type": "text", "text": "Done."}]
+            content = [{"type": "text", "text": self.closing_words(body)}]
         else:
             self.prompts.append(json.dumps(body["messages"]))
             content = [
@@ -135,13 +143,13 @@ class ModelServer(ThreadingHTTPServer):
         results = [
             item for item in body["input"] if item.get("type") == "function_call_output"
         ]
-        if results:
+        if results or QA_INSTRUCTIONS in json.dumps(body):
             self.tool_results += results
             item = {
                 "type": "message",
                 "id": "msg_1",
                 "role": "assistant",
-                "content": [{"type": "output_text", "text": "Done."}],
+                "content": [{"type": "output_text", "text": self.closing_words(body)}],
             }
         else:
             self.prompts.append(json.dumps(body["input"]))
@@ -170,9 +178,9 @@ class ModelServer(ThreadingHTTPServer):
             for part in content.get("parts", [])
             if "functionResponse" in part
         ]
-        if results:
+        if results or QA_INSTRUCTIONS in json.dumps(body):
             self.tool_results += results
-            parts = [{"text": "Done."}]
+            parts = [{"text": self.closing_words(body)}]
         else:
             self.prompts.append(json.dumps(body["contents"]))
             parts = [
@@ -322,11 +330,14 @@ def test_harness_takes_one_task_through_its_lifecycle(runtime, tmp_path, monkeyp
     assert "Requirement: Token Verifier" in server.prompts[0]
     assert "Do not approve intent" in server.prompts[0]
     assert server.tool_results
+    # A second session on the same harness checked the build.
+    assert server.checks
 
     state = project / ".aio-agentic-sdlc"
     backlog = json.loads((state / "backlog.json").read_text(encoding="utf-8"))
     (task,) = backlog["nodes"].values()
     assert task["status"] == "Completed"
+    assert task["qa"]["verdict"] == "passed"
     assert task["resolution"] == "left the diff; approved by Test Reviewer"
 
     intent = DAGManager.load(str(state / "intention-dag.yaml")).get_node(DEMO_INTENT_ID)

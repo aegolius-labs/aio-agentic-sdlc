@@ -264,6 +264,34 @@ removing the blocker by hand is refused. For continuous delivery, set
 `"approval_mode": "bypass"` in `.aio-agentic-sdlc/config.json` and work
 completes as soon as it leaves the diff. Any other value is refused.
 
+If the work misses an acceptance criterion, send it back with your reason:
+
+```bash
+uv run aio-sdlc refuse "<task name>" --criterion <id> --refused-by "Your Name" \
+  --reason "It leaves out refunded invoices."
+```
+
+The requirement returns to the diff, and the evidence that missed the problem
+can't close it again.
+
+### The QA Step
+
+After an agent builds a task, `aio-sdlc apply` starts a second agent that tries
+to break it. A failure with a reproduction goes back to the builder, at most
+twice, and then to you. The second agent can't approve anything. It costs at
+least one more agent run for each task. To turn it off, set `"qa_step": "off"` in
+`.aio-agentic-sdlc/config.json`.
+
+### The Delivery Record
+
+`aio-sdlc deliver "<task name>" --commit <sha> --recorded-by "Your Name"`
+records which commit carries accepted work, optionally with `--pull-request` and
+`--release`. `init` asks whether a merge or a release counts as delivered in your
+project and stores the answer as `delivered_when` in `config.json`. A project set
+up before 0.62.0 adds it there, as `"merge"` or `"release"`.
+
+### Triage decisions
+
 `triage-decide` binds each decision to a digest of its own subject: the
 Intention node or relationship, its safe action and the evidence recorded for
 it. The decision stays valid until that subject changes. Then triage reports

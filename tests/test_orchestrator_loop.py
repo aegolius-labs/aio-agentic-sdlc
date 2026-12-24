@@ -151,7 +151,9 @@ async def test_execute_task_with_agent(mock_agent):
 
 
 @pytest.mark.asyncio
-async def test_main_loop(mock_core, mock_agent, monkeypatch):
+async def test_main_loop(mock_core, mock_agent, monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(orchestrator_loop.qa_step, "qa_step_enabled", lambda: False)
     monkeypatch.setattr(orchestrator_loop, "project_fingerprint", lambda: None)
     with patch("aio_agentic_sdlc.orchestrator_loop.ingest_diff") as mock_ingest:
         with patch(
@@ -166,7 +168,7 @@ async def test_main_loop(mock_core, mock_agent, monkeypatch):
             mock_ingest.assert_called_once()
             mock_core.get_next_item.assert_called_once()
             mock_core.set_status.assert_any_call("t1", "In Progress")
-            mock_exec.assert_called_once_with(mock_task)
+            mock_exec.assert_called_once_with(mock_task, "")
             # Returning is not evidence: the task waits to leave the diff.
             mock_core.add_blocker.assert_called_once_with(
                 "t1", orchestrator_loop.AWAITING_EVIDENCE
@@ -376,6 +378,7 @@ async def test_main_loop_executes_only_authorized_work(tmp_path, monkeypatch):
     from aio_agentic_sdlc import core
 
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(orchestrator_loop.qa_step, "qa_step_enabled", lambda: False)
     core.add_item("unapproved", 5, 1, "Reconciliation", "high priority")
     core.add_item("approved", 1, 5, "Reconciliation", "low priority")
     backlog = core.load_backlog()

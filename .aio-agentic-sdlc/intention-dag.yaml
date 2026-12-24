@@ -1910,17 +1910,37 @@ nodes:
       reference: claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf
       statement: I'm gonna go with your recommendations on all decisions until we
         have a usable set of products across the board.
+    - source_type: document
+      reference: product-flow-map:2026-12-24
+      statement: 'Step "Accept the result", loop J: You refuse it: reopen the work.
+        Not built.'
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-24:cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F
+      statement: Regarding the artifact with the 4 items I'm good with your recommendations,
+        and for the last item, I would say this needs to be determined by the user
+        during setup. So if it's something that's somewhat internal or that doesn't
+        get published or anything or released, then I would say merge is what would
+        constitute it being completed or marked as such or recorded as such. Otherwise,
+        it would be the release, but that depends on the user.
     assumptions:
     - The copied criterion only repeated the description, so a source mapping alone
       counted as done. These criteria state what the component does today and name
       the test that shows it.
+    - A refusal is about a criterion the work does not meet. A change of mind revises
+      the intent instead.
     ambiguities:
     - question: Does this mechanically compiled payload fully capture the original
         intent for Approval Gate?
       status: resolved
       resolution: The owner reviewed the compiled payload and accepted the packet's
         recommendation on 2026-11-05.
-    confidence: 0.8
+    - question: 'Can a person refuse work that meets every criterion? Recommended:
+        no, they revise the intent, so that the reason ends up in the requirement.'
+      status: resolved
+      resolution: Work that meets every criterion can't be refused. The person revises
+        the intent instead, so that the reason ends up in the requirement. The owner
+        accepted this recommendation on 2026-12-24.
+    confidence: 0.9
     acceptance_criteria:
     - id: GATE-AC1
       statement: Work that left the diff waits until a named person approves it, and
@@ -1931,6 +1951,16 @@ nodes:
       statement: In bypass mode, work completes as soon as it leaves the diff.
       required_evidence:
       - test:gate-bypass-completes
+    - id: GATE-AC3
+      statement: A named person can refuse finished work by naming at least one acceptance
+        criterion it does not meet and the reason.
+      required_evidence:
+      - test:gate-refusal-names-criterion
+    - id: GATE-AC4
+      statement: Refused work returns to the diff, the next work order carries the
+        reason, and the evidence that backed the criterion cannot close it again unchanged.
+      required_evidence:
+      - test:gate-refusal-reopens-work
     revision_history:
     - revision: 1
       recorded_at: '2026-08-12T21:04:15.854802-04:00'
@@ -1957,16 +1987,25 @@ nodes:
         name a test for it. Recommended by Claude and recorded under Felix''s 2026-12-22
         instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.'
-    responsible_agent: sdlc_intake
-    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    - revision: 5
+      recorded_at: '2026-12-24T20:30:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Propose refusing finished work with a reason.
+    - revision: 6
+      recorded_at: '2026-12-24T21:56:25.534938Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
+      summary: 'Approved by Felix: Felix accepted this proposal and its recommendations
+        on 2026-12-24: "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-22T07:16:36Z'
-      rationale: The criteria describe what the component does and name a test for
-        it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction
-        to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
-        He did not review it individually.
+      approved_at: '2026-12-24T21:56:25.534938Z'
+      rationale: 'Felix accepted this proposal and its recommendations on 2026-12-24:
+        "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).'
 - id: 5a916efe-75ec-4b0d-a8de-79fcd8e5035c
   type: component
   name: Conflict Resolution Manager
@@ -4750,6 +4789,242 @@ nodes:
       approved_by: Felix
       approved_at: '2026-12-21T14:02:55Z'
       rationale: Felix approved the node as written on a decision card; claude-project:aegolius-labs-products:2026-12-21:cmsg_01H6h6R14w6V5U5ujGndShfc62bC2UfsP6H7pGSxdjKhHP.
+- id: 25780500-4ed1-53f5-b437-8789b6b0a471
+  type: component
+  name: Intent Scoring Inputs
+  description: Takes the impact and effort of each task from the approved requirement
+    it was cut from.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: document
+      reference: ROADMAP.md#m4-the-closed-loop
+      statement: Record impact and effort on the Intention node, approved with the
+        rest of its intent, and derive each task's inputs from them (owner direction,
+        2026-11-11).
+    - source_type: document
+      reference: doc/VISION.md
+      statement: a person provides intent, the system and its agents create and update
+        the two DAGs, and the scored leaves of their diff are the backlog
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-24:cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F
+      statement: Regarding the artifact with the 4 items I'm good with your recommendations,
+        and for the last item, I would say this needs to be determined by the user
+        during setup. So if it's something that's somewhat internal or that doesn't
+        get published or anything or released, then I would say merge is what would
+        constitute it being completed or marked as such or recorded as such. Otherwise,
+        it would be the release, but that depends on the user.
+    assumptions:
+    - Impact and effort keep the 1 to 5 scale and the formula that the backlog uses
+      today.
+    - The Architect proposes both numbers and the person approves them with the requirement.
+    ambiguities:
+    - question: 'Should every existing approved node get numbers in one review? Recommended:
+        only nodes that still have work in the diff.'
+      status: resolved
+      resolution: Only nodes that still have work in the diff get the numbers. The
+        owner accepted this recommendation on 2026-12-24.
+    confidence: 0.9
+    acceptance_criteria:
+    - id: SCORE-AC1
+      statement: An Intention node can carry impact and effort, each from 1 to 5,
+        and changing either needs a new approval.
+      required_evidence:
+      - test:intent-carries-scoring-inputs
+    - id: SCORE-AC2
+      statement: A task cut from a node with both numbers uses them, and the higher
+        score is offered first when dependencies allow both.
+      required_evidence:
+      - test:diff-uses-intent-scoring
+    - id: SCORE-AC3
+      statement: A node without the numbers stays valid and keeps today's fixed values,
+        and review shows that they are missing.
+      required_evidence:
+      - test:missing-scoring-inputs-are-shown
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-24T20:30:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the ROADMAP M4 proposal.
+    - revision: 2
+      recorded_at: '2026-12-24T21:56:26.284997Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
+      summary: 'Approved by Felix: Felix accepted this proposal and its recommendations
+        on 2026-12-24: "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-24T21:56:26.284997Z'
+      rationale: 'Felix accepted this proposal and its recommendations on 2026-12-24:
+        "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).'
+- id: 7657a312-1f10-53c0-9846-5908c803f7d1
+  type: component
+  name: QA Step
+  description: Has a separate QA agent try to break each built task before the work
+    waits for approval.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: document
+      reference: plugins/aio-agentic-sdlc/skills/manage-sdlc/SKILL.md
+      statement: Run implementation and QA as a feedback loop until QA passes or a
+        genuine blocker is recorded.
+    - source_type: document
+      reference: product-flow-map:2026-12-24
+      statement: 'Step "Try to break it": apply skips QA. Loop F, a check fails: fix
+        it, is partly there.'
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-24:cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F
+      statement: Regarding the artifact with the 4 items I'm good with your recommendations,
+        and for the last item, I would say this needs to be determined by the user
+        during setup. So if it's something that's somewhat internal or that doesn't
+        get published or anything or released, then I would say merge is what would
+        constitute it being completed or marked as such or recorded as such. Otherwise,
+        it would be the release, but that depends on the user.
+    assumptions:
+    - One QA agent checks one task. This is not the rejected swarm of specialized
+      QA agents.
+    - The step costs a second agent run for each task.
+    ambiguities:
+    - question: 'Should the step run by default? Recommended: yes, with a setting
+        to turn it off.'
+      status: resolved
+      resolution: Yes, with a setting to turn it off. The owner accepted this recommendation
+        on 2026-12-24.
+    - question: 'How many times may a task go back to the builder before a person
+        is asked? Recommended: twice.'
+      status: resolved
+      resolution: Twice, then a person is asked. The owner accepted this recommendation
+        on 2026-12-24.
+    confidence: 0.9
+    acceptance_criteria:
+    - id: QASTEP-AC1
+      statement: After an agent builds a task, `aio-sdlc apply` gives the requirement
+        and the change to a separate QA agent.
+      required_evidence:
+      - test:apply-runs-qa-step
+    - id: QASTEP-AC2
+      statement: A failure with a reproduction sends the task back to the builder
+        with that reproduction, and the limit on retries ends at a person.
+      required_evidence:
+      - test:qa-failure-returns-to-builder
+    - id: QASTEP-AC3
+      statement: The QA agent never approves work or records evidence that closes
+        a criterion.
+      required_evidence:
+      - test:qa-step-never-accepts
+    - id: QASTEP-AC4
+      statement: Without agentic-qa-kit the step still runs, and its report says that
+        no evidence ledger was kept.
+      required_evidence:
+      - test:qa-step-without-kit
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-24T20:30:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the flow map.
+    - revision: 2
+      recorded_at: '2026-12-24T21:56:27.023383Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
+      summary: 'Approved by Felix: Felix accepted this proposal and its recommendations
+        on 2026-12-24: "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-24T21:56:27.023383Z'
+      rationale: 'Felix accepted this proposal and its recommendations on 2026-12-24:
+        "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).'
+- id: e44f9c29-c6a2-59f2-815a-499969cccfae
+  type: component
+  name: Delivery Record
+  description: Records which commit and pull request delivered an accepted requirement.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: document
+      reference: product-flow-map:2026-12-24
+      statement: 'Step "Ship it": No command runs this step or records that the work
+        shipped.'
+    - source_type: human_statement
+      reference: claude-project:aegolius-labs-products:2026-12-24:cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F
+      statement: Regarding the artifact with the 4 items I'm good with your recommendations,
+        and for the last item, I would say this needs to be determined by the user
+        during setup. So if it's something that's somewhat internal or that doesn't
+        get published or anything or released, then I would say merge is what would
+        constitute it being completed or marked as such or recorded as such. Otherwise,
+        it would be the release, but that depends on the user.
+    assumptions:
+    - The framework records delivery. It never pushes, merges or releases on its own.
+    - A record names a commit, and optionally a pull request and a release.
+    - Setup suggests an answer from whether the project already publishes releases.
+      Without a person to ask, it uses that suggestion and says so.
+    - A project set up before the question existed must answer it before its first
+      delivery is recorded.
+    ambiguities:
+    - question: Does "shipped" mean merged or released?
+      status: resolved
+      resolution: 'Each project''s user chooses during setup: merge for work that
+        isn''t published, release otherwise. The owner decided this on 2026-12-24.'
+    - question: 'Should delivery need its own approval? Recommended: no, acceptance
+        already covers it.'
+      status: resolved
+      resolution: No, acceptance already covers it. The owner accepted this recommendation
+        on 2026-12-24.
+    confidence: 0.9
+    acceptance_criteria:
+    - id: DELIVERY-AC1
+      statement: A person or agent can record the commit that delivered an accepted
+        requirement, and the command refuses work that is not accepted.
+      required_evidence:
+      - test:delivery-needs-acceptance
+    - id: DELIVERY-AC2
+      statement: '`dag-tool trace` shows the delivery after the evidence, or says
+        that the work is accepted but not delivered. Where a release counts as delivery,
+        merged work is shown as waiting for its release.'
+      required_evidence:
+      - test:trace-shows-delivery
+    - id: DELIVERY-AC3
+      statement: Recording a delivery never changes the Intention DAG or the state
+        of any criterion.
+      required_evidence:
+      - test:delivery-is-evidence-only
+    - id: DELIVERY-AC4
+      statement: Setup asks the user whether a merge or a release counts as delivery,
+        and suggests one from whether the project publishes releases.
+      required_evidence:
+      - test:setup-asks-what-counts-as-delivered
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-24T20:30:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the flow map.
+    - revision: 2
+      recorded_at: '2026-12-24T21:56:27.715292Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
+      summary: 'Approved by Felix: Felix accepted this proposal and its recommendations
+        on 2026-12-24: "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).
+        For delivery he decided that each project''s user chooses during setup whether
+        a merge or a release counts.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.1.dev50+g9480b4298
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-24T21:56:27.715292Z'
+      rationale: 'Felix accepted this proposal and its recommendations on 2026-12-24:
+        "I''m good with your recommendations" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F).
+        For delivery he decided that each project''s user chooses during setup whether
+        a merge or a release counts.'
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

@@ -1500,6 +1500,136 @@
       "summary": "The document is in the inbox with the node ID and the report; test_plan_inbox.py shows plan hands inbox documents to the Architect.",
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-22T08:39:45Z"
+    },
+    {
+      "intent_id": "40566eb0-0911-40cc-a1df-9ff6697734c8",
+      "criterion_id": "GATE-AC3",
+      "reference": "test:gate-refusal-names-criterion",
+      "level": "tested",
+      "locator": "tests/test_acceptance_refusal.py::test_a_refusal_names_a_criterion_a_person_and_a_reason",
+      "summary": "On a real project, a refusal without a known criterion, a person or a reason records nothing.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:06.471388Z"
+    },
+    {
+      "intent_id": "40566eb0-0911-40cc-a1df-9ff6697734c8",
+      "criterion_id": "GATE-AC4",
+      "reference": "test:gate-refusal-reopens-work",
+      "level": "tested",
+      "locator": "tests/test_acceptance_refusal.py::test_refused_work_returns_with_the_reason_and_needs_new_evidence",
+      "summary": "The next apply hands over the reason; the unchanged test is refused as evidence and a changed one is accepted.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:07.161593Z"
+    },
+    {
+      "intent_id": "25780500-4ed1-53f5-b437-8789b6b0a471",
+      "criterion_id": "SCORE-AC1",
+      "reference": "test:intent-carries-scoring-inputs",
+      "level": "tested",
+      "locator": "tests/test_intent_scoring.py::test_changing_a_number_needs_a_new_approval",
+      "summary": "A revision that changes a number is refused until a person approves it again; the range is tested beside it.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:07.876064Z"
+    },
+    {
+      "intent_id": "25780500-4ed1-53f5-b437-8789b6b0a471",
+      "criterion_id": "SCORE-AC2",
+      "reference": "test:diff-uses-intent-scoring",
+      "level": "tested",
+      "locator": "tests/test_intent_scoring.py::test_the_diff_uses_the_numbers_and_the_higher_score_comes_first",
+      "summary": "Swapping the numbers of two requirements swaps which one is offered first.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:08.435442Z"
+    },
+    {
+      "intent_id": "25780500-4ed1-53f5-b437-8789b6b0a471",
+      "criterion_id": "SCORE-AC3",
+      "reference": "test:missing-scoring-inputs-are-shown",
+      "level": "tested",
+      "locator": "tests/test_intent_scoring.py::test_a_requirement_without_the_numbers_stays_valid_and_review_says_so",
+      "summary": "A node without numbers keeps the fixed values, writes no new field, and its review says they are missing.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:09.018074Z"
+    },
+    {
+      "intent_id": "7657a312-1f10-53c0-9846-5908c803f7d1",
+      "criterion_id": "QASTEP-AC1",
+      "reference": "test:apply-runs-qa-step",
+      "level": "tested",
+      "locator": "tests/test_qa_step.py::test_apply_gives_the_requirement_and_the_change_to_another_agent",
+      "summary": "A second session gets the requirement and the change. The Claude Code and Antigravity lifecycle tests run it on the real harnesses with a mock model.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:09.619150Z"
+    },
+    {
+      "intent_id": "7657a312-1f10-53c0-9846-5908c803f7d1",
+      "criterion_id": "QASTEP-AC2",
+      "reference": "test:qa-failure-returns-to-builder",
+      "level": "tested",
+      "locator": "tests/test_qa_step.py::test_a_failure_returns_to_the_builder_with_its_reproduction",
+      "summary": "The builder gets the reproduction; test_after_two_returns_a_person_is_asked covers the limit.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:10.149249Z"
+    },
+    {
+      "intent_id": "7657a312-1f10-53c0-9846-5908c803f7d1",
+      "criterion_id": "QASTEP-AC3",
+      "reference": "test:qa-step-never-accepts",
+      "level": "tested",
+      "locator": "tests/test_qa_step.py::test_the_qa_agent_never_accepts_the_work",
+      "summary": "Evidence or a mapping marker written by the QA agent holds the task for a person.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:10.729937Z"
+    },
+    {
+      "intent_id": "7657a312-1f10-53c0-9846-5908c803f7d1",
+      "criterion_id": "QASTEP-AC4",
+      "reference": "test:qa-step-without-kit",
+      "level": "tested",
+      "locator": "tests/test_qa_step.py::test_the_report_says_whether_an_evidence_ledger_was_kept",
+      "summary": "Without agentic-qa-kit the check runs and says that no ledger was kept.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:11.484719Z"
+    },
+    {
+      "intent_id": "e44f9c29-c6a2-59f2-815a-499969cccfae",
+      "criterion_id": "DELIVERY-AC1",
+      "reference": "test:delivery-needs-acceptance",
+      "level": "tested",
+      "locator": "tests/test_delivery.py::test_only_accepted_work_is_delivered",
+      "summary": "Work that waits for approval is refused; accepted work records its full commit.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:12.230099Z"
+    },
+    {
+      "intent_id": "e44f9c29-c6a2-59f2-815a-499969cccfae",
+      "criterion_id": "DELIVERY-AC2",
+      "reference": "test:trace-shows-delivery",
+      "level": "tested",
+      "locator": "tests/test_delivery.py::test_the_trace_waits_for_the_release_where_a_release_counts",
+      "summary": "The trace says accepted, merged or delivered for both choices.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:12.908060Z"
+    },
+    {
+      "intent_id": "e44f9c29-c6a2-59f2-815a-499969cccfae",
+      "criterion_id": "DELIVERY-AC3",
+      "reference": "test:delivery-is-evidence-only",
+      "level": "tested",
+      "locator": "tests/test_delivery.py::test_a_delivery_is_evidence_only",
+      "summary": "Both DAGs, the backlog, the evidence records and the triage digest are unchanged.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:13.531991Z"
+    },
+    {
+      "intent_id": "e44f9c29-c6a2-59f2-815a-499969cccfae",
+      "criterion_id": "DELIVERY-AC4",
+      "reference": "test:setup-asks-what-counts-as-delivered",
+      "level": "tested",
+      "locator": "tests/test_delivery.py::test_setup_asks_what_counts_as_delivered",
+      "summary": "init asks once and stores the answer; the suggestion and the run without a person are tested beside it.",
+      "recorded_by": "Claude (map the full product user flow thread)",
+      "recorded_at": "2026-12-24T22:10:14.181949Z"
     }
   ]
 }
