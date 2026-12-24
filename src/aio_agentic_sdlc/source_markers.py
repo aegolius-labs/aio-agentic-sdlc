@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import codecs
 import hashlib
 import io
 import json
@@ -243,6 +244,14 @@ def _strict_object(pairs):
     return result
 
 
+def split_byte_order_mark(content: bytes) -> tuple[bytes, bytes]:
+    """Split off the mark that Windows editors may write before the first line."""
+
+    if content.startswith(codecs.BOM_UTF8):
+        return codecs.BOM_UTF8, content[len(codecs.BOM_UTF8) :]
+    return b"", content
+
+
 def _receipt_comment_line_indexes(
     content: bytes, language: str = PYTHON, *, tsx: bool = False
 ) -> list[int]:
@@ -352,10 +361,10 @@ def _validate_schema_two(receipt: dict[str, Any]) -> dict[str, Any]:
     stable_fields = (
         "intent_id",
         "candidate_reality_id",
-        "source_path",
         "symbol_kind",
-        "symbol_name",
     )
+    # The path and the name may differ: a named approver confirmed that the
+    # code was moved or renamed, and the identity approval keeps the originals.
     if any(receipt[field] != identity[field] for field in stable_fields):
         raise SourceMarkerError(
             "mapping receipt identity_approval does not match stable identity fields"
@@ -371,12 +380,18 @@ def parse_mapping_receipt_annotation(
     symbol_kind: str,
     symbol_name: str,
     marker_line: int,
+    allow_moved: bool = False,
 ) -> MappingReceiptAnnotation:
-    """Validate one exact receipt-marker pair and return annotation-neutral bytes."""
+    """Validate one exact receipt-marker pair and return annotation-neutral bytes.
+
+    With ``allow_moved`` the receipt may name another path or symbol name than
+    the ones given: the marker traveled with code that was moved or renamed.
+    """
 
     canonical_intent_id = _canonical_guid(intent_id, label="intent_id")
     language = source_language(source_path)
-    lines = content.splitlines(keepends=True)
+    bom, text = split_byte_order_mark(content)
+    lines = text.splitlines(keepends=True)
     receipt_lines = _receipt_comment_line_indexes(
         content, language, tsx=str(source_path).endswith(".tsx")
     )
@@ -437,6 +452,8 @@ def parse_mapping_receipt_annotation(
         "symbol_name": symbol_name,
     }
     for field, value in expected.items():
+        if allow_moved and field in ("source_path", "symbol_name"):
+            continue
         if receipt[field] != value:
             raise SourceMarkerError(
                 f"mapping receipt {field} does not match the symbol"
@@ -453,7 +470,7 @@ def parse_mapping_receipt_annotation(
         raise SourceMarkerError(
             "mapping receipt must contain only Unicode scalar values"
         ) from error
-    neutral = b"".join(
+    neutral = bom + b"".join(
         line
         for index, line in enumerate(lines)
         if index not in {receipt_index, marker_index}
@@ -675,15 +692,21 @@ def _python_definition_spans(
 
 
 def annotation_symbol_sha256(
-    annotation: MappingReceiptAnnotation, newline: bytes = b"\n"
+    annotation: MappingReceiptAnnotation,
+    newline: bytes = b"\n",
+    *,
+    source_path: str | None = None,
+    symbol_name: str | None = None,
 ) -> str:
+    """Hash the symbol under the marker, by default the one the receipt names."""
+
     receipt = annotation.receipt
     return symbol_source_sha256(
         annotation.annotation_neutral_bytes,
         symbol_kind=receipt["symbol_kind"],
-        symbol_name=receipt["symbol_name"],
+        symbol_name=symbol_name or receipt["symbol_name"],
         start_line=annotation.receipt_line,
-        source_path=receipt["source_path"],
+        source_path=source_path or receipt["source_path"],
         newline=newline,
     )
 
@@ -714,7 +737,7 @@ def mapping_receipt_freshness(
         if not indexes:
             return None
         report["receipt_line"] = indexes[0] + 1
-        lines = content.splitlines(keepends=True)
+        lines = split_byte_order_mark(content)[1].splitlines(keepends=True)
         match = _approval_pattern(language).fullmatch(lines[indexes[0]])
         if match is None:
             raise SourceMarkerError("mapping approval receipt comment is malformed")
@@ -733,6 +756,7 @@ def mapping_receipt_freshness(
             symbol_kind=claimed.get("symbol_kind"),
             symbol_name=claimed.get("symbol_name"),
             marker_line=indexes[0] + 2,
+            allow_moved=True,
         )
     except SourceMarkerError as error:
         return {**report, "status": "invalid", "error": str(error)}
@@ -749,6 +773,16 @@ def mapping_receipt_freshness(
         "symbol_kind": receipt["symbol_kind"],
         "symbol_name": receipt["symbol_name"],
     }
+    if receipt["source_path"] != source_path:
+        return {
+            **report,
+            **identity,
+            "status": "stale",
+            "error": (
+                f"{receipt['symbol_name']} moved from {receipt['source_path']} to "
+                f"{source_path} since its mapping receipt was approved"
+            ),
+        }
     if SYMBOL_DIGEST_FIELD in receipt:
         try:
             current = annotation_symbol_sha256(annotation)

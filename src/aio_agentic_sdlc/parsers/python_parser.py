@@ -34,7 +34,7 @@ class TreeSitterParser(BaseFileParser):
     def parse(self, generator, file_path: str):
         try:
             raw_content = Path(file_path).read_bytes()
-            content = raw_content.decode("utf-8")
+            content = raw_content.decode("utf-8-sig")
         except UnicodeDecodeError:
             return
 

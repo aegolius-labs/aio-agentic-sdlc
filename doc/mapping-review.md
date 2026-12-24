@@ -57,6 +57,11 @@ A module receipt goes at the top of the file. It needs a docstring, an import or
 other code below it, because a marker directly above a definition claims that
 definition instead.
 
+Moving the file, or renaming the class or function, makes the receipt stale. The
+marker travels with the code, so `dag-tool mapping receipt review` shows the old
+and the new path or name, and a named approver decides whether it is still the
+same implementation. The receipt keeps the original approval.
+
 In an agent definition, the receipt is two YAML comments above the first
 frontmatter key, so the values the host reads don't change.
 

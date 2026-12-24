@@ -51,6 +51,7 @@ from aio_agentic_sdlc.source_markers import (
     mapping_receipt_freshness,
     parse_mapping_receipt_annotation,
     source_language,
+    split_byte_order_mark,
     symbol_source_sha256,
 )
 from aio_agentic_sdlc.workspace import (
@@ -408,6 +409,12 @@ def render_receipt_refresh_review(report: dict[str, Any]) -> str:
         f"  Location: {implementation['location']}",
         f"  Existing receipt schema: {receipt['schema_version']}",
         "",
+        *(
+            f"Changed since that approval: {field.replace('_', ' ')} was "
+            f"{change['from']}, now {change['to']}"
+            for field, change in report["moved"].items()
+        ),
+        *([""] if report["moved"] else []),
         "What is refreshed",
         "  Current annotation-neutral whole-file source evidence.",
         "  One bounded maintenance approval that supersedes the prior receipt.",
@@ -798,7 +805,7 @@ class MappingEngine:
         frontmatter."""
 
         try:
-            content = self._source_path(source["path"]).read_text(encoding="utf-8")
+            content = self._source_path(source["path"]).read_text(encoding="utf-8-sig")
             items: list[dict[str, Any]] = []
             docstring = None
             if source["symbol_kind"] == "agent":
@@ -886,7 +893,7 @@ class MappingEngine:
             return self._typescript_implementation_summary(source)
         source_path = self._source_path(source["path"])
         try:
-            content = source_path.read_text(encoding="utf-8")
+            content = source_path.read_text(encoding="utf-8-sig")
             tree = ast.parse(content, filename=str(source_path))
         except (UnicodeDecodeError, SyntaxError) as error:
             raise MappingError(
@@ -1458,12 +1465,25 @@ class MappingEngine:
                 symbol_kind=source["symbol_kind"],
                 symbol_name=source["symbol_name"],
                 marker_line=source["marker_line"],
+                allow_moved=True,
             )
         except SourceMarkerError as error:
             raise MappingError(str(error)) from error
+        moved = {
+            field: {"from": annotation.receipt[field], "to": now}
+            for field, now in (
+                ("source_path", source["path"]),
+                ("symbol_name", source["symbol_name"]),
+            )
+            if annotation.receipt[field] != now
+        }
         neutral_sha256 = hashlib.sha256(annotation.annotation_neutral_bytes).hexdigest()
         try:
-            source["symbol_sha256"] = annotation_symbol_sha256(annotation)
+            source["symbol_sha256"] = annotation_symbol_sha256(
+                annotation,
+                source_path=source["path"],
+                symbol_name=source["symbol_name"],
+            )
         except SourceMarkerError as error:
             raise MappingError(str(error)) from error
         source["raw_source_sha256"] = snapshot.sha256
@@ -1481,8 +1501,13 @@ class MappingEngine:
         )
         decision_brief["assessment"]["established"].append(
             "Exactly one complete adjacent mapping receipt matches the confirmed marker, "
-            "path, kind, and symbol."
+            + ("and kind." if moved else "path, kind, and symbol.")
         )
+        if moved:
+            decision_brief["assessment"]["not_established"].append(
+                "The code was moved or renamed since the approval. A person decides "
+                "whether it is still the same implementation."
+            )
         decision_brief["assessment"]["not_established"].append(
             "Receipt freshness does not prove behavior or acceptance criteria."
         )
@@ -1507,6 +1532,7 @@ class MappingEngine:
                 "sha256": annotation.receipt_sha256,
                 "data": _public_receipt(annotation.receipt),
             },
+            "moved": moved,
             "evidence": public_evidence,
             "decision_brief": decision_brief,
             "approval": {"required": True, "supported": True, "blockers": []},
@@ -1540,6 +1566,7 @@ class MappingEngine:
                     "sha256": annotation.receipt_sha256,
                     "data": annotation.receipt,
                 },
+                "moved": moved,
                 "evidence": record["evidence"],
                 "decision_brief": decision_brief,
             }
@@ -2044,8 +2071,9 @@ class MappingEngine:
 
     @staticmethod
     def _mapped_source(original: bytes, source: dict[str, Any], receipt: dict) -> bytes:
+        bom, text = split_byte_order_mark(original)
         try:
-            content = original.decode("utf-8")
+            content = text.decode("utf-8")
         except UnicodeDecodeError as error:
             raise MappingError("mapping source must be UTF-8") from error
         lines = content.splitlines(keepends=True)
@@ -2067,7 +2095,7 @@ class MappingEngine:
             f"{indentation}{prefix} {MAPPING_APPROVAL_PREFIX} {receipt_json}{newline}",
             f"{indentation}{prefix} {NODE_MARKER_PREFIX} {receipt['intent_id']}{newline}",
         ]
-        return "".join(
+        return bom + "".join(
             [*lines[:insertion_index], *insertion, *lines[insertion_index:]]
         ).encode("utf-8")
 
@@ -2077,7 +2105,8 @@ class MappingEngine:
         annotation: MappingReceiptAnnotation,
         receipt: dict[str, Any],
     ) -> bytes:
-        lines = original.splitlines(keepends=True)
+        bom, text = split_byte_order_mark(original)
+        lines = text.splitlines(keepends=True)
         index = annotation.receipt_line - 1
         old_line = lines[index]
         indentation = old_line[: len(old_line) - len(old_line.lstrip())]
@@ -2097,7 +2126,7 @@ class MappingEngine:
             + receipt_json
             + newline
         )
-        return b"".join(lines)
+        return bom + b"".join(lines)
 
     def _verify_mapping(
         self,
@@ -2339,6 +2368,7 @@ class MappingEngine:
                     symbol_kind=source["symbol_kind"],
                     symbol_name=source["symbol_name"],
                     marker_line=source["marker_line"],
+                    allow_moved=True,
                 )
             except SourceMarkerError as error:
                 raise MappingError(str(error)) from error
@@ -2352,7 +2382,11 @@ class MappingEngine:
                 raise MappingError("stale receipt evidence source hash")
 
             try:
-                symbol_sha256 = annotation_symbol_sha256(annotation)
+                symbol_sha256 = annotation_symbol_sha256(
+                    annotation,
+                    source_path=source["path"],
+                    symbol_name=source["symbol_name"],
+                )
             except SourceMarkerError as error:
                 raise MappingError(str(error)) from error
             if symbol_sha256 != source["symbol_sha256"]:
@@ -2366,9 +2400,9 @@ class MappingEngine:
                 "schema_version": MAPPING_RECEIPT_SCHEMA_VERSION,
                 "intent_id": prior["intent_id"],
                 "candidate_reality_id": prior["candidate_reality_id"],
-                "source_path": prior["source_path"],
+                "source_path": source["path"],
                 "symbol_kind": prior["symbol_kind"],
-                "symbol_name": prior["symbol_name"],
+                "symbol_name": source["symbol_name"],
                 "source_sha256": neutral_sha256,
                 SYMBOL_DIGEST_FIELD: symbol_sha256,
                 "identity_approval": identity_approval,
