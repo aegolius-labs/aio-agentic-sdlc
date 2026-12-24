@@ -114,6 +114,33 @@ def current_deliveries(node: Any, ledger: EvidenceLedger) -> list[DeliveryRecord
     ]
 
 
+def _missing_from(project_path: str, commit: str, trace: dict[str, Any]) -> list[str]:
+    """Return the requirement's mapped code that a commit lacks.
+
+    Later edits are fine: an older commit may well have delivered the work. A
+    commit without the implementing symbol cannot have. Evidence is left out,
+    because a review may be written after the commit that it is about.
+    """
+
+    wanted: dict[str, set[str]] = {}
+    for receipt in trace["implementation"]["receipts"]:
+        names = wanted.setdefault(receipt["source_path"], set())
+        if receipt["symbol_kind"] in ("function", "class"):
+            names.add(receipt["symbol_name"].rsplit(".", 1)[-1])
+    missing = []
+    for path, names in sorted(wanted.items()):
+        content = _git(project_path, "show", f"{commit}:./{path}")
+        if content is None:
+            missing.append(path)
+            continue
+        missing += [
+            f"{name} in {path}"
+            for name in sorted(names)
+            if not re.search(rf"\b{re.escape(name)}\b", content)
+        ]
+    return missing
+
+
 def _task_intent(item: Any) -> str | None:
     if not isinstance(item, dict):
         return None
@@ -125,7 +152,7 @@ def _task_intent(item: Any) -> str | None:
 def accepted_requirements(project_path: str = ".") -> dict[str, list[str]]:
     """Return the requirements whose finished tasks a person accepted.
 
-    Maps each intent id to its task names. Acceptance is part of the local
+    Maps each intent id to its task names, without the ones that were refused. Acceptance is part of the local
     backlog, so this is only known where the work was accepted. In `bypass`
     mode finished work needs no person.
     """
@@ -139,14 +166,14 @@ def accepted_requirements(project_path: str = ".") -> dict[str, list[str]]:
         if intent_id:
             tasks.setdefault(str(UUID(intent_id)), []).append((name, item))
     return {
-        intent_id: [name for name, _ in items]
+        intent_id: [name for name, item in items if not item.get("refusal")]
         for intent_id, items in tasks.items()
         if all(item.get("status") == "Completed" for _, item in items)
         and (not gated or any(item.get("approval") for _, item in items))
     }
 
 
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-24T22:09:17.437069+00:00","approved_by":"Felix","candidate_reality_id":"7705f5a8-039e-5009-b177-cdf5066b051c","evidence_digest":"17fa108aaf18cd8b6ab84e6cd5af7ce46528cd428afacb76805a8f88eb40e8e0","intent_id":"e44f9c29-c6a2-59f2-815a-499969cccfae","rationale":"deliver records a delivery, refuses work that is not accepted. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/delivery.py","source_sha256":"cf86104a35d1d89aa58cee320b12ec8ad312d296bc8e93f9f02a9da015c08c15","symbol_kind":"function","symbol_name":"deliver","symbol_sha256":"94cc4b900a427a8e13b2622d30f505c93f9102ec0f94d843ea06cd5b872f84b1"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"7705f5a8-039e-5009-b177-cdf5066b051c","identity_approval":{"approved_at":"2026-12-24T22:09:17.437069+00:00","approved_by":"Felix","candidate_reality_id":"7705f5a8-039e-5009-b177-cdf5066b051c","evidence_digest":"17fa108aaf18cd8b6ab84e6cd5af7ce46528cd428afacb76805a8f88eb40e8e0","intent_id":"e44f9c29-c6a2-59f2-815a-499969cccfae","rationale":"deliver records a delivery, refuses work that is not accepted. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/delivery.py","source_sha256":"cf86104a35d1d89aa58cee320b12ec8ad312d296bc8e93f9f02a9da015c08c15","symbol_kind":"function","symbol_name":"deliver","symbol_sha256":"94cc4b900a427a8e13b2622d30f505c93f9102ec0f94d843ea06cd5b872f84b1"},"intent_id":"e44f9c29-c6a2-59f2-815a-499969cccfae","maintenance_approval":{"approved_at":"2026-12-24T23:17:27.277064+00:00","approved_by":"Felix","evidence_digest":"791bb2c6fc244996829caa8e907d079d6d68d3ac4c0cecdf705bb2e2d1b7e3ef","rationale":"deliver now refuses a time before acceptance and a commit without the work; it still records a delivery. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"7945c33286cd6a2bc4b238655e9d05fd408245ca4892cab8b144c64f46bafab6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/delivery.py","source_sha256":"c9046903ffda6a4ad2eef2145cfd119ea63cfdcbb001ad72ccb361b5ef51cf40","symbol_kind":"function","symbol_name":"deliver","symbol_sha256":"bc2cabb361671e9bfda2ae440e99b2ade6259a4052f93f6cf797d89922ea49f8"}
 # aio-sdlc-node: e44f9c29-c6a2-59f2-815a-499969cccfae
 def deliver(
     task: str,
@@ -208,6 +235,13 @@ def deliver(
     )
     if found is None:
         raise BacklogOperationError(f"this repository has no commit {commit}")
+    missing = _missing_from(project_path, found.strip(), trace)
+    if missing:
+        raise BacklogOperationError(
+            f"commit {found.strip()[:12]} does not contain {', '.join(missing)}, "
+            "which this requirement needs. Commit the work, then record the commit "
+            "that carries it."
+        )
     delivery = DeliveryRecord(
         intent_id=intent_id,
         commit=found.strip(),

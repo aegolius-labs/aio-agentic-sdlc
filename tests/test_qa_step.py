@@ -81,7 +81,7 @@ def test_apply_gives_the_requirement_and_the_change_to_another_agent(apply):
     assert "Change source code and tests only" not in order
     assert item["blockers"] == [AWAITING_EVIDENCE]
     assert item["qa"]["verdict"] == "passed"
-    assert "tried to break the work and could not" in output
+    assert "looked for a failure and found none" in output
 
 
 def test_the_change_includes_edits_and_work_the_builder_committed(apply):
@@ -213,3 +213,18 @@ def test_an_unknown_setting_fails_before_anything_is_built(apply, monkeypatch):
     with pytest.raises(SystemExit):
         apply()
     assert not Path("src/tokens.py").exists()
+
+
+@pytest.mark.parametrize(
+    "said, shown",
+    [
+        ("CODE RUN: YES\n", "It says it ran the code."),
+        ("**CODE RUN: NO**\n", "It only read the code and ran nothing."),
+        ("", "It did not say whether it ran the code."),
+    ],
+)
+def test_a_pass_says_whether_the_code_was_run(apply, said, shown):
+    _, item, output = apply(f"{said}QA PASSED\nFine.")
+
+    assert item["qa"]["verdict"] == "passed"
+    assert shown in output

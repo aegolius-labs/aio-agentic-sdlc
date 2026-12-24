@@ -102,7 +102,8 @@ After QA passes:
 9. When the accepted work is committed and merged, record where it went with `aio-sdlc deliver
    "<task name>" --commit <sha> --pull-request <link> --recorded-by ...`. Where a release counts as
    delivery, run it again with `--release <version>` once it is out. This only records: it never
-   pushes, merges or releases.
+   pushes, merges or releases. The record is written to `.aio-agentic-sdlc/evidence.json`, so that
+   file needs a commit of its own afterwards.
 10. Report artifacts, state transitions, and validation evidence.
 
 To show the work on GitHub, follow [federation.md](federation.md).

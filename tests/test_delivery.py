@@ -125,6 +125,24 @@ def test_a_delivery_that_no_longer_counts_does_not_block_a_new_one(project):
     assert "already recorded" in _deliver(project, expect=1)
 
 
+def test_a_commit_without_the_work_is_not_its_delivery(project):
+    _accept(project)
+    work = git(project, "rev-parse", "HEAD")
+    source = project / "src/demo_app/tokens.py"
+    built = source.read_text(encoding="utf-8")
+    source.write_text("OTHER = 1\n", encoding="utf-8")
+    git(project, "commit", "-qam", "without the function")
+    stub = git(project, "rev-parse", "HEAD")
+    git(project, "rm", "-q", "--cached", "src/demo_app/tokens.py")
+    git(project, "commit", "-qm", "without the file")
+    source.write_text(built, encoding="utf-8")
+
+    said = _deliver(project, expect=1)
+    assert "does not contain src/demo_app/tokens.py" in said
+    assert "in src/demo_app/tokens.py" in _deliver(project, "--commit", stub, expect=1)
+    assert "evidence.json" in _deliver(project, "--commit", work)
+
+
 def test_the_trace_shows_the_delivery_where_a_merge_counts(project):
     assert "only accepted work can be delivered" in _trace(project)
     _accept(project)
@@ -136,6 +154,22 @@ def test_the_trace_shows_the_delivery_where_a_merge_counts(project):
     assert "\nDelivered.\n" in shown
     assert git(project, "rev-parse", "HEAD")[:12] in shown
     assert "pull request #12" in shown
+
+
+def test_the_trace_says_when_code_around_the_function_changed(project):
+    def code():
+        report = run(
+            project, "trace", "--project-path", ".", "--intent-id", DEMO_INTENT_ID,
+            module="dag_cli",
+        )  # fmt: skip
+        return report.split("## Where it is implemented")[1].split("##")[0]
+
+    assert "this file is unchanged since that approval" in code()
+    source = project / "src/demo_app/tokens.py"
+    source.write_text(
+        source.read_text(encoding="utf-8") + "\nPATTERN = None\n", encoding="utf-8"
+    )
+    assert "other code in the file has changed" in code()
 
 
 def test_the_trace_waits_for_the_release_where_a_release_counts(project):

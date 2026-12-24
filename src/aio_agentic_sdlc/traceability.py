@@ -93,7 +93,7 @@ def build_trace(
     *,
     decisions: TriageDecisionSet | None = None,
 ) -> dict[str, Any]:
-    """Collect one node's trace from committed state. Read-only."""
+    """Collect one node's trace from the project's files. Read-only."""
 
     root = Path(project_root).resolve()
     try:
@@ -235,6 +235,7 @@ def build_trace(
                     "symbol_kind": r.get("symbol_kind"),
                     "symbol_name": r.get("symbol_name"),
                     "status": r["status"],
+                    "file_changed": r.get("file_changed"),
                 }
                 for r in receipts
             ],
@@ -392,11 +393,18 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
         + "."
     )
     for receipt in implementation["receipts"]:
-        freshness = (
-            "the code is unchanged since that approval"
-            if receipt["status"] == "fresh"
-            else "the code changed since that approval, so it needs a new look"
-        )
+        kind = receipt["symbol_kind"]
+        if receipt["status"] != "fresh":
+            freshness = (
+                f"this {kind} changed since that approval, so it needs a new look"
+            )
+        elif receipt["file_changed"]:
+            freshness = (
+                f"this {kind} is unchanged since that approval, but other code in the "
+                "file has changed, and it may depend on that code"
+            )
+        else:
+            freshness = "this file is unchanged since that approval"
         lines.append(
             f"- `{receipt['symbol_name']}` ({receipt['symbol_kind']}) in "
             f"`{receipt['source_path']}` (approval receipt on line {receipt['line']}): {freshness}."
@@ -428,7 +436,7 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
     lines.extend(f"- {describe_delivery(record)}" for record in delivery["records"])
     lines.append("")
     lines.append(
-        "This report is read-only. It is generated from the project's committed "
-        "state and does not approve or change anything."
+        "This report is read-only. It shows the project's files as they are now, "
+        "committed or not, and does not approve or change anything."
     )
     return "\n".join(lines).rstrip() + "\n"

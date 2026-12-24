@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+## [0.62.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.2) (2026-12-24)
+
+### Changed
+
+- The QA agent says whether it ran the code. `apply`, `approve` and `trace` now
+  tell a check that ran the code from one that only read it.
+- `dag-tool trace` says when the mapped function is unchanged but other code in
+  its file has changed since a person approved the mapping.
+- The shared skill states on its main page that no code is written before a
+  person approves the requirement, for hosts that can't read its other files.
+- `dag-tool mapping review` says how to name the code yourself when no name
+  matches.
+
+### Fixed
+
+- `aio-sdlc deliver` refuses a commit that does not contain the code that
+  implements the requirement. It used to accept any commit.
+- `aio-sdlc deliver` refuses a time before the work was accepted. Such a record
+  never counted, and it blocked a correct one for the same commit.
+- `aio-sdlc deliver` no longer lists a refused task beside the accepted one, and
+  it says that `evidence.json` still has to be committed.
+- A checkout with other line endings no longer makes a mapping receipt stale.
+
 ## [0.62.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.0) (2026-12-24)
 
 ### Added
