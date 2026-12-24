@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [0.62.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.3) (2026-12-24)
+
+### Changed
+
+- `dag-tool intent set` and the `set_intent` tool refuse a payload that is already
+  approved or rejected. Save the revision as `review_required`, then record the
+  person's decision with `dag-tool intent decide`. An agent could write its own
+  approval, and an old approval stayed in place when the criteria changed.
+
+### Fixed
+
+- Changing what a criterion says brings the requirement back as work. Evidence for
+  the earlier wording used to count for the new one, so a changed requirement
+  stayed done. Evidence recorded by earlier versions keeps counting, because its
+  wording is not known.
+- `aio-sdlc next` and the `get_next_task` tool no longer offer work from a
+  requirement that nobody approved or triaged. They say what it waits for.
+- The Intention DAG refuses a second node whose GUID differs only in letter case,
+  a repeated edge and a blank name. The first made every later `apply` fail.
+- An empty Intention DAG file is reported as such.
+
 ## [0.62.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.1) (2026-12-24)
 
 ### Fixed

@@ -379,8 +379,9 @@ nodes:
   type: component
   name: get_next_item
   description: "Return the highest-priority workable item and an optional warning.\n\
-    \n    ``where`` optionally restricts which items may be selected; it receives\n\
-    \    each backlog item and must return True for an eligible one.\n    "
+    \n    Work from the diff that nobody has authorized yet is never offered. ``where``\n\
+    \    optionally restricts the selection further; it receives each backlog item\
+    \ and\n    must return True for an eligible one.\n    "
 - id: 19ec3ffc-ed29-51ca-886f-c90fd1874216
   type: component
   name: add_item
@@ -1002,6 +1003,10 @@ nodes:
   type: component
   name: timezone_aware
   description: Function timezone_aware
+- id: ceb396a3-ec93-5173-b713-13b250b82200
+  type: component
+  name: is_about
+  description: Whether the criterion still says what it said when this was recorded.
 - id: ab0f81cc-f890-5720-b81c-9e4830e3d534
   type: component
   name: recorded_level_rules
@@ -1386,7 +1391,9 @@ nodes:
 - id: d0b7ad9d-9cfe-5ba9-aef9-dd0d41928561
   type: component
   name: update_intent_file
-  description: Create or revise one node's Intent IR without rewriting audit history.
+  description: "Create or revise one node's Intent IR without rewriting audit history.\n\
+    \n    A revision never carries a decision. An approval covers only the version\n\
+    \    the person saw, and only ``decide_intent_file`` records one.\n    "
 - id: d4a43414-8829-5557-8294-91579c883811
   type: component
   name: decide_intent_file
@@ -1662,9 +1669,9 @@ nodes:
   type: component
   name: reopening_findings
   description: "Return the QA findings and refusals that reopened this task's criteria.\n\
-    \n    One is left out once evidence was recorded after it and a later\n    finding\
-    \ reopened the criterion: the earlier defect was already dealt with.\n    Without\
-    \ a ``ledger``, the workspace's evidence ledger is read.\n    "
+    \n    One is left out once evidence was recorded after it and then a later finding\n\
+    \    or a new wording reopened the criterion: the defect was already dealt with.\n\
+    \    Without a ``ledger``, the workspace's evidence ledger is read.\n    "
 - id: 5e17f1b2-cfc1-56da-a987-55a688bb2061
   type: component
   name: work_order
@@ -3026,6 +3033,9 @@ edges:
   type: contains
 - source: 193e688a-46ba-53c4-8309-0603da1c32d3
   target: 465db0b6-b3aa-5e3c-a1b6-3fb2b65fda49
+  type: contains
+- source: 193e688a-46ba-53c4-8309-0603da1c32d3
+  target: ceb396a3-ec93-5173-b713-13b250b82200
   type: contains
 - source: 193e688a-46ba-53c4-8309-0603da1c32d3
   target: ab0f81cc-f890-5720-b81c-9e4830e3d534

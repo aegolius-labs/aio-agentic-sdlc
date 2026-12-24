@@ -79,9 +79,19 @@ def update_intent_file(
     *,
     expected_revision: int,
 ) -> int:
-    """Create or revise one node's Intent IR without rewriting audit history."""
+    """Create or revise one node's Intent IR without rewriting audit history.
+
+    A revision never carries a decision. An approval covers only the version
+    the person saw, and only ``decide_intent_file`` records one.
+    """
     if expected_revision < 0:
         raise IntentStoreError("expected_revision must be zero or greater")
+    if intent.approval.state in DECISION_STATES:
+        raise IntentStoreError(
+            f"a revision can't be saved as {intent.approval.state.value}: it needs a "
+            "new decision. Save it as review_required, then record the person's "
+            "decision with `dag-tool intent decide`"
+        )
 
     def update(manager):
         node = manager.get_node(node_id)
@@ -113,15 +123,6 @@ def update_intent_file(
             if proposed_history[-1].revision != current_revision + 1:
                 raise IntentStoreError(
                     f"next Intent IR revision must be {current_revision + 1}"
-                )
-            if (
-                intent.scoring != current.scoring
-                and intent.approval.state in DECISION_STATES
-            ):
-                raise IntentStoreError(
-                    "changing impact or effort needs a new approval: save the "
-                    "revision as review_required, then record the person's decision "
-                    "with `dag-tool intent decide`"
                 )
 
         manager.update_node(node_id, intent=intent)

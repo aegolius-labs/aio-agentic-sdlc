@@ -23,8 +23,11 @@ schema. The payload records:
 - an explicit draft, review-required, approved, or rejected state with approval audit fields.
 
 Since 2026-12-24 the payload may also carry `scoring`: impact and effort, both from 1 to 5. The
-field is additive, so a payload without it is unchanged. A revision that changes it can't keep or
-carry a decision: it is saved for review, and a person approves it again.
+field is additive, so a payload without it is unchanged.
+
+An approval covers only the revision the person saw. `set_intent` and `dag-tool intent set` therefore
+refuse a payload that is already `approved` or `rejected`: a revision is saved for review, and
+`dag-tool intent decide` records the person's decision on it.
 
 Unknown fields fail validation. Revision history starts at one and increases strictly. Approved
 intent requires both an approver and approval timestamp. Existing DAG nodes remain loadable without

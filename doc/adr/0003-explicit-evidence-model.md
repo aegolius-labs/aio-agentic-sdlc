@@ -79,3 +79,8 @@ classification and never edits intent.
   optionally the pull request and release, that carried accepted work. It
   satisfies nothing and reopens nothing, and it is left out of the digest that
   triage decisions bind to.
+- Amended 2026-12-24. A record also keeps the SHA-256 of the criterion's
+  statement (`statement_sha256`, additive) and counts only while the criterion
+  still says the same, line wrapping aside. A changed criterion is unproven, so
+  its requirement returns to the diff. Records made earlier have no digest and
+  count for any wording.

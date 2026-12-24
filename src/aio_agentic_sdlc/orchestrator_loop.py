@@ -266,8 +266,8 @@ def ingest_diff(decisions=None):
 def reopening_findings(task, node, ledger=None):
     """Return the QA findings and refusals that reopened this task's criteria.
 
-    One is left out once evidence was recorded after it and a later
-    finding reopened the criterion: the earlier defect was already dealt with.
+    One is left out once evidence was recorded after it and then a later finding
+    or a new wording reopened the criterion: the defect was already dealt with.
     Without a ``ledger``, the workspace's evidence ledger is read.
     """
 
@@ -278,6 +278,7 @@ def reopening_findings(task, node, ledger=None):
     if ledger is None:
         ledger = workspace_evidence().ledger
     findings = []
+    criteria = {c.id: c for c in node.intent.acceptance_criteria} if node.intent else {}
     for criterion_id in unverified:
         subject = (intent_id, criterion_id)
         reopenings = ledger.reopenings(*subject)
@@ -287,7 +288,11 @@ def reopening_findings(task, node, ledger=None):
         proven = [
             r.recorded_at
             for r in ledger.records
-            if (r.intent_id, r.criterion_id) == subject and r.recorded_at < latest
+            if (r.intent_id, r.criterion_id) == subject
+            and (
+                r.recorded_at < latest
+                or (criterion_id in criteria and not r.is_about(criteria[criterion_id]))
+            )
         ]
         findings += [
             d for d in reopenings if not any(d.recorded_at < at for at in proven)

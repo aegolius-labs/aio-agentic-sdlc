@@ -37,7 +37,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Node
 from aio_agentic_sdlc.dag_store import guarded_file_path
-from aio_agentic_sdlc.intent_ir import NonEmptyStr
+from aio_agentic_sdlc.intent_ir import AcceptanceCriterion, NonEmptyStr
 
 EVIDENCE_SCHEMA_VERSION = 1
 EVIDENCE_LEDGER_FILE = ".aio-agentic-sdlc/evidence.json"
@@ -99,6 +99,9 @@ class EvidenceRecord(BaseModel):
     recorded_by: NonEmptyStr
     recorded_at: datetime
     approved_by: NonEmptyStr | None = None
+    # The criterion's wording when this was recorded. Records made before
+    # 2026-12-24 have none and count for any wording.
+    statement_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     @field_validator("intent_id")
     @classmethod
@@ -109,6 +112,11 @@ class EvidenceRecord(BaseModel):
     @classmethod
     def timezone_aware(cls, value: datetime) -> datetime:
         return _timezone_aware(value)
+
+    def is_about(self, criterion: AcceptanceCriterion) -> bool:
+        """Whether the criterion still says what it said when this was recorded."""
+
+        return self.statement_sha256 in (None, _statement_digest(criterion))
 
     @model_validator(mode="after")
     def recorded_level_rules(self) -> Self:
@@ -125,6 +133,12 @@ class EvidenceRecord(BaseModel):
 
     def key(self) -> tuple[str, str, str]:
         return (self.intent_id, self.criterion_id, self.reference)
+
+
+def _statement_digest(criterion: AcceptanceCriterion) -> str:
+    """SHA-256 of a criterion's statement, ignoring how its lines are wrapped."""
+
+    return hashlib.sha256(" ".join(criterion.statement.split()).encode()).hexdigest()
 
 
 def _canonical_uuid(value: str) -> str:
@@ -328,6 +342,9 @@ class EvidenceLedger(BaseModel):
         """
 
         payload = self.model_dump(mode="json", exclude={"deliveries"})
+        for record in payload["records"]:
+            if record["statement_sha256"] is None:
+                del record["statement_sha256"]
         if not payload["qa_dispositions"]:
             del payload["qa_dispositions"]
         if not payload["refusals"]:
@@ -477,6 +494,9 @@ def record_evidence(
     _, criterion = _criterion(intention, record)
     if project_root is not None and _locator_missing(record.locator, project_root):
         raise EvidenceError(f"locator does not exist: {record.locator}")
+    record = record.model_copy(
+        update={"statement_sha256": _statement_digest(criterion)}
+    )
     target = guarded_file_path(ledger_path)
     with FileLock(f"{target}.lock", timeout=30):
         ledger = load_evidence_ledger(target)
@@ -487,11 +507,13 @@ def record_evidence(
             ),
             default=None,
         )
-        # A record that predates a reopening of its criterion no longer
-        # counts, so fresh evidence at the same level is not a duplicate.
+        # A record that predates a reopening of its criterion, or a change to
+        # what the criterion says, no longer counts, so fresh evidence at the
+        # same level is not a duplicate.
         if any(
             existing.key() == record.key()
             and existing.level == record.level
+            and existing.is_about(criterion)
             and (reopened_at is None or existing.recorded_at > reopened_at)
             for existing in ledger.records
         ):
@@ -686,7 +708,7 @@ def _locator_missing(locator: str, project_root: str | Path) -> bool:
     return not candidate.exists()
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","identity_approval":{"approved_at":"2026-11-05T19:30:00+00:00","approved_by":"Felix","candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","evidence_digest":"074fd7132e7343161ef9a1ddf66b74e213fdef07d2a2aa26f0d11c851ff51564","intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","rationale":"EvidenceEvaluator grades acceptance evidence, which is this node's responsibility. Approved by Claude under Felix's standing approval of 2026-11-05. Identity only; acceptance criteria are graded separately.","schema_version":1,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"3da3ed486a426e083c19e225c638f6b0eabd2488f80646ad52568c14a5f152b4","symbol_kind":"class","symbol_name":"EvidenceEvaluator"},"intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","maintenance_approval":{"approved_at":"2026-12-24T22:09:31.664059+00:00","approved_by":"Felix","evidence_digest":"25e8829d1fac602fba92eb480803e25d6b585c610bfd1f0015ff4faf6182571c","rationale":"A person's refusal reopens a criterion as a QA finding does; EvidenceEvaluator still grades the evidence. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"13570942c714236a3f7369dd64d2422fc1cf5cc11048b993163f507f70d322b0"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"172e0ce14ece9f32b9cf7d997da0e5a3cae7e0f958f5b6b0a6d64565a4d576d0","symbol_kind":"class","symbol_name":"EvidenceEvaluator","symbol_sha256":"3f599675780313afea94ebda347168fe4584aecee349919d493179e4b9b834d8"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","identity_approval":{"approved_at":"2026-11-05T19:30:00+00:00","approved_by":"Felix","candidate_reality_id":"246e0cb3-0815-5d3f-a08c-1b66539a8121","evidence_digest":"074fd7132e7343161ef9a1ddf66b74e213fdef07d2a2aa26f0d11c851ff51564","intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","rationale":"EvidenceEvaluator grades acceptance evidence, which is this node's responsibility. Approved by Claude under Felix's standing approval of 2026-11-05. Identity only; acceptance criteria are graded separately.","schema_version":1,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"3da3ed486a426e083c19e225c638f6b0eabd2488f80646ad52568c14a5f152b4","symbol_kind":"class","symbol_name":"EvidenceEvaluator"},"intent_id":"6b1b3459-38a0-5cd5-8ff4-1453f17c3d76","maintenance_approval":{"approved_at":"2026-12-24T23:27:29.217690+00:00","approved_by":"Felix","evidence_digest":"57c2c64990aca9e474b67e667a6faddec5c0ba033519bdaac5613f772d7edd29","rationale":"EvidenceEvaluator now ignores evidence for an earlier wording of a criterion; it is still the evidence grader. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"d84d9704770b17d59717c4eb5eee9e333585d385a343f372e5f388af4686edb6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/evidence.py","source_sha256":"6dc0febdcbe60a79a5c2d906e8a179ebf8db4614ccd12d3e9e1c666905bc843d","symbol_kind":"class","symbol_name":"EvidenceEvaluator","symbol_sha256":"c63905dc1364e98cb61129cf7f4b3982214c59a5b5db5fba7dcf7fcf3c989de0"}
 # aio-sdlc-node: 6b1b3459-38a0-5cd5-8ff4-1453f17c3d76
 class EvidenceEvaluator:
     """Grade acceptance criteria against derived levels and ledger records."""
@@ -724,6 +746,7 @@ class EvidenceEvaluator:
         criteria = []
         unverified_criteria = 0
         broken_records = 0
+        outdated_records = 0
         for criterion in node.intent.acceptance_criteria:
             references = []
             # An approved revert-node QA finding or a person's refusal reopens
@@ -734,6 +757,9 @@ class EvidenceEvaluator:
                 records = self._records.get((intent_id, criterion.id, reference), [])
                 usable = [r for r in records if self._usable(r)]
                 broken_records += len(records) - len(usable)
+                current = [r for r in usable if r.is_about(criterion)]
+                outdated_records += len(usable) - len(current)
+                usable = current
                 if reopened_at is not None:
                     usable = [r for r in usable if r.recorded_at > reopened_at]
                 achieved = max(
@@ -794,6 +820,8 @@ class EvidenceEvaluator:
         }
         if broken_records:
             result["records_with_missing_locator"] = broken_records
+        if outdated_records:
+            result["records_for_an_earlier_wording"] = outdated_records
         return result
 
     def orphaned_records(self, intention: DAGManager) -> list[dict[str, str]]:

@@ -87,7 +87,7 @@ def test_changing_a_number_needs_a_new_approval(tmp_path):
     payload["revision_history"].append(
         {**payload["revision_history"][-1], "revision": 3, "recorded_at": _now()}
     )
-    with pytest.raises(IntentStoreError, match="needs a new approval"):
+    with pytest.raises(IntentStoreError, match="needs a new decision"):
         update_intent_file(
             path, FIRST, IntentIR.model_validate(payload), expected_revision=2
         )
