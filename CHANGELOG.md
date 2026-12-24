@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [0.63.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.1) (2026-12-24)
+
+### Changed
+
+- `apply` and `aio-sdlc approve` show what the QA agent checked and what it could
+  not check.
+- `dag-tool trace` lists every time finished work was refused, and says at the
+  top when the mapped code changed after the work was finished.
+- `aio-sdlc deliver` says when the commit lacks a file that the evidence points to.
+- `aio-sdlc apply` says when finished work waits for a person, instead of asking
+  for more triage decisions.
+
+### Fixed
+
+- A QA failure keeps its reproduction wherever the agent puts the verdict. When
+  the verdict came last, the report was dropped and the failure did not count.
+- Work that a person lets go on after a QA failure gives the builder that failure.
+- `aio-sdlc approve` refuses work that is no longer complete, such as work whose
+  mapping comment was deleted by a later edit.
+- A mapping receipt can follow code that was moved or renamed.
+  `dag-tool mapping receipt review` shows what changed, and a named approver
+  refreshes it. The only way out used to be deleting the marker by hand.
+- A Python file that starts with a byte order mark can be mapped.
+
 ## [0.62.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.2) (2026-12-24)
 
 ### Changed

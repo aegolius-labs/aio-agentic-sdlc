@@ -63,7 +63,7 @@ compares against Reality generated that way.
 ## Mapping receipts (in source files)
 
 A `# aio-sdlc-mapping-approval:` receipt binds to the source of its mapped
-symbol. Any edit inside that symbol, or a rename, makes the receipt stale, and
+symbol. Any edit inside that symbol, a rename or a moved file makes it stale, and
 CI fails. An older receipt without `symbol_sha256` binds to the whole file
 until it is refreshed.
 
