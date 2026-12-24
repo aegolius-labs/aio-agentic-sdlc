@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The shared skill covers the whole path from a stated want to accepted work. It
+  told agents to take the next task from a backlog that stays empty until
+  `aio-sdlc apply` runs, and it left out recording a triage decision, accepting
+  finished work and tracing it.
+- The skill says how to work with `agentic-backlog-kit` and `agentic-qa-kit`, and
+  how to handle a defect in accepted work so that its fix is really tested.
+
 ## [0.61.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.3) (2026-12-22)
 
 ### Fixed

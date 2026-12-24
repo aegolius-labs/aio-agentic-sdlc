@@ -1,0 +1,43 @@
+# Working with the other kits
+
+Two separate plugins extend this workflow. Neither is required. If one is not installed, say so and
+carry on without it. What they report is evidence: it never changes approved intent.
+
+## Show the work on GitHub
+
+`agentic-backlog-kit` projects the authorized work onto GitHub Issues and a Project. The projection
+goes one way, and building never waits for it.
+
+1. If the project has no `.agentic-backlog/manifest.json`, use that kit's setup skill first.
+2. Export the authorized work into the manifest. This writes one file and never calls GitHub:
+
+   ```bash
+   uv run dag-tool export-abk --intention .aio-agentic-sdlc/intention-dag.yaml \
+     --reality .aio-agentic-sdlc/reality-dag.yaml --decisions <file> \
+     --base-manifest .agentic-backlog/manifest.json --output .agentic-backlog/manifest.json
+   ```
+
+3. Use the kit's GitHub sync skill. The person approves its plan before anything is written.
+4. When work leaves the diff, export again. The command prints the `--transition` options that move
+   the finished cards. Pass them to the kit's `sync-plan`.
+5. To see what changed on GitHub, run the kit's `observe` command, then
+   `dag-tool reconcile --observed-state <file>`.
+
+## Handle a QA finding
+
+Act only on a confirmed finding with a reproduction. First decide with the person whether the defect
+breaks an approved requirement.
+
+- **It does, and the work is not accepted yet.** Send the finding back to the implementer. Do not
+  hand it off as a Bug: that makes a second record of the same work.
+- **It does, and the work was already accepted.** The requirement has to reopen. `dag-tool qa propose`
+  and `dag-tool qa record` do that from an `aqk-findings` document. If the kit cannot export one, say
+  that the reopening could not be recorded. Never write the document by hand.
+- **It does not.** The kit's handoff skill makes it a Bug on GitHub. This framework does not build
+  from GitHub issues, so if the person wants it fixed here, take it through
+  [roles/intake.md](roles/intake.md) as a new want.
+
+A reopened task says which criterion lacks evidence, not what went wrong. So give the implementer
+the finding, its reproduction and the requirement yourself. Record new evidence only from a test that
+fails on the reported defect and passes after the fix. Running the old test again would close the
+task with the defect still there.

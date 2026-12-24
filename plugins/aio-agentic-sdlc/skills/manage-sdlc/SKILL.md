@@ -19,6 +19,8 @@ architecture, implementation, review, and coordination.
   [references/roles/orchestrator.md](references/roles/orchestrator.md).
 - For a direct backlog, DAG, traceability, document-generation, or promotion request, read
   [references/tools.md](references/tools.md) and perform only that operation.
+- For showing the work on GitHub, or for defects from a QA session, read
+  [references/federation.md](references/federation.md).
 - For role-specific work delegated by an orchestrator, read only the matching file under
   `references/roles/` plus [references/safeguards.md](references/safeguards.md).
 

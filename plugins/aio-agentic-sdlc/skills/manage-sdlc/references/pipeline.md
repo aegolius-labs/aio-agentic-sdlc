@@ -27,8 +27,10 @@ candidates, and unmatched Reality observations are unclassified rather than dele
 - Intention drift: code exists without accepted intent; route to the architect for validation.
 - Tooling drift: the framework cannot represent or detect the state; record a framework blocker.
 
-Run `triage_reconciliation_drift` before adding reconciliation work to the backlog. Treat its plan
-digest as stale after either canonical DAG changes. Only items classified as
+Run `triage_reconciliation_drift` before any implementation work. Show the person each item that
+needs a decision, with its subject key, and ask whether the implementation is really missing. After
+they answer, record it with `dag-tool triage-decide`. A decision goes stale when its node or that
+node's evidence changes, and triage then says so. Only items classified as
 `missing_implementation` with `implementation_authorized: true` may proceed to implementation.
 Route `obsolete_or_unapproved_intent` to Intake/Architecture and
 `framework_tooling_drift` to framework maintenance; never convert either into product code work.
@@ -45,20 +47,42 @@ approval.
 
 ## 4. Implementation
 
-Pull the highest-priority unblocked node with the MCP tool. Follow
-[roles/implementer.md](roles/implementer.md) using the exact micro-spec and a red-green-refactor
-loop. Make the smallest coherent change.
+Run `aio-sdlc apply --decisions <file>` with the file that `triage-decide` wrote. It puts the diff
+into the backlog, takes the highest-priority authorized task and gives it to the agent runtime in
+`.aio-agentic-sdlc/config.json`. The backlog holds no work from the diff until the first `apply`, so
+`get_next_task` finds nothing before it. The runtime can take minutes. If the agent returns a
+variance report, `apply` holds the task and puts the report in the inbox. Run `aio-sdlc plan` to have
+the architect propose a revision.
+
+The implementing agent follows [roles/implementer.md](roles/implementer.md): a red-green-refactor
+loop and the smallest coherent change.
 
 ## 5. Static and runtime validation
 
 Run [roles/linter.md](roles/linter.md), then [roles/qa.md](roles/qa.md). Route actionable failures
 back to implementation and repeat. Do not promote a spec while validation is failing.
 
+`apply` does not run QA. If the `agentic-qa-kit` skills are available, use them for the QA session,
+so that attempts and findings are kept as evidence. [federation.md](federation.md) says what to do
+with a finding.
+
 ## 6. Acceptance and delivery
 
 After QA passes:
 
-1. Have the cartographer promote the accepted spec with the MCP tool.
-2. Follow [roles/scribe.md](roles/scribe.md) for user-facing documentation.
-3. Follow [roles/devops.md](roles/devops.md) only for VCS actions authorized by the user.
-4. Report artifacts, state transitions, and validation evidence.
+1. Run `generate_reality` again, then review the mapping as in step 3. The person decides whether
+   this code implements the node.
+2. Record the evidence each acceptance criterion asks for with `dag-tool evidence record`, and run
+   `generate_reality` again.
+3. Run `aio-sdlc apply --decisions <file>` again. Work whose mapping and evidence are complete
+   leaves the diff and waits for the person, unless `approval_mode` is `bypass`. This run also
+   starts the next authorized task, if there is one.
+4. Run `aio-sdlc approve` to list what waits. Show the person the result and its evidence. After
+   they accept it, record that with `aio-sdlc approve "<task name>" --approved-by ... --rationale ...`.
+5. Run `dag-tool trace --intent-id <guid>` for the path from the stated want to its evidence.
+6. Have the cartographer promote the accepted spec with the MCP tool, if there is one.
+7. Follow [roles/scribe.md](roles/scribe.md) for user-facing documentation.
+8. Follow [roles/devops.md](roles/devops.md) only for VCS actions authorized by the user.
+9. Report artifacts, state transitions, and validation evidence.
+
+To show the work on GitHub, follow [federation.md](federation.md).

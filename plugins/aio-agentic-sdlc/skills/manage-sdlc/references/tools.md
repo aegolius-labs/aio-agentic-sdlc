@@ -20,6 +20,12 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Record acceptance evidence | CLI only | `uv run dag-tool evidence record --project-path ... --intent-id ... --criterion-id ... --reference ... --level ...` |
 | Visualize or compare canonical DAGs | `visualize_dag` | `uv run dag-tool visualize --project-path ... --view ...` |
 | Triage reconciliation drift | `triage_reconciliation_drift` | `uv run dag-tool triage ...` |
+| Record a person's triage decision | CLI only | `uv run dag-tool triage-decide --subject-key intent:<guid> --classification ... --decisions ...` |
+| Run the next authorized task | CLI only | `uv run aio-sdlc apply --decisions ...` |
+| List or accept finished work | CLI only | `uv run aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
+| Explain one requirement from want to evidence | CLI only | `uv run dag-tool trace --intent-id ...` |
+| Export authorized work for GitHub | CLI only | `uv run dag-tool export-abk ...` |
+| Read QA findings and record what happens to each | CLI only | `uv run dag-tool qa propose ...`, `uv run dag-tool qa record ...` |
 | Review a source mapping | `review_mapping` | `uv run dag-tool mapping review ...` |
 | Approve an exact reviewed mapping | `approve_mapping` | `uv run dag-tool mapping approve ...` |
 | Review a confirmed mapping receipt | `review_mapping_receipt` | `uv run dag-tool mapping receipt review ...` |
@@ -49,8 +55,8 @@ state.
 
 Run drift triage after safe reconciliation and before creating or selecting implementation work.
 Review-required, draft, rejected, or missing Intent IR cannot authorize implementation. Explicit
-triage decisions must match the current plan digest and include concrete evidence, an actor, and a
-timezone-aware timestamp. Only `missing_implementation` on approved intent may be routed to the
+triage decisions must match their subject's current facts and include concrete evidence, an actor,
+and a timezone-aware timestamp. Only `missing_implementation` on approved intent may be routed to the
 implementer; tooling drift goes to the framework, and obsolete or unapproved intent goes back to
 Intake/Architecture.
 
