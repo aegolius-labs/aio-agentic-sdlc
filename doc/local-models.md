@@ -122,6 +122,12 @@ To use Codex with Ollama instead, make `runtime_command`
 lets it run commands that write only in the project. Unsloth has
 `unsloth start codex` too, but we haven't tested it.
 
+After each build, `apply` runs the model a second time to try to break the result,
+which roughly doubles the time. If the work goes back to the builder, it takes
+longer still. A small model may also give no clear verdict, and then `apply` stops
+and shows you its report. To turn this off, add `"qa_step": "off"` to
+`.aio-agentic-sdlc/config.json`.
+
 Then follow [Your first requirement](getting-started.md). Keep requirements
 small, and say in the assumptions where the code and its tests go. A small model
 follows that better than it guesses.
