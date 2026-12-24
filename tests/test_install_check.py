@@ -2,6 +2,7 @@
 
 import json
 
+import pytest
 from click.testing import CliRunner
 
 from aio_agentic_sdlc import install_check
@@ -73,6 +74,39 @@ def test_a_broken_intention_dag_fails_the_project_check(tmp_path):
     assert project["passed"] is False
     assert "intention-dag.yaml" in project["detail"]
     assert "MCP server" not in {c["name"] for c in report["checks"]}
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("config.json", "{"),
+        ("config.json", "[]"),
+        ("backlog.json", "{"),
+        ("backlog.json", '{"schema_version": 99}'),
+        ("state-audit.jsonl", 'garbage\n{"phase": "committed"}\n'),
+    ],
+)
+def test_doctor_names_the_state_file_that_does_not_load(tmp_path, name, content):
+    workspace = tmp_path / ".aio-agentic-sdlc"
+    workspace.mkdir()
+    (workspace / name).write_text(content, encoding="utf-8")
+
+    project = _check(run_doctor(tmp_path, mcp=False), "project")
+
+    assert project["passed"] is False
+    assert name in project["detail"]
+
+
+def test_doctor_leaves_a_torn_journal_line_for_the_next_write(tmp_path):
+    workspace = tmp_path / ".aio-agentic-sdlc"
+    workspace.mkdir()
+    journal = workspace / "state-audit.jsonl"
+    journal.write_text('{"phase": "committed"}\n{"phase": "tor', encoding="utf-8")
+    before = _snapshot(tmp_path)
+
+    assert _check(run_doctor(tmp_path, mcp=False), "project")["passed"] is True
+    assert _snapshot(tmp_path) == before
+    assert journal.read_text(encoding="utf-8").endswith("tor")
 
 
 def test_a_missing_entry_point_fails_both_dependent_checks(tmp_path, monkeypatch):

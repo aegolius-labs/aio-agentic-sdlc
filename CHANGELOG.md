@@ -17,6 +17,12 @@
   person's words on a board that may be public.
 - `dag-tool export-abk` keeps a finished item while an item you added by hand
   still depends on it or belongs to it. Dropping it made the manifest invalid.
+- `aio-sdlc plan` shows the work that the next `apply` would take. It left out
+  requirements whose code exists but lacks evidence, and every task past the
+  100th.
+- `dag-tool doctor` also checks the configuration, the backlog and its journal.
+  It said that all checks passed when one of them was damaged. A damaged
+  `config.json` is now named in the error.
 
 ## [0.62.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.3) (2026-12-24)
 
