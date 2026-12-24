@@ -9,8 +9,9 @@ import click
 
 from aio_agentic_sdlc import __version__
 from aio_agentic_sdlc.abk_export import export_abk_manifest, newly_finished
+from aio_agentic_sdlc.audit_time import audit_time
 from aio_agentic_sdlc.dag_manager import DAGManager
-from aio_agentic_sdlc.dag_models import Edge, EdgeType, Metadata, Node, NodeType
+from aio_agentic_sdlc.dag_models import Edge, EdgeType, Node, NodeType
 from aio_agentic_sdlc.dag_store import (
     dag_file_lock,
     guarded_dag_path,
@@ -43,6 +44,7 @@ from aio_agentic_sdlc.intent_migration import LegacyIntentMigrator
 from aio_agentic_sdlc.intent_store import (
     create_intent_node_file,
     decide_intent_file,
+    initial_dag_metadata,
     update_intent_file,
 )
 from aio_agentic_sdlc.mapping import (
@@ -69,7 +71,6 @@ from aio_agentic_sdlc.workspace import (
     BACKLOG_FILE,
     INTENTION_DAG_FILE,
     REALITY_DAG_FILE,
-    WORKSPACE_DIR,
 )
 
 
@@ -228,20 +229,7 @@ def intent_create_node(
 ):
     """Atomically create one canonical node with its initial Intent IR."""
     try:
-        create_with = None
-        if not os.path.lexists(file):
-            dag_path = Path(os.path.abspath(file))
-            if not dag_path.parent.is_dir():
-                raise click.ClickException(
-                    f"Directory does not exist: {dag_path.parent}. "
-                    "Run `aio-sdlc init` first."
-                )
-            default_name = (
-                dag_path.parent.parent.name
-                if dag_path.parent.name == WORKSPACE_DIR
-                else dag_path.stem
-            )
-            create_with = Metadata(name=dag_name or default_name, version="1.0.0")
+        create_with = initial_dag_metadata(file, dag_name)
         with open(payload_file, "r", encoding="utf-8") as payload:
             intent_ir = IntentIR.model_validate(json.load(payload))
         node = Node(
@@ -315,7 +303,7 @@ def intent_set(file, node_id, payload_file, expected_revision):
     help="The person's decision.",
 )
 @click.option("--decided-by", required=True, help="The person deciding.")
-@click.option("--decided-at", required=True, help="Timezone-aware ISO-8601 timestamp.")
+@click.option("--decided-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option("--rationale", required=True, help="Why the person decided this.")
 @click.option(
     "--expected-revision",
@@ -337,7 +325,7 @@ def intent_decide(
             node_id,
             state=ApprovalState(state),
             decided_by=decided_by,
-            decided_at=_parse_aware_timestamp(decided_at, "--decided-at"),
+            decided_at=audit_time(decided_at, "--decided-at"),
             rationale=rationale,
             expected_revision=expected_revision,
             generator_version=f"aio-agentic-sdlc/{__version__}",
@@ -349,18 +337,6 @@ def intent_decide(
     except Exception as e:
         click.secho(f"Error deciding intent: {str(e)}", err=True, fg="red")
         sys.exit(1)
-
-
-def _parse_aware_timestamp(value, option):
-    try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError as error:
-        raise click.BadParameter(
-            "must be an ISO-8601 timestamp", param_hint=option
-        ) from error
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise click.BadParameter("must be timezone-aware", param_hint=option)
-    return parsed
 
 
 def _intent_migration_protected_paths(
@@ -607,11 +583,7 @@ def mapping_review(project_path, intent_id, candidate_reality_id, output_format)
     help="Candidate selection mode used by the exact mapping review.",
 )
 @click.option("--approved-by", required=True, help="Identity of the approver.")
-@click.option(
-    "--approved-at",
-    required=True,
-    help="Timezone-aware ISO-8601 approval timestamp.",
-)
+@click.option("--approved-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option("--rationale", required=True, help="Reason for approving this mapping.")
 def mapping_approve(
     project_path,
@@ -630,7 +602,7 @@ def mapping_approve(
         approval = MappingApproval.model_validate(
             {
                 "approved_by": approved_by,
-                "approved_at": approved_at,
+                "approved_at": audit_time(approved_at, "--approved-at"),
                 "rationale": rationale,
             }
         )
@@ -791,11 +763,7 @@ def _receipt_problem(receipt):
     help="Evidence digest from the exact receipt review.",
 )
 @click.option("--approved-by", required=True, help="Identity of the approver.")
-@click.option(
-    "--approved-at",
-    required=True,
-    help="Timezone-aware ISO-8601 approval timestamp.",
-)
+@click.option("--approved-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option("--rationale", required=True, help="Reason for refreshing this receipt.")
 def mapping_receipt_refresh(
     project_path,
@@ -812,7 +780,7 @@ def mapping_receipt_refresh(
         approval = MappingApproval.model_validate(
             {
                 "approved_by": approved_by,
-                "approved_at": approved_at,
+                "approved_at": audit_time(approved_at, "--approved-at"),
                 "rationale": rationale,
             }
         )
@@ -1051,7 +1019,7 @@ def evidence():
 )
 @click.option("--summary", required=True, help="What the evidence shows.")
 @click.option("--recorded-by", required=True, help="Identity recording the evidence.")
-@click.option("--recorded-at", required=True, help="Timezone-aware ISO-8601 timestamp.")
+@click.option("--recorded-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option("--approved-by", help="The approver; required for approved evidence.")
 def evidence_record(
     project_path,
@@ -1077,7 +1045,7 @@ def evidence_record(
             locator=locator,
             summary=summary,
             recorded_by=recorded_by,
-            recorded_at=recorded_at,
+            recorded_at=audit_time(recorded_at, "--recorded-at"),
             approved_by=approved_by,
         )
         intention = DAGManager.load(str(root / INTENTION_DAG_FILE))
@@ -1156,7 +1124,7 @@ def qa_propose(project_path, findings, output_format):
 )
 @click.option("--reason", required=True, help="Why this disposition was chosen.")
 @click.option("--recorded-by", required=True, help="Identity recording it.")
-@click.option("--recorded-at", required=True, help="Timezone-aware ISO-8601 timestamp.")
+@click.option("--recorded-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
     "--approved-by",
     help="The person approving; required for revert-node or to override the proposal.",
@@ -1190,7 +1158,7 @@ def qa_record(
             disposition=disposition,
             reason=reason,
             recorded_by=recorded_by,
-            recorded_at=recorded_at,
+            recorded_at=audit_time(recorded_at, "--recorded-at"),
             criterion_id=criterion_id,
             approved_by=approved_by,
             project_root=root,
@@ -1422,7 +1390,7 @@ def triage(intention, reality, decisions, max_items, output_format, output, acce
     help="What the decision rests on: a path, test or URL. Repeatable.",
 )
 @click.option("--decided-by", required=True, help="The person deciding.")
-@click.option("--decided-at", required=True, help="Timezone-aware ISO-8601 timestamp.")
+@click.option("--decided-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
     "--acceptance/--no-acceptance",
     default=True,
@@ -1496,7 +1464,7 @@ def triage_decide(
             rationale=rationale,
             evidence=list(evidence_refs),
             decided_by=decided_by,
-            decided_at=_parse_aware_timestamp(decided_at, "--decided-at"),
+            decided_at=audit_time(decided_at, "--decided-at"),
             subject_digest=subject_digest,
         )
         decision_set = TriageDecisionSet(

@@ -503,7 +503,7 @@ def apply_cmd(args):
     from .core import load_backlog
     from .dag_store import guarded_file_path
     from .drift_triage import TriageDecisionSet
-    from .orchestrator_loop import main_loop
+    from .orchestrator_loop import NO_CHANGES, main_loop
 
     try:
         decisions = None
@@ -524,6 +524,14 @@ def apply_cmd(args):
                 "next apply tries again. If the report is wrong, run `aio-sdlc unblock "
                 f'"{executed}" "Variance report"`.'
             )
+        elif NO_CHANGES in item.get("blockers", []):
+            print(
+                f"The agent returned from '{executed}' without changing any project "
+                "file, so nothing was built. Its reply above may say why; often it "
+                "was not allowed to edit files. The task is blocked. To try again, "
+                f'run `aio-sdlc unblock "{executed}" "No changes"`, then apply. If '
+                "the code already meets the requirement, record its evidence."
+            )
         elif executed:
             print(
                 f"Apply executed '{executed}'. It is blocked as awaiting evidence "
@@ -543,9 +551,8 @@ def apply_cmd(args):
 
 
 def approve_cmd(args):
-    from datetime import datetime, timezone
-
     from .approval_gate import approve_task, awaiting_approval
+    from .audit_time import audit_time
 
     try:
         if args.name is None:
@@ -557,15 +564,10 @@ def approve_cmd(args):
             return
         if not args.approved_by or not args.rationale:
             raise ValueError("approve needs --approved-by and --rationale")
-        approved_at = (
-            datetime.fromisoformat(args.approved_at.replace("Z", "+00:00"))
-            if args.approved_at
-            else datetime.now(timezone.utc)
-        )
         item = approve_task(
             args.name,
             approved_by=args.approved_by,
-            approved_at=approved_at,
+            approved_at=audit_time(args.approved_at, "--approved-at"),
             rationale=args.rationale,
         )
         print(f"Approved '{args.name}': {item['status']} ({item['resolution']}).")

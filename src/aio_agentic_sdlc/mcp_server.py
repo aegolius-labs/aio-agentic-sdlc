@@ -15,6 +15,7 @@ from mcp.server import MCPServer
 from mcp.types import CallToolResult
 from pydantic import Field, ValidationError
 
+from .audit_time import AuditTimeError, audit_time
 from .core import (
     VALID_STATUSES,
     BacklogOperationError,
@@ -52,6 +53,7 @@ from .intent_ir import IntentIR
 from .intent_store import (
     IntentStoreError,
     create_intent_node_file,
+    initial_dag_metadata,
     update_intent_file,
 )
 from .mapping import MappingApproval, MappingEngine, MappingError
@@ -1041,10 +1043,11 @@ def approve_mapping(
         str, Field(description="Evidence digest from the exact mapping review")
     ],
     approved_by: Annotated[str, Field(description="Identity of the approver")],
-    approved_at: Annotated[
-        str, Field(description="Timezone-aware ISO-8601 approval timestamp")
-    ],
     rationale: Annotated[str, Field(description="Reason for approving this mapping")],
+    approved_at: Annotated[
+        str | None,
+        Field(description="Timezone-aware ISO-8601 time; leave out to use now"),
+    ] = None,
     selection_mode: Annotated[
         str,
         Field(
@@ -1065,7 +1068,7 @@ def approve_mapping(
         approval = MappingApproval.model_validate(
             {
                 "approved_by": approved_by,
-                "approved_at": approved_at,
+                "approved_at": audit_time(approved_at, "approved_at"),
                 "rationale": rationale,
             }
         )
@@ -1078,6 +1081,7 @@ def approve_mapping(
         )
         return json.dumps(result, indent=2)
     except (
+        AuditTimeError,
         DAGValidationError,
         DAGNotFoundError,
         GuardedPathError,
@@ -1129,10 +1133,11 @@ def refresh_mapping_receipt(
         str, Field(description="Evidence digest from the exact receipt review")
     ],
     approved_by: Annotated[str, Field(description="Identity of the approver")],
-    approved_at: Annotated[
-        str, Field(description="Timezone-aware ISO-8601 approval timestamp")
-    ],
     rationale: Annotated[str, Field(description="Reason for refreshing this receipt")],
+    approved_at: Annotated[
+        str | None,
+        Field(description="Timezone-aware ISO-8601 time; leave out to use now"),
+    ] = None,
     project_path: Annotated[
         str, Field(description="Absolute path to the project directory")
     ] = ".",
@@ -1144,7 +1149,7 @@ def refresh_mapping_receipt(
         approval = MappingApproval.model_validate(
             {
                 "approved_by": approved_by,
-                "approved_at": approved_at,
+                "approved_at": audit_time(approved_at, "approved_at"),
                 "rationale": rationale,
             }
         )
@@ -1155,6 +1160,7 @@ def refresh_mapping_receipt(
         )
         return json.dumps(result, indent=2)
     except (
+        AuditTimeError,
         DAGValidationError,
         DAGNotFoundError,
         GuardedPathError,
@@ -1228,7 +1234,10 @@ def create_intent_node(
             description=description,
             intent=IntentIR.model_validate(json.loads(payload_json)),
         )
-        revision = create_intent_node_file(intention_path, node)
+        create_with = initial_dag_metadata(intention_path)
+        revision = create_intent_node_file(
+            intention_path, node, create_with=create_with
+        )
         return f"Node '{node_id}' created with Intent IR revision {revision}."
     except (
         DAGValidationError,

@@ -238,13 +238,13 @@ The same commands work on your own project:
 
 ```bash
 uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
-  --state approved --decided-by "Your Name" --decided-at 2026-11-08T12:00:00Z \
+  --state approved --decided-by "Your Name" \
   --rationale "Says what we want." --expected-revision 1
 uv run dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \
   --reality .aio-agentic-sdlc/reality-dag.yaml --decisions decisions.json \
   --subject-key intent:<guid> --classification missing_implementation \
   --rationale "Nothing implements it yet." --evidence src/ \
-  --decided-by "Your Name" --decided-at 2026-11-08T12:05:00Z
+  --decided-by "Your Name"
 uv run dag-tool trace --intent-id <guid>
 ```
 
@@ -413,7 +413,7 @@ uv run dag-tool mapping review --project-path /absolute/project --intent-id <gui
 uv run dag-tool mapping review --project-path /absolute/project --intent-id <guid> --format json
 uv run dag-tool mapping approve --project-path /absolute/project --intent-id <guid> \
   --candidate-reality-id <reviewed-guid> --evidence-digest <reviewed-digest> \
-  --approved-by <identity> --approved-at <timezone-aware-iso8601> \
+  --approved-by <identity> \
   --rationale "Why this exact source symbol is the intended identity boundary"
 ```
 
@@ -427,7 +427,7 @@ uv run dag-tool mapping review --project-path /absolute/project --intent-id <gui
 uv run dag-tool mapping approve --project-path /absolute/project --intent-id <guid> \
   --candidate-reality-id <reviewed-guid> --evidence-digest <reviewed-digest> \
   --selection-mode explicit_observed_guid \
-  --approved-by <identity> --approved-at <timezone-aware-iso8601> \
+  --approved-by <identity> \
   --rationale "Why this exact source symbol is the intended identity boundary"
 ```
 
@@ -445,7 +445,7 @@ Review and refresh a stale receipt for an already confirmed marker as another tw
 uv run dag-tool mapping receipt review --project-path /absolute/project --intent-id <guid>
 uv run dag-tool mapping receipt refresh --project-path /absolute/project --intent-id <guid> \
   --evidence-digest <reviewed-digest> \
-  --approved-by <identity> --approved-at <timezone-aware-iso8601> \
+  --approved-by <identity> \
   --rationale "Why the refreshed evidence preserves this source identity"
 ```
 
@@ -493,7 +493,7 @@ uv run dag-tool qa propose --project-path . --findings findings.json
 uv run dag-tool qa record --project-path . --findings findings.json \
   --session-id <session> --finding-id <finding> --disposition revert-node \
   --criterion-id <criterion> --reason "Why" --recorded-by <identity> \
-  --recorded-at <timezone-aware-iso8601> --approved-by <person>
+  --approved-by <person>
 ```
 
 `revert-node` reopens one acceptance criterion of an approved node, so the

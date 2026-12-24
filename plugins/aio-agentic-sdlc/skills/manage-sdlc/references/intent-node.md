@@ -51,6 +51,8 @@ Use exactly these fields. An unknown field fails validation.
   `ambiguities`. Never resolve an ambiguity for them.
 - `required_evidence` names what will prove the criterion, as `<kind>:<slug>`. Use `test:` for
   behavior and `review:` for a judgment only a person can make.
+- When the person answers an open question, set its `status` to `resolved` and put their answer in
+  `resolution`.
 - `generator_version` must match the one in the latest revision.
 
 ## 2. Record the node
@@ -67,26 +69,31 @@ uv run dag-tool intent create-node --file .aio-agentic-sdlc/intention-dag.yaml \
   --payload-file <payload.json>
 ```
 
-A new node can't be recorded as approved or rejected. If the project has no Intention DAG yet, use
-the CLI form: it creates the file. If the want changes an existing node, revise that node with
+A new node can't be recorded as approved or rejected. If the project has no Intention DAG yet,
+this creates it. If the want changes an existing node, revise that node with
 `set_intent` instead of creating a second one, and set its approval back to `review_required`.
 
-Then add its relationships with `dag-tool edge add`, and run `check_intent_consistency` and fix what
+Then add its relationships with `dag-tool edge add`. An approved node is frozen, so an edge to or from
+it is refused. Leave that edge out and tell the person: reopening an approved node is their decision.
+Then run `check_intent_consistency` and fix what
 it reports.
 
 ## 3. Ask the person to decide
 
 Run `review_intent` and show the person the name, their own words, the criteria, the assumptions and
-the open questions. Answer their questions, and revise with `set_intent` if they change something.
+the open questions. Answer their questions, and revise with `set_intent` if they change something. After any
+revision, show the new version and ask again: a yes covers only the version they saw.
 
 Record the decision only after they make it. It is theirs, so never infer it from silence or from an
 earlier approval of something else:
 
 ```bash
 uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
-  --state approved --decided-by "<the person>" --decided-at <timezone-aware-iso-timestamp> \
+  --state approved --decided-by "<the person>" \
   --rationale "<why, in their words>" --expected-revision <current revision>
 ```
+
+The tools stamp the current time. Pass a time only when the person gives you one.
 
 An approved node with no implementation appears in the diff. Continue at reality reconciliation in
 [pipeline.md](pipeline.md).

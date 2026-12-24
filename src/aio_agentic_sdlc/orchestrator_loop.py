@@ -1,5 +1,7 @@
 import asyncio
+import hashlib
 import os
+import subprocess
 from uuid import UUID
 
 from aio_agentic_sdlc import core
@@ -47,6 +49,13 @@ AWAITING_EVIDENCE = (
     "Awaiting evidence: an agent finished this task, so it completes only once "
     "it leaves the diff."
 )
+
+# Set instead when the agent returned and the project's files are as they were.
+NO_CHANGES = (
+    "No changes: an agent returned without changing any project file, so nothing "
+    "was built."
+)
+AGENT_RETURNED = (AWAITING_EVIDENCE, NO_CHANGES)
 
 
 def is_diff_task(item):
@@ -184,7 +193,7 @@ def ingest_diff(decisions=None):
         if name in current or not is_diff_task(item):
             continue
         item["blockers"] = [
-            b for b in item.get("blockers", []) if b != AWAITING_EVIDENCE
+            b for b in item.get("blockers", []) if b not in AGENT_RETURNED
         ]
         release_variance(item)
         item["implementation_authorized"] = False
@@ -365,6 +374,32 @@ async def execute_task_with_agent(task):
     )
 
 
+def project_fingerprint():
+    """Return a digest of the project's files, or None outside a Git work tree.
+
+    The framework's own state is left out: the loop changes it on every run.
+    """
+
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], capture_output=True, check=True, timeout=60
+        ).stdout
+
+    scope = ["--", ".", ":(exclude).aio-agentic-sdlc"]
+    digest = hashlib.sha256()
+    try:
+        digest.update(git("rev-parse", "HEAD"))
+        digest.update(git("diff", "--binary", "HEAD", *scope))
+        untracked = git("ls-files", "-z", "--others", "--exclude-standard", *scope)
+        for name in sorted(filter(None, untracked.split(b"\0"))):
+            digest.update(name)
+            with open(os.fsdecode(name), "rb") as handle:
+                digest.update(hashlib.sha256(handle.read()).digest())
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return digest.hexdigest()
+
+
 def _is_authorized(item):
     return item.get("implementation_authorized") is True
 
@@ -378,7 +413,8 @@ async def main_loop(decisions=None):
     4. Awaits execute_task_with_agent(task).
     5. Blocks the task as awaiting evidence (or 'Blocked' on failure). An
        agent returning is not evidence; the next ingest completes the task
-       only if it has left the diff. If the agent returned a variance report,
+       only if it has left the diff. If no project file changed, the blocker
+       says so instead. If the agent returned a variance report,
        the task is held with that report instead (see ``variance``).
 
     Returns the executed task's name, or None when nothing is authorized.
@@ -403,9 +439,11 @@ async def main_loop(decisions=None):
     core.set_status(task_name, "In Progress")
 
     try:
+        before = project_fingerprint()
         report = variance_report(await execute_task_with_agent(task))
         if report is None:
-            core.add_blocker(task_name, AWAITING_EVIDENCE)
+            unchanged = before is not None and before == project_fingerprint()
+            core.add_blocker(task_name, NO_CHANGES if unchanged else AWAITING_EVIDENCE)
         else:
             node = None
             if triage_subject_key(task):

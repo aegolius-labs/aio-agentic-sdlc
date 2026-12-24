@@ -10,7 +10,8 @@ DAG, the generated Reality DAG, the evidence ledger, mapping receipts in the
 source, optional triage decisions and the local backlog. It never decides
 anything. "Done" here means exactly what the diff means by it: the node is
 confirmed in Reality and every acceptance criterion has its required
-evidence (ADR 0003).
+evidence (ADR 0003). While its task still waits at the approval gate, the
+report says that instead of calling the work done.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+from .core import AWAITING_APPROVAL
 from .dag_manager import DAGManager
 from .drift_triage import DriftTriageEngine, TriageDecisionSet
 from .evidence import EvidenceEvaluator, load_evidence_ledger
@@ -163,7 +165,12 @@ def build_trace(
         except (OSError, json.JSONDecodeError):
             backlog = {}
         for name, item in (backlog.get("nodes") or {}).items():
-            if isinstance(item, dict) and item.get("canonical_intent_id") == canonical:
+            if not isinstance(item, dict):
+                continue
+            task_intent = item.get("canonical_intent_id") or (
+                item.get("evidence") or {}
+            ).get("canonical_guid")
+            if task_intent == canonical:
                 tasks.append(
                     {
                         "name": name,
@@ -284,7 +291,14 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
     """Render a trace for a reader who does not know the framework."""
 
     lines = [f"# Traceability: {trace['name']}", ""]
-    if trace["done"]:
+    waiting = any(AWAITING_APPROVAL in task["blockers"] for task in trace["tasks"])
+    if trace["done"] and waiting:
+        lines.append(
+            "**Status: built and proven, waiting for a person to accept it.** Every "
+            "acceptance criterion has the evidence it requires. `aio-sdlc approve` "
+            "records the acceptance."
+        )
+    elif trace["done"]:
         lines.append(
             "**Status: done.** The requirement is implemented, a person approved "
             "which code implements it, and every acceptance criterion has the "

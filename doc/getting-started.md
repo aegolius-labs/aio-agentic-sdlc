@@ -45,7 +45,7 @@ dag-tool intent-summary --file .aio-agentic-sdlc/intention-dag.yaml --node-id <g
 
 ```bash
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
-  --state approved --decided-by "Your Name" --decided-at 2026-01-15T12:00:00Z \
+  --state approved --decided-by "Your Name" \
   --rationale "Says what we want." --expected-revision 1
 ```
 
@@ -66,7 +66,7 @@ dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \
   --decisions .aio-agentic-sdlc/changes/decisions.json \
   --subject-key intent:<guid> --classification missing_implementation \
   --rationale "Nothing implements it yet." --evidence src/ \
-  --decided-by "Your Name" --decided-at 2026-01-15T12:05:00Z
+  --decided-by "Your Name"
 ```
 
 ## 3. Let the agent build it
@@ -94,7 +94,7 @@ values the review prints last:
 ```bash
 dag-tool mapping approve --project-path . --intent-id <guid> \
   --candidate-reality-id <candidate> --evidence-digest <digest> \
-  --approved-by "Your Name" --approved-at 2026-01-15T13:00:00Z \
+  --approved-by "Your Name" \
   --rationale "This class is the export."
 ```
 
@@ -111,7 +111,7 @@ dag-tool evidence record --project-path . --intent-id <guid> \
   --criterion-id INVOICE-EXPORT-AC1 --reference test:invoice-csv-export \
   --level tested --locator test/invoice-export.test.ts \
   --summary "Exports one row per invoice." \
-  --recorded-by "Your Name" --recorded-at 2026-01-15T13:05:00Z
+  --recorded-by "Your Name"
 aio-sdlc apply --decisions .aio-agentic-sdlc/changes/decisions.json
 ```
 

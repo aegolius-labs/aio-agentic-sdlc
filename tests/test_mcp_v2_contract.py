@@ -122,10 +122,13 @@ EXPECTED_ARGUMENT_CONTRACT = {
             "candidate_reality_id",
             "evidence_digest",
             "approved_by",
-            "approved_at",
             "rationale",
         },
-        {"project_path": ".", "selection_mode": "automatic_name_match"},
+        {
+            "approved_at": None,
+            "project_path": ".",
+            "selection_mode": "automatic_name_match",
+        },
     ),
     "block_task": ({"name", "reason"}, {"project_path": "."}),
     "check_duplicate_prd": (
@@ -172,10 +175,9 @@ EXPECTED_ARGUMENT_CONTRACT = {
             "intent_id",
             "evidence_digest",
             "approved_by",
-            "approved_at",
             "rationale",
         },
-        {"project_path": "."},
+        {"approved_at": None, "project_path": "."},
     ),
     "set_intent": (
         {"node_id", "payload_json", "expected_revision"},
@@ -290,6 +292,8 @@ async def test_v2_client_discovers_the_complete_public_surface(mode):
 
     # Every argument that defaults to null must advertise a nullable schema.
     NULLABLE_ARGUMENTS = {
+        ("approve_mapping", "approved_at"),
+        ("refresh_mapping_receipt", "approved_at"),
         ("review_mapping", "candidate_reality_id"),
         ("add_task", "parent_id"),
         ("update_task", "impact"),

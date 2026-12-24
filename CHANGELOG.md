@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Approvals, decisions and evidence are stamped with the current time unless one
+  is given, and a time in the future is refused. An agent that had to supply the
+  time invented it.
+- `aio-sdlc apply` says so when the agent returned without changing any project
+  file. It used to report that the agent had finished the task. This needs a Git
+  repository with at least one commit.
+- `dag-tool trace` no longer calls work done while it waits for a person to accept
+  it.
+- The `create_intent_node` tool creates a project's first Intention DAG, as the
+  command already did.
+- The shared skill explains resolved questions, evidence levels, links to approved
+  nodes and when to skip the architect, and has the agent name every step it
+  skipped.
+
 ## [0.61.4](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.4) (2026-12-24)
 
 ### Fixed

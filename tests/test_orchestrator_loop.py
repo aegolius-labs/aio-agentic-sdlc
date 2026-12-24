@@ -151,7 +151,8 @@ async def test_execute_task_with_agent(mock_agent):
 
 
 @pytest.mark.asyncio
-async def test_main_loop(mock_core, mock_agent):
+async def test_main_loop(mock_core, mock_agent, monkeypatch):
+    monkeypatch.setattr(orchestrator_loop, "project_fingerprint", lambda: None)
     with patch("aio_agentic_sdlc.orchestrator_loop.ingest_diff") as mock_ingest:
         with patch(
             "aio_agentic_sdlc.orchestrator_loop.execute_task_with_agent",
