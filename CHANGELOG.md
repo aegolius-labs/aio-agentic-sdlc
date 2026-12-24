@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.61.4](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.4) (2026-12-24)
+
+### Fixed
+
+- `dag-tool demo` checks the agent's code with its own cases before it records
+  evidence. It used to rely on tests the agent wrote, so it accepted a token
+  check that crashed on a token with an accented character.
+
+### Documentation
+
+- [Run the agent on a local model](doc/local-models.md) says what to do when
+  Claude Code assumes a context window of 1 million tokens.
+
 ## [0.61.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.3) (2026-12-22)
 
 ### Fixed
