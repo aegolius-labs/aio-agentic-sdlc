@@ -85,7 +85,10 @@ def test_apply_reports_a_build_when_a_file_changed(tmp_path):
     _git(project.root, "add", "src")
     _git(project.root, "commit", "-qm", "init")
     _fake_cli(
-        tmp_path, "claude", "import pathlib\npathlib.Path('src/new.py').write_text('')"
+        tmp_path,
+        "claude",
+        "import pathlib\npathlib.Path('src/new.py').write_text('')\n"
+        "print('QA PASSED')",
     )
 
     output = project.apply("claude")

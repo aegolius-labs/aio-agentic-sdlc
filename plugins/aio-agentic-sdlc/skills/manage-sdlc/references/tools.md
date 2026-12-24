@@ -23,6 +23,8 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Record a person's triage decision | CLI only | `uv run dag-tool triage-decide --subject-key intent:<guid> --classification ... --decisions ...` |
 | Run the next authorized task | CLI only | `uv run aio-sdlc apply --decisions ...` |
 | List or accept finished work | CLI only | `uv run aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
+| Send finished work back | CLI only | `uv run aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
+| List accepted work, or record where it went | CLI only | `uv run aio-sdlc deliver ["<task name>" --commit ... --recorded-by ...]` |
 | Explain one requirement from want to evidence | CLI only | `uv run dag-tool trace --intent-id ...` |
 | Export authorized work for GitHub | CLI only | `uv run dag-tool export-abk ...` |
 | Read QA findings and record what happens to each | CLI only | `uv run dag-tool qa propose ...`, `uv run dag-tool qa record ...` |

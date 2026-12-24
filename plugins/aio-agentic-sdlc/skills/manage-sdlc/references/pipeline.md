@@ -58,6 +58,11 @@ variance report, `apply` holds the task and puts the report in the inbox. Run `a
 the architect propose a revision. If `apply` says that no project file changed, nothing was built: read
 the agent's reply and remove the cause before you unblock the task.
 
+When the build returns, `apply` starts a second agent that tries to break it. If that agent can, the
+task goes back to the builder with the reproduction, at most twice. After that, or without a clear
+verdict, the task is blocked and `apply` prints the report: show it to the person and let them decide.
+`"qa_step": "off"` in `config.json` turns the step off. Turn it off only when the person asks.
+
 The implementing agent follows [roles/implementer.md](roles/implementer.md): a red-green-refactor
 loop and the smallest coherent change.
 
@@ -66,8 +71,9 @@ loop and the smallest coherent change.
 Run [roles/linter.md](roles/linter.md), then [roles/qa.md](roles/qa.md). Route actionable failures
 back to implementation and repeat. Do not promote a spec while validation is failing.
 
-`apply` does not run QA. If the `agentic-qa-kit` skills are available, use them for the QA session,
-so that attempts and findings are kept as evidence. [federation.md](federation.md) says what to do
+The check that `apply` runs covers one task. It is not this step: it sees one change, and it may have
+been unable to run commands. If the `agentic-qa-kit` skills are available, use them for the QA
+session, so that attempts and findings are kept as evidence. [federation.md](federation.md) says what to do
 with a finding.
 
 ## 6. Acceptance and delivery
@@ -85,10 +91,18 @@ After QA passes:
    starts the next authorized task, if there is one.
 4. Run `aio-sdlc approve` to list what waits. Show the person the result and its evidence. After
    they accept it, record that with `aio-sdlc approve "<task name>" --approved-by ... --rationale ...`.
+   If they say that it misses a criterion, record that with `aio-sdlc refuse "<task name>"
+   --criterion <id> --refused-by ... --reason "<their words>"` and return to step 4: the next `apply`
+   gives an agent the reason. If it meets every criterion and they want something else, it is not a
+   refusal. Revise the requirement, as [intent-node.md](intent-node.md) describes.
 5. Run `dag-tool trace --intent-id <guid>` for the path from the stated want to its evidence.
 6. Have the cartographer promote the accepted spec with the MCP tool, if there is one.
 7. Follow [roles/scribe.md](roles/scribe.md) for user-facing documentation.
 8. Follow [roles/devops.md](roles/devops.md) only for VCS actions authorized by the user.
-9. Report artifacts, state transitions, and validation evidence.
+9. When the accepted work is committed and merged, record where it went with `aio-sdlc deliver
+   "<task name>" --commit <sha> --pull-request <link> --recorded-by ...`. Where a release counts as
+   delivery, run it again with `--release <version>` once it is out. This only records: it never
+   pushes, merges or releases.
+10. Report artifacts, state transitions, and validation evidence.
 
 To show the work on GitHub, follow [federation.md](federation.md).

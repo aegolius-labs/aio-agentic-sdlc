@@ -21,11 +21,19 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+from .config import load_config
 from .core import AWAITING_APPROVAL
 from .dag_manager import DAGManager
+from .delivery import (
+    current_deliveries,
+    delivered_when,
+    delivery_status,
+    describe_delivery,
+)
 from .drift_triage import DriftTriageEngine, TriageDecisionSet
 from .evidence import EvidenceEvaluator, load_evidence_ledger
 from .mapping import MappingEngine
+from .qa_step import describe_qa
 from .reconciliation import ReconciliationEngine
 from .workspace import (
     BACKLOG_FILE,
@@ -177,6 +185,7 @@ def build_trace(
                         "status": item.get("status"),
                         "resolution": item.get("resolution"),
                         "blockers": item.get("blockers", []),
+                        "qa": item.get("qa"),
                     }
                 )
 
@@ -258,6 +267,13 @@ def build_trace(
             else None
         ),
         "tasks": tasks,
+        "delivery": {
+            "counts_when": delivered_when(load_config(str(root))),
+            "records": [
+                d.model_dump(mode="json")
+                for d in current_deliveries(node, evaluator.ledger)
+            ],
+        },
     }
 
 
@@ -361,6 +377,8 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
     for task in trace["tasks"]:
         detail = f"; {task['resolution']}" if task.get("resolution") else ""
         lines.append(f"- Task \"{task['name']}\": {task['status']}{detail}.")
+        if task.get("qa"):
+            lines.append(f"  - {describe_qa(task['qa'])}")
 
     implementation = trace["implementation"]
     lines.extend(["", "## Where it is implemented", ""])
@@ -397,6 +415,15 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
             for support in reference.get("supporting", []):
                 lines.append(f"  - {support['summary']} (`{support['locator']}`)")
         lines.append("")
+
+    delivery = trace["delivery"]
+    accepted = trace["done"] and not waiting
+    lines.extend(["## Whether it was delivered", ""])
+    lines.append(
+        delivery_status(delivery["records"], delivery["counts_when"], accepted=accepted)
+    )
+    lines.extend(f"- {describe_delivery(record)}" for record in delivery["records"])
+    lines.append("")
     lines.append(
         "This report is read-only. It is generated from the project's committed "
         "state and does not approve or change anything."

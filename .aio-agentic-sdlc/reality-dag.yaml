@@ -171,6 +171,14 @@ nodes:
   type: component
   name: approve_task
   description: Complete one task that awaits approval, recording the approval on it.
+- id: 0bc0de8b-984f-5794-8efd-913010cbf892
+  type: component
+  name: refuse_task
+  description: "Return finished work to the diff for the criteria it does not meet.\n\
+    \n    ``node`` is the requirement the task was cut from. The refusal reopens each\n\
+    \    named criterion in the evidence ledger, so the next ingest cuts new work\n\
+    \    that carries the reason. A change of mind is not a refusal: work that meets\n\
+    \    every criterion is changed by revising its intent.\n    "
 - id: 7e96ebb9-baca-5acc-9c69-605df0a7d51f
   type: module
   name: archiver.py
@@ -189,6 +197,18 @@ nodes:
   description: "\n        Moves a file to the archive directory.\n        If a file\
     \ with the same name exists, it appends a timestamp to prevent overwriting.\n\
     \        Returns the new path of the archived file.\n        "
+- id: a5fc7a51-261f-546f-8b63-bfe3a0c3f036
+  type: module
+  name: audit_time.py
+  description: Module src.aio_agentic_sdlc.audit_time
+- id: 933c4b08-e1c2-5046-9df4-76eadb5c8654
+  type: component
+  name: AuditTimeError
+  description: The given time can't be when the recorded event happened.
+- id: b0b34e9f-9f78-5c66-9470-bdf604d4e9ec
+  type: component
+  name: audit_time
+  description: Parse one ISO-8601 time, or return the current time when none is given.
 - id: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   type: module
   name: cli.py
@@ -245,6 +265,14 @@ nodes:
   type: component
   name: approve_cmd
   description: Function approve_cmd
+- id: 9189a2ed-81f6-5227-b9d1-3674b2036bb3
+  type: component
+  name: refuse_cmd
+  description: Function refuse_cmd
+- id: 96b26627-5c30-5966-85c4-3706487c5d6f
+  type: component
+  name: deliver_cmd
+  description: Function deliver_cmd
 - id: b0179b46-154b-5188-b8ba-c3de4407ac92
   type: component
   name: migrate_state_cmd
@@ -772,6 +800,43 @@ nodes:
   type: component
   name: render_dag
   description: Render one report through the shared CLI/MCP format contract.
+- id: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  type: module
+  name: delivery.py
+  description: Module src.aio_agentic_sdlc.delivery
+- id: e7862b42-f3b3-56e4-abb7-612f11fd4676
+  type: component
+  name: delivered_when
+  description: Return the project's choice, or None when nobody has made it.
+- id: 37c7512c-c942-56cc-ba72-735126945e58
+  type: component
+  name: suggest_delivered_when
+  description: Suggest an answer to the setup question, and say what it is based on.
+- id: 329bb781-b054-5d50-997c-f0b876af4078
+  type: component
+  name: current_deliveries
+  description: "Return the deliveries of the requirement as it stands now.\n\n   \
+    \ One recorded before the current approval, or before a criterion was\n    reopened,\
+    \ delivered something else.\n    "
+- id: f6eb6585-e384-523e-ae44-4e3309ea965d
+  type: component
+  name: accepted_requirements
+  description: "Return the requirements whose finished tasks a person accepted.\n\n\
+    \    Maps each intent id to its task names. Acceptance is part of the local\n\
+    \    backlog, so this is only known where the work was accepted. In `bypass`\n\
+    \    mode finished work needs no person.\n    "
+- id: e44f9c29-c6a2-59f2-815a-499969cccfae
+  type: component
+  name: deliver
+  description: Record one delivery of accepted work; return it and the project's choice.
+- id: f6e21dcf-6ace-5ec9-97a9-1dcfbadb0707
+  type: component
+  name: describe_delivery
+  description: Return one recorded delivery as a sentence.
+- id: 2d32755d-789c-564c-a48f-939e4324d3a9
+  type: component
+  name: delivery_status
+  description: Return whether the requirement is delivered, in one or two sentences.
 - id: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
   type: module
   name: detect.py
@@ -939,6 +1004,11 @@ nodes:
   type: component
   name: key
   description: Function key
+- id: 44fdaf75-95da-503e-9fd5-02e4ca34cc49
+  type: entity
+  name: QADefect
+  description: What a finding says went wrong, kept so that the fix can be handed
+    over.
 - id: eed5e980-87fc-5029-9dce-fe99ed9d6d62
   type: entity
   name: QADisposition
@@ -948,7 +1018,12 @@ nodes:
     \    the node returns to the diff until fresh evidence is recorded. It needs a\n\
     \    named approver and never edits the Intention DAG. `bug-handoff` reopens\n\
     \    nothing; the finding goes to agentic-backlog-kit as a Bug payload. Choosing\n\
-    \    other than the proposed disposition also needs a named approver.\n    "
+    \    other than the proposed disposition also needs a named approver.\n\n    `defect`\
+    \ tells the implementing agent what to fix. `superseded_evidence`\n    maps each\
+    \ file or URL that backed the criterion when it was reopened to the\n    file's\
+    \ SHA-256 (empty for a URL). That evidence passed with the defect in\n    the\
+    \ code, so unchanged it can't show the fix. Both are additive: a record\n    without\
+    \ them is written, and digested, as before.\n    "
 - id: a8049aa4-6703-537f-a0c8-a3f512ba6876
   type: component
   name: canonical_intent_id
@@ -961,16 +1036,59 @@ nodes:
   type: component
   name: disposition_rules
   description: Function disposition_rules
+- id: ffb7723b-f545-58da-8f22-deb28faf4c0f
+  type: entity
+  name: AcceptanceRefusal
+  description: "A person's refusal of finished work: one criterion it does not meet.\n\
+    \n    It reopens the criterion exactly as a `revert-node` disposition does, and\n\
+    \    like one it never edits the Intention DAG. `superseded_evidence` has the\n\
+    \    same meaning as there.\n    "
+- id: b7f2b6ef-a545-5aeb-a0cc-665d6868ccad
+  type: component
+  name: canonical_intent_id
+  description: Function canonical_intent_id
+- id: e1b1c956-96cb-5406-a689-9dd14c30b116
+  type: component
+  name: timezone_aware
+  description: Function timezone_aware
+- id: dca98576-d5ac-5420-aaa9-bda8313aaa96
+  type: component
+  name: source
+  description: Function source
+- id: 84237cad-0b88-5ed5-90aa-29fed3e5342c
+  type: component
+  name: title
+  description: Function title
+- id: f1929a8c-47f9-5193-a3d9-4a37df4357e9
+  type: entity
+  name: DeliveryRecord
+  description: "Where accepted work went: its commit, and its release if it has one.\n\
+    \n    A delivery is an observation about work that a person already accepted.\
+    \ It\n    satisfies no criterion and reopens none.\n    "
+- id: 910f6fa2-d0f4-511d-bead-9fc0df16d4e7
+  type: component
+  name: canonical_intent_id
+  description: Function canonical_intent_id
+- id: 76760cd1-a591-50ec-b7ab-a56a1c6376b2
+  type: component
+  name: timezone_aware
+  description: Function timezone_aware
 - id: d65a076e-ec66-5225-a492-29199ab2e440
   type: entity
   name: EvidenceLedger
-  description: "The committed evidence ledger, schema version 1.\n\n    `qa_dispositions`\
-    \ is additive: a ledger without any is written, and\n    digested, exactly as\
-    \ before the field existed.\n    "
+  description: "The committed evidence ledger, schema version 1.\n\n    `qa_dispositions`,\
+    \ `refusals` and `deliveries` are additive: a ledger\n    without any is written,\
+    \ and digested, exactly as before they existed.\n    "
+- id: 18c48a8d-774e-5101-937f-03583dfcf416
+  type: component
+  name: reopenings
+  description: 'Everything that reopened one criterion: QA findings and refusals.'
 - id: ce522657-5b38-5ea0-8ef0-440027380f84
   type: component
   name: digest_payload
-  description: The JSON form triage digests; empty dispositions are left out.
+  description: "The JSON form triage digests; absent additive fields are left out.\n\
+    \n        Deliveries are always left out: they say where accepted work went, so\n\
+    \        recording one must not disturb a triage decision.\n        "
 - id: 0832ebed-e715-5804-8694-8bad443c3608
   type: component
   name: load_evidence_ledger
@@ -983,7 +1101,17 @@ nodes:
 - id: 0c64b147-c2cc-5d3b-95f3-e700de59d557
   type: component
   name: record_qa_disposition
-  description: Append one finding's disposition; a finding takes exactly one.
+  description: "Append one finding's disposition; a finding takes exactly one.\n\n\
+    \    With `project_root`, a `revert-node` also records which evidence backed the\n\
+    \    criterion, so that the same evidence can't close it again.\n    "
+- id: d37d66f9-8bee-5ffb-936f-2069ee6ddb54
+  type: component
+  name: record_refusals
+  description: Reopen every criterion a person refused, all of them or none.
+- id: ab1658b9-d43b-57e5-ad0f-fe3fd7b0a6eb
+  type: component
+  name: record_delivery
+  description: Append one delivery; the same commit and release are recorded once.
 - id: 6b1b3459-38a0-5cd5-8ff4-1453f17c3d76
   type: component
   name: EvidenceEvaluator
@@ -1215,6 +1343,22 @@ nodes:
   type: component
   name: apply
   description: Apply a complete plan as one optimistic, atomic DAG transition.
+- id: 7a403d7c-074b-5515-b092-7bf21e02b376
+  type: module
+  name: intent_scoring.py
+  description: Module src.aio_agentic_sdlc.intent_scoring
+- id: 546277f6-df27-5d3b-b76f-be479571b696
+  type: entity
+  name: ScoringInputs
+  description: The two numbers the scoring engine takes, on the backlog's 1 to 5 scale.
+- id: 25780500-4ed1-53f5-b437-8789b6b0a471
+  type: component
+  name: score_task
+  description: Give one diff task its requirement's numbers, if it has them.
+- id: 851e0fe8-389c-566b-8425-fe060e201f78
+  type: component
+  name: describe_scoring
+  description: Return the review line that shows the numbers or that they are missing.
 - id: 214466a1-8303-573d-abd3-6c91afc5783e
   type: module
   name: intent_store.py
@@ -1223,6 +1367,10 @@ nodes:
   type: component
   name: IntentStoreError
   description: Raised for an expected optimistic Intent IR mutation rejection.
+- id: d0e9fcbb-bc99-56e1-8d5b-ea3644cd04f1
+  type: component
+  name: initial_dag_metadata
+  description: Return the metadata for a missing Intention DAG, or None when it exists.
 - id: 84123bb2-31f6-550b-add9-315c748a5364
   type: component
   name: create_intent_node_file
@@ -1504,11 +1652,19 @@ nodes:
     \ a task that left the diff\n    waits for `aio-sdlc approve` instead of completing\
     \ (Approval Gate). Other execution state of tasks already in the backlog is kept,\n\
     \    and items not cut from the diff are never touched.\n    "
+- id: d1dcd664-5b1d-5f7f-9117-9c0847161115
+  type: component
+  name: reopening_findings
+  description: "Return the QA findings and refusals that reopened this task's criteria.\n\
+    \n    One is left out once evidence was recorded after it and a later\n    finding\
+    \ reopened the criterion: the earlier defect was already dealt with.\n    Without\
+    \ a ``ledger``, the workspace's evidence ledger is read.\n    "
 - id: 5e17f1b2-cfc1-56da-a987-55a688bb2061
   type: component
   name: work_order
   description: "Return the prompt an implementing agent receives for one task.\n\n\
-    \    A diff task names its canonical intent only by GUID. The agent needs the\n\
+    \    Without ``rules`` it is only the task and its requirement, for QA.\n\n  \
+    \  A diff task names its canonical intent only by GUID. The agent needs the\n\
     \    intent itself, so the work order carries the node's name, description,\n\
     \    provenance and acceptance criteria with their required evidence, plus the\n\
     \    rules that keep approval with people. Nothing here is new intent: it is\n\
@@ -1517,20 +1673,29 @@ nodes:
   type: component
   name: execute_task_with_agent
   description: "Run the task on the configured runtime and return the agent's reply.\n\
+    \n    ``sent_back`` carries the QA report when an earlier build failed its check.\n\
     \n    The runtime is chosen by configuration (see ``agent_runtime``), so the\n\
     \    loop has no dependency on any one vendor's SDK.\n    "
+- id: e95deda8-e211-5d2a-a1e3-2fbd8b17b4af
+  type: component
+  name: project_fingerprint
+  description: "Return a digest of the project's files, or None outside a Git work\
+    \ tree.\n\n    The framework's own state is left out: the loop changes it on every\
+    \ run.\n    "
 - id: 47757762-ac3c-582e-a93a-0bee49c1de94
   type: component
   name: main_loop
   description: "\n    1. Invokes ingest_diff().\n    2. Fetches the highest-priority\
     \ unblocked task that triage authorizes\n       for implementation via core.get_next_item().\n\
     \    3. Sets task status to 'In Progress' via core.set_status().\n    4. Awaits\
-    \ execute_task_with_agent(task).\n    5. Blocks the task as awaiting evidence\
-    \ (or 'Blocked' on failure). An\n       agent returning is not evidence; the next\
-    \ ingest completes the task\n       only if it has left the diff. If the agent\
-    \ returned a variance report,\n       the task is held with that report instead\
-    \ (see ``variance``).\n\n    Returns the executed task's name, or None when nothing\
-    \ is authorized.\n    "
+    \ execute_task_with_agent(task), and has a separate agent check\n       the build\
+    \ (see ``qa_step``), which may send it back to the builder.\n    5. Blocks the\
+    \ task as awaiting evidence (or 'Blocked' on failure). An\n       agent returning\
+    \ is not evidence; the next ingest completes the task\n       only if it has left\
+    \ the diff. If no project file changed, the blocker\n       says so instead. If\
+    \ the agent returned a variance report,\n       the task is held with that report\
+    \ instead (see ``variance``).\n\n    Returns the executed task's name, or None\
+    \ when nothing is authorized.\n    "
 - id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
   name: qa_findings.py
@@ -1571,6 +1736,56 @@ nodes:
   type: component
   name: render_proposals
   description: A short human brief of the proposals.
+- id: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  type: module
+  name: qa_step.py
+  description: Module src.aio_agentic_sdlc.qa_step
+- id: 1933a300-5169-5290-9113-082aead96f7d
+  type: component
+  name: QAResult
+  description: One QA run's verdict and what the agent reported.
+- id: 989041e7-a8d3-5598-8dba-5224ba4de2ad
+  type: component
+  name: qa_step_enabled
+  description: Return whether the step runs. An unknown setting fails closed.
+- id: fbe914dd-1734-5a0d-a32b-4550d7844373
+  type: component
+  name: read_verdict
+  description: "Return the verdict an agent's reply ends with, and its report.\n\n\
+    \    A failure without a reproduction is not one the builder can act on, so it\n\
+    \    counts as no verdict, as does a reply that names none.\n    "
+- id: e6945d82-9635-599d-8ff7-9ccea3333ba6
+  type: component
+  name: git_head
+  description: Return the current commit, or None where there is none to compare with.
+- id: 1103e35f-7cc6-5596-a7aa-df923336ab95
+  type: component
+  name: describe_change
+  description: Return the project's difference from ``base`` as text for the QA agent.
+- id: d074702f-f7b7-57ce-8568-9870da08b1fb
+  type: component
+  name: qa_order
+  description: Return the prompt the QA agent receives for one build.
+- id: 6790f892-1a49-5dfb-a941-d42df71fe499
+  type: component
+  name: returned_work
+  description: Return the work-order lines that send a failed build back.
+- id: 36ba0754-0147-5934-b9cd-265edcb02060
+  type: component
+  name: approval_records
+  description: 'Digest what records a decision: intent, evidence and mapping receipts.'
+- id: 7657a312-1f10-53c0-9846-5908c803f7d1
+  type: component
+  name: check_build
+  description: Have a separate agent check one build. Never raises for its failure.
+- id: 0aa19448-c41c-56da-b172-5a57f2362509
+  type: component
+  name: qa_record
+  description: Return what the backlog keeps about the last check of a task.
+- id: b33e5959-ccf3-5558-93bd-e64249c1597a
+  type: component
+  name: describe_qa
+  description: Return the check as plain sentences for a person.
 - id: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   type: module
   name: reality_dag_generator.py
@@ -2236,6 +2451,9 @@ edges:
 - source: 40566eb0-0911-40cc-a1df-9ff6697734c8
   target: 10cf1d66-e72d-5329-ab62-bba47564a3df
   type: contains
+- source: 40566eb0-0911-40cc-a1df-9ff6697734c8
+  target: 0bc0de8b-984f-5794-8efd-913010cbf892
+  type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 7e96ebb9-baca-5acc-9c69-605df0a7d51f
   type: contains
@@ -2247,6 +2465,15 @@ edges:
   type: contains
 - source: 6506870b-b262-4f54-b6e9-43de4a873a55
   target: dfb4466f-fa2d-53d5-9fd2-6993d425e519
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: a5fc7a51-261f-546f-8b63-bfe3a0c3f036
+  type: contains
+- source: a5fc7a51-261f-546f-8b63-bfe3a0c3f036
+  target: 933c4b08-e1c2-5046-9df4-76eadb5c8654
+  type: contains
+- source: a5fc7a51-261f-546f-8b63-bfe3a0c3f036
+  target: b0b34e9f-9f78-5c66-9470-bdf604d4e9ec
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -2289,6 +2516,12 @@ edges:
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 1387b1e0-8579-5042-9bbd-f5062e3a3977
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: 9189a2ed-81f6-5227-b9d1-3674b2036bb3
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: 96b26627-5c30-5966-85c4-3706487c5d6f
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: b0179b46-154b-5188-b8ba-c3de4407ac92
@@ -2657,6 +2890,30 @@ edges:
   target: a8572269-49b7-58b6-874e-1cbe5cbe0290
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: e7862b42-f3b3-56e4-abb7-612f11fd4676
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: 37c7512c-c942-56cc-ba72-735126945e58
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: 329bb781-b054-5d50-997c-f0b876af4078
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: f6eb6585-e384-523e-ae44-4e3309ea965d
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: e44f9c29-c6a2-59f2-815a-499969cccfae
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: f6e21dcf-6ace-5ec9-97a9-1dcfbadb0707
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: 2d32755d-789c-564c-a48f-939e4324d3a9
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
   type: contains
 - source: c3695b6b-abf2-537d-9ed0-0f9df0dfc354
@@ -2768,6 +3025,9 @@ edges:
   target: f2376ed8-b9af-515f-9827-4ff09d758312
   type: contains
 - source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  target: 44fdaf75-95da-503e-9fd5-02e4ca34cc49
+  type: contains
+- source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   target: eed5e980-87fc-5029-9dce-fe99ed9d6d62
   type: contains
 - source: eed5e980-87fc-5029-9dce-fe99ed9d6d62
@@ -2780,7 +3040,34 @@ edges:
   target: fb82767c-d52d-56be-827e-a4b72addf7e3
   type: contains
 - source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  target: ffb7723b-f545-58da-8f22-deb28faf4c0f
+  type: contains
+- source: ffb7723b-f545-58da-8f22-deb28faf4c0f
+  target: b7f2b6ef-a545-5aeb-a0cc-665d6868ccad
+  type: contains
+- source: ffb7723b-f545-58da-8f22-deb28faf4c0f
+  target: e1b1c956-96cb-5406-a689-9dd14c30b116
+  type: contains
+- source: ffb7723b-f545-58da-8f22-deb28faf4c0f
+  target: dca98576-d5ac-5420-aaa9-bda8313aaa96
+  type: contains
+- source: ffb7723b-f545-58da-8f22-deb28faf4c0f
+  target: 84237cad-0b88-5ed5-90aa-29fed3e5342c
+  type: contains
+- source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  target: f1929a8c-47f9-5193-a3d9-4a37df4357e9
+  type: contains
+- source: f1929a8c-47f9-5193-a3d9-4a37df4357e9
+  target: 910f6fa2-d0f4-511d-bead-9fc0df16d4e7
+  type: contains
+- source: f1929a8c-47f9-5193-a3d9-4a37df4357e9
+  target: 76760cd1-a591-50ec-b7ab-a56a1c6376b2
+  type: contains
+- source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   target: d65a076e-ec66-5225-a492-29199ab2e440
+  type: contains
+- source: d65a076e-ec66-5225-a492-29199ab2e440
+  target: 18c48a8d-774e-5101-937f-03583dfcf416
   type: contains
 - source: d65a076e-ec66-5225-a492-29199ab2e440
   target: ce522657-5b38-5ea0-8ef0-440027380f84
@@ -2793,6 +3080,12 @@ edges:
   type: contains
 - source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   target: 0c64b147-c2cc-5d3b-95f3-e700de59d557
+  type: contains
+- source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  target: d37d66f9-8bee-5ffb-936f-2069ee6ddb54
+  type: contains
+- source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  target: ab1658b9-d43b-57e5-ad0f-fe3fd7b0a6eb
   type: contains
 - source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   target: 6b1b3459-38a0-5cd5-8ff4-1453f17c3d76
@@ -2963,10 +3256,25 @@ edges:
   target: eabfa143-a6ab-5228-921d-eb79c6ba6d1b
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 7a403d7c-074b-5515-b092-7bf21e02b376
+  type: contains
+- source: 7a403d7c-074b-5515-b092-7bf21e02b376
+  target: 546277f6-df27-5d3b-b76f-be479571b696
+  type: contains
+- source: 7a403d7c-074b-5515-b092-7bf21e02b376
+  target: 25780500-4ed1-53f5-b437-8789b6b0a471
+  type: contains
+- source: 7a403d7c-074b-5515-b092-7bf21e02b376
+  target: 851e0fe8-389c-566b-8425-fe060e201f78
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 214466a1-8303-573d-abd3-6c91afc5783e
   type: contains
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: b5444d48-e78d-58b6-b8d4-2c9d9584f5aa
+  type: contains
+- source: 214466a1-8303-573d-abd3-6c91afc5783e
+  target: d0e9fcbb-bc99-56e1-8d5b-ea3644cd04f1
   type: contains
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: 84123bb2-31f6-550b-add9-315c748a5364
@@ -3161,10 +3469,16 @@ edges:
   target: 2ebf00ef-c11d-501f-add4-f86a1df8be8a
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: d1dcd664-5b1d-5f7f-9117-9c0847161115
+  type: contains
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 5e17f1b2-cfc1-56da-a987-55a688bb2061
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: aa788b5d-b918-5414-b688-a1db5fda7ea4
+  type: contains
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: e95deda8-e211-5d2a-a1e3-2fbd8b17b4af
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 47757762-ac3c-582e-a93a-0bee49c1de94
@@ -3195,6 +3509,42 @@ edges:
   type: contains
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   target: 18ffcac8-bb4f-5b23-9973-402ba48be5f0
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 1933a300-5169-5290-9113-082aead96f7d
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 989041e7-a8d3-5598-8dba-5224ba4de2ad
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: fbe914dd-1734-5a0d-a32b-4550d7844373
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: e6945d82-9635-599d-8ff7-9ccea3333ba6
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 1103e35f-7cc6-5596-a7aa-df923336ab95
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: d074702f-f7b7-57ce-8568-9870da08b1fb
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 6790f892-1a49-5dfb-a941-d42df71fe499
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 36ba0754-0147-5934-b9cd-265edcb02060
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 7657a312-1f10-53c0-9846-5908c803f7d1
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 0aa19448-c41c-56da-b172-5a57f2362509
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: b33e5959-ccf3-5558-93bd-e64249c1597a
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
@@ -3569,6 +3919,9 @@ edges:
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
   type: depends_on
 - source: 61272897-55df-56f2-a1ce-be2651e85384
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 61272897-55df-56f2-a1ce-be2651e85384
   target: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   type: depends_on
 - source: 61272897-55df-56f2-a1ce-be2651e85384
@@ -3577,11 +3930,17 @@ edges:
 - source: 61272897-55df-56f2-a1ce-be2651e85384
   target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   type: depends_on
+- source: 61272897-55df-56f2-a1ce-be2651e85384
+  target: 654e7846-a5b4-5627-af8a-6045142b4851
+  type: depends_on
 - source: 40566eb0-0911-40cc-a1df-9ff6697734c8
   target: dda24752-8c90-5617-8ee2-4727bb22232f
   type: depends_on
 - source: 40566eb0-0911-40cc-a1df-9ff6697734c8
   target: 1b601f4c-40b3-5895-a9cb-445be5577970
+  type: depends_on
+- source: 40566eb0-0911-40cc-a1df-9ff6697734c8
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   type: depends_on
 - source: 40566eb0-0911-40cc-a1df-9ff6697734c8
   target: f71e0f60-3a1d-54d4-ac81-403f66de42c7
@@ -3601,6 +3960,9 @@ edges:
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
+- source: ba789bdf-cf76-51a0-b81b-846b151e4289
+  target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  type: depends_on
 - source: 1b601f4c-40b3-5895-a9cb-445be5577970
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
@@ -3618,6 +3980,9 @@ edges:
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 61272897-55df-56f2-a1ce-be2651e85384
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: a5fc7a51-261f-546f-8b63-bfe3a0c3f036
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
@@ -3679,6 +4044,9 @@ edges:
 - source: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
   target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
   type: depends_on
+- source: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  target: 7a403d7c-074b-5515-b092-7bf21e02b376
+  type: depends_on
 - source: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
   target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
   type: depends_on
@@ -3706,6 +4074,18 @@ edges:
 - source: 841ddc3e-b7a2-57d3-80f1-bfb5ef9c6f58
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: 40566eb0-0911-40cc-a1df-9ff6697734c8
+  type: depends_on
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: 1b601f4c-40b3-5895-a9cb-445be5577970
+  type: depends_on
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
 - source: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
   type: depends_on
@@ -3714,6 +4094,9 @@ edges:
   type: depends_on
 - source: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
+  target: 7a403d7c-074b-5515-b092-7bf21e02b376
   type: depends_on
 - source: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
@@ -3778,6 +4161,9 @@ edges:
 - source: e63a391f-87b9-5327-b422-35e94f8b8ed5
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
   type: depends_on
+- source: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  target: 7a403d7c-074b-5515-b092-7bf21e02b376
+  type: depends_on
 - source: 251be45c-4b0c-5331-af40-3b635e667cfb
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
   type: depends_on
@@ -3801,6 +4187,9 @@ edges:
   type: depends_on
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 214466a1-8303-573d-abd3-6c91afc5783e
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: db87f8e5-dca8-5952-91f6-454eec0f1a34
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
@@ -3822,6 +4211,9 @@ edges:
   type: depends_on
 - source: db87f8e5-dca8-5952-91f6-454eec0f1a34
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: 905cfe1d-7c37-50cf-b768-9132c88169e7
+  target: a5fc7a51-261f-546f-8b63-bfe3a0c3f036
   type: depends_on
 - source: 905cfe1d-7c37-50cf-b768-9132c88169e7
   target: dda24752-8c90-5617-8ee2-4727bb22232f
@@ -3878,6 +4270,9 @@ edges:
   target: dda24752-8c90-5617-8ee2-4727bb22232f
   type: depends_on
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  type: depends_on
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
   type: depends_on
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
@@ -3896,6 +4291,9 @@ edges:
   target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   type: depends_on
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: f71e0f60-3a1d-54d4-ac81-403f66de42c7
+  type: depends_on
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
   type: depends_on
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
@@ -3909,6 +4307,18 @@ edges:
   type: depends_on
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 1b601f4c-40b3-5895-a9cb-445be5577970
+  type: depends_on
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
@@ -3953,7 +4363,16 @@ edges:
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: 1b601f4c-40b3-5895-a9cb-445be5577970
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
@@ -3963,6 +4382,9 @@ edges:
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: db87f8e5-dca8-5952-91f6-454eec0f1a34
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415

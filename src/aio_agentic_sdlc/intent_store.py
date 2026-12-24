@@ -114,6 +114,15 @@ def update_intent_file(
                 raise IntentStoreError(
                     f"next Intent IR revision must be {current_revision + 1}"
                 )
+            if (
+                intent.scoring != current.scoring
+                and intent.approval.state in DECISION_STATES
+            ):
+                raise IntentStoreError(
+                    "changing impact or effort needs a new approval: save the "
+                    "revision as review_required, then record the person's decision "
+                    "with `dag-tool intent decide`"
+                )
 
         manager.update_node(node_id, intent=intent)
         return intent.revision_history[-1].revision

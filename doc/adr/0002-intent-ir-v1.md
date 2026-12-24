@@ -22,6 +22,10 @@ schema. The payload records:
 - the currently responsible agent and generator version; and
 - an explicit draft, review-required, approved, or rejected state with approval audit fields.
 
+Since 2026-12-24 the payload may also carry `scoring`: impact and effort, both from 1 to 5. The
+field is additive, so a payload without it is unchanged. A revision that changes it can't keep or
+carry a decision: it is saved for review, and a person approves it again.
+
 Unknown fields fail validation. Revision history starts at one and increases strictly. Approved
 intent requires both an approver and approval timestamp. Existing DAG nodes remain loadable without
 an Intent IR payload during migration, while `dag-tool validate-intent` defaults to strict coverage

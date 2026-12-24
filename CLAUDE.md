@@ -120,16 +120,16 @@ When a conclusion implies the framework's own design is wrong, check the ADRs an
 change records under `.aio-agentic-sdlc/changes/` before asserting it. The design is
 usually deliberate and documented.
 
-## Corpus state as of 2026-12-22
+## Corpus state as of 2026-12-24
 
 Stale quickly — re-measure rather than trusting these numbers.
 
 | | |
 | --- | --- |
-| Intention nodes | 64 (97 edges), all carrying Intent IR |
-| Approval states | 48 `approved`, 16 `rejected` |
-| Reality nodes | 482 (tests excluded since #102) |
-| Confirmed nodes | 27; `dag-tool mapping receipt check` counts the receipts |
+| Intention nodes | 67 (97 edges), all carrying Intent IR |
+| Approval states | 51 `approved`, 16 `rejected` |
+| Reality nodes | 527 (tests excluded since #102) |
+| Confirmed nodes | 30; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
@@ -158,6 +158,7 @@ architectural components, Reality nodes are individual symbols.
   `generate-reality`, `guids`, `doctor`, `demo`.
 - **`aio-sdlc` / `aio-agentic-sdlc` / `agb`** — backlog CLI: `init`, `add`, `update`,
   `remove`, `prioritize`, `next`, `status`, `block`, `unblock`, `export`, `plan`, `apply`,
+  `approve`, `refuse`, `deliver`,
   `migrate-state`, `migrate-ids`.
 - **Agent roles** under `.agents/agents/`: `sdlc_intake`, `sdlc_architect`,
   `sdlc_cartographer`, `sdlc_implementer`, `sdlc_qa`, `sdlc_researcher`,
@@ -203,8 +204,8 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **742 passed,
-2 skipped** (measured 2026-12-22). Windows counts differ because of the symlink tests
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **833 passed,
+5 skipped** (measured 2026-12-24, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 
 Seven symlink and TOCTOU tests fail on the current Windows machine with

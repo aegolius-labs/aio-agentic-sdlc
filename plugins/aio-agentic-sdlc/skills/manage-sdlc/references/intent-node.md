@@ -40,7 +40,8 @@ Use exactly these fields. An unknown field fails validation.
   ],
   "responsible_agent": "sdlc_intake",
   "generator_version": "manage-sdlc",
-  "approval": {"state": "review_required"}
+  "approval": {"state": "review_required"},
+  "scoring": {"impact": 4, "effort": 2}
 }
 ```
 
@@ -53,6 +54,11 @@ Use exactly these fields. An unknown field fails validation.
   behavior and `review:` for a judgment only a person can make.
 - When the person answers an open question, set its `status` to `resolved` and put their answer in
   `resolution`.
+- `scoring` orders the backlog: `impact` is what the requirement is worth and `effort` what it costs,
+  each from 1 (low) to 5 (high). Propose both, and say why in one sentence when you ask the person to
+  decide. They are approved with the requirement, and changing one later needs a new approval. A
+  requirement without them stays valid, but its tasks get fixed values. Add them to an existing node
+  only while it still has work in the diff.
 - `generator_version` must match the one in the latest revision.
 
 ## 2. Record the node

@@ -24,6 +24,7 @@ from aio_agentic_sdlc.closed_loop_demo import (
 )
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.intent_ir import ApprovalState
+from aio_agentic_sdlc.qa_step import QA_INSTRUCTIONS
 
 from .test_agent_runtime import _fake_cli
 
@@ -33,9 +34,8 @@ import json, pathlib, sys
 from aio_agentic_sdlc.closed_loop_demo import scripted_agent
 
 work_order = sys.stdin.read()
-pathlib.Path({log!r}).write_text(
-    json.dumps({{"argv": sys.argv[1:], "stdin": work_order}}), encoding="utf-8"
-)
+with pathlib.Path({log!r}).open("a", encoding="utf-8") as calls:
+    calls.write(json.dumps({{"argv": sys.argv[1:], "stdin": work_order}}) + "\\n")
 if sys.argv[1:] != ["-p", "--permission-mode", "acceptEdits"]:
     print("not started headless with edits allowed", file=sys.stderr)
     raise SystemExit(64)
@@ -59,8 +59,14 @@ def test_claude_code_advances_one_task_through_its_lifecycle(tmp_path, monkeypat
         echo=lambda _line: None,
     ).run()
 
-    call = json.loads(log.read_text(encoding="utf-8"))
-    assert call["argv"] == ["-p", "--permission-mode", "acceptEdits"]
+    calls = [json.loads(c) for c in log.read_text(encoding="utf-8").splitlines()]
+    assert [c["argv"] for c in calls] == [
+        ["-p", "--permission-mode", "acceptEdits"]
+    ] * 2
+    # The second session is the QA agent: another agent, with the change to check.
+    call, check = calls
+    assert QA_INSTRUCTIONS in check["stdin"]
+    assert "Requirement: Token Verifier" in check["stdin"]
     assert "You are the sdlc_orchestrator." in call["stdin"]
     assert "Requirement: Token Verifier" in call["stdin"]
     assert "Do not approve intent" in call["stdin"]
@@ -70,6 +76,7 @@ def test_claude_code_advances_one_task_through_its_lifecycle(tmp_path, monkeypat
     )
     (task,) = backlog["nodes"].values()
     assert task["status"] == "Completed"
+    assert task["qa"]["verdict"] == "passed"
     assert task["resolution"] == "left the diff; approved by Test Reviewer"
     assert "**Status: done.**" in (project / REPORT_FILE).read_text(encoding="utf-8")
     assert report.name == REPORT_FILE

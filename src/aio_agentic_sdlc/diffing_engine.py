@@ -5,6 +5,7 @@ from uuid import UUID
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Edge, EdgeType
 from aio_agentic_sdlc.evidence import EvidenceEvaluator
+from aio_agentic_sdlc.intent_scoring import score_task
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
 
 
@@ -46,7 +47,7 @@ class DiffPolicy:
         return cls(mode="legacy_structural")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","evidence_digest":"49c7ce1f1cf9501958cbb0a20b0919911d5d9270f20b46b52b7a35535a7eaaf8","intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","rationale":"Approved the DiffingEngine source identity; DAG diff responsibility, documentation, public API, and related-test references match.","schema_version":1,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"813cc0a840b1c380e98ab6b1fa0b64a060bfc3bba05682b2165cf954f54cee94","symbol_kind":"class","symbol_name":"DiffingEngine"},"intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","maintenance_approval":{"approved_at":"2026-11-10T12:17:12+00:00","approved_by":"Felix","evidence_digest":"048176937850d221f39d7d33d15d4e0a463250de2b175d4f3efd2856e9a6d477","rationale":"Felix approved the batch refresh of the 15 older mapping receipts on the 2026-11-10 decision card, at the review digests listed in .aio-agentic-sdlc/changes/symbol-receipts-2026-11-09/refresh-batch.json. Rebinds the receipt to its symbol; the approved identity is unchanged and no behavior or acceptance is claimed.","supersedes_receipt_sha256":"091e87e7b7f4bf004a7d4d1a7c33d88eee682dc0e95046850009fdfde0bc34aa"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"a5b364a76dccdcc5074a5301fae50ead7256ad67914a1b395071416e0f714e48","symbol_kind":"class","symbol_name":"DiffingEngine","symbol_sha256":"ac7404063e4bc0f490ff0d6d279047dfa7160f87e9dd8a8d82fc99fe5a520d17"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","evidence_digest":"49c7ce1f1cf9501958cbb0a20b0919911d5d9270f20b46b52b7a35535a7eaaf8","intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","rationale":"Approved the DiffingEngine source identity; DAG diff responsibility, documentation, public API, and related-test references match.","schema_version":1,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"813cc0a840b1c380e98ab6b1fa0b64a060bfc3bba05682b2165cf954f54cee94","symbol_kind":"class","symbol_name":"DiffingEngine"},"intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","maintenance_approval":{"approved_at":"2026-12-24T22:09:29.071268+00:00","approved_by":"Felix","evidence_digest":"7eb4de7b53e29610351747a952fcc0d6c1de67651e2f2cd6ebee7a629f3a6481","rationale":"Tasks take the requirement's impact and effort; DiffingEngine still computes the diff. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"cd41ac9cf1cfece5acfdcac88ac5457964af0e9c09aa66d7a536cba2606bf7a1"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"09d31f50cbd6bd9a6013dc808a05b3cb02fcabebcd188af2a093bdfd07ec9b12","symbol_kind":"class","symbol_name":"DiffingEngine","symbol_sha256":"cdabcf7fcc1bc6c71d24282532001e936d664772ace8d20958dd964cd7b3c8de"}
 # aio-sdlc-node: fa35fa8a-b6b5-40ca-9080-b31421117e37
 class DiffingEngine:
     """
@@ -136,7 +137,7 @@ class DiffingEngine:
                 "evidence": {"canonical_guid": intent_node.id},
             }
         )
-        return name, task
+        return name, score_task(task, intent_node)
 
     def _acceptance_task(self, record: Dict[str, Any]):
         acceptance = record.get("acceptance")
@@ -167,7 +168,7 @@ class DiffingEngine:
                 },
             }
         )
-        return name, task
+        return name, score_task(task, intent_node)
 
     def _review_task(self, record: Dict[str, Any]):
         intent = record["intent"]
@@ -211,7 +212,7 @@ class DiffingEngine:
                 },
             }
         )
-        return name, task
+        return name, score_task(task, self.intention.nodes[canonical_id])
 
     def _calculate_safe(self) -> Dict[str, Any]:
         engine = ReconciliationEngine(

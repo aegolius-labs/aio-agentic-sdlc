@@ -2,9 +2,10 @@ import asyncio
 import hashlib
 import os
 import subprocess
+from dataclasses import replace
 from uuid import UUID
 
-from aio_agentic_sdlc import core
+from aio_agentic_sdlc import core, qa_step
 from aio_agentic_sdlc.agent_runtime import run_agent
 from aio_agentic_sdlc.approval_gate import GATED, approval_mode, hold_for_approval
 from aio_agentic_sdlc.core import AWAITING_APPROVAL
@@ -13,10 +14,12 @@ from aio_agentic_sdlc.diffing_engine import DiffingEngine
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine
 from aio_agentic_sdlc.evidence import (
     EVIDENCE_LEDGER_FILE,
+    AcceptanceRefusal,
     EvidenceEvaluator,
     EvidenceLedger,
     load_evidence_ledger,
 )
+from aio_agentic_sdlc.state import mutate_backlog
 from aio_agentic_sdlc.variance import (
     VARIANCE_RULE,
     hold_for_variance,
@@ -28,7 +31,7 @@ from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, REALITY_DAG_FILE
 
 # Backlog-entry fields that belong to execution, not to the diff. Re-ingesting
 # the diff must not reset them, or in-flight work would lose its state.
-EXECUTION_FIELDS = ("status", "blockers", "variance")
+EXECUTION_FIELDS = ("status", "blockers", "variance", "qa")
 
 # Actions the safe diff emits. A backlog item carrying one was cut from the
 # diff, so the diff alone decides whether it is still work (ROADMAP M4).
@@ -55,7 +58,7 @@ NO_CHANGES = (
     "No changes: an agent returned without changing any project file, so nothing "
     "was built."
 )
-AGENT_RETURNED = (AWAITING_EVIDENCE, NO_CHANGES)
+AGENT_RETURNED = (AWAITING_EVIDENCE, NO_CHANGES, *qa_step.QA_BLOCKERS.values())
 
 
 def is_diff_task(item):
@@ -226,9 +229,9 @@ def ingest_diff(decisions=None):
 
 
 def reopening_findings(task, node, ledger=None):
-    """Return the QA findings that reopened the criteria this task must meet.
+    """Return the QA findings and refusals that reopened this task's criteria.
 
-    A finding is left out once evidence was recorded after it and a later
+    One is left out once evidence was recorded after it and a later
     finding reopened the criterion: the earlier defect was already dealt with.
     Without a ``ledger``, the workspace's evidence ledger is read.
     """
@@ -242,12 +245,7 @@ def reopening_findings(task, node, ledger=None):
     findings = []
     for criterion_id in unverified:
         subject = (intent_id, criterion_id)
-        reopenings = [
-            d
-            for d in ledger.qa_dispositions
-            if d.disposition == "revert-node"
-            and (d.intent_id, d.criterion_id) == subject
-        ]
+        reopenings = ledger.reopenings(*subject)
         if not reopenings:
             continue
         latest = max(d.recorded_at for d in reopenings)
@@ -263,8 +261,13 @@ def reopening_findings(task, node, ledger=None):
 
 
 def _describe_finding(finding):
-    """Return the work-order lines that hand one QA finding to the agent."""
+    """Return the work-order lines that hand one finding or refusal to the agent."""
 
+    if isinstance(finding, AcceptanceRefusal):
+        return [
+            f"- {finding.criterion_id} is not met. {finding.refused_by} refused the "
+            f"work: {finding.reason}"
+        ]
     lines = [f"- {finding.title} (breaks {finding.criterion_id}; {finding.source})"]
     if finding.defect is None:
         lines.append(f"  Why it was reopened: {finding.reason}")
@@ -283,8 +286,10 @@ def _describe_finding(finding):
     return lines
 
 
-def work_order(task, intention_dag=None):
+def work_order(task, intention_dag=None, *, rules=True):
     """Return the prompt an implementing agent receives for one task.
+
+    Without ``rules`` it is only the task and its requirement, for QA.
 
     A diff task names its canonical intent only by GUID. The agent needs the
     intent itself, so the work order carries the node's name, description,
@@ -324,12 +329,12 @@ def work_order(task, intention_dag=None):
             ]
             findings = reopening_findings(task, node)
         if findings:
-            lines += ["", "QA found defects in this work after it was accepted:"]
+            lines += ["", "This work was finished once, and then sent back:"]
             for finding in findings:
                 lines += _describe_finding(finding)
             lines.append(
-                "For each defect, first write a test that fails because of it, then "
-                "fix the code. The earlier tests passed with the defect in place, so "
+                "For each one, first write a test that fails because of it, then "
+                "fix the code. The earlier tests passed with the problem in place, so "
                 "they do not show that it is fixed."
             )
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
@@ -347,6 +352,8 @@ def work_order(task, intention_dag=None):
                     f"- {criterion.id}: {criterion.statement} "
                     f"(required evidence: {evidence})"
                 )
+    if not rules:
+        return "\n".join(lines)
     lines += [
         "",
         "Rules:",
@@ -363,8 +370,10 @@ def work_order(task, intention_dag=None):
     return "\n".join(lines)
 
 
-async def execute_task_with_agent(task):
+async def execute_task_with_agent(task, sent_back=""):
     """Run the task on the configured runtime and return the agent's reply.
+
+    ``sent_back`` carries the QA report when an earlier build failed its check.
 
     The runtime is chosen by configuration (see ``agent_runtime``), so the
     loop has no dependency on any one vendor's SDK.
@@ -372,7 +381,7 @@ async def execute_task_with_agent(task):
 
     return await run_agent(
         "You are the sdlc_orchestrator. Please execute the following task.",
-        work_order(task),
+        work_order(task) + sent_back,
     )
 
 
@@ -387,7 +396,7 @@ def project_fingerprint():
             ["git", *args], capture_output=True, check=True, timeout=60
         ).stdout
 
-    scope = ["--", ".", ":(exclude).aio-agentic-sdlc"]
+    scope = ["--", ".", *(f":(exclude){name}" for name in qa_step.OUTSIDE_THE_WORK)]
     digest = hashlib.sha256()
     try:
         digest.update(git("rev-parse", "HEAD"))
@@ -402,6 +411,57 @@ def project_fingerprint():
     return digest.hexdigest()
 
 
+async def _build_and_check(task):
+    """Build one task and check it. Returns (variance report, blocker, QA record)."""
+
+    check = qa_step.qa_step_enabled()
+    base = qa_step.git_head()
+    result, returns, sent_back = None, 0, ""
+    while True:
+        before = project_fingerprint()
+        reply = await execute_task_with_agent(task, sent_back)
+        report = variance_report(reply)
+        if report is not None:
+            return report, None, None
+        built = project_fingerprint()
+        if before is not None and before == built:
+            if result is None:
+                return None, NO_CHANGES, None
+            # Sent back, and the builder stands by its work: a person decides.
+            disputed = f"{result.report}\n\nThe builder changed nothing and replied:\n"
+            result = replace(result, report=disputed + str(reply or "").strip()[-2000:])
+            break
+        if not check:
+            return None, AWAITING_EVIDENCE, None
+        result = await qa_step.check_build(
+            work_order(task, rules=False), base, reply, run_agent
+        )
+        result = replace(result, changed_files=built != project_fingerprint())
+        if result.verdict != qa_step.FAILED:
+            break
+        if returns == qa_step.MAX_RETURNS_TO_BUILDER:
+            break
+        returns += 1
+        sent_back = qa_step.returned_work(result.report)
+    blocker = qa_step.QA_BLOCKERS.get(result.verdict, AWAITING_EVIDENCE)
+    return None, blocker, qa_step.qa_record(result, returns)
+
+
+def _record_qa(name, record):
+    """Keep the last check on the task, or drop one that no longer applies."""
+
+    def mutate(data):
+        item = (data.get("nodes") or {}).get(name)
+        if item is None or (record is None and "qa" not in item):
+            return None, False
+        item.pop("qa", None)
+        if record is not None:
+            item["qa"] = record
+        return None, True
+
+    mutate_backlog(".", operation="backlog.qa", mutator=mutate)
+
+
 def _is_authorized(item):
     return item.get("implementation_authorized") is True
 
@@ -412,7 +472,8 @@ async def main_loop(decisions=None):
     2. Fetches the highest-priority unblocked task that triage authorizes
        for implementation via core.get_next_item().
     3. Sets task status to 'In Progress' via core.set_status().
-    4. Awaits execute_task_with_agent(task).
+    4. Awaits execute_task_with_agent(task), and has a separate agent check
+       the build (see ``qa_step``), which may send it back to the builder.
     5. Blocks the task as awaiting evidence (or 'Blocked' on failure). An
        agent returning is not evidence; the next ingest completes the task
        only if it has left the diff. If no project file changed, the blocker
@@ -441,11 +502,10 @@ async def main_loop(decisions=None):
     core.set_status(task_name, "In Progress")
 
     try:
-        before = project_fingerprint()
-        report = variance_report(await execute_task_with_agent(task))
+        report, blocker, qa = await _build_and_check(task)
         if report is None:
-            unchanged = before is not None and before == project_fingerprint()
-            core.add_blocker(task_name, NO_CHANGES if unchanged else AWAITING_EVIDENCE)
+            _record_qa(task_name, qa)
+            core.add_blocker(task_name, blocker)
         else:
             node = None
             if triage_subject_key(task):

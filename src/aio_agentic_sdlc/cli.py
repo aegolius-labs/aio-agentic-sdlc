@@ -6,7 +6,7 @@ import os
 import sys
 
 from . import __version__
-from .config import save_config
+from .config import load_config, save_config
 from .core import (
     VALID_STATUSES,
     _get_blockers,
@@ -135,6 +135,33 @@ def _inject_platform_rules(platforms_str):
 HIERARCHY_CHOICES = {"simple": "1", "deep": "2"}
 
 
+def _choose_delivered_when(requested, current, interactive):
+    """Settle whether a merge or a release counts as delivered in this project."""
+
+    from .delivery import DELIVERED_WHEN, RELEASE, suggest_delivered_when
+
+    if requested or current:
+        return requested or current
+    suggestion, reason = suggest_delivered_when(".")
+    if interactive:
+        default = DELIVERED_WHEN.index(suggestion) + 1
+        try:
+            answer = input(
+                "When does finished work count as delivered? 1. When it is merged "
+                "(work that is not published), 2. When it is released "
+                f"[{default}, because {reason}]: "
+            ).strip()
+        except (EOFError, OSError, IOError):
+            answer = ""
+        return {"1": DELIVERED_WHEN[0], "2": RELEASE}.get(answer, suggestion)
+    print(
+        f"Nobody was asked what counts as delivered, so it is '{suggestion}', "
+        f"because {reason}. The project's user decides this: to change it, run "
+        "init again with --delivered-when merge or release."
+    )
+    return suggestion
+
+
 def init_cmd(args):
     migration = migrate_legacy_workspace(".")
     if migration["changed"]:
@@ -209,12 +236,21 @@ def init_cmd(args):
         f"validation: {validation_mode}."
     )
 
+    ensure_workspace()
+    existing = load_config()
+    delivered_when = _choose_delivered_when(
+        getattr(args, "delivered_when", None),
+        existing.get("delivered_when"),
+        interactive,
+    )
+    print(f"Finished work counts as delivered on: {delivered_when}.")
+    # Settings that init does not ask about, such as the runtime, are kept.
     config = {
+        **existing,
         "core": {"validation_mode": validation_mode, "mode": "local"},
         "hierarchy": hierarchy,
+        "delivered_when": delivered_when,
     }
-
-    ensure_workspace()
     ignore_local_state()
     save_config(config)
 
@@ -504,6 +540,7 @@ def apply_cmd(args):
     from .dag_store import guarded_file_path
     from .drift_triage import TriageDecisionSet
     from .orchestrator_loop import NO_CHANGES, main_loop
+    from .qa_step import QA_BLOCKERS, describe_qa
 
     try:
         decisions = None
@@ -532,7 +569,20 @@ def apply_cmd(args):
                 f'run `aio-sdlc unblock "{executed}" "No changes"`, then apply. If '
                 "the code already meets the requirement, record its evidence."
             )
+        elif blocker := next(
+            (b for b in QA_BLOCKERS.values() if b in item.get("blockers", [])), None
+        ):
+            print(
+                f"Apply built '{executed}' and stopped: a person must look at it. "
+                f"{describe_qa(item['qa'])}\n\n{item['qa']['report']}\n\n"
+                "To have an agent build it again, run `aio-sdlc unblock "
+                f'"{executed}" "{blocker.split(":", 1)[0]}"`, then apply. If the '
+                "requirement itself is wrong, revise the intent. If the work is "
+                "right, map it and record its evidence."
+            )
         elif executed:
+            if item.get("qa"):
+                print(f"{describe_qa(item['qa'])}\n")
             print(
                 f"Apply executed '{executed}'. It is blocked as awaiting evidence "
                 "until a later apply no longer finds it in the diff; then it "
@@ -553,14 +603,18 @@ def apply_cmd(args):
 def approve_cmd(args):
     from .approval_gate import approve_task, awaiting_approval
     from .audit_time import audit_time
+    from .qa_step import describe_qa
 
     try:
         if args.name is None:
+            items = (load_backlog() or {}).get("nodes") or {}
             waiting = awaiting_approval()
             if not waiting:
                 print("No work is awaiting approval.")
             for name in waiting:
                 print(name)
+                if items[name].get("qa"):
+                    print(f"  {describe_qa(items[name]['qa'])}")
             return
         if not args.approved_by or not args.rationale:
             raise ValueError("approve needs --approved-by and --rationale")
@@ -571,6 +625,74 @@ def approve_cmd(args):
             rationale=args.rationale,
         )
         print(f"Approved '{args.name}': {item['status']} ({item['resolution']}).")
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        sys.exit(1)
+
+
+def refuse_cmd(args):
+    from .approval_gate import refuse_task
+    from .audit_time import audit_time
+    from .dag_manager import DAGManager
+    from .evidence import EVIDENCE_LEDGER_FILE
+    from .orchestrator_loop import intent_node
+
+    try:
+        intention = DAGManager.load(INTENTION_DAG_FILE)
+        task = ((load_backlog() or {}).get("nodes") or {}).get(args.name)
+        item = refuse_task(
+            args.name,
+            intent_node(intention, task),
+            criteria=args.criterion,
+            refused_by=args.refused_by,
+            refused_at=audit_time(args.refused_at, "--refused-at"),
+            reason=args.reason,
+            intention=intention,
+            ledger_path=EVIDENCE_LEDGER_FILE,
+        )
+        print(
+            f"Refused '{args.name}': {item['resolution']}. The next `aio-sdlc apply` "
+            "gives an agent the requirement and your reason."
+        )
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        sys.exit(1)
+
+
+def deliver_cmd(args):
+    from .audit_time import audit_time
+    from .delivery import MERGE, accepted_requirements, deliver
+    from .traceability import build_trace
+
+    try:
+        if args.name is None:
+            waiting = [
+                name
+                for intent_id, names in sorted(accepted_requirements().items())
+                if not build_trace(".", intent_id)["delivery"]["records"]
+                for name in names
+            ]
+            if not waiting:
+                print("No accepted work is waiting for a delivery record.")
+            for name in waiting:
+                print(name)
+            return
+        if not args.commit or not args.recorded_by:
+            raise ValueError("deliver needs --commit and --recorded-by")
+        delivery, choice = deliver(
+            args.name,
+            commit=args.commit,
+            pull_request=args.pull_request,
+            release=args.release,
+            recorded_by=args.recorded_by,
+            recorded_at=audit_time(args.recorded_at, "--recorded-at"),
+        )
+        print(f"Recorded commit {delivery.commit[:12]} for '{args.name}'.")
+        if choice != MERGE and not delivery.release:
+            print(
+                "A release counts as delivery here, so it is not delivered yet. "
+                "Once it is released, run this again with --release."
+            )
     except ValueError as e:
         print(str(e), file=sys.stderr)
         sys.exit(1)
@@ -735,7 +857,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-22T05:41:55+00:00","approved_by":"Felix","evidence_digest":"a05d1be7cdd1d3c61153e79ae89d8d629f95267132bdd71a15ca19d59b1fa033","rationale":"Only the help text of init --empty changed; main is still the CLI entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"996f74ffd5d3c4139016453182a0fc39c9d340edd2be2df8b5a94bc7579b85cb"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"4bca27bd9d2b03af1394eff6ec2e029c4e5eb86be5b06301ff68779858e415d5","symbol_kind":"function","symbol_name":"main","symbol_sha256":"e2a2a66929d5f5146aadcb1209b6264036ea27a79368d8542b75c4414f662096"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-24T22:09:23.618589+00:00","approved_by":"Felix","evidence_digest":"a303c3bcf5307766bc37bdde08f3911099835b51acc4af336c367a1163bc5c18","rationale":"main gained the refuse and deliver commands and an init option; it is still the CLI entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"7474b921fcd762c31f5c5116398af456d984dd54662f00e40b73d61d0ab19026"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"6ec2e36df8943b650d4a685a691e6352747d4ba4533d0ed8cc5050f609510713","symbol_kind":"function","symbol_name":"main","symbol_sha256":"26d6243b693c9bd4ffca55e0356657fff25bf829e4b0f253081aeb66926d973a"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -764,6 +886,12 @@ def main():
         "--validation",
         choices=["strict", "flex"],
         help="Use this validation mode without prompting",
+    )
+    p_init.add_argument(
+        "--delivered-when",
+        choices=["merge", "release"],
+        help="What counts as delivered: merge for work that is not published, "
+        "release for work that is",
     )
     p_init.add_argument(
         "--yes",
@@ -869,6 +997,34 @@ def main():
         "--approved-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
 
+    p_refuse = subparsers.add_parser(
+        "refuse", help="Send finished work back because it misses a criterion"
+    )
+    p_refuse.add_argument("name", help="Item awaiting approval")
+    p_refuse.add_argument(
+        "--criterion",
+        action="append",
+        required=True,
+        help="Acceptance criterion the work does not meet (repeatable)",
+    )
+    p_refuse.add_argument("--reason", required=True, help="What is wrong")
+    p_refuse.add_argument("--refused-by", required=True, help="The person refusing")
+    p_refuse.add_argument(
+        "--refused-at", help="Timezone-aware ISO-8601 time (default: now)"
+    )
+
+    p_deliver = subparsers.add_parser(
+        "deliver", help="Record where accepted work went; no name lists what waits"
+    )
+    p_deliver.add_argument("name", nargs="?", help="Accepted item")
+    p_deliver.add_argument("--commit", help="The commit that carries the work")
+    p_deliver.add_argument("--pull-request", help="Its pull request, if any")
+    p_deliver.add_argument("--release", help="The release it went out in, if any")
+    p_deliver.add_argument("--recorded-by", help="Who records this")
+    p_deliver.add_argument(
+        "--recorded-at", help="Timezone-aware ISO-8601 time (default: now)"
+    )
+
     p_migrate_state = subparsers.add_parser(
         "migrate-state",
         help="Migrate the local execution backlog to the current schema",
@@ -913,6 +1069,10 @@ def main():
             apply_cmd(args)
         elif args.command == "approve":
             approve_cmd(args)
+        elif args.command == "refuse":
+            refuse_cmd(args)
+        elif args.command == "deliver":
+            deliver_cmd(args)
         elif args.command == "migrate-state":
             migrate_state_cmd(args)
         elif args.command == "migrate-ids":

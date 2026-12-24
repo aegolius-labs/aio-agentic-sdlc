@@ -176,12 +176,14 @@ Reference Demo (`cb02a996`).
   implementation, tests, evidence and approval. `dag-tool demo`, with an
   integration test, and CI runs it from the installed wheel. Its traceability
   report still needs an outside reader's review (DEMO-AC2).
-- [ ] Proposal, no Intention node yet: scoring inputs belong to intent. The
-  scoring engine orders the leaves of the diff, but an Intention node carries
-  no impact or effort, so `diffing_engine` gives each task fixed values by
-  task kind and the order is in effect dependency order. Record impact and
-  effort on the Intention node, approved with the rest of its intent, and
-  derive each task's inputs from them (owner direction, 2026-11-11).
+- [x] Scoring inputs belong to intent. An Intention node can carry impact and
+  effort, approved with the rest of its intent, and the diff gives them to each
+  task cut from it (owner direction, 2026-11-11; approved 2026-12-24). A node
+  without them keeps the fixed values, and its review says so.
+- [x] A separate agent tries to break each build before a person sees it (QA
+  Step), a person can send finished work back (Approval Gate), and accepted
+  work records where it went (Delivery Record). The owner approved all three on
+  2026-12-24.
 - [ ] Proposal, no Intention node yet: Intake uses the stage and decision
   guidance from `agentic-product-playbook` when it scaffolds a project and
   creates its DAG. The playbook proposes intent at `review_required` and

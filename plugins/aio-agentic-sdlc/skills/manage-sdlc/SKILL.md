@@ -36,6 +36,11 @@ architecture, implementation, review, and coordination.
    environment with `uv run`. Use the portable `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc`
    form only when the local checkout is not the intended implementation.
 
+6. If the project has no `.aio-agentic-sdlc/` yet, ask the person when finished work counts as
+   delivered: when it is merged, for work that is not published, or when it is released. Then run
+   `aio-sdlc init --delivered-when merge` or `--delivered-when release`. Without the option, `init`
+   guesses from the project and says so. The choice is the person's.
+
 ## Coordinate roles
 
 - Keep one main agent responsible for state transitions and the final answer.

@@ -7,7 +7,8 @@ through the whole loop with the framework's public commands:
 2. A person approves the intent.
 3. Reality is generated and triage asks whether the implementation is
    missing; a person decides that it is, which authorizes the work.
-4. ``aio-sdlc apply`` hands the task to an agent through the runtime adapter.
+4. ``aio-sdlc apply`` hands the task to an agent through the runtime adapter,
+   and a second agent tries to break what the first one built.
 5. Reality is regenerated and a person approves which symbol implements it.
 6. The tests run; their result is recorded as acceptance evidence, and a
    person accepts the result.
@@ -39,6 +40,13 @@ from pathlib import Path
 from typing import Callable, Sequence
 
 import yaml
+
+from aio_agentic_sdlc.qa_step import (
+    FAILED,
+    OVERSTEPPED,
+    QA_INSTRUCTIONS,
+    describe_qa,
+)
 
 DEMO_INTENT_ID = "9a3c2a51-6a8e-4c39-9d43-0d6f2b6a4f10"
 DEMO_DAG_NAME = "Closed-loop demo"
@@ -184,6 +192,17 @@ def scripted_agent(stdin_text: str, project: Path) -> None:
     proves the agent is told what to build rather than guessing.
     """
 
+    if QA_INSTRUCTIONS in stdin_text:
+        checked = subprocess.run(
+            [sys.executable, "-c", ACCEPTANCE_CHECK],
+            cwd=project,
+            env={**os.environ, "PYTHONPATH": str(project / "src")},
+            capture_output=True,
+            text=True,
+        )
+        verdict = "QA PASSED" if checked.returncode == 0 else "QA FAILED"
+        print(f"{verdict}\n{(checked.stdout + checked.stderr).strip()}")
+        return
     if DEMO_REQUIREMENT not in stdin_text or "TOKEN-AC1" not in stdin_text:
         raise DemoError("the work order does not carry the requirement")
     package = project / "src" / "demo_app"
@@ -192,9 +211,10 @@ def scripted_agent(stdin_text: str, project: Path) -> None:
     tests = project / "tests"
     tests.mkdir(exist_ok=True)
     (tests / "test_tokens.py").write_text(AGENT_TESTS, encoding="utf-8")
+    print("scripted agent: wrote src/demo_app/tokens.py and tests/test_tokens.py")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-24T18:20:13+00:00","approved_by":"Felix","evidence_digest":"d914e62943826f819c00e29a6412f856d5ae7d41923d26fb3cbdba80df37dbee","rationale":"The demo now checks the agent's code with its own cases; ClosedLoopDemo is still the demo. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"0ee1ec262889e43378c20be6bd76e141225f3c9ea751b65b650e9e5efa113644"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"3e4bdffe82befecba852186a2ce4e8afaa893341561fb2b1abd35e82e6a91708","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"c2aa1bdaeea1a0a988467d45e4d511f896e7675393145140f907a61b5cd0d5fe"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-24T22:09:26.521541+00:00","approved_by":"Felix","evidence_digest":"4e1f602fb9c43ec98bb6e0459f9f7643e97059148e992551445bb257d524e9a3","rationale":"The demo stops when the QA agent can break the build; ClosedLoopDemo is still the demo. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"12a6632ad5a07a5a39e809025a4e6901ef407b6877ec3fb778c6524cabec0af1"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"7a45e6b1e5599d2e94fe8922a004c4c3150e6ce5fe57c75f0df13a48b2f2a91d","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"823e1274c9ca5e0223cfdde9e062a5e9e30abd617946c1ff0045e76c39e5b4e5"}
 # aio-sdlc-node: cb02a996-6d3f-5610-9043-b1e768587d84
 class ClosedLoopDemo:
     """Run the loop in ``project`` with the framework's public commands."""
@@ -508,6 +528,10 @@ class ClosedLoopDemo:
             ["apply", "--decisions", str(self.decisions.relative_to(self.project))],
             live=True,
         )
+        for item in self._demo_tasks().values():
+            check = item.get("qa") or {}
+            if check.get("verdict") in (FAILED, OVERSTEPPED):
+                raise DemoError(f"{describe_qa(check)}\n{check['report']}")
 
         self._step(5, "Regenerate reality and approve which code implements it")
         reality = self._generate_reality()
@@ -724,7 +748,6 @@ def _agent_main() -> int:
     except DemoError as error:
         print(f"scripted agent: {error}", file=sys.stderr)
         return 1
-    print("scripted agent: wrote src/demo_app/tokens.py and tests/test_tokens.py")
     return 0
 
 

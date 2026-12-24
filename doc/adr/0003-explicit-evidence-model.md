@@ -72,3 +72,10 @@ classification and never edits intent.
   that is new or has changed, and must be a test or run if the criterion asks
   for one. Both fields are additive. The tool can't tell whether a new test
   really reproduces the defect: the person who accepts the work still has to.
+- Amended 2026-12-24 for the Approval Gate and the Delivery Record. The ledger
+  also holds `refusals` and `deliveries`, both additive. A refusal is a person's
+  statement that finished work misses one criterion, and it reopens that
+  criterion as a `revert-node` disposition does. A delivery names the commit, and
+  optionally the pull request and release, that carried accepted work. It
+  satisfies nothing and reopens nothing, and it is left out of the digest that
+  triage decisions bind to.

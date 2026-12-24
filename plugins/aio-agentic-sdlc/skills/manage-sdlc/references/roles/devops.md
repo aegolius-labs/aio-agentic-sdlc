@@ -9,5 +9,8 @@ Perform only the VCS and delivery operations the user authorized.
 5. Include relevant canonical GUIDs and validation evidence in a pull request description.
 6. Push or open a pull request only when authorized and after required checks pass.
 
+After accepted work is merged or released, record it with `aio-sdlc deliver`, as step 6 of
+[../pipeline.md](../pipeline.md) describes.
+
 Return branch, staged paths, commit hashes, remote actions, and any delivery blocker. Do not claim
 an operation succeeded without checking its result.

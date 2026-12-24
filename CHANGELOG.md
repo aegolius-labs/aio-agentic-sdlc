@@ -2,6 +2,32 @@
 
 ## [Unreleased]
 
+## [0.62.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.0) (2026-12-24)
+
+### Added
+
+- `aio-sdlc apply` has a second agent try to break each build. A failure with a
+  reproduction goes back to the builder, at most twice, and then to a person. The
+  second agent can't approve work or record evidence. **This costs at least one
+  more agent run for each task.** Set `"qa_step": "off"` in `config.json` to turn
+  it off.
+- `aio-sdlc refuse` sends finished work back. It names the acceptance criterion
+  the work misses and the reason, which the next work order carries. The evidence
+  that missed the problem can't close the criterion again unchanged.
+- A requirement can carry `scoring`: impact and effort from 1 to 5, approved with
+  it. Its tasks use them, so the backlog is ordered by what a person approved.
+  `dag-tool intent-summary` says when they are missing.
+- `aio-sdlc deliver` records which commit, pull request and release carried
+  accepted work, and `dag-tool trace` shows it.
+- `aio-sdlc init` asks whether a merge or a release counts as delivered, and
+  suggests one from whether the project publishes releases. An existing project
+  sets `delivered_when` in `config.json` before it records its first delivery.
+
+### Fixed
+
+- Running `aio-sdlc init` again keeps the settings it doesn't ask about, such as
+  `runtime` and `approval_mode`. It used to drop them.
+
 ## [0.61.5](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.5) (2026-12-24)
 
 ### Fixed
