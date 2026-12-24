@@ -1,0 +1,54 @@
+name: macOS arm64
+
+# Apple silicon, after each merge. GitHub often has no arm64 macOS runner and
+# cancels the job, so this never runs on pull requests, where it would hold up
+# merges. A failed run (not a cancelled one) is a real defect on Apple silicon.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-arm64
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python 3.12 (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      # System macOS Python may omit the SQLite extension API required by sqlite-vec.
+      UV_MANAGED_PYTHON: 'true'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: true
+          python-version: '3.12'
+
+      - name: Synchronize development environment
+        run: uv sync --frozen --group dev
+
+      - name: Run warning-strict test suite
+        run: uv run --no-sync pytest -W error
+
+      - name: Install the wheel alone and check it with dag-tool doctor
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          uv venv "$RUNNER_TEMP/clean"
+          VIRTUAL_ENV="$RUNNER_TEMP/clean" uv pip install "$RUNNER_TEMP"/dist/*.whl
+          mkdir "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/project"
+          "$RUNNER_TEMP/clean/bin/aio-sdlc" init --empty < /dev/null
+          "$RUNNER_TEMP/clean/bin/dag-tool" doctor
