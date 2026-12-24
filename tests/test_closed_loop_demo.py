@@ -205,6 +205,34 @@ def test_demo_refuses_an_agent_that_wrote_no_tests(tmp_path):
         demo.run()
 
 
+@pytest.mark.parametrize(
+    ("body", "problem"),
+    [
+        # A local model wrote this one, and its own nine tests passed.
+        (
+            "return hmac.compare_digest(expected, provided)",
+            "a token with an accented character raised TypeError",
+        ),
+        ("return expected.startswith(provided)", "the start of the token was accepted"),
+        ("return False", "the same token was rejected"),
+    ],
+)
+def test_demo_does_not_trust_the_agents_own_tests(tmp_path, body, problem):
+    demo, _ = _demo_with_agent(
+        tmp_path,
+        "scripted_agent(order, project)\n"
+        "(project / 'src/demo_app/tokens.py').write_text("
+        f"'import hmac\\n\\n\\ndef verify_token(expected, provided):\\n    {body}\\n')\n"
+        "(project / 'tests/test_tokens.py').write_text("
+        "'import unittest\\n\\n\\nclass T(unittest.TestCase):\\n"
+        "    def test_nothing(self):\\n        pass\\n')\n",
+    )
+
+    with pytest.raises(DemoError, match=problem):
+        demo.run()
+    assert not (demo.workspace / "evidence.json").exists()
+
+
 def test_demo_says_when_the_agent_did_not_write_the_function(tmp_path):
     demo, _ = _demo_with_agent(tmp_path, "print('done')\n")
 

@@ -133,5 +133,6 @@ follows that better than it guesses.
 | Nothing for minutes | Claude Code prints only when it finishes. `ollama ps`, or the server log that Unsloth names, shows whether the model is running. |
 | `Prompt is too long` | The context length is too small. Raise `--context-length` for Unsloth. For Ollama, repeat step 2 and restart it. |
 | `System message must be at the beginning` | The model was imported from a GGUF file and uses the file's own template. Use the version from Ollama's library, or add matching `RENDERER` and `PARSER` lines to its Modelfile. |
-| `unrecognized_model` | Harmless. Claude Code doesn't know the model's name. |
+| `[claude-code:unrecognized_model]` | Harmless. Claude Code doesn't know the model's name. |
+| `assumes a context window of 1m tokens` | Claude Code doesn't know your server's limit, so long work can overflow it. Both commands above set the limit for you. If you start the model server yourself, set `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to its context length, for example `65536`, before you run the SDLC. |
 | A `memory` folder in the project | A small model can save Claude Code's own notes in the wrong place. Delete the folder, and set `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` before you run the SDLC. |
