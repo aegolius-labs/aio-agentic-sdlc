@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from aio_agentic_sdlc import orchestrator_loop
+from aio_agentic_sdlc import core, orchestrator_loop
 from aio_agentic_sdlc.audit_time import AuditTimeError, audit_time
 from aio_agentic_sdlc.closed_loop_demo import intake_payload
 from aio_agentic_sdlc.core import AWAITING_APPROVAL
@@ -154,3 +154,29 @@ def test_the_first_node_creates_the_dag_over_mcp(tmp_path):
     dag = DAGManager.load(str(tmp_path / INTENTION))
     assert dag.metadata.name == tmp_path.name
     assert dag.get_node(NODE_ID).name == "Token Verifier"
+
+
+def test_a_blocker_is_removed_by_its_label_and_a_wrong_one_is_refused(tmp_path):
+    (tmp_path / STATE).mkdir()
+    project = str(tmp_path)
+    core.add_item("t", 3, 2, "Feature", "a task", project_path=project)
+    core.add_blocker("t", NO_CHANGES, project)
+    core.add_blocker("t", "needs a key", project)
+
+    with pytest.raises(core.BacklogOperationError, match="No changes.*needs a key"):
+        core.remove_blocker("t", "No change", project)
+    core.remove_blocker("t", "No changes", project)
+    item = core.load_backlog(project)["nodes"]["t"]
+    assert item["blockers"] == ["needs a key"]
+    core.remove_blocker("t", "needs a key", project)
+    assert core.load_backlog(project)["nodes"]["t"]["status"] == "New"
+
+
+def test_a_label_does_not_bypass_the_approval_gate(tmp_path):
+    (tmp_path / STATE).mkdir()
+    project = str(tmp_path)
+    core.add_item("t", 3, 2, "Feature", "a task", project_path=project)
+    core.add_blocker("t", AWAITING_APPROVAL, project)
+
+    with pytest.raises(core.BacklogOperationError, match="awaiting approval"):
+        core.remove_blocker("t", "Awaiting approval", project)

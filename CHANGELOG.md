@@ -12,6 +12,9 @@
 - `aio-sdlc apply` says so when the agent returned without changing any project
   file. It used to report that the agent had finished the task. This needs a Git
   repository with at least one commit.
+- `aio-sdlc unblock` accepts the label of a blocker, such as "No changes", and
+  refuses a blocker the item doesn't have. It used to report success and remove
+  nothing.
 - `dag-tool trace` no longer calls work done while it waits for a person to accept
   it.
 - The `create_intent_node` tool creates a project's first Intention DAG, as the

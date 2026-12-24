@@ -560,10 +560,20 @@ def remove_blocker(name, reason, project_path="."):
             raise BacklogOperationError(f"Item '{name}' not found.")
         item = data["nodes"][name]
         blockers = _get_blockers(item)
-        if reason == AWAITING_APPROVAL:
+        # The framework's own blockers read "Label: explanation". The label alone
+        # names one, so that a person does not have to type the whole sentence.
+        matches = [b for b in blockers if b == reason] or [
+            b for b in blockers if b.split(":", 1)[0] == reason
+        ]
+        if AWAITING_APPROVAL in (reason, *matches):
             _refuse_gate_bypass(item, blockers=[])
-        if reason in blockers:
-            blockers.remove(reason)
+        if not matches:
+            current = "; ".join(blockers) or "none"
+            raise BacklogOperationError(
+                f"'{name}' has no blocker '{reason}'. Its blockers: {current}"
+            )
+        for match in matches:
+            blockers.remove(match)
         item["blockers"] = blockers
         _resolve_blocked_status(item)
         return None, True
