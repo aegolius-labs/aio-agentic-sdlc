@@ -651,7 +651,7 @@ def refuse_cmd(args):
             ledger_path=EVIDENCE_LEDGER_FILE,
         )
         print(
-            f"Refused '{args.name}': {item['resolution']}. The next `aio-sdlc apply` "
+            f"Refused '{args.name}': {item['resolution']}\nThe next `aio-sdlc apply` "
             "gives an agent the requirement and your reason."
         )
     except ValueError as e:

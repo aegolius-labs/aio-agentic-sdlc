@@ -90,6 +90,24 @@ def test_the_work_order_carries_the_requirement_and_the_defect(project):
         assert step in order
     assert "first write a test that fails because of it" in order
     assert "record it with `dag-tool evidence record`" not in order
+    assert "If the code is already right and only a test is missing" in order
+
+
+def test_the_qa_agent_gets_the_requirement_without_an_order_to_build(project):
+    node, _ = _reopened(project)
+    ((_, reopened),) = _plan(node, load_evidence_ledger(_ledger(project)))[
+        "nodes"
+    ].items()
+    unbuilt = {"action": "investigate_intent", "canonical_intent_id": node.id}
+
+    for task in (reopened, unbuilt):
+        order = work_order(task, _manager(node), rules=False)
+        assert f"Requirement: {node.name}" in order
+        for instruction in ("Implement the", "Make the code", "fix the code", "Rules:"):
+            assert instruction not in order
+    assert _document()["findings"][0]["title"] in work_order(
+        reopened, _manager(node), rules=False
+    )
 
 
 def test_a_defect_that_was_fixed_before_a_later_one_is_left_out(project):

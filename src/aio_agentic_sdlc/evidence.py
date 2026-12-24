@@ -549,6 +549,13 @@ def record_qa_disposition(
             raise EvidenceError(
                 f"{disposition.source} already has disposition {existing.disposition}"
             )
+        if disposition.disposition == "revert-node":
+            _reject_empty_reopening(
+                ledger,
+                disposition.intent_id,
+                disposition.criterion_id,
+                disposition.recorded_at,
+            )
         if project_root is not None and disposition.disposition == "revert-node":
             superseded = _supporting_sources(
                 ledger, disposition.intent_id, disposition.criterion_id, project_root
@@ -560,6 +567,31 @@ def record_qa_disposition(
         ledger.qa_dispositions.append(disposition)
         _write_ledger(target, ledger)
         return len(ledger.qa_dispositions)
+
+
+def _reject_empty_reopening(
+    ledger: EvidenceLedger, intent_id: str, criterion_id: str, reopened_at: datetime
+) -> None:
+    """Refuse to reopen a criterion at a time before its evidence was recorded.
+
+    Only evidence older than the reopening stops counting, so this one would be
+    recorded and change nothing.
+    """
+
+    latest = max(
+        (
+            r.recorded_at
+            for r in ledger.records
+            if (r.intent_id, r.criterion_id) == (intent_id, criterion_id)
+        ),
+        default=None,
+    )
+    if latest is not None and reopened_at <= latest:
+        raise EvidenceError(
+            f"{reopened_at.isoformat()} is not after the latest evidence for "
+            f"{criterion_id}, recorded at {latest.isoformat()}, so {criterion_id} "
+            "would stay met. Leave the time out to use the current time."
+        )
 
 
 def _supporting_sources(
@@ -611,6 +643,9 @@ def record_refusals(
     with FileLock(f"{target}.lock", timeout=30):
         ledger = load_evidence_ledger(target)
         for refusal in refusals:
+            _reject_empty_reopening(
+                ledger, refusal.intent_id, refusal.criterion_id, refusal.recorded_at
+            )
             superseded = _supporting_sources(
                 ledger, refusal.intent_id, refusal.criterion_id, project_root
             )
