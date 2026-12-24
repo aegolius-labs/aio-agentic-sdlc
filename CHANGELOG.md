@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- When a QA finding reopens accepted work, `aio-sdlc apply` gives the agent the
+  requirement and the defect: what was expected, what happened and how to
+  reproduce it. It used to say only which criterion lacked evidence.
+- The evidence that missed a defect can't close the reopened work again. The first
+  new record must come from a test or run that is new or has changed since the
+  finding was recorded.
+- An agent's variance report on work that only lacks evidence now names the
+  requirement.
+
 ## [0.61.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.3) (2026-12-22)
 
 ### Fixed

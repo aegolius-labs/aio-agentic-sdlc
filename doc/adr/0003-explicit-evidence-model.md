@@ -66,3 +66,9 @@ classification and never edits intent.
   criterion: records made before it stop counting for that criterion, the
   node's own reconciliation reference included, until records made after it
   meet each reference again. Grading still never edits intent.
+- Amended 2026-12-24. A `revert-node` disposition also keeps the finding's
+  defect, for the work order, and the SHA-256 of each file that backed the
+  criterion. The first record after the reopening must come from a file or URL
+  that is new or has changed, and must be a test or run if the criterion asks
+  for one. Both fields are additive. The tool can't tell whether a new test
+  really reproduces the defect: the person who accepts the work still has to.

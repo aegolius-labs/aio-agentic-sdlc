@@ -1193,6 +1193,7 @@ def qa_record(
             recorded_at=recorded_at,
             criterion_id=criterion_id,
             approved_by=approved_by,
+            project_root=root,
         )
         click.echo(f"Recorded {record.disposition} for {record.source}.")
         if record.disposition == "revert-node":
