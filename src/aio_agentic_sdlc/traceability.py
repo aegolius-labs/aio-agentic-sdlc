@@ -27,6 +27,7 @@ from .dag_manager import DAGManager
 from .delivery import (
     current_deliveries,
     delivered_when,
+    deliveries_count_since,
     delivery_status,
     describe_delivery,
 )
@@ -195,6 +196,7 @@ def build_trace(
         and acceptance["complete"]
         and triage_item is None
     )
+    counts_since = deliveries_count_since(node, evaluator.ledger)
     return {
         "schema_version": TRACE_SCHEMA_VERSION,
         "intent_id": canonical,
@@ -269,6 +271,7 @@ def build_trace(
         "tasks": tasks,
         "delivery": {
             "counts_when": delivered_when(load_config(str(root))),
+            "counts_since": counts_since.isoformat() if counts_since else None,
             "records": [
                 d.model_dump(mode="json")
                 for d in current_deliveries(node, evaluator.ledger)

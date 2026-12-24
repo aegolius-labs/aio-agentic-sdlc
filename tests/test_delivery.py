@@ -96,6 +96,35 @@ def test_work_reopened_after_acceptance_is_not_delivered(project):
     assert "is not accepted" in _deliver(project, expect=1)
 
 
+def test_a_delivery_dated_before_the_acceptance_is_refused(project):
+    _accept(project)
+    ledger = project / STATE / "evidence.json"
+    before = ledger.read_bytes()
+
+    said = _deliver(project, "--recorded-at", "2020-01-01T00:00:00Z", expect=1)
+
+    assert "was accepted at" in said
+    assert ledger.read_bytes() == before
+    _deliver(project)
+    assert "\nDelivered.\n" in _trace(project)
+
+
+def test_a_delivery_that_no_longer_counts_does_not_block_a_new_one(project):
+    _accept(project)
+    _deliver(project)
+    ledger = project / STATE / "evidence.json"
+    data = json.loads(ledger.read_text(encoding="utf-8"))
+    # As if the intent was approved again after this delivery.
+    data["deliveries"][0]["recorded_at"] = "2020-01-01T00:00:00Z"
+    ledger.write_text(json.dumps(data), encoding="utf-8")
+    assert "Accepted, but not delivered yet" in _trace(project)
+
+    _deliver(project)
+
+    assert "\nDelivered.\n" in _trace(project)
+    assert "already recorded" in _deliver(project, expect=1)
+
+
 def test_the_trace_shows_the_delivery_where_a_merge_counts(project):
     assert "only accepted work can be delivered" in _trace(project)
     _accept(project)

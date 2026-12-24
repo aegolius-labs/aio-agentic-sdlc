@@ -84,8 +84,8 @@ def suggest_delivered_when(project_path: str | Path = ".") -> tuple[str, str]:
     return MERGE, "nothing here publishes releases"
 
 
-def current_deliveries(node: Any, ledger: EvidenceLedger) -> list[DeliveryRecord]:
-    """Return the deliveries of the requirement as it stands now.
+def deliveries_count_since(node: Any, ledger: EvidenceLedger) -> datetime | None:
+    """Return the time after which a delivery is of the requirement as it stands.
 
     One recorded before the current approval, or before a criterion was
     reopened, delivered something else.
@@ -99,10 +99,18 @@ def current_deliveries(node: Any, ledger: EvidenceLedger) -> list[DeliveryRecord
     ]
     if node.intent.approval.approved_at is not None:
         since.append(node.intent.approval.approved_at)
+    return max(since, default=None)
+
+
+def current_deliveries(node: Any, ledger: EvidenceLedger) -> list[DeliveryRecord]:
+    """Return the deliveries of the requirement as it stands now."""
+
+    since = deliveries_count_since(node, ledger)
     return [
         d
         for d in ledger.deliveries
-        if d.intent_id == intent_id and all(d.recorded_at > at for at in since)
+        if d.intent_id == str(UUID(node.id))
+        and (since is None or d.recorded_at > since)
     ]
 
 
@@ -166,13 +174,30 @@ def deliver(
             f"'{task}' was not cut from one requirement, so it has no delivery."
         )
     intent_id = str(UUID(intent_id))
-    if (
-        intent_id not in accepted_requirements(project_path)
-        or not build_trace(project_path, intent_id)["done"]
-    ):
+    accepted = accepted_requirements(project_path).get(intent_id)
+    trace = build_trace(project_path, intent_id)
+    if accepted is None or not trace["done"]:
         raise BacklogOperationError(
             f"'{task}' is not accepted, so it can't be delivered. `aio-sdlc approve` "
             "lists what waits for a person; `dag-tool trace` says what is missing."
+        )
+    # An earlier time would be recorded and then never counted.
+    since = trace["delivery"]["counts_since"]
+    counts_since = datetime.fromisoformat(since) if since else None
+    earliest = max(
+        [counts_since] * (counts_since is not None)
+        + [
+            datetime.fromisoformat(items[name]["approval"]["approved_at"])
+            for name in accepted
+            if items[name].get("approval")
+        ],
+        default=None,
+    )
+    if earliest is not None and recorded_at <= earliest:
+        raise BacklogOperationError(
+            f"'{task}' was accepted at {earliest.isoformat()}, so a delivery can't be "
+            f"recorded at {recorded_at.isoformat()}. Give a later --recorded-at, or "
+            "leave it out to use the current time."
         )
     found = _git(
         project_path,
@@ -191,7 +216,9 @@ def deliver(
         recorded_by=recorded_by,
         recorded_at=recorded_at,
     )
-    record_delivery(Path(project_path) / EVIDENCE_LEDGER_FILE, delivery)
+    record_delivery(
+        Path(project_path) / EVIDENCE_LEDGER_FILE, delivery, counts_since=counts_since
+    )
     return delivery, choice
 
 
