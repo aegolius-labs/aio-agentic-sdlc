@@ -31,8 +31,9 @@ architecture, implementation, review, and coordination.
 3. Inspect `.aio-agentic-sdlc/intention-dag.yaml`,
    `.aio-agentic-sdlc/reality-dag.yaml`, and runtime backlog state only as needed.
 4. Pass the absolute repository root as `project_path` to every MCP tool that accepts it.
-5. Prefer plugin MCP tools. If unavailable, use the local UV environment with `uv run`.
-   Use the portable `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc`
+5. Prefer plugin MCP tools. Otherwise use the CLI. If `dag-tool --help` works, call `dag-tool` and
+   `aio-sdlc` directly and drop the `uv run` that the examples show. If not, use the local UV
+   environment with `uv run`. Use the portable `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc`
    form only when the local checkout is not the intended implementation.
 
 ## Coordinate roles
@@ -62,4 +63,5 @@ architecture, implementation, review, and coordination.
 ## Return results
 
 State the outcome first. Include changed artifact paths, DAG/backlog transitions, validation
-commands and results, and any unresolved blocker. Avoid dumping subagent transcripts.
+commands and results, and any unresolved blocker. Name every pipeline step you skipped and why,
+linting and QA included. Avoid dumping subagent transcripts.

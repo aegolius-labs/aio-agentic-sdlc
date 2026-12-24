@@ -1,11 +1,13 @@
 """Serialized, optimistic updates for Intent IR in canonical DAG files."""
 
+import os
 from datetime import datetime
 from pathlib import Path
 
 from .dag_models import Metadata, Node
 from .dag_store import mutate_dag_file
 from .intent_ir import Approval, ApprovalState, IntentIR, IntentRevision
+from .workspace import WORKSPACE_DIR
 
 # The only states a person records through ``decide_intent_file``. Moving
 # intent back to draft or review is a revision of its content, made with
@@ -15,6 +17,26 @@ DECISION_STATES = (ApprovalState.APPROVED, ApprovalState.REJECTED)
 
 class IntentStoreError(ValueError):
     """Raised for an expected optimistic Intent IR mutation rejection."""
+
+
+def initial_dag_metadata(
+    filepath: str | Path, dag_name: str | None = None
+) -> Metadata | None:
+    """Return the metadata for a missing Intention DAG, or None when it exists."""
+
+    if os.path.lexists(filepath):
+        return None
+    dag_path = Path(os.path.abspath(filepath))
+    if not dag_path.parent.is_dir():
+        raise IntentStoreError(
+            f"Directory does not exist: {dag_path.parent}. Run `aio-sdlc init` first."
+        )
+    default_name = (
+        dag_path.parent.parent.name
+        if dag_path.parent.name == WORKSPACE_DIR
+        else dag_path.stem
+    )
+    return Metadata(name=dag_name or default_name, version="1.0.0")
 
 
 def create_intent_node_file(

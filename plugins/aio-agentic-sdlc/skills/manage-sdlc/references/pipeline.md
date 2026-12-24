@@ -16,6 +16,9 @@ Follow [roles/architect.md](roles/architect.md). Ground the breakdown in the acc
 research. Create structural dependency nodes before detailed just-in-time task specs. Use the
 framework tools for documents and DAG state.
 
+If the approved node is already one piece an agent can build and test alone, it is the breakdown. Skip
+this step and say so.
+
 ## 3. Reality reconciliation
 
 Follow [roles/cartographer.md](roles/cartographer.md). Generate the Reality DAG, validate GUID
@@ -52,7 +55,8 @@ into the backlog, takes the highest-priority authorized task and gives it to the
 `.aio-agentic-sdlc/config.json`. The backlog holds no work from the diff until the first `apply`, so
 `get_next_task` finds nothing before it. The runtime can take minutes. If the agent returns a
 variance report, `apply` holds the task and puts the report in the inbox. Run `aio-sdlc plan` to have
-the architect propose a revision.
+the architect propose a revision. If `apply` says that no project file changed, nothing was built: read
+the agent's reply and remove the cause before you unblock the task.
 
 The implementing agent follows [roles/implementer.md](roles/implementer.md): a red-green-refactor
 loop and the smallest coherent change.
@@ -73,7 +77,9 @@ After QA passes:
 1. Run `generate_reality` again, then review the mapping as in step 3. The person decides whether
    this code implements the node.
 2. Record the evidence each acceptance criterion asks for with `dag-tool evidence record`, and run
-   `generate_reality` again.
+   `generate_reality` again. Pick the level that the evidence shows: `tested` for an automated test,
+   `behaviorally_verified` for a run of the real software end to end, `structural` for a file that
+   exists, and `approved` for a judgment that a named person made.
 3. Run `aio-sdlc apply --decisions <file>` again. Work whose mapping and evidence are complete
    leaves the diff and waits for the person, unless `approval_mode` is `bypass`. This run also
    starts the next authorized task, if there is one.

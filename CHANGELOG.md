@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+## [0.61.5](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.5) (2026-12-24)
+
+### Fixed
+
+- Approvals, decisions and evidence are stamped with the current time unless one
+  is given, and a time in the future is refused. An agent that had to supply the
+  time invented it.
+- `aio-sdlc apply` says so when the agent returned without changing any project
+  file. It used to report that the agent had finished the task. This needs a Git
+  repository with at least one commit.
+- `aio-sdlc unblock` accepts the label of a blocker, such as "No changes", and
+  refuses a blocker the item doesn't have. It used to report success and remove
+  nothing.
+- `dag-tool trace` no longer calls work done while it waits for a person to accept
+  it.
+- The `create_intent_node` tool creates a project's first Intention DAG, as the
+  command already did.
+- The shared skill explains resolved questions, evidence levels, links to approved
+  nodes and when to skip the architect, and has the agent name every step it
+  skipped.
+- `dag-tool export-abk` writes card titles and descriptions that make sense on
+  the GitHub board alone: "Build Token Verifier", "Finish and verify Token
+  Verifier" or "Fix Token Verifier: QA found a defect". They used to show
+  internal task names and ids. Cards that are already on GitHub change on the
+  next export and sync.
+
+### Documentation
+
+- The authority model and roadmap say that this framework's order reaches
+  GitHub, which has been true since 0.52.0.
+
 ## [0.61.4](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.4) (2026-12-24)
 
 ### Fixed
