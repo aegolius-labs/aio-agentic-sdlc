@@ -8,6 +8,9 @@ from aio_agentic_sdlc.evidence import EvidenceEvaluator
 from aio_agentic_sdlc.intent_scoring import score_task
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
 
+# Marks a backlog edge that came from the diff, so the next diff can replace it.
+DIFF_EDGE = "diff"
+
 
 @dataclass(frozen=True)
 class DiffPolicy:
@@ -30,6 +33,16 @@ class DiffPolicy:
             raise ValueError("max_candidates must be at least 1")
 
     @classmethod
+    def complete(cls, intention: DAGManager) -> "DiffPolicy":
+        """Bound the safe plan so that it can hold every task there could be.
+
+        Whoever reads a task's absence as "finished" needs the complete diff: a
+        task cut off by the bound would look finished too.
+        """
+
+        return cls(max_tasks=max(1, len(intention.nodes) + len(intention.edges)))
+
+    @classmethod
     def safe(
         cls,
         *,
@@ -47,7 +60,7 @@ class DiffPolicy:
         return cls(mode="legacy_structural")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","evidence_digest":"49c7ce1f1cf9501958cbb0a20b0919911d5d9270f20b46b52b7a35535a7eaaf8","intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","rationale":"Approved the DiffingEngine source identity; DAG diff responsibility, documentation, public API, and related-test references match.","schema_version":1,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"813cc0a840b1c380e98ab6b1fa0b64a060bfc3bba05682b2165cf954f54cee94","symbol_kind":"class","symbol_name":"DiffingEngine"},"intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","maintenance_approval":{"approved_at":"2026-12-24T22:09:29.071268+00:00","approved_by":"Felix","evidence_digest":"7eb4de7b53e29610351747a952fcc0d6c1de67651e2f2cd6ebee7a629f3a6481","rationale":"Tasks take the requirement's impact and effort; DiffingEngine still computes the diff. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"cd41ac9cf1cfece5acfdcac88ac5457964af0e9c09aa66d7a536cba2606bf7a1"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"09d31f50cbd6bd9a6013dc808a05b3cb02fcabebcd188af2a093bdfd07ec9b12","symbol_kind":"class","symbol_name":"DiffingEngine","symbol_sha256":"cdabcf7fcc1bc6c71d24282532001e936d664772ace8d20958dd964cd7b3c8de"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","evidence_digest":"49c7ce1f1cf9501958cbb0a20b0919911d5d9270f20b46b52b7a35535a7eaaf8","intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","rationale":"Approved the DiffingEngine source identity; DAG diff responsibility, documentation, public API, and related-test references match.","schema_version":1,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"813cc0a840b1c380e98ab6b1fa0b64a060bfc3bba05682b2165cf954f54cee94","symbol_kind":"class","symbol_name":"DiffingEngine"},"intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","maintenance_approval":{"approved_at":"2026-12-24T23:11:47.126247+00:00","approved_by":"Felix","evidence_digest":"ae7c40329106b75f037d605051d25839890848084c62e11324bb685c476f8955","rationale":"The diff now also returns the build order that depends_on imposes; DiffingEngine still computes the diff. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"e40ce2b0bd8d26cb14ab99e41d2eaca929f1875e1ca94c67bf2fa5dca9f9e0b3"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"39cffbc72c031ae180c7a871a4e9ff7c77617b7c0ac7c8e18ccbedab76631b7b","symbol_kind":"class","symbol_name":"DiffingEngine","symbol_sha256":"1b01e6d5b8c3d2b6aa7a002029cb050bff59931bf77474d9da96fcb50622538e"}
 # aio-sdlc-node: fa35fa8a-b6b5-40ca-9080-b31421117e37
 class DiffingEngine:
     """
@@ -315,7 +328,7 @@ class DiffingEngine:
             nodes[name] = task
         return {
             "nodes": nodes,
-            "edges": [],
+            "edges": self._required_first(nodes, intention_edges),
             "meta": {
                 "mode": "safe",
                 "max_tasks": self.policy.max_tasks,
@@ -326,6 +339,37 @@ class DiffingEngine:
                 "reconciliation": summary,
             },
         }
+
+    @staticmethod
+    def _required_first(nodes: Dict[str, Any], intention_edges) -> list[Dict[str, Any]]:
+        """Return the build order that `depends_on` between requirements imposes.
+
+        Each requirement has at most one open task of its own. That task requires
+        the open task of every requirement it depends on.
+        """
+
+        task_of = {
+            str(
+                UUID(
+                    task["evidence"].get("canonical_guid")
+                    or task["canonical_intent_id"]
+                )
+            ): name
+            for name, task in nodes.items()
+            if task["action"] != "connect_confirmed"
+        }
+        return [
+            {
+                "from": task_of[source],
+                "to": task_of[target],
+                "relation": "requires",
+                "origin": DIFF_EDGE,
+            }
+            for source, target, kind in sorted(
+                intention_edges, key=lambda key: (key[0], key[1], key[2].value)
+            )
+            if kind == EdgeType.DEPENDS_ON and source in task_of and target in task_of
+        ]
 
     def _is_implementation_detail(self, node_id: str) -> bool:
         visited = set()

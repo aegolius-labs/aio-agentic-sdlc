@@ -1,0 +1,10 @@
+FAILED tests/test_diff_to_backlog.py::test_more_than_a_hundred_requirements_all_stay_open[gated]
+FAILED tests/test_diff_to_backlog.py::test_more_than_a_hundred_requirements_all_stay_open[bypass]
+FAILED tests/test_diff_to_backlog.py::test_the_export_carries_every_authorized_requirement
+FAILED tests/test_diff_to_backlog.py::test_a_renamed_requirement_keeps_its_one_task[gated]
+FAILED tests/test_diff_to_backlog.py::test_a_renamed_requirement_keeps_its_one_task[bypass]
+FAILED tests/test_diff_to_backlog.py::test_a_requirement_is_built_after_what_it_depends_on
+FAILED tests/test_diff_to_backlog.py::test_finished_work_does_not_hold_back_what_requires_it
+FAILED tests/test_diff_to_backlog.py::test_an_unknown_requirement_does_not_drop_the_item
+FAILED tests/test_acceptance_refusal.py::test_a_refusal_dated_before_the_evidence_is_not_recorded
+9 failed, 4 passed in 11.33s

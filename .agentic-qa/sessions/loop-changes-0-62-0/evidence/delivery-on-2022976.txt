@@ -1,0 +1,7 @@
+P5 delivery dated before approval
+  $ aio-sdlc deliver Investigate implementation for Component 'Token Verifier' [9a3c2a51-6a8e-4c39-9d43-0d6f2b6a4f10] --commit HEAD --recorded-by QA --recorded-at 2026-12-24T -> 0
+      Recorded commit 134a145f31e9 for 'Investigate implementation for Component 'Token Verifier' [9a3c2a51-6a8e-4c39-9d43-0d6f2b6a4f10]'.
+  $ aio-sdlc deliver -> 0
+      Investigate implementation for Component 'Token Verifier' [9a3c2a51-6a8e-4c39-9d43-0d6f2b6a4f10]
+  $ aio-sdlc deliver Investigate implementation for Component 'Token Verifier' [9a3c2a51-6a8e-4c39-9d43-0d6f2b6a4f10] --commit HEAD --recorded-by QA -> 1
+      this delivery is already recorded

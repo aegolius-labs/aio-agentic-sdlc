@@ -76,9 +76,42 @@ def test_a_refusal_names_a_criterion_a_person_and_a_reason(project):
     assert "approval" not in item
 
 
+def test_a_refusal_dated_before_the_evidence_is_not_recorded(project):
+    # It would leave the criterion met and still finish the task.
+    before = (project / STATE / "evidence.json").read_bytes()
+
+    output = _refuse(
+        project, "TOKEN-AC1", **{"refused-at": "2026-01-01T00:00:00Z"}, expect=1
+    )
+
+    assert "is not after the latest evidence for TOKEN-AC1" in output
+    assert (project / STATE / "evidence.json").read_bytes() == before
+    (item,) = _tasks(project).values()
+    assert item["status"] == "Blocked"
+    assert "refusal" not in item
+
+
 def test_only_work_that_waits_for_approval_can_be_refused(project):
     _refuse(project, "TOKEN-AC1")
-    assert "not awaiting approval" in _refuse(project, "TOKEN-AC1", expect=1)
+    assert "was already refused" in _refuse(project, "TOKEN-AC1", expect=1)
+
+
+def test_refusing_accepted_work_says_what_to_do_instead(project):
+    (name,) = _tasks(project)
+    run(project, "approve", name, "--approved-by", "Test Reviewer",
+        "--rationale", "It works.")  # fmt: skip
+
+    output = _refuse(project, "TOKEN-AC1", expect=1)
+
+    assert "is already accepted" in output
+    assert "record a QA finding" in output
+    assert "revise the intent" in output
+
+
+def test_the_trace_says_why_work_was_refused(project):
+    _refuse(project, "TOKEN-AC1")
+    trace = run(project, "trace", "--intent-id", DEMO_INTENT_ID, module="dag_cli")
+    assert f"went back to the diff. Reason: {REASON}" in trace
 
 
 def test_refused_work_returns_with_the_reason_and_needs_new_evidence(project):

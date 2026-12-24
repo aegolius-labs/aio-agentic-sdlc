@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [0.62.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.1) (2026-12-24)
+
+### Fixed
+
+- `aio-sdlc apply` and `dag-tool export-abk` handle more than 100 open
+  requirements. They used to treat every one past 100 as finished: `apply` asked a
+  person to accept work that nobody had built, or completed it in `bypass` mode,
+  and the export marked its card done.
+- `depends_on` between requirements now decides the build order: a requirement
+  comes after the ones it depends on. It used to be ignored.
+- Renaming a requirement renames its task. The old task used to wait for approval
+  as if it had been built.
+- `aio-sdlc refuse` and a QA finding's `revert-node` refuse a time before the
+  criterion's evidence. They used to record it and report the requirement as
+  reopened, while it still counted as done.
+- The QA agent is no longer told to implement the requirement it checks.
+- Work refused only because a test is missing goes back without asking for a test
+  that fails first.
+- `dag-tool trace` shows why work was refused, and no longer says the requirement
+  is back in the diff after it was built again. `aio-sdlc refuse` says so when the
+  work was already accepted, and what to do instead.
+- An item that requires finished work is ordered by its own score again. It used
+  to come after everything else.
+
 ## [0.62.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.0) (2026-12-24)
 
 ### Added

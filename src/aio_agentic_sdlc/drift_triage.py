@@ -360,11 +360,10 @@ class DriftTriageEngine:
         return identity
 
     def _full_safe_plan(self) -> dict[str, Any]:
-        maximum_tasks = max(1, len(self.intention.nodes) + len(self.intention.edges))
         plan = DiffingEngine(
             self.intention,
             self.reality,
-            policy=DiffPolicy.safe(max_tasks=maximum_tasks),
+            policy=DiffPolicy.complete(self.intention),
             evidence=self.evidence,
         ).calculate_diff()
         if plan["meta"]["truncated"]:
