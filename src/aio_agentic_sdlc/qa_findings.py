@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","evidence_digest":"7ec258abb458091612ae00438ab7ae11a41bdd9eb17363b2db45787bb0a81e6d","intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","rationale":"qa_findings.py reads the agentic-qa-kit export and routes each finding to a disposition. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","identity_approval":{"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","evidence_digest":"7ec258abb458091612ae00438ab7ae11a41bdd9eb17363b2db45787bb0a81e6d","intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","rationale":"qa_findings.py reads the agentic-qa-kit export and routes each finding to a disposition. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516"},"intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","maintenance_approval":{"approved_at":"2026-12-24T19:14:23+00:00","approved_by":"Felix","evidence_digest":"7130240746d223c5d5217b4bb7515f74db4a806f3c7a2e42d812aceacba89f39","rationale":"Same module, same responsibility: it now also copies the defect's details into the disposition. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"92397c48f9e01298fd96a4a1f97078f187bf9a7f3431c25480e662db850ec416"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"3a03d51a4af3c6a04f90cb16519b2a758f4130817555f177a3e887abc925e2c9","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"3a03d51a4af3c6a04f90cb16519b2a758f4130817555f177a3e887abc925e2c9"}
 # aio-sdlc-node: f4d2f082-e822-4aa6-b74d-38b14bd84c87
 """Consume agentic-qa-kit findings as evidence and choose their disposition (Seam B).
 
@@ -41,6 +41,7 @@ from uuid import UUID
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.evidence import (
     EvidenceLedger,
+    QADefect,
     QADisposition,
     record_qa_disposition,
 )
@@ -365,6 +366,7 @@ def record_disposition(
     recorded_at: str | datetime,
     criterion_id: str | None = None,
     approved_by: str | None = None,
+    project_root: str | Path | None = None,
 ) -> QADisposition:
     """Record the chosen disposition of one finding, with its reason.
 
@@ -403,8 +405,15 @@ def record_disposition(
         recorded_by=recorded_by,
         recorded_at=recorded_at,
         approved_by=approved_by,
+        defect=QADefect(
+            summary=finding["summary"],
+            expected=finding["expected"],
+            actual=finding["actual"],
+            preconditions=finding["reproduction"].get("preconditions") or [],
+            steps=finding["reproduction"]["steps"],
+        ),
     )
-    record_qa_disposition(ledger_path, intention, record)
+    record_qa_disposition(ledger_path, intention, record, project_root=project_root)
     return record
 
 

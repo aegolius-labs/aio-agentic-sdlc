@@ -21,6 +21,7 @@ validates and atomically replaces the ledger. Evidence never edits intent.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
@@ -137,6 +138,18 @@ class EvidenceRecord(BaseModel):
 QA_DISPOSITIONS = ("revert-node", "bug-handoff")
 
 
+class QADefect(BaseModel):
+    """What a finding says went wrong, kept so that the fix can be handed over."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    summary: NonEmptyStr
+    expected: NonEmptyStr
+    actual: NonEmptyStr
+    preconditions: list[NonEmptyStr] = Field(default_factory=list)
+    steps: list[NonEmptyStr] = Field(default_factory=list)
+
+
 class QADisposition(BaseModel):
     """The disposition this framework chose for one QA finding (Seam B).
 
@@ -146,6 +159,12 @@ class QADisposition(BaseModel):
     named approver and never edits the Intention DAG. `bug-handoff` reopens
     nothing; the finding goes to agentic-backlog-kit as a Bug payload. Choosing
     other than the proposed disposition also needs a named approver.
+
+    `defect` tells the implementing agent what to fix. `superseded_evidence`
+    maps each file or URL that backed the criterion when it was reopened to the
+    file's SHA-256 (empty for a URL). That evidence passed with the defect in
+    the code, so unchanged it can't show the fix. Both are additive: a record
+    without them is written, and digested, as before.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -163,6 +182,8 @@ class QADisposition(BaseModel):
     recorded_by: NonEmptyStr
     recorded_at: datetime
     approved_by: NonEmptyStr | None = None
+    defect: QADefect | None = None
+    superseded_evidence: dict[str, str] | None = None
 
     @field_validator("intent_id")
     @classmethod
@@ -219,11 +240,15 @@ class EvidenceLedger(BaseModel):
     qa_dispositions: list[QADisposition] = Field(default_factory=list)
 
     def digest_payload(self) -> dict[str, Any]:
-        """The JSON form triage digests; empty dispositions are left out."""
+        """The JSON form triage digests; absent additive fields are left out."""
 
         payload = self.model_dump(mode="json")
         if not payload["qa_dispositions"]:
             del payload["qa_dispositions"]
+        for disposition in payload.get("qa_dispositions", []):
+            for field in ("defect", "superseded_evidence"):
+                if disposition[field] is None:
+                    del disposition[field]
         return payload
 
 
@@ -283,6 +308,80 @@ def _criterion(intention: DAGManager, record: EvidenceRecord):
     return node, criterion
 
 
+def _locator_source(locator: str) -> str:
+    """The file or URL a locator points into, without its test or anchor."""
+
+    return _locator_path(locator) or locator.strip()
+
+
+def _source_digest(source: str, project_root: str | Path) -> str | None:
+    """SHA-256 of a source file, "" for a URL, None when it can't be compared."""
+
+    if "://" in source:
+        return ""
+    path = Path(project_root).resolve() / source
+    if not path.is_file():
+        return None
+    content = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(content).hexdigest()
+
+
+def _is_behavioral(reference: str) -> bool:
+    return required_level(reference) in {
+        EvidenceLevel.TESTED,
+        EvidenceLevel.BEHAVIORALLY_VERIFIED,
+    }
+
+
+def _reject_superseded_evidence(
+    ledger: EvidenceLedger,
+    record: EvidenceRecord,
+    criterion,
+    project_root: str | Path,
+) -> None:
+    """Refuse to close a reopened criterion with the evidence that missed the defect.
+
+    The first record after the reopening must come from a file or URL that is new
+    or has changed since. Where the criterion asks for a test or a run, it must
+    be that evidence. Other references may then be recorded again unchanged: a
+    schema, for example, need not change for a fix.
+    """
+
+    reopenings = [
+        d
+        for d in ledger.qa_dispositions
+        if d.disposition == "revert-node"
+        and (d.intent_id, d.criterion_id) == (record.intent_id, record.criterion_id)
+    ]
+    if not reopenings:
+        return
+    latest = max(reopenings, key=lambda d: d.recorded_at)
+    if not latest.superseded_evidence or record.recorded_at <= latest.recorded_at:
+        return
+    behavioral = any(_is_behavioral(r) for r in criterion.required_evidence)
+
+    def shows_the_fix(candidate: EvidenceRecord) -> bool:
+        if behavioral and not _is_behavioral(candidate.reference):
+            return False
+        source = _locator_source(candidate.locator)
+        before = latest.superseded_evidence.get(source)
+        return before is None or before != _source_digest(source, project_root)
+
+    fresh = [
+        r
+        for r in ledger.records
+        if (r.intent_id, r.criterion_id) == (record.intent_id, record.criterion_id)
+        and r.recorded_at > latest.recorded_at
+    ]
+    if any(shows_the_fix(r) for r in [record, *fresh]):
+        return
+    raise EvidenceError(
+        f"{record.locator} can't close {record.criterion_id} yet: {latest.source} "
+        f"('{latest.title}') reopened it. First record evidence from a test or run "
+        "that is new or has changed since then, and that fails on the defect."
+    )
+
+
 def record_evidence(
     ledger_path: str | Path,
     intention: DAGManager,
@@ -292,7 +391,7 @@ def record_evidence(
 ) -> int:
     """Append one record bound to an existing criterion; return the record count."""
 
-    _criterion(intention, record)
+    _, criterion = _criterion(intention, record)
     if project_root is not None and _locator_missing(record.locator, project_root):
         raise EvidenceError(f"locator does not exist: {record.locator}")
     target = guarded_file_path(ledger_path)
@@ -320,6 +419,8 @@ def record_evidence(
                 f"{record.reference} already has {record.level.value} evidence "
                 f"for {record.criterion_id}"
             )
+        if project_root is not None:
+            _reject_superseded_evidence(ledger, record, criterion, project_root)
         ledger.records.append(record)
         _write_ledger(target, ledger)
         return len(ledger.records)
@@ -329,8 +430,14 @@ def record_qa_disposition(
     ledger_path: str | Path,
     intention: DAGManager,
     disposition: QADisposition,
+    *,
+    project_root: str | Path | None = None,
 ) -> int:
-    """Append one finding's disposition; a finding takes exactly one."""
+    """Append one finding's disposition; a finding takes exactly one.
+
+    With `project_root`, a `revert-node` also records which evidence backed the
+    criterion, so that the same evidence can't close it again.
+    """
 
     if disposition.disposition == "revert-node":
         node = next(
@@ -362,6 +469,19 @@ def record_qa_disposition(
             raise EvidenceError(
                 f"{disposition.source} already has disposition {existing.disposition}"
             )
+        if project_root is not None and disposition.disposition == "revert-node":
+            sources = {
+                _locator_source(r.locator)
+                for r in ledger.records
+                if (r.intent_id, r.criterion_id)
+                == (disposition.intent_id, disposition.criterion_id)
+            }
+            digests = {s: _source_digest(s, project_root) for s in sorted(sources)}
+            superseded = {s: d for s, d in digests.items() if d is not None}
+            if superseded:
+                disposition = disposition.model_copy(
+                    update={"superseded_evidence": superseded}
+                )
         ledger.qa_dispositions.append(disposition)
         _write_ledger(target, ledger)
         return len(ledger.qa_dispositions)

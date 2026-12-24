@@ -82,7 +82,11 @@ def triage_subject_key(task):
 def intent_node(dag, task):
     """Return the Intention node a task was cut from, or None."""
 
-    canonical_id = task.get("canonical_intent_id") if isinstance(task, dict) else None
+    if not isinstance(task, dict):
+        return None
+    canonical_id = task.get("canonical_intent_id") or (task.get("evidence") or {}).get(
+        "canonical_guid"
+    )
     if not canonical_id:
         return None
     try:
@@ -212,6 +216,62 @@ def ingest_diff(decisions=None):
     core.prioritize_items()
 
 
+def reopening_findings(task, node):
+    """Return the QA findings that reopened the criteria this task must meet.
+
+    A finding is left out once evidence was recorded after it and a later
+    finding reopened the criterion: the earlier defect was already dealt with.
+    """
+
+    unverified = (task.get("evidence") or {}).get("unverified_criteria") or []
+    if node is None or not unverified:
+        return []
+    intent_id = str(UUID(str(node.id)))
+    ledger = workspace_evidence().ledger
+    findings = []
+    for criterion_id in unverified:
+        subject = (intent_id, criterion_id)
+        reopenings = [
+            d
+            for d in ledger.qa_dispositions
+            if d.disposition == "revert-node"
+            and (d.intent_id, d.criterion_id) == subject
+        ]
+        if not reopenings:
+            continue
+        latest = max(d.recorded_at for d in reopenings)
+        proven = [
+            r.recorded_at
+            for r in ledger.records
+            if (r.intent_id, r.criterion_id) == subject and r.recorded_at < latest
+        ]
+        findings += [
+            d for d in reopenings if not any(d.recorded_at < at for at in proven)
+        ]
+    return findings
+
+
+def _describe_finding(finding):
+    """Return the work-order lines that hand one QA finding to the agent."""
+
+    lines = [f"- {finding.title} (breaks {finding.criterion_id}; {finding.source})"]
+    if finding.defect is None:
+        lines.append(f"  Why it was reopened: {finding.reason}")
+        return lines
+    defect = finding.defect
+    lines += [
+        f"  Summary: {defect.summary}",
+        f"  Expected: {defect.expected}",
+        f"  Actual: {defect.actual}",
+    ]
+    if defect.preconditions:
+        lines.append(f"  Preconditions: {'; '.join(defect.preconditions)}")
+    if defect.steps:
+        lines.append("  Steps to reproduce:")
+        lines += [f"    {n}. {step}" for n, step in enumerate(defect.steps, start=1)]
+    return lines
+
+
 def work_order(task, intention_dag=None):
     """Return the prompt an implementing agent receives for one task.
 
@@ -229,7 +289,7 @@ def work_order(task, intention_dag=None):
     )
     lines = [f"Execute this task: {task_desc}"]
     node = None
-    if isinstance(task, dict) and task.get("canonical_intent_id"):
+    if isinstance(task, dict) and triage_subject_key(task):
         try:
             dag = intention_dag or DAGManager.load(INTENTION_DAG_FILE)
             node = intent_node(dag, task)
@@ -243,6 +303,24 @@ def work_order(task, intention_dag=None):
                 "Implement the approved requirement below. A person confirmed "
                 "that nothing implements it yet."
             ]
+        findings = []
+        if task.get("action") == "verify_acceptance":
+            unverified = (task.get("evidence") or {}).get("unverified_criteria") or []
+            lines = [
+                "The approved requirement below has code, but nothing yet proves "
+                f"these acceptance criteria: {', '.join(unverified)}. Make the code "
+                "meet them, and write the tests that show it."
+            ]
+            findings = reopening_findings(task, node)
+        if findings:
+            lines += ["", "QA found defects in this work after it was accepted:"]
+            for finding in findings:
+                lines += _describe_finding(finding)
+            lines.append(
+                "For each defect, first write a test that fails because of it, then "
+                "fix the code. The earlier tests passed with the defect in place, so "
+                "they do not show that it is fixed."
+            )
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
         if node.description:
             lines.append(f"Description: {node.description}")
@@ -330,7 +408,7 @@ async def main_loop(decisions=None):
             core.add_blocker(task_name, AWAITING_EVIDENCE)
         else:
             node = None
-            if task.get("canonical_intent_id"):
+            if triage_subject_key(task):
                 node = intent_node(DAGManager.load(INTENTION_DAG_FILE), task)
             hold_for_variance(task_name, report, node)
     except Exception as e:

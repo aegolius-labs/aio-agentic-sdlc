@@ -37,7 +37,7 @@ breaks an approved requirement.
   from GitHub issues, so if the person wants it fixed here, take it through
   [roles/intake.md](roles/intake.md) as a new want.
 
-A reopened task says which criterion lacks evidence, not what went wrong. So give the implementer
-the finding, its reproduction and the requirement yourself. Record new evidence only from a test that
-fails on the reported defect and passes after the fix. Running the old test again would close the
-task with the defect still there.
+`aio-sdlc apply` gives the implementer the requirement and the defect. If you hand the work over
+yourself, include the finding and its reproduction. Record new evidence only from a test that fails on
+the reported defect and passes after the fix. `dag-tool evidence record` refuses the unchanged old
+test, but it can't tell whether a changed test catches the defect, so check that it failed first.
