@@ -27,7 +27,9 @@ jobs:
         os:
           - ubuntu-latest
           - windows-latest
-          - macos-latest
+          # GitHub often has no arm64 runner (macos-latest) and cancels the job.
+          # macos-arm64.yml covers Apple silicon after each merge.
+          - macos-26-intel
         python-version:
           - '3.12'
         include:
@@ -47,8 +49,16 @@ jobs:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
 
+      # cryptography has no Intel macOS wheel, so it builds from source here.
+      - name: Point source builds at OpenSSL
+        if: matrix.os == 'macos-26-intel'
+        run: echo "OPENSSL_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+
+      # torch has no Intel macOS build at all. No test loads it.
       - name: Synchronize development environment
-        run: uv sync --frozen --group dev
+        run: >-
+          uv sync --frozen --group dev
+          ${{ matrix.os == 'macos-26-intel' && '--no-install-package torch' || '' }}
 
       - name: Run warning-strict test suite
         run: uv run --no-sync pytest -W error
@@ -72,7 +82,7 @@ jobs:
         os:
           - ubuntu-latest
           - windows-latest
-          - macos-latest
+          - macos-26-intel
     defaults:
       run:
         shell: bash
@@ -87,6 +97,11 @@ jobs:
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           python-version: '3.12'
+
+      # cryptography has no Intel macOS wheel, so it builds from source here.
+      - name: Point source builds at OpenSSL
+        if: matrix.os == 'macos-26-intel'
+        run: echo "OPENSSL_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
 
       - name: Build the wheel and install it alone, without dev dependencies
         run: |
