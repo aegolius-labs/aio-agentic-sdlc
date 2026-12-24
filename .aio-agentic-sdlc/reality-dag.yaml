@@ -812,19 +812,24 @@ nodes:
   type: component
   name: suggest_delivered_when
   description: Suggest an answer to the setup question, and say what it is based on.
+- id: a08f43be-8261-5fb3-b4ce-f5e28b16673c
+  type: component
+  name: deliveries_count_since
+  description: "Return the time after which a delivery is of the requirement as it\
+    \ stands.\n\n    One recorded before the current approval, or before a criterion\
+    \ was\n    reopened, delivered something else.\n    "
 - id: 329bb781-b054-5d50-997c-f0b876af4078
   type: component
   name: current_deliveries
-  description: "Return the deliveries of the requirement as it stands now.\n\n   \
-    \ One recorded before the current approval, or before a criterion was\n    reopened,\
-    \ delivered something else.\n    "
+  description: Return the deliveries of the requirement as it stands now.
 - id: f6eb6585-e384-523e-ae44-4e3309ea965d
   type: component
   name: accepted_requirements
   description: "Return the requirements whose finished tasks a person accepted.\n\n\
-    \    Maps each intent id to its task names. Acceptance is part of the local\n\
-    \    backlog, so this is only known where the work was accepted. In `bypass`\n\
-    \    mode finished work needs no person.\n    "
+    \    Maps each intent id to its task names, without the ones that were refused.\
+    \ Acceptance is part of the local\n    backlog, so this is only known where the\
+    \ work was accepted. In `bypass`\n    mode finished work needs no person.\n  \
+    \  "
 - id: e44f9c29-c6a2-59f2-815a-499969cccfae
   type: component
   name: deliver
@@ -1117,7 +1122,9 @@ nodes:
 - id: ab1658b9-d43b-57e5-ad0f-fe3fd7b0a6eb
   type: component
   name: record_delivery
-  description: Append one delivery; the same commit and release are recorded once.
+  description: "Append one delivery; the same commit and release are recorded once.\n\
+    \n    A record from `counts_since` or earlier no longer counts as a delivery,\
+    \ so\n    it does not stand in the way of a new one.\n    "
 - id: 6b1b3459-38a0-5cd5-8ff4-1453f17c3d76
   type: component
   name: EvidenceEvaluator
@@ -1760,6 +1767,11 @@ nodes:
   description: "Return the verdict an agent's reply ends with, and its report.\n\n\
     \    A failure without a reproduction is not one the builder can act on, so it\n\
     \    counts as no verdict, as does a reply that names none.\n    "
+- id: 347766b2-80e6-5f1d-8444-2105f441b50f
+  type: component
+  name: read_code_run
+  description: Return whether the agent says it ran the code, or None if it doesn't
+    say.
 - id: e6945d82-9635-599d-8ff7-9ccea3333ba6
   type: component
   name: git_head
@@ -1976,9 +1988,10 @@ nodes:
     \    definition, decorators included, starts on the line the receipt occupied.\n\
     \    The digest covers only that definition's lines: moving it or editing the\n\
     \    rest of the file leaves the digest unchanged, while any edit inside it,\n\
-    \    including a rename, changes or invalidates it.\n\n    A ``.ts`` or ``.tsx``\
-    \ source path reads TypeScript, where a definition\n    starts at its decorators\
-    \ or its ``export``. A module or an agent is the\n    whole file.\n    "
+    \    including a rename, changes or invalidates it. Line endings do not count.\n\
+    \n    A ``.ts`` or ``.tsx`` source path reads TypeScript, where a definition\n\
+    \    starts at its decorators or its ``export``. A module or an agent is the\n\
+    \    whole file.\n    "
 - id: df736232-96a5-5ac3-9962-e026eda094da
   type: component
   name: annotation_symbol_sha256
@@ -2099,7 +2112,7 @@ nodes:
 - id: 07a54dfc-b328-5f36-be18-ca3f69222326
   type: component
   name: build_trace
-  description: Collect one node's trace from committed state. Read-only.
+  description: Collect one node's trace from the project's files. Read-only.
 - id: ff1366e5-7159-51ff-b13d-9a97251b4c51
   type: component
   name: render_trace_markdown
@@ -2905,6 +2918,9 @@ edges:
   target: 37c7512c-c942-56cc-ba72-735126945e58
   type: contains
 - source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: a08f43be-8261-5fb3-b4ce-f5e28b16673c
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
   target: 329bb781-b054-5d50-997c-f0b876af4078
   type: contains
 - source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
@@ -3530,6 +3546,9 @@ edges:
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   target: fbe914dd-1734-5a0d-a32b-4550d7844373
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 347766b2-80e6-5f1d-8444-2105f441b50f
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   target: e6945d82-9635-599d-8ff7-9ccea3333ba6

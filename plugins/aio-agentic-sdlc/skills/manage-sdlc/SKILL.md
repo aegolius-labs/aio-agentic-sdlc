@@ -41,6 +41,16 @@ architecture, implementation, review, and coordination.
    `aio-sdlc init --delivered-when merge` or `--delivered-when release`. Without the option, `init`
    guesses from the project and says so. The choice is the person's.
 
+## Before any code
+
+These hold even if you can't read the reference files. If you can't read one, say which, and go on
+only with steps that you can do from this page.
+
+1. Record what the person asked for as a requirement with testable acceptance criteria, and quote
+   their words. Propose its impact and effort, each from 1 (low) to 5 (high), with a reason.
+2. Show it to the person and wait. Write no source file, test or stub until they approve it.
+3. Work starts only from an approved requirement that is in the diff and that the person authorized.
+
 ## Coordinate roles
 
 - Keep one main agent responsible for state transitions and the final answer.

@@ -559,7 +559,20 @@ def _agent_markers(content: str) -> list[str]:
     return markers
 
 
-def _whole_file_sha256(content: bytes, *, kind: str, name: str, path: str) -> str:
+def _source_sha256(content: bytes, newline: bytes = b"\n") -> str:
+    """Hash source with one kind of line ending, whichever kind it has on disk.
+
+    Git may check the same commit out with other line endings, which changes no
+    code. New digests use LF; ``newline`` recomputes one made from a CRLF file.
+    """
+
+    text = content.replace(b"\r\n", b"\n")
+    return hashlib.sha256(text.replace(b"\n", newline)).hexdigest()
+
+
+def _whole_file_sha256(
+    content: bytes, *, kind: str, name: str, path: str, newline: bytes
+) -> str:
     """Hash a module or an agent definition, whose source is the whole file."""
 
     if kind == "module":
@@ -571,7 +584,7 @@ def _whole_file_sha256(content: bytes, *, kind: str, name: str, path: str) -> st
             raise SourceMarkerError("mapping source must be UTF-8") from error
     if current != name:
         raise SourceMarkerError(f"the file no longer defines {kind} {name!r}")
-    return hashlib.sha256(content).hexdigest()
+    return _source_sha256(content, newline)
 
 
 def symbol_source_sha256(
@@ -581,6 +594,7 @@ def symbol_source_sha256(
     symbol_name: str,
     start_line: int,
     source_path: str = "",
+    newline: bytes = b"\n",
 ) -> str:
     """Hash the exact source of the one definition that starts at ``start_line``.
 
@@ -588,7 +602,7 @@ def symbol_source_sha256(
     definition, decorators included, starts on the line the receipt occupied.
     The digest covers only that definition's lines: moving it or editing the
     rest of the file leaves the digest unchanged, while any edit inside it,
-    including a rename, changes or invalidates it.
+    including a rename, changes or invalidates it. Line endings do not count.
 
     A ``.ts`` or ``.tsx`` source path reads TypeScript, where a definition
     starts at its decorators or its ``export``. A module or an agent is the
@@ -597,7 +611,11 @@ def symbol_source_sha256(
 
     if symbol_kind in WHOLE_FILE_KINDS:
         return _whole_file_sha256(
-            neutral_content, kind=symbol_kind, name=symbol_name, path=source_path
+            neutral_content,
+            kind=symbol_kind,
+            name=symbol_name,
+            path=source_path,
+            newline=newline,
         )
 
     if source_language(source_path) == TYPESCRIPT:
@@ -627,7 +645,7 @@ def symbol_source_sha256(
         )
     first, last = matches[0]
     lines = neutral_content.splitlines(keepends=True)
-    return hashlib.sha256(b"".join(lines[first - 1 : last])).hexdigest()
+    return _source_sha256(b"".join(lines[first - 1 : last]), newline)
 
 
 def _python_definition_spans(
@@ -656,7 +674,9 @@ def _python_definition_spans(
     return matches
 
 
-def annotation_symbol_sha256(annotation: MappingReceiptAnnotation) -> str:
+def annotation_symbol_sha256(
+    annotation: MappingReceiptAnnotation, newline: bytes = b"\n"
+) -> str:
     receipt = annotation.receipt
     return symbol_source_sha256(
         annotation.annotation_neutral_bytes,
@@ -664,6 +684,7 @@ def annotation_symbol_sha256(annotation: MappingReceiptAnnotation) -> str:
         symbol_name=receipt["symbol_name"],
         start_line=annotation.receipt_line,
         source_path=receipt["source_path"],
+        newline=newline,
     )
 
 
@@ -716,6 +737,13 @@ def mapping_receipt_freshness(
     except SourceMarkerError as error:
         return {**report, "status": "invalid", "error": str(error)}
     receipt = annotation.receipt
+    neutral = annotation.annotation_neutral_bytes
+    file_unchanged = receipt["source_sha256"] in (
+        _source_sha256(neutral),
+        _source_sha256(neutral, b"\r\n"),
+    )
+    # A symbol's digest says nothing about the code around it, so say that too.
+    report["file_changed"] = not file_unchanged
     identity = {
         "intent_id": receipt["intent_id"],
         "symbol_kind": receipt["symbol_kind"],
@@ -724,6 +752,10 @@ def mapping_receipt_freshness(
     if SYMBOL_DIGEST_FIELD in receipt:
         try:
             current = annotation_symbol_sha256(annotation)
+            if annotation_symbol_sha256(annotation, b"\r\n") == (
+                receipt[SYMBOL_DIGEST_FIELD]
+            ):
+                current = receipt[SYMBOL_DIGEST_FIELD]
         except SourceMarkerError as error:
             # The symbol under the marker is gone or renamed: its identity
             # changed, which is exactly what a person must review again.
@@ -744,12 +776,13 @@ def mapping_receipt_freshness(
             "receipt_symbol_sha256": receipt[SYMBOL_DIGEST_FIELD],
             "current_symbol_sha256": current,
         }
-    current = hashlib.sha256(annotation.annotation_neutral_bytes).hexdigest()
     return {
         **report,
         **identity,
-        "status": "fresh" if current == receipt["source_sha256"] else "stale",
+        "status": "fresh" if file_unchanged else "stale",
         "binding": "file",
         "receipt_source_sha256": receipt["source_sha256"],
-        "current_source_sha256": current,
+        "current_source_sha256": (
+            receipt["source_sha256"] if file_unchanged else _source_sha256(neutral)
+        ),
     }

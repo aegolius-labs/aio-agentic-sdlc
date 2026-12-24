@@ -97,10 +97,22 @@ def test_edits_outside_the_symbol_leave_the_receipt_fresh(tmp_path):
     content = source_path.read_bytes()
     edited = content.replace(b"import os\n", b"import os\nimport sys\n\nVALUE = 3\n")
     edited = edited.replace(b"return 2", b"return 22")
+    assert _freshness(source_path)["file_changed"] is False
     source_path.write_bytes(edited)
 
     assert _freshness(source_path)["status"] == "fresh"
+    assert _freshness(source_path)["file_changed"] is True
     assert _check(tmp_path).exit_code == 0
+
+
+def test_a_checkout_with_other_line_endings_leaves_the_receipt_fresh(tmp_path):
+    _, source_path, _ = _approved(tmp_path)
+    text = source_path.read_bytes().replace(b"\r\n", b"\n")
+
+    source_path.write_bytes(text.replace(b"\n", b"\r\n"))
+
+    result = _freshness(source_path)
+    assert (result["status"], result["file_changed"]) == ("fresh", False)
 
 
 def test_edits_inside_the_symbol_make_the_receipt_stale(tmp_path):

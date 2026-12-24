@@ -201,7 +201,7 @@ def scripted_agent(stdin_text: str, project: Path) -> None:
             text=True,
         )
         verdict = "QA PASSED" if checked.returncode == 0 else "QA FAILED"
-        print(f"{verdict}\n{(checked.stdout + checked.stderr).strip()}")
+        print(f"CODE RUN: YES\n{verdict}\n{(checked.stdout + checked.stderr).strip()}")
         return
     if DEMO_REQUIREMENT not in stdin_text or "TOKEN-AC1" not in stdin_text:
         raise DemoError("the work order does not carry the requirement")

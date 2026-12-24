@@ -655,14 +655,27 @@ def record_refusals(
         _write_ledger(target, ledger)
 
 
-def record_delivery(ledger_path: str | Path, delivery: DeliveryRecord) -> None:
-    """Append one delivery; the same commit and release are recorded once."""
+def record_delivery(
+    ledger_path: str | Path,
+    delivery: DeliveryRecord,
+    *,
+    counts_since: datetime | None = None,
+) -> None:
+    """Append one delivery; the same commit and release are recorded once.
+
+    A record from `counts_since` or earlier no longer counts as a delivery, so
+    it does not stand in the way of a new one.
+    """
 
     target = guarded_file_path(ledger_path)
     with FileLock(f"{target}.lock", timeout=30):
         ledger = load_evidence_ledger(target)
         key = (delivery.intent_id, delivery.commit, delivery.release)
-        if any((d.intent_id, d.commit, d.release) == key for d in ledger.deliveries):
+        if any(
+            (d.intent_id, d.commit, d.release) == key
+            and (counts_since is None or d.recorded_at > counts_since)
+            for d in ledger.deliveries
+        ):
             raise EvidenceError("this delivery is already recorded")
         ledger.deliveries.append(delivery)
         _write_ledger(target, ledger)
