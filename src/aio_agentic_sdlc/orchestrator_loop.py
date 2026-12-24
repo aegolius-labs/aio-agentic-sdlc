@@ -10,7 +10,7 @@ from aio_agentic_sdlc.agent_runtime import run_agent
 from aio_agentic_sdlc.approval_gate import GATED, approval_mode, hold_for_approval
 from aio_agentic_sdlc.core import AWAITING_APPROVAL
 from aio_agentic_sdlc.dag_manager import DAGManager
-from aio_agentic_sdlc.diffing_engine import DiffingEngine
+from aio_agentic_sdlc.diffing_engine import DIFF_EDGE, DiffingEngine, DiffPolicy
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine
 from aio_agentic_sdlc.evidence import (
     EVIDENCE_LEDGER_FILE,
@@ -137,6 +137,29 @@ def authorized_subjects(intention_dag, reality_dag, decisions=None, evidence=Non
     }
 
 
+def _follow_renames(items, tasks):
+    """Move a task's entry to its new name when its requirement was renamed.
+
+    A task is named after its requirement, so the old name leaves the diff on a
+    rename. That is the same open work, not finished work.
+    """
+
+    if not isinstance(tasks, dict):
+        return
+    renamed = {
+        (task.get("action"), triage_subject_key(task)): name
+        for name, task in tasks.items()
+        if is_diff_task(task) and triage_subject_key(task) and name not in items
+    }
+    for name in [n for n in items if n not in tasks]:
+        item = items[name]
+        if not is_diff_task(item):
+            continue
+        new_name = renamed.pop((item["action"], triage_subject_key(item)), None)
+        if new_name is not None:
+            items[new_name] = items.pop(name)
+
+
 def ingest_diff(decisions=None):
     """
     Loads intention/reality DAGs via DAGManager, uses DiffingEngine to calculate the diff,
@@ -155,7 +178,12 @@ def ingest_diff(decisions=None):
 
     evidence = workspace_evidence()
 
-    diffing_engine = DiffingEngine(intention_dag, reality_dag, evidence=evidence)
+    diffing_engine = DiffingEngine(
+        intention_dag,
+        reality_dag,
+        policy=DiffPolicy.complete(intention_dag),
+        evidence=evidence,
+    )
     diff = diffing_engine.calculate_diff()
     tasks = diff.get("nodes", {})
     edges = diff.get("edges", [])
@@ -165,6 +193,7 @@ def ingest_diff(decisions=None):
     backlog = core.load_backlog() or {}
 
     existing_items = backlog.get("nodes", {})
+    _follow_renames(existing_items, tasks)
     current = set()
     for task_name, task in tasks.items() if isinstance(tasks, dict) else tasks:
         if isinstance(task, dict):
@@ -210,17 +239,23 @@ def ingest_diff(decisions=None):
 
     backlog["nodes"] = existing_items
 
+    # The diff's own edges are replaced as a whole. The rest are a person's.
     existing_edges = {
-        (e.get("source", e.get("from")), e.get("target", e.get("to"))): e
+        (
+            e.get("source", e.get("from")),
+            e.get("target", e.get("to")),
+            e.get("relation"),
+        ): e
         for e in backlog.get("edges", [])
+        if e.get("origin") != DIFF_EDGE
     }
     for edge in edges:
         if isinstance(edge, dict) and ("source" in edge or "from" in edge):
             src = edge.get("source", edge.get("from"))
             tgt = edge.get("target", edge.get("to"))
-            existing_edges[(src, tgt)] = edge
+            existing_edges.setdefault((src, tgt, edge.get("relation")), edge)
         elif hasattr(edge, "source") and hasattr(edge, "target"):
-            existing_edges[(edge.source, edge.target)] = edge.__dict__
+            existing_edges[(edge.source, edge.target, None)] = edge.__dict__
 
     backlog["edges"] = list(existing_edges.values())
 
@@ -289,7 +324,8 @@ def _describe_finding(finding):
 def work_order(task, intention_dag=None, *, rules=True):
     """Return the prompt an implementing agent receives for one task.
 
-    Without ``rules`` it is only the task and its requirement, for QA.
+    Without ``rules`` it describes the task and its requirement for QA, and
+    asks for nothing.
 
     A diff task names its canonical intent only by GUID. The agent needs the
     intent itself, so the work order carries the node's name, description,
@@ -303,7 +339,7 @@ def work_order(task, intention_dag=None, *, rules=True):
         if isinstance(task, dict)
         else getattr(task, "description", str(task))
     )
-    lines = [f"Execute this task: {task_desc}"]
+    lines = [f"Execute this task: {task_desc}" if rules else f"Task: {task_desc}"]
     node = None
     if isinstance(task, dict) and triage_subject_key(task):
         try:
@@ -316,27 +352,38 @@ def work_order(task, intention_dag=None, *, rules=True):
             # Only authorized work gets here: a person already decided that the
             # implementation is missing, so there is nothing left to investigate.
             lines = [
-                "Implement the approved requirement below. A person confirmed "
-                "that nothing implements it yet."
+                (
+                    "Implement the approved requirement below. A person confirmed "
+                    "that nothing implements it yet."
+                    if rules
+                    else "The change was made to implement this approved requirement."
+                )
             ]
         findings = []
         if task.get("action") == "verify_acceptance":
             unverified = (task.get("evidence") or {}).get("unverified_criteria") or []
             lines = [
                 "The approved requirement below has code, but nothing yet proves "
-                f"these acceptance criteria: {', '.join(unverified)}. Make the code "
-                "meet them, and write the tests that show it."
+                f"these acceptance criteria: {', '.join(unverified)}. "
+                + (
+                    "Make the code meet them, and write the tests that show it."
+                    if rules
+                    else "The change was made to meet them."
+                )
             ]
             findings = reopening_findings(task, node)
         if findings:
             lines += ["", "This work was finished once, and then sent back:"]
             for finding in findings:
                 lines += _describe_finding(finding)
-            lines.append(
-                "For each one, first write a test that fails because of it, then "
-                "fix the code. The earlier tests passed with the problem in place, so "
-                "they do not show that it is fixed."
-            )
+            if rules:
+                lines.append(
+                    "For each one, first write a test that fails because of it, then "
+                    "fix the code. The earlier tests passed with the problem in "
+                    "place, so they do not show that it is fixed. If the code is "
+                    "already right and only a test is missing, add that test, leave "
+                    "the code alone and say so."
+                )
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
         if node.description:
             lines.append(f"Description: {node.description}")

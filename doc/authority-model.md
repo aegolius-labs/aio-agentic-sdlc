@@ -82,8 +82,8 @@ exists.
 This is the owner's direction of 2026-11-11, and since 2026-12-11 the code does
 it: `dag-tool export-abk` writes this framework's final score on each item as
 `framework_score`, and ABK shows it as Priority instead of computing its own.
-One gap remains, recorded as a proposal in `ROADMAP.md`: an Intention node
-carries no impact or effort, so each task gets fixed values by task kind.
+Since 2026-12-24 a requirement can carry its own impact and effort, approved with
+it. One without them gets fixed values by task kind.
 
 ### agentic-qa-kit owns
 

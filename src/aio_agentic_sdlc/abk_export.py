@@ -40,7 +40,7 @@ from uuid import UUID
 from aio_agentic_sdlc.core import _compute_sorted_items
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Node
-from aio_agentic_sdlc.diffing_engine import DiffingEngine
+from aio_agentic_sdlc.diffing_engine import DiffingEngine, DiffPolicy
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine, TriageDecisionSet
 from aio_agentic_sdlc.evidence import EvidenceEvaluator, EvidenceLedger
 from aio_agentic_sdlc.orchestrator_loop import reopening_findings
@@ -213,7 +213,9 @@ def export_abk_manifest(
         raise AbkExportError("a base manifest item carries a non-canonical guid")
 
     authorized = _authorized_guids(intention, reality, evidence, decisions)
-    diff = DiffingEngine(intention, reality, evidence=evidence).calculate_diff()
+    diff = DiffingEngine(
+        intention, reality, policy=DiffPolicy.complete(intention), evidence=evidence
+    ).calculate_diff()
     work: dict[str, list[tuple[str, dict[str, Any]]]] = {}
     for name, task in sorted(diff.get("nodes", {}).items()):
         guid = _task_guid(task)

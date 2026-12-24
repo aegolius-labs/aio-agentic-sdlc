@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","identity_approval":{"approved_at":"2026-12-22T07:17:22+00:00","approved_by":"Felix","candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","evidence_digest":"094e0ac6d7f86c8422fdba8fb8698e0139ff4ee0ce7800a1e23bcbb7ee4000cd","intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","rationale":"This module is the gate: it holds finished work, records the approval and applies the bypass mode. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199"},"intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","maintenance_approval":{"approved_at":"2026-12-24T22:09:20.866780+00:00","approved_by":"Felix","evidence_digest":"c3fe9db08e7f0df5a9af49d789c329d57d402b820cca8bbf743b362f9f635432","rationale":"The gate now also records a refusal; the module is still the gate. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"9e1d49625b88baf8047bc7807bc0e470d12234e5622156a0459ac563124fe147"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"627bd156b0edbd5381b25368273e5959e7e907219c989ad656e17733d95eb569","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"627bd156b0edbd5381b25368273e5959e7e907219c989ad656e17733d95eb569"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","identity_approval":{"approved_at":"2026-12-22T07:17:22+00:00","approved_by":"Felix","candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","evidence_digest":"094e0ac6d7f86c8422fdba8fb8698e0139ff4ee0ce7800a1e23bcbb7ee4000cd","intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","rationale":"This module is the gate: it holds finished work, records the approval and applies the bypass mode. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199"},"intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","maintenance_approval":{"approved_at":"2026-12-24T23:16:08.784925+00:00","approved_by":"Felix","evidence_digest":"2a5f7428febc792b65986ad9790e02cb0932db509058bfb3dfe9aeecde471bfe","rationale":"Only the wording of a refusal changed; the module is still the gate. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"21983e6c43d957ca1a40bc21d36e502f5f8169d171540619f89ec3629a0f41d8"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"f535b4a61c6ee02f855b3683e77b46443f11eef4829ee76283935d5fb70325ec","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"f535b4a61c6ee02f855b3683e77b46443f11eef4829ee76283935d5fb70325ec"}
 # aio-sdlc-node: 40566eb0-0911-40cc-a1df-9ff6697734c8
 """The Approval Gate: a person approves work before it completes.
 
@@ -141,6 +141,14 @@ def refuse_task(
         if not isinstance(item, dict):
             raise BacklogOperationError(f"Item '{name}' not found.")
         if AWAITING_APPROVAL not in item.get("blockers", []):
+            if item.get("status") == "Completed" and item.get("refusal"):
+                raise BacklogOperationError(f"'{name}' was already refused.")
+            if item.get("status") == "Completed":
+                raise BacklogOperationError(
+                    f"'{name}' is already accepted, so it can't be refused. If it "
+                    "has a defect, record a QA finding, which reopens the "
+                    "criterion. If you want something else, revise the intent."
+                )
             raise BacklogOperationError(
                 f"'{name}' is not awaiting approval. Only work that has left "
                 "the diff can be refused."
@@ -183,8 +191,8 @@ def refuse_task(
         # requirement, and that comes back from the diff as new work.
         item["status"] = "Completed" if not item["blockers"] else "Blocked"
         item["resolution"] = (
-            f"refused by {refused_by.strip()} on {', '.join(criteria)}; the "
-            "requirement is back in the diff"
+            f"refused by {refused_by.strip()} on {', '.join(criteria)}, and the "
+            f"requirement went back to the diff. Reason: {reason.strip()}"
         )
         return dict(item), True
 

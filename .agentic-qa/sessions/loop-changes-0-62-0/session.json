@@ -1,0 +1,796 @@
+{
+  "id": "loop-changes-0-62-0",
+  "objective": "Find states where the loop reports work as finished, accepted or ordered when it is not, after the 0.61.x and 0.62.0 changes",
+  "mode": "functional",
+  "target": {
+    "root": ".",
+    "revision": "2022976",
+    "dirty": false,
+    "runtime": [
+      "Python 3.13, Linux"
+    ]
+  },
+  "scope": {
+    "include": [
+      "src/aio_agentic_sdlc/orchestrator_loop.py",
+      "src/aio_agentic_sdlc/approval_gate.py",
+      "src/aio_agentic_sdlc/evidence.py",
+      "src/aio_agentic_sdlc/delivery.py",
+      "src/aio_agentic_sdlc/core.py"
+    ],
+    "exclude": [
+      "Real model behavior",
+      "The QA step's prompt"
+    ]
+  },
+  "context": {
+    "intended_use": "One person and their agent take requirements from intent to accepted work",
+    "risk_tier": "high",
+    "quality_attributes": [
+      "functional-suitability"
+    ],
+    "constraints": [
+      "Generated projects in a temporary directory, with a scripted agent"
+    ],
+    "authorization_notes": [
+      "The owner asked for QA kit sessions on this repository on 2026-12-24"
+    ]
+  },
+  "charters": [
+    {
+      "id": "charter-false-done",
+      "title": "Work that only looks finished or ordered",
+      "objective": "Drive the commands with late, repeated and mid-way inputs and compare what they report with the trace",
+      "risks": [
+        "Unbuilt or refused work is reported as done"
+      ],
+      "quality_attributes": [
+        "functional-suitability"
+      ],
+      "methods": [
+        "state-transition testing",
+        "boundary analysis"
+      ],
+      "oracle": "dag-tool trace, the backlog file, and what VISION.md and architecture.md state",
+      "budget": {
+        "minutes": 60,
+        "attempts": 12
+      },
+      "stop_conditions": [
+        "Budget exhausted",
+        "Target revision changes"
+      ],
+      "status": "completed",
+      "obligations": [
+        {
+          "id": "ob-refuse",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "A refusal returns the requirement to the diff",
+          "oracle": "the trace says the requirement is not done"
+        },
+        {
+          "id": "ob-over-100",
+          "technique": "boundary",
+          "source": "QA charter",
+          "statement": "Every open requirement is work, whatever their number",
+          "oracle": "no unbuilt requirement is finished or awaits approval"
+        },
+        {
+          "id": "ob-rename",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "A renamed requirement is the same open work",
+          "oracle": "one open task, none awaiting approval"
+        },
+        {
+          "id": "ob-depends",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "VISION.md: scores order the work within the order the dependency edges impose",
+          "oracle": "the required work comes first"
+        },
+        {
+          "id": "ob-finished-dependency",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "Architecture.md: finished work scores 0 and higher scores come first",
+          "oracle": "the highest open score is next"
+        },
+        {
+          "id": "ob-deliver",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "A recorded delivery shows in the trace",
+          "oracle": "the trace names the commit"
+        }
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "receipts": [
+    {
+      "seq": 1,
+      "op": "session-create",
+      "subject": null,
+      "at": "2026-12-24T23:12:15Z",
+      "prev": null,
+      "state": "sha256:c626d9bae3aad5b1b3c80f27eec73d34cf2e4f764bfe792681c34537869e84d3",
+      "digest": "sha256:69ba418e7c725613324c4f2c16cc44038092634b3e87432c0c69d1dc5cddf630"
+    },
+    {
+      "seq": 2,
+      "op": "attempt-add",
+      "subject": "attempt-refuse",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:69ba418e7c725613324c4f2c16cc44038092634b3e87432c0c69d1dc5cddf630",
+      "state": "sha256:5f864aa3da48379fac458802cfdc4c5668d66d52481b0f19ff7c7c18a4ff43a9",
+      "digest": "sha256:82288690e17fc9674860d6948c5ee7593385514157995a5d86d12cf3f2ad5c24"
+    },
+    {
+      "seq": 3,
+      "op": "finding-add",
+      "subject": "finding-refuse",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:82288690e17fc9674860d6948c5ee7593385514157995a5d86d12cf3f2ad5c24",
+      "state": "sha256:7e5e4b8d5ff828127d3a50133cdbf9344f30c5d1da426e80c62d9d5a95f82a65",
+      "digest": "sha256:da03c656bdbcf09e8f3a5f8f9a2c00ef2c9d6a98ae270fe45f103a22a4d9d4fa"
+    },
+    {
+      "seq": 4,
+      "op": "attempt-add",
+      "subject": "attempt-over-100",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:da03c656bdbcf09e8f3a5f8f9a2c00ef2c9d6a98ae270fe45f103a22a4d9d4fa",
+      "state": "sha256:efea37761af2307a4e3c7adcdd3e5ff658078f0ef0c20bbdc413c6c61609d193",
+      "digest": "sha256:2851e153217ee01a81c02d2590d4c59bc5f5b817ab0d1f38e9e29d5a1eb7dbbe"
+    },
+    {
+      "seq": 5,
+      "op": "finding-add",
+      "subject": "finding-over-100",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:2851e153217ee01a81c02d2590d4c59bc5f5b817ab0d1f38e9e29d5a1eb7dbbe",
+      "state": "sha256:65936ea60d4dca64848f78972e72c18da1400557647b0afd93c5ecc531d95843",
+      "digest": "sha256:fecbe8fbaa8670f3597f4f167aa8ae3c3d9d6dde71520a20e338659d75a4bcc4"
+    },
+    {
+      "seq": 6,
+      "op": "attempt-add",
+      "subject": "attempt-rename",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:fecbe8fbaa8670f3597f4f167aa8ae3c3d9d6dde71520a20e338659d75a4bcc4",
+      "state": "sha256:a6ca5c57abf8cd7a59cdffc535a2861e8bada1ef4a2d15b36560b19b33fbb925",
+      "digest": "sha256:3920260315603699eeb7bc22bee50f48422cd2cfdad987e4636cdc8d96993234"
+    },
+    {
+      "seq": 7,
+      "op": "finding-add",
+      "subject": "finding-rename",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:3920260315603699eeb7bc22bee50f48422cd2cfdad987e4636cdc8d96993234",
+      "state": "sha256:146f53d764b4ea6a0a1a565491397cbf93823a0c6749745bf4a87850368e79cc",
+      "digest": "sha256:2b4fc1fa4d11bdb55d57d6ef5cf2adf1406d418d6931a820b331303a5e517149"
+    },
+    {
+      "seq": 8,
+      "op": "attempt-add",
+      "subject": "attempt-depends",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:2b4fc1fa4d11bdb55d57d6ef5cf2adf1406d418d6931a820b331303a5e517149",
+      "state": "sha256:30d01b9ca42a005101d366124f6f20000440aa3095c100b08ec4241e6cb5e580",
+      "digest": "sha256:91660de917518126358acd85c3baf32457d45f731bc893ed90b4da9b427627e8"
+    },
+    {
+      "seq": 9,
+      "op": "finding-add",
+      "subject": "finding-depends",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:91660de917518126358acd85c3baf32457d45f731bc893ed90b4da9b427627e8",
+      "state": "sha256:af1dfc5c29eeb4c34b7fe9be1c27fd48b5302b4c7560136d67f048beb51e77a1",
+      "digest": "sha256:6958b2ff4d12fcc4054a53500a6bc0692c94fb6169429b7ba4c7d919ca991564"
+    },
+    {
+      "seq": 10,
+      "op": "attempt-add",
+      "subject": "attempt-finished-dependency",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:6958b2ff4d12fcc4054a53500a6bc0692c94fb6169429b7ba4c7d919ca991564",
+      "state": "sha256:71ab7ed4a8a1d92ea38a069c4af74f3179c95fb445ec98ae540a7bcbb7e8d3ca",
+      "digest": "sha256:3361b3d9063b8f61f62efa1da3e113e63a404529e92a73bf7b6379716968ff44"
+    },
+    {
+      "seq": 11,
+      "op": "finding-add",
+      "subject": "finding-finished-dependency",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:3361b3d9063b8f61f62efa1da3e113e63a404529e92a73bf7b6379716968ff44",
+      "state": "sha256:b3d1b6811ccea54472719fa4339e4df25d59b13498b84bbca61f0a6cf51f8eee",
+      "digest": "sha256:91849d2aa7a0e6b8f3d705c7a99a3573b7e34a69c291378253e60ab1a0a2303c"
+    },
+    {
+      "seq": 12,
+      "op": "attempt-add",
+      "subject": "attempt-deliver",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:91849d2aa7a0e6b8f3d705c7a99a3573b7e34a69c291378253e60ab1a0a2303c",
+      "state": "sha256:018af3d793f8786008ad483d87c6726c752d32ab32ff00b4ffa7ab4d28d6163c",
+      "digest": "sha256:c865d485730d7dfb1e81248875ca73d5fc0f4a9e804e95c138c1bf2de6606e94"
+    },
+    {
+      "seq": 13,
+      "op": "finding-add",
+      "subject": "finding-deliver",
+      "at": "2026-12-24T23:12:15Z",
+      "prev": "sha256:c865d485730d7dfb1e81248875ca73d5fc0f4a9e804e95c138c1bf2de6606e94",
+      "state": "sha256:69ac439083880d9cb9d230b26797c56dde491d92c20dd05b1c4c875e00913d3b",
+      "digest": "sha256:c8746ebcac7a29da8651c3b4cfc5d36327b7db9432ea4359204b26c5b4ed3c22"
+    },
+    {
+      "seq": 14,
+      "op": "attempt-add",
+      "subject": "attempt-repeat",
+      "at": "2026-12-24T23:12:47Z",
+      "prev": "sha256:c8746ebcac7a29da8651c3b4cfc5d36327b7db9432ea4359204b26c5b4ed3c22",
+      "state": "sha256:ca52ae9f45d93934d6045bfcfa99efb24c16fb746187fadb300288385018c716",
+      "digest": "sha256:f936bf225dac4d8cdddf6edd2563152816cf5886a0e8d54e9527d24ddc2ad10f"
+    },
+    {
+      "seq": 15,
+      "op": "attempt-add",
+      "subject": "attempt-deliver-repeat",
+      "at": "2026-12-24T23:12:47Z",
+      "prev": "sha256:f936bf225dac4d8cdddf6edd2563152816cf5886a0e8d54e9527d24ddc2ad10f",
+      "state": "sha256:9b8d2352553c3b87996cfd4752b71770331cff55eb757bdabe268e8de8d0cffc",
+      "digest": "sha256:bbeafadb1d9fc22fc5c4fb7cc9878029c7954414ba996548ae53735313282233"
+    },
+    {
+      "seq": 16,
+      "op": "finding-update",
+      "subject": "finding-deliver",
+      "at": "2026-12-24T23:12:47Z",
+      "prev": "sha256:bbeafadb1d9fc22fc5c4fb7cc9878029c7954414ba996548ae53735313282233",
+      "state": "sha256:97f7ce74ce24354d52c18e6211d6cb02a370ae356fbfe5fb2c67b27d9620cb90",
+      "digest": "sha256:8b31d61818c2344518fb40b75d850f45a46b037d9ba0576fe9aa7eebe1deecf7"
+    },
+    {
+      "seq": 17,
+      "op": "finding-update",
+      "subject": "finding-refuse",
+      "at": "2026-12-24T23:12:57Z",
+      "prev": "sha256:8b31d61818c2344518fb40b75d850f45a46b037d9ba0576fe9aa7eebe1deecf7",
+      "state": "sha256:390d8e95788b60d6c46e20752cabb8029b2ec9d2d5b8cca8f9c6a671f677d273",
+      "digest": "sha256:7d526cde38ec30b3650acf6eb81b11c969388c81535e13408f2e87a6f5b94c42"
+    },
+    {
+      "seq": 18,
+      "op": "finding-update",
+      "subject": "finding-over-100",
+      "at": "2026-12-24T23:12:57Z",
+      "prev": "sha256:7d526cde38ec30b3650acf6eb81b11c969388c81535e13408f2e87a6f5b94c42",
+      "state": "sha256:cda768a8a9fa2a274a02a16f8ee1a25f8fcece6ce3ba2ff736a89ff3a2ac7b87",
+      "digest": "sha256:753770acce643a7e1d98950516ab56130c54c6433c60d2760c91793084be3769"
+    },
+    {
+      "seq": 19,
+      "op": "finding-update",
+      "subject": "finding-rename",
+      "at": "2026-12-24T23:12:57Z",
+      "prev": "sha256:753770acce643a7e1d98950516ab56130c54c6433c60d2760c91793084be3769",
+      "state": "sha256:e9fd8e8932f25153a035370b4809ee5418404253f1862a97533942ed3e30fdb0",
+      "digest": "sha256:6f85ddb267f58e6ff315ba994a5e678a65d55fa153a0f94f0d05b9f67b3355b8"
+    },
+    {
+      "seq": 20,
+      "op": "finding-update",
+      "subject": "finding-depends",
+      "at": "2026-12-24T23:12:57Z",
+      "prev": "sha256:6f85ddb267f58e6ff315ba994a5e678a65d55fa153a0f94f0d05b9f67b3355b8",
+      "state": "sha256:e56c1eb6beff9f2494d64461c1c6dae9a07db78f2b75332951b993a7a059e4de",
+      "digest": "sha256:471774aba7a4eb5a6d856927bf2d7e150c721ae587b37c7f58c4e740eb6c1f70"
+    },
+    {
+      "seq": 21,
+      "op": "finding-update",
+      "subject": "finding-finished-dependency",
+      "at": "2026-12-24T23:12:57Z",
+      "prev": "sha256:471774aba7a4eb5a6d856927bf2d7e150c721ae587b37c7f58c4e740eb6c1f70",
+      "state": "sha256:a33add7e9fc82d65477168fe8220ee8139818611214d4b5faa158cfbb025be8a",
+      "digest": "sha256:60450a353f5dfa6c8c75a9d97b91605efaf1308fed2356bbc50b81cfe231bcac"
+    },
+    {
+      "seq": 22,
+      "op": "session-close",
+      "subject": null,
+      "at": "2026-12-24T23:12:57Z",
+      "prev": "sha256:60450a353f5dfa6c8c75a9d97b91605efaf1308fed2356bbc50b81cfe231bcac",
+      "state": "sha256:0ec1b081912aef4fe13f91c48225cf53dccd41f9b0900a3eabb7cedf320060c7",
+      "digest": "sha256:c572a09f9dc4222c09e04c7348602d7ab963f7352630e4739a51244756a4724c"
+    }
+  ],
+  "created_at": "2026-12-24T23:12:15Z",
+  "status": "completed",
+  "closed_at": "2026-12-24T23:12:57Z",
+  "continuation_of": null,
+  "attempts": [
+    {
+      "id": "attempt-refuse",
+      "charter_id": "charter-false-done",
+      "action": "aio-sdlc refuse \"<task>\" --criterion TOKEN-AC1 --refused-by QA --reason bad --refused-at 2026-12-24T09:00:00Z, with evidence from 23:04Z",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "It prints \"the requirement is back in the diff\", the task is Completed, and the trace says \"Status: done\"",
+      "oracle": "the trace says the requirement is not done",
+      "obligation_ids": [
+        "ob-refuse"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:12:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-over-100",
+      "charter_id": "charter-false-done",
+      "action": "aio-sdlc apply with 101 then 106 requirements",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "5 unbuilt tasks are \"left the diff; awaiting approval\"; in bypass mode they are Completed. export-abk marks their cards done",
+      "oracle": "no unbuilt requirement is finished or awaits approval",
+      "obligation_ids": [
+        "ob-over-100"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:12:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-rename",
+      "charter_id": "charter-false-done",
+      "action": "dag-tool node update --name on an unapproved requirement that already has a task, then apply",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "The old task awaits approval as finished work, or is Completed in bypass mode",
+      "oracle": "one open task, none awaiting approval",
+      "obligation_ids": [
+        "ob-rename"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:12:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-depends",
+      "charter_id": "charter-false-done",
+      "action": "aio-sdlc apply on Alpha (impact 5, effort 1), which depends_on Beta (impact 1, effort 5)",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Alpha is built first; the diff has no edges",
+      "oracle": "the required work comes first",
+      "obligation_ids": [
+        "ob-depends"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:12:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-finished-dependency",
+      "charter_id": "charter-false-done",
+      "action": "aio-sdlc next with Alpha (5,1) requiring a Completed item, and Beta (1,5)",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Beta, with score 1, is next",
+      "oracle": "the highest open score is next",
+      "obligation_ids": [
+        "ob-finished-dependency"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:12:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-deliver",
+      "charter_id": "charter-false-done",
+      "action": "aio-sdlc deliver \"<task>\" --commit HEAD --recorded-at 2026-12-24T09:00:00Z, before the approval, then again without the time",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "It prints \"Recorded commit\", the trace shows no delivery, and the second try fails with \"already recorded\"",
+      "oracle": "the trace names the commit",
+      "obligation_ids": [
+        "ob-deliver"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:12:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-repeat",
+      "charter_id": "charter-false-done",
+      "action": "python -m pytest tests/test_diff_to_backlog.py tests/test_acceptance_refusal.py against the source of 2022976",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "exit_code": 1,
+      "static": false,
+      "observation": "The tests for five findings fail on the unfixed source",
+      "oracle": "Each test states the expected behavior of its finding",
+      "obligation_ids": [
+        "ob-refuse",
+        "ob-over-100",
+        "ob-rename",
+        "ob-depends",
+        "ob-finished-dependency"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/regression-tests-on-2022976.txt",
+          "digest": "sha256:51cb98ac9b20ef2b029c523c11d925deacf0e214167246bc747f37d4f11bbe09"
+        }
+      ],
+      "started_at": "2026-12-24T23:12:47Z",
+      "duration_seconds": null
+    },
+    {
+      "id": "attempt-deliver-repeat",
+      "charter_id": "charter-false-done",
+      "action": "The delivery commands again, on a fresh copy",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Same result",
+      "oracle": "the trace names the commit",
+      "obligation_ids": [
+        "ob-deliver"
+      ],
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/delivery-on-2022976.txt",
+          "digest": "sha256:c7fe1a8f7b202db7772b17bf116179d8753d5a107c0e4aced21d14e904f0ec9b"
+        }
+      ],
+      "started_at": "2026-12-24T23:12:47Z",
+      "duration_seconds": null,
+      "exit_code": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding-refuse",
+      "title": "A refusal dated before the evidence closes the task and reopens nothing",
+      "quality_attribute": "functional-suitability",
+      "severity": "high",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "A refusal dated before the evidence closes the task and reopens nothing.",
+      "expected": "The requirement returns to the diff, or the time is refused",
+      "actual": "It prints \"the requirement is back in the diff\", the task is Completed, and the trace says \"Status: done\"",
+      "oracle": "the trace says the requirement is not done",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Finish the closed-loop demo up to its last approval",
+          "Refuse a criterion with --refused-at earlier than its evidence",
+          "Run dag-tool trace"
+        ],
+        "reproducibility": "once",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-refuse",
+        "attempt-repeat"
+      ],
+      "evidence": [
+        {
+          "kind": "regression-test",
+          "location": "tests/test_acceptance_refusal.py",
+          "digest": "sha256:882bb359a8ffb9369a7872b58f935fa56c80e0edb2808297ca4e775b54653264"
+        },
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/regression-tests-on-2022976.txt",
+          "digest": "sha256:51cb98ac9b20ef2b029c523c11d925deacf0e214167246bc747f37d4f11bbe09"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "The command refuses the time, or the trace says not done"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:12:15Z"
+    },
+    {
+      "id": "finding-over-100",
+      "title": "Requirements past the 100th are treated as finished",
+      "quality_attribute": "functional-suitability",
+      "severity": "high",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "Requirements past the 100th are treated as finished.",
+      "expected": "All 105 unbuilt requirements stay New",
+      "actual": "5 unbuilt tasks are \"left the diff; awaiting approval\"; in bypass mode they are Completed. export-abk marks their cards done",
+      "oracle": "no unbuilt requirement is finished or awaits approval",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Create 100 approved requirements and run apply",
+          "Add 5 more and run apply"
+        ],
+        "reproducibility": "once",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-over-100",
+        "attempt-repeat"
+      ],
+      "evidence": [
+        {
+          "kind": "regression-test",
+          "location": "tests/test_diff_to_backlog.py",
+          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+        },
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/regression-tests-on-2022976.txt",
+          "digest": "sha256:51cb98ac9b20ef2b029c523c11d925deacf0e214167246bc747f37d4f11bbe09"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "105 unbuilt requirements give 105 open tasks"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:12:15Z"
+    },
+    {
+      "id": "finding-rename",
+      "title": "A renamed requirement leaves a second task that waits for approval",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "A renamed requirement leaves a second task that waits for approval.",
+      "expected": "One open task under the new name",
+      "actual": "The old task awaits approval as finished work, or is Completed in bypass mode",
+      "oracle": "one open task, none awaiting approval",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Create a requirement and run apply",
+          "Rename it, approve it and run apply"
+        ],
+        "reproducibility": "once",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-rename",
+        "attempt-repeat"
+      ],
+      "evidence": [
+        {
+          "kind": "regression-test",
+          "location": "tests/test_diff_to_backlog.py",
+          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+        },
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/regression-tests-on-2022976.txt",
+          "digest": "sha256:51cb98ac9b20ef2b029c523c11d925deacf0e214167246bc747f37d4f11bbe09"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "Only the renamed task exists, still open"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:12:15Z"
+    },
+    {
+      "id": "finding-depends",
+      "title": "depends_on between requirements does not affect the build order",
+      "quality_attribute": "functional-suitability",
+      "severity": "high",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "depends_on between requirements does not affect the build order.",
+      "expected": "Beta is built first",
+      "actual": "Alpha is built first; the diff has no edges",
+      "oracle": "the required work comes first",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Create both requirements and the depends_on edge",
+          "Approve both, authorize both and run apply"
+        ],
+        "reproducibility": "once",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-depends",
+        "attempt-repeat"
+      ],
+      "evidence": [
+        {
+          "kind": "regression-test",
+          "location": "tests/test_diff_to_backlog.py",
+          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+        },
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/regression-tests-on-2022976.txt",
+          "digest": "sha256:51cb98ac9b20ef2b029c523c11d925deacf0e214167246bc747f37d4f11bbe09"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "apply starts with the requirement the other depends on"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:12:15Z"
+    },
+    {
+      "id": "finding-finished-dependency",
+      "title": "An item that requires finished work is ordered after everything else",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "An item that requires finished work is ordered after everything else.",
+      "expected": "Alpha, with score 9, is next",
+      "actual": "Beta, with score 1, is next",
+      "oracle": "the highest open score is next",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Add three items, the first Completed, and make the best one require it",
+          "Run aio-sdlc next"
+        ],
+        "reproducibility": "once",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-finished-dependency",
+        "attempt-repeat"
+      ],
+      "evidence": [
+        {
+          "kind": "regression-test",
+          "location": "tests/test_diff_to_backlog.py",
+          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+        },
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/regression-tests-on-2022976.txt",
+          "digest": "sha256:51cb98ac9b20ef2b029c523c11d925deacf0e214167246bc747f37d4f11bbe09"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "The highest-scoring open item is next"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:12:15Z"
+    },
+    {
+      "id": "finding-deliver",
+      "title": "A delivery dated before the approval can never be corrected",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "A delivery dated before the approval can never be corrected.",
+      "expected": "The time is refused, or the second record is accepted",
+      "actual": "It prints \"Recorded commit\", the trace shows no delivery, and the second try fails with \"already recorded\"",
+      "oracle": "the trace names the commit",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Finish the closed-loop demo and commit",
+          "Record the delivery with an early time",
+          "Record it again without a time"
+        ],
+        "reproducibility": "once",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-deliver",
+        "attempt-deliver-repeat"
+      ],
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/loop-changes-0-62-0/evidence/delivery-on-2022976.txt",
+          "digest": "sha256:c7fe1a8f7b202db7772b17bf116179d8753d5a107c0e4aced21d14e904f0ec9b"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "The commit can be recorded after the mistake"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:12:15Z"
+    }
+  ],
+  "gaps": [],
+  "decision": {
+    "disposition": "hold",
+    "summary": "Six states report work as finished, accepted or ordered when it is not. All are deterministic. Five are fixed with a regression test in the change that adds this ledger; the delivery one is fixed separately.",
+    "limitations": [
+      "One Python version on Linux, with a scripted agent",
+      "The QA step and real model behavior were not tested"
+    ],
+    "residual_risks": [
+      "Intake, mapping and triage were not covered"
+    ],
+    "next_actions": [
+      "Merge the fixes",
+      "Run a session on intake, mapping and triage"
+    ]
+  }
+}

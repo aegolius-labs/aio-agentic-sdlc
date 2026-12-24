@@ -236,12 +236,16 @@ def _compute_sorted_items(nodes, edges):
             return 2
         return 1
 
-    in_degree = {n: len(requires_map.get(n, [])) for n in nodes}
+    # Only open work holds back what requires it. A finished item sorts last, and
+    # an unknown one never comes up, so waiting for either would misplace or drop
+    # the dependent.
+    in_degree = {n: 0 for n in nodes}
     adj = {n: [] for n in nodes}
     for n in nodes:
-        for req in requires_map.get(n, []):
-            if req in adj:
+        for req in requires_map[n]:
+            if req in nodes and _get_status(nodes[req]) != "Completed":
                 adj[req].append(n)
+                in_degree[n] += 1
 
     pq = []
     for n in nodes:

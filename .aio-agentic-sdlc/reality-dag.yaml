@@ -863,6 +863,12 @@ nodes:
   type: component
   name: DiffPolicy
   description: Select safe reconciliation planning or explicit legacy structural behavior.
+- id: 81f24cc5-8280-5d32-b67c-1ab3e7d2316b
+  type: component
+  name: complete
+  description: "Bound the safe plan so that it can hold every task there could be.\n\
+    \n        Whoever reads a task's absence as \"finished\" needs the complete diff:\
+    \ a\n        task cut off by the bound would look finished too.\n        "
 - id: 56da859d-16e5-5d8f-ab78-9cd08a202723
   type: component
   name: safe
@@ -1663,12 +1669,12 @@ nodes:
   type: component
   name: work_order
   description: "Return the prompt an implementing agent receives for one task.\n\n\
-    \    Without ``rules`` it is only the task and its requirement, for QA.\n\n  \
-    \  A diff task names its canonical intent only by GUID. The agent needs the\n\
-    \    intent itself, so the work order carries the node's name, description,\n\
-    \    provenance and acceptance criteria with their required evidence, plus the\n\
-    \    rules that keep approval with people. Nothing here is new intent: it is\n\
-    \    copied from the approved Intention node.\n    "
+    \    Without ``rules`` it describes the task and its requirement for QA, and\n\
+    \    asks for nothing.\n\n    A diff task names its canonical intent only by GUID.\
+    \ The agent needs the\n    intent itself, so the work order carries the node's\
+    \ name, description,\n    provenance and acceptance criteria with their required\
+    \ evidence, plus the\n    rules that keep approval with people. Nothing here is\
+    \ new intent: it is\n    copied from the approved Intention node.\n    "
 - id: aa788b5d-b918-5414-b688-a1db5fda7ea4
   type: component
   name: execute_task_with_agent
@@ -2930,6 +2936,9 @@ edges:
   type: contains
 - source: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   target: 014d3f5d-595e-5582-aeb5-2ead9d6ba95f
+  type: contains
+- source: 014d3f5d-595e-5582-aeb5-2ead9d6ba95f
+  target: 81f24cc5-8280-5d32-b67c-1ab3e7d2316b
   type: contains
 - source: 014d3f5d-595e-5582-aeb5-2ead9d6ba95f
   target: 56da859d-16e5-5d8f-ab78-9cd08a202723
