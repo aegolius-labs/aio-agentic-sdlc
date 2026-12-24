@@ -40,6 +40,19 @@ the demo loop.
 To see the whole loop work after that, run `dag-tool demo --directory <empty dir>
 --approver "<your name>"` (see the README).
 
+### Intel Macs
+
+Two dependencies no longer publish builds for Intel Macs:
+
+- `cryptography`, which the MCP SDK needs, builds from source. Install Rust and
+  OpenSSL first (`brew install rust openssl@3`) and set
+  `OPENSSL_DIR="$(brew --prefix openssl@3)"`.
+- `torch` can't be installed, so the `semantic` extra (duplicate PRD detection)
+  isn't available. Everything else works without it.
+
+Pull requests are tested on an Intel Mac. Apple silicon is tested after each
+merge to `main`.
+
 ## Host plugins
 
 | Host | Install | Updates |
