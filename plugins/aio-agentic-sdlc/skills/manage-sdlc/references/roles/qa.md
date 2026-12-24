@@ -12,6 +12,8 @@ Choose checks proportionate to the change:
 - Security and privacy: test trust boundaries, validation, permissions, secrets, and unsafe paths.
 - API contracts, accessibility, performance, and reliability: include when the change touches them.
 
+If the `agentic-qa-kit` skills are available, run the session through them.
+
 Use `.qa-sandbox/<session-id>/` for scratch artifacts. Do not mutate production code or protected
 state. Return `PASS` or `FAIL`, commands and evidence, findings ordered by severity, and exact
 reproduction steps. Route failures to the implementer through the orchestrator.

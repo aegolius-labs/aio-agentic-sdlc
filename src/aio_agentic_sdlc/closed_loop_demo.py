@@ -84,12 +84,37 @@ class VerifyTokenTest(unittest.TestCase):
         self.assertTrue(verify_token("s3cret-token", "s3cret-token"))
 
     def test_other_tokens_are_rejected(self):
-        for guess in ("s3cret-tokeN", "s3cret", "", "s3cret-token-and-more"):
+        for guess in ("s3cret-tokeN", "s3cret", "", "s3cret-token-and-more", "é"):
             self.assertFalse(verify_token("s3cret-token", guess))
 
 
 if __name__ == "__main__":
     unittest.main()
+"""
+
+# The agent writes both the code and its tests, so its tests can share its
+# mistakes. These cases are the demo's own, and the work order doesn't show them.
+ACCEPTANCE_CHECK = f"""
+from demo_app.tokens import {DEMO_FUNCTION}
+
+token = "s3cret-token"
+cases = [
+    ("the same token", token, token, True),
+    ("a token with another last character", token, "s3cret-tokeN", False),
+    ("the start of the token", token, "s3cret", False),
+    ("a longer token", token, "s3cret-token-and-more", False),
+    ("an empty token", token, "", False),
+    ("a token with an accented character", token, "s3cret-tok\\u00e9n", False),
+    ("the same accented token", "cl\\u00e9", "cl\\u00e9", True),
+]
+for name, expected, provided, accept in cases:
+    try:
+        accepted = bool({DEMO_FUNCTION}(expected, provided))
+    except Exception as error:
+        raise SystemExit(f"{{name}} raised {{type(error).__name__}}: {{error}}")
+    if accepted != accept:
+        raise SystemExit(f"{{name}} was {{'accepted' if accepted else 'rejected'}}")
+print(f"{{len(cases)}} of {{len(cases)}} cases passed")
 """
 
 
@@ -126,7 +151,8 @@ def intake_payload() -> dict:
                 "id": "TOKEN-AC1",
                 "statement": (
                     "A matching token is accepted and every other token is "
-                    "rejected, using a constant-time comparison."
+                    "rejected, using a constant-time comparison. Tokens can "
+                    "contain any Unicode text."
                 ),
                 "required_evidence": ["test:token-verifier"],
             },
@@ -168,7 +194,7 @@ def scripted_agent(stdin_text: str, project: Path) -> None:
     (tests / "test_tokens.py").write_text(AGENT_TESTS, encoding="utf-8")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-22T16:04:02+00:00","approved_by":"Felix","evidence_digest":"ff52b1a9ec77b5f240988cabb8f315f5f22a048dfc4dce95cd99c3f5cfc48996","rationale":"The demo project gains one fixed test command; ClosedLoopDemo is still the demo. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"a05d34be39260fc31ab76221adaa21686b13ea2243d06b55b6f0979577c9f605"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"1986e209f9332b9b230e2d1cb8fd46309b38bbccfdfb6f20c90302b35289b129","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"fe0da0b3cbcd3caf75e266f5275d7266d3f4094b6b22c62c1fb652d66613b438"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-24T18:20:13+00:00","approved_by":"Felix","evidence_digest":"d914e62943826f819c00e29a6412f856d5ae7d41923d26fb3cbdba80df37dbee","rationale":"The demo now checks the agent's code with its own cases; ClosedLoopDemo is still the demo. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"0ee1ec262889e43378c20be6bd76e141225f3c9ea751b65b650e9e5efa113644"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"3e4bdffe82befecba852186a2ce4e8afaa893341561fb2b1abd35e82e6a91708","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"c2aa1bdaeea1a0a988467d45e4d511f896e7675393145140f907a61b5cd0d5fe"}
 # aio-sdlc-node: cb02a996-6d3f-5610-9043-b1e768587d84
 class ClosedLoopDemo:
     """Run the loop in ``project`` with the framework's public commands."""
@@ -315,6 +341,28 @@ class ClosedLoopDemo:
             if item["audit"].get("subject_key") == f"intent:{DEMO_INTENT_ID}":
                 return item
         return None
+
+    def _check_acceptance(self) -> str:
+        """Check the function with cases that the agent did not write."""
+
+        self.echo("  The demo checks the function with its own cases")
+        check = subprocess.run(
+            [sys.executable, "-c", ACCEPTANCE_CHECK],
+            cwd=self.project,
+            env={**os.environ, "PYTHONPATH": str(self.project / "src")},
+            capture_output=True,
+            text=True,
+            errors="replace",
+            stdin=subprocess.DEVNULL,
+        )
+        if check.returncode != 0:
+            raise DemoError(
+                "the agent's tests passed, but the demo's own check of TOKEN-AC1 "
+                f"failed, so no evidence is recorded:\n{check.stderr.strip()}"
+            )
+        result = check.stdout.strip().splitlines()[-1]
+        self.echo(f"    {result}")
+        return result
 
     # -- the loop ---------------------------------------------------------
 
@@ -554,6 +602,7 @@ class ClosedLoopDemo:
             raise DemoError(
                 f"the tests failed, so no evidence is recorded:\n{tests.stderr}"
             )
+        checked = self._check_acceptance()
         self._run(
             "dag-tool",
             [
@@ -572,7 +621,8 @@ class ClosedLoopDemo:
                 "--locator",
                 DEMO_TESTS,
                 "--summary",
-                f"python -m unittest discover -s tests: {ran}, {summary}",
+                f"python -m unittest discover -s tests: {ran}, {summary}. "
+                f"The demo's own check: {checked}",
                 "--recorded-by",
                 "closed-loop-demo",
                 "--recorded-at",
@@ -582,8 +632,9 @@ class ClosedLoopDemo:
         self._gate(
             "accept the implementation",
             [
-                f"The tests passed ({ran}).",
-                f"Read {source['path']} before accepting.",
+                f"The agent's tests passed ({ran}), and so did the demo's own "
+                f"check ({checked}).",
+                "Neither measures timing. " f"Read {source['path']} before accepting.",
             ],
         )
         self._run(

@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+## [0.61.4](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.4) (2026-12-24)
+
+### Fixed
+
+- The shared skill covers the whole path from a stated want to accepted work. It
+  told agents to take the next task from a backlog that stays empty until
+  `aio-sdlc apply` runs, and it left out recording a triage decision, accepting
+  finished work and tracing it.
+- The skill says how to work with `agentic-backlog-kit` and `agentic-qa-kit`, and
+  how to handle a defect in accepted work so that its fix is really tested.
+- When a QA finding reopens accepted work, `aio-sdlc apply` gives the agent the
+  requirement and the defect: what was expected, what happened and how to
+  reproduce it. It used to say only which criterion lacked evidence.
+- The evidence that missed a defect can't close the reopened work again. The first
+  new record must come from a test or run that is new or has changed since the
+  finding was recorded.
+- An agent's variance report on work that only lacks evidence now names the
+  requirement.
+- `dag-tool demo` checks the agent's code with its own cases before it records
+  evidence. It used to rely on tests the agent wrote, so it accepted a token
+  check that crashed on a token with an accented character.
+
+### Documentation
+
+- [Run the agent on a local model](doc/local-models.md) says what to do when
+  Claude Code assumes a context window of 1 million tokens.
+
 ## [0.61.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.61.3) (2026-12-22)
 
 ### Fixed
