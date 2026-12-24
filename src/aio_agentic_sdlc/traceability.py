@@ -270,6 +270,16 @@ def build_trace(
             else None
         ),
         "tasks": tasks,
+        "refusals": [
+            {
+                "criterion_id": r.criterion_id,
+                "by": r.refused_by,
+                "at": r.recorded_at.isoformat(),
+                "reason": r.reason,
+            }
+            for r in evaluator.ledger.refusals
+            if r.intent_id == canonical
+        ],
         "delivery": {
             "counts_when": delivered_when(load_config(str(root))),
             "counts_since": counts_since.isoformat() if counts_since else None,
@@ -281,7 +291,9 @@ def build_trace(
     }
 
 
-def _missing(trace: dict[str, Any]) -> list[str]:
+def missing_reasons(trace: dict[str, Any]) -> list[str]:
+    """Return what a requirement still lacks, as sentences for a person."""
+
     reasons = []
     if trace["approval"]["state"] != "approved":
         reasons.append(
@@ -318,6 +330,14 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
             "acceptance criterion has the evidence it requires. `aio-sdlc approve` "
             "records the acceptance."
         )
+    elif trace["done"] and any(
+        r["status"] != "fresh" for r in trace["implementation"]["receipts"]
+    ):
+        lines.append(
+            "**Status: finished, but its code changed since.** Every acceptance "
+            "criterion has evidence, and a person approved which code implements the "
+            "requirement. That code has changed, so the evidence may no longer hold."
+        )
     elif trace["done"]:
         lines.append(
             "**Status: done.** The requirement is implemented, a person approved "
@@ -327,7 +347,7 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
     else:
         lines.append("**Status: not done yet.**")
         lines.append("")
-        lines.extend(f"- {reason}" for reason in _missing(trace))
+        lines.extend(f"- {reason}" for reason in missing_reasons(trace))
     lines.extend(["", "## What was wanted", ""])
     if trace["description"]:
         lines.extend([trace["description"], ""])
@@ -380,9 +400,18 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
         lines.append("No work is outstanding for this requirement.")
     for task in trace["tasks"]:
         detail = f"; {task['resolution']}" if task.get("resolution") else ""
-        lines.append(f"- Task \"{task['name']}\": {task['status']}{detail}.")
+        line = f"- Task \"{task['name']}\": {task['status']}{detail}"
+        lines.append(line if line.endswith((".", "!", "?")) else f"{line}.")
         if task.get("qa"):
             lines.append(f"  - {describe_qa(task['qa'])}")
+
+    if trace["refusals"]:
+        lines.extend(["", "Finished work was sent back:"])
+        lines.extend(
+            f"- {r['by']} refused it on {r['at']}, because it missed "
+            f"{r['criterion_id']}: {r['reason']}"
+            for r in trace["refusals"]
+        )
 
     implementation = trace["implementation"]
     lines.extend(["", "## Where it is implemented", ""])

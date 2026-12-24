@@ -536,6 +536,7 @@ def plan_cmd(args):
 def apply_cmd(args):
     import asyncio
 
+    from .approval_gate import awaiting_approval
     from .core import load_backlog
     from .dag_store import guarded_file_path
     from .drift_triage import TriageDecisionSet
@@ -583,12 +584,20 @@ def apply_cmd(args):
         elif executed:
             if item.get("qa"):
                 print(f"{describe_qa(item['qa'])}\n")
+                if item["qa"]["report"]:
+                    print(f"{item['qa']['report']}\n")
             print(
                 f"Apply executed '{executed}'. It is blocked as awaiting evidence "
                 "until a later apply no longer finds it in the diff; then it "
                 "awaits `aio-sdlc approve` unless approval_mode is bypass. "
                 "Regenerate Reality (dag-tool generate-reality) and record "
                 "acceptance evidence (dag-tool evidence record) first."
+            )
+        elif waiting := awaiting_approval():
+            print(
+                "Apply completed: no work is left to build. A person must accept or "
+                f"send back {len(waiting)} finished task(s). `aio-sdlc approve` lists "
+                "them."
             )
         else:
             print(
@@ -615,6 +624,8 @@ def approve_cmd(args):
                 print(name)
                 if items[name].get("qa"):
                     print(f"  {describe_qa(items[name]['qa'])}")
+                    for line in items[name]["qa"]["report"].splitlines():
+                        print(f"  | {line}".rstrip())
             return
         if not args.approved_by or not args.rationale:
             raise ValueError("approve needs --approved-by and --rationale")
@@ -661,7 +672,12 @@ def refuse_cmd(args):
 
 def deliver_cmd(args):
     from .audit_time import audit_time
-    from .delivery import MERGE, accepted_requirements, deliver
+    from .delivery import (
+        MERGE,
+        accepted_requirements,
+        deliver,
+        evidence_missing_from,
+    )
     from .evidence import EVIDENCE_LEDGER_FILE
     from .traceability import build_trace
 
@@ -696,6 +712,11 @@ def deliver_cmd(args):
             f"Recorded commit {delivery.commit[:12]} for '{args.name}'. Commit "
             f"{EVIDENCE_LEDGER_FILE} so that other copies of the project show it."
         )
+        if absent := evidence_missing_from(delivery):
+            print(
+                f"That commit does not contain {', '.join(absent)}, which this "
+                "requirement's evidence points to."
+            )
         if choice != MERGE and not delivery.release:
             print(
                 "A release counts as delivery here, so it is not delivered yet. "

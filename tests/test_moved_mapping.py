@@ -56,9 +56,9 @@ def test_a_person_can_approve_moved_or_renamed_code(tmp_path, change, field):
     assert review["moved"] == {field: {"from": before, "to": after}}
     assert f"was {before}, now {after}" in render_receipt_refresh_review(review)
 
-    receipt = engine.refresh_receipt(
-        INTENT_ID, review["evidence_digest"], _approval()
-    )["receipt"]
+    receipt = engine.refresh_receipt(INTENT_ID, review["evidence_digest"], _approval())[
+        "receipt"
+    ]
     assert receipt[field] == after
     assert receipt["identity_approval"][field] == before
     assert engine.check_receipts()["summary"] == {"fresh": 1, "stale": 0, "invalid": 0}

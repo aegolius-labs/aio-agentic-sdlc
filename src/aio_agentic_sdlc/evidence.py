@@ -396,7 +396,7 @@ def _criterion(intention: DAGManager, record: EvidenceRecord):
     return node, criterion
 
 
-def _locator_source(locator: str) -> str:
+def locator_source(locator: str) -> str:
     """The file or URL a locator points into, without its test or anchor."""
 
     return _locator_path(locator) or locator.strip()
@@ -446,7 +446,7 @@ def _reject_superseded_evidence(
     def shows_the_fix(candidate: EvidenceRecord) -> bool:
         if behavioral and not _is_behavioral(candidate.reference):
             return False
-        source = _locator_source(candidate.locator)
+        source = locator_source(candidate.locator)
         before = latest.superseded_evidence.get(source)
         return before is None or before != _source_digest(source, project_root)
 
@@ -603,7 +603,7 @@ def _supporting_sources(
     """The files and URLs that back a criterion now, each with its digest."""
 
     sources = {
-        _locator_source(r.locator)
+        locator_source(r.locator)
         for r in ledger.records
         if (r.intent_id, r.criterion_id) == (intent_id, criterion_id)
     }

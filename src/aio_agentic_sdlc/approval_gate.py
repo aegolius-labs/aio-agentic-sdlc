@@ -64,6 +64,32 @@ def awaiting_approval(project_path: str = ".") -> list[str]:
     )
 
 
+def _require_complete(name: str, project_path: str) -> None:
+    """Refuse approval of work that was finished once and no longer is.
+
+    A task waits from the moment it leaves the diff. A later edit can remove
+    its mapping or its evidence before anyone runs `apply` again.
+    """
+
+    from aio_agentic_sdlc.traceability import build_trace, missing_reasons
+
+    item = ((core.load_backlog(project_path) or {}).get("nodes") or {}).get(name)
+    if not isinstance(item, dict) or AWAITING_APPROVAL not in item.get("blockers", []):
+        return  # approve_task says what is wrong with it
+    intent_id = item.get("canonical_intent_id") or (item.get("evidence") or {}).get(
+        "canonical_guid"
+    )
+    if not intent_id:
+        return
+    trace = build_trace(project_path, intent_id)
+    if not trace["done"]:
+        raise BacklogOperationError(
+            f"'{name}' is not complete any more, so it can't be approved. "
+            + " ".join(missing_reasons(trace))
+            + " Run `aio-sdlc apply` to put it back in the backlog."
+        )
+
+
 def approve_task(
     name: str,
     *,
@@ -78,6 +104,7 @@ def approve_task(
         raise BacklogOperationError("approval needs an approver and a rationale")
     if approved_at.tzinfo is None:
         raise BacklogOperationError("approved_at must include a time zone")
+    _require_complete(name, project_path)
 
     def mutate(data):
         item = (data.get("nodes") or {}).get(name)

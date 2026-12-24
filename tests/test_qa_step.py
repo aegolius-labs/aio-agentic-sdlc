@@ -228,3 +228,32 @@ def test_a_pass_says_whether_the_code_was_run(apply, said, shown):
 
     assert item["qa"]["verdict"] == "passed"
     assert shown in output
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        f"QA FAILED\n{REPRODUCTION}\nQA FAILED",
+        f"{REPRODUCTION}\n\nCODE RUN: NO\n**QA FAILED**",
+        f"QA FAILED\n{REPRODUCTION}",
+    ],
+)
+def test_the_reproduction_counts_wherever_the_verdict_is(reply):
+    assert qa_step.read_verdict(reply) == (qa_step.FAILED, REPRODUCTION)
+
+
+def test_a_pass_keeps_what_was_and_was_not_checked(apply):
+    checked = "I tried accents. I could not check timing."
+    _, item, output = apply(f"{checked}\nCODE RUN: YES\nQA PASSED")
+
+    assert item["qa"]["report"] == checked
+    assert checked in output
+
+
+def test_work_let_go_on_after_a_failure_carries_the_reproduction(apply):
+    apply(FAILURE, FAILURE, FAILURE)
+    core.remove_blocker(TASK, QA_BLOCKERS["failed"])
+
+    agents, _, _ = apply("QA PASSED\nFine.")
+
+    assert REPRODUCTION in agents.builder_orders[0]

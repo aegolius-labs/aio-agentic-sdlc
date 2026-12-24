@@ -354,7 +354,7 @@ def work_order(task, intention_dag=None, *, rules=True):
             lines = [
                 (
                     "Implement the approved requirement below. A person confirmed "
-                    "that nothing implements it yet."
+                    "that nothing implemented it when this work was authorized."
                     if rules
                     else "The change was made to implement this approved requirement."
                 )
@@ -378,11 +378,11 @@ def work_order(task, intention_dag=None, *, rules=True):
                 lines += _describe_finding(finding)
             if rules:
                 lines.append(
-                    "For each one, first write a test that fails because of it, then "
-                    "fix the code. The earlier tests passed with the problem in "
-                    "place, so they do not show that it is fixed. If the code is "
-                    "already right and only a test is missing, add that test, leave "
-                    "the code alone and say so."
+                    "For each one: if the code is already right and only a test is "
+                    "missing, add that test, leave the code alone and say so. "
+                    "Otherwise, first write a test that fails because of it, then fix "
+                    "the code. The earlier tests passed with the problem in place, so "
+                    "they do not show that it is fixed."
                 )
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
         if node.description:
@@ -464,6 +464,10 @@ async def _build_and_check(task):
     check = qa_step.qa_step_enabled()
     base = qa_step.git_head()
     result, returns, sent_back = None, 0, ""
+    # A person let work go on that QA could still break: say what broke it.
+    earlier = task.get("qa") if isinstance(task, dict) else None
+    if earlier and earlier["verdict"] == qa_step.FAILED:
+        sent_back = qa_step.returned_work(earlier["report"])
     while True:
         before = project_fingerprint()
         reply = await execute_task_with_agent(task, sent_back)

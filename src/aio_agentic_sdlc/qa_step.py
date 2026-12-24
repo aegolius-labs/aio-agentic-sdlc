@@ -51,6 +51,7 @@ QA_SANDBOX_DIR = ".qa-sandbox"
 # State that a build or a QA run may touch without changing the project's work.
 OUTSIDE_THE_WORK = (".aio-agentic-sdlc", QA_LEDGER_DIR, QA_SANDBOX_DIR)
 MAX_CHANGE_CHARS = 60_000
+MAX_REPORT_CHARS = 12_000
 
 QA_INSTRUCTIONS = (
     "You are the sdlc_qa agent. Another agent built the change below. "
@@ -82,30 +83,42 @@ def qa_step_enabled(project_path: str = ".") -> bool:
 
 
 def read_verdict(reply: Any) -> tuple[str, str]:
-    """Return the verdict an agent's reply ends with, and its report.
+    """Return the last verdict in an agent's reply, and everything else it said.
 
-    A failure without a reproduction is not one the builder can act on, so it
-    counts as no verdict, as does a reply that names none.
+    Agents put the verdict before the details, after them, or both, so its
+    place decides nothing. A failure without any detail is not one the builder
+    can act on, so it counts as no verdict, as does a reply that names none.
     """
 
     text = reply if isinstance(reply, str) else ""
-    lines = text.splitlines()
-    for index in range(len(lines) - 1, -1, -1):
-        verdict = VERDICTS.get(lines[index].strip(" \t#*_:.").upper())
-        if verdict is None:
-            continue
-        report = "\n".join(lines[index + 1 :]).strip()
-        if verdict == FAILED and not report:
-            return UNCLEAR, "The QA agent reported a failure without a reproduction."
-        return verdict, report
-    return UNCLEAR, text.strip()[-2000:] or "The QA agent returned no reply."
+    verdict, kept = None, []
+    for line in text.splitlines():
+        said = _bare(line)
+        if said in VERDICTS:
+            verdict = VERDICTS[said]
+        elif said not in CODE_RUN:
+            kept.append(line)
+    report = "\n".join(kept).strip()
+    if len(report) > MAX_REPORT_CHARS:
+        report = "(The start is left out.)\n" + report[-MAX_REPORT_CHARS:]
+    if verdict is None:
+        return UNCLEAR, report or "The QA agent returned no reply."
+    if verdict == FAILED and not report:
+        return UNCLEAR, "The QA agent reported a failure without a reproduction."
+    return verdict, report
+
+
+def _bare(line: str) -> str:
+    """Return a line without the Markdown an agent may put around it."""
+
+    return line.strip(" \t#*_`:.").upper()
 
 
 def read_code_run(reply: Any) -> bool | None:
     """Return whether the agent says it ran the code, or None if it doesn't say."""
 
     lines = reply.splitlines() if isinstance(reply, str) else []
-    said = (CODE_RUN.get(line.strip(" \t#*_.").upper()) for line in reversed(lines))
+    said = (CODE_RUN.get(_bare(line)) for line in reversed(lines))
     return next((ran for ran in said if ran is not None), None)
 
 
@@ -183,11 +196,11 @@ def qa_order(requirement: str, change: str, builder_reply: Any) -> str:
             "- Report a failure only for a criterion that is not met, and only with a "
             "reproduction: the exact input or command, what should happen, and what "
             "happens instead.",
-            "- Before your verdict, write a line that says only CODE RUN: YES if you "
-            "ran the code or its tests, or CODE RUN: NO if you only read them.",
-            "- End your reply with a line that says only QA PASSED or QA FAILED. "
-            "After QA PASSED, list what you checked and what you could not check. "
-            "After QA FAILED, give the reproduction.",
+            "- Reply in this order. First your report: the reproduction of each "
+            "failure, or else what you checked and what you could not check. Then a "
+            "line that says only CODE RUN: YES if you ran the code or its tests, or "
+            "CODE RUN: NO if you only read them. Then a last line that says only "
+            "QA PASSED or QA FAILED.",
         ]
     )
 

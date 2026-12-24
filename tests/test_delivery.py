@@ -172,6 +172,53 @@ def test_the_trace_says_when_code_around_the_function_changed(project):
     assert "other code in the file has changed" in code()
 
 
+def test_a_commit_without_the_tests_is_recorded_with_a_note(project):
+    _accept(project)
+    git(project, "rm", "-q", "--cached", "tests/test_tokens.py")
+    git(project, "commit", "-qm", "without the tests")
+
+    said = _deliver(project)
+
+    assert "does not contain tests/test_tokens.py" in said
+
+
+def test_work_that_lost_its_mapping_is_not_approved(project):
+    source = project / "src/demo_app/tokens.py"
+    text = source.read_text(encoding="utf-8")
+    source.write_text(
+        "".join(
+            line for line in text.splitlines(keepends=True) if "aio-sdlc-" not in line
+        ),
+        encoding="utf-8",
+    )
+    run(
+        project, "generate-reality", "--dir", ".", "--system", "Demo",
+        "--output", f"{STATE}/reality-dag.yaml", module="dag_cli",
+    )  # fmt: skip
+
+    said = run(
+        project, "approve", _name(project), "--approved-by", "Test Reviewer",
+        "--rationale", "It works.", expect=1,
+    )  # fmt: skip
+    assert "is not complete any more" in said
+
+
+def test_the_trace_says_when_the_mapped_code_itself_changed(project):
+    _accept(project)
+    source = project / "src/demo_app/tokens.py"
+    text = source.read_text(encoding="utf-8")
+    changed = text.replace("    return ", "    return not ", 1)
+    assert changed != text
+    source.write_text(changed, encoding="utf-8")
+
+    report = run(
+        project, "trace", "--project-path", ".", "--intent-id", DEMO_INTENT_ID,
+        module="dag_cli",
+    )  # fmt: skip
+    assert "finished, but its code changed since" in report
+    assert "Status: done" not in report
+
+
 def test_the_trace_waits_for_the_release_where_a_release_counts(project):
     _set(project, delivered_when=RELEASE)
     _accept(project)
