@@ -20,6 +20,9 @@ The contract (``seam-a-work`` v2, fixture ``tests/fixtures/seam-a/work.json``):
   The kit sets Status only when it first projects an item, so moving an
   existing card to done takes the kit's reviewed ``--transition``;
   :func:`newly_finished` names the items that need one.
+- Title and description are written for someone who sees only the board: what
+  the requirement is, and why it is open. They name a QA finding by its title
+  only, because a public repository shows them to everyone.
 - Version 2 adds ``framework_score`` to every exported item: the final score
   this framework's backlog scoring (``core._compute_sorted_items``) gives its
   diff work over the whole diff, the highest when one GUID has several tasks.
@@ -36,9 +39,11 @@ from uuid import UUID
 
 from aio_agentic_sdlc.core import _compute_sorted_items
 from aio_agentic_sdlc.dag_manager import DAGManager
+from aio_agentic_sdlc.dag_models import Node
 from aio_agentic_sdlc.diffing_engine import DiffingEngine
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine, TriageDecisionSet
-from aio_agentic_sdlc.evidence import EvidenceEvaluator
+from aio_agentic_sdlc.evidence import EvidenceEvaluator, EvidenceLedger
+from aio_agentic_sdlc.orchestrator_loop import reopening_findings
 
 CONTRACT = "seam-a-work"
 CONTRACT_VERSION = 2
@@ -86,9 +91,45 @@ def _authorized_guids(
     return guids
 
 
-def _title(task_name: str, guid: str) -> str:
-    suffix = f" [{guid}]"
-    return task_name[: -len(suffix)] if task_name.endswith(suffix) else task_name
+def _card(
+    node: Node, task: dict[str, Any], evidence: EvidenceEvaluator | None
+) -> tuple[str, str]:
+    """Title and description of one task, for a reader who sees only the board."""
+
+    name = node.name
+    action = task["action"]
+    if action == "verify_acceptance":
+        ledger = evidence.ledger if evidence else EvidenceLedger()
+        findings = reopening_findings(task, node, ledger)
+        if findings:
+            title = f"Fix {name}: QA found a defect"
+            why = "This was finished, and then QA found a problem:\n" + "\n".join(
+                f"- {finding.title}" for finding in findings
+            )
+        else:
+            title = f"Finish and verify {name}"
+            why = "The code exists, but these requirements are not proven yet:\n"
+            why += "\n".join(f"- {line}" for line in _unproven(node, task))
+    elif action == "update_confirmed":
+        title = f"Update {name} to match its design"
+        differences = task["description"].splitlines()[2:]
+        why = "The code differs from the approved design:\n" + "\n".join(
+            f"- {line}" for line in differences
+        )
+    else:
+        title = f"Build {name}"
+        why = "This is approved, and no code is recorded for it yet."
+    about = (node.description or "").strip()
+    return title, f"{about}\n\n{why}" if about else why
+
+
+def _unproven(node: Node, task: dict[str, Any]) -> list[str]:
+    unverified = task["evidence"]["unverified_criteria"]
+    return [
+        criterion.statement.strip()
+        for criterion in node.intent.acceptance_criteria
+        if criterion.id in unverified
+    ]
 
 
 def _criteria(intention: DAGManager, guid: str) -> list[str]:
@@ -179,6 +220,7 @@ def export_abk_manifest(
         if guid in authorized:
             work.setdefault(guid, []).append((name, task))
 
+    nodes = {_guid(node_id): node for node_id, node in intention.nodes.items()}
     scores = framework_scores(diff)
     taken = {item["id"] for item in manual}
     exported = []
@@ -192,6 +234,7 @@ def export_abk_manifest(
                 "item without a guid"
             )
         taken.add(item_id)
+        cards = [_card(nodes[guid], task, evidence) for _, task in tasks]
         # The team's execution state (status, sprint) survives a re-export;
         # work that is back in the diff after it was done reopens as Ready.
         status = prior.get("status") if prior else None
@@ -200,9 +243,9 @@ def export_abk_manifest(
         exported.append(
             {
                 "id": item_id,
-                "title": "; ".join(_title(name, guid) for name, _ in tasks),
+                "title": "; ".join(title for title, _ in cards),
                 "type": ITEM_TYPE,
-                "description": "\n\n".join(task["description"] for _, task in tasks),
+                "description": "\n\n".join(description for _, description in cards),
                 "acceptance_criteria": _criteria(intention, guid),
                 "parent": None,
                 "depends_on": [],
