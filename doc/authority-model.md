@@ -163,7 +163,10 @@ triage authorizes into an ABK manifest and never calls GitHub:
   single node and are not exported.
 - The title and description are written for someone who sees only the board:
   what the requirement is, and why it is open. A QA finding appears by its
-  title only.
+  title only, and work a person sent back by the criteria it misses, without
+  the person's words.
+- A requirement's `depends_on` relationships become the item's `depends_on`,
+  which ABK shows as "blocked by" links, wherever both have an item.
 - The base manifest supplies `github`, `workflow` and `scoring`. Items without
   a `guid` pass through unchanged. GUID items are rewritten on each run except
   their `status` and `sprint`, which are the team's execution state.

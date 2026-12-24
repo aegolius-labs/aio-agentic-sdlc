@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.63.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.0) (2026-12-24)
+
+### Added
+
+- `dag-tool export-abk` carries `depends_on` between requirements, so the GitHub
+  board shows them as "blocked by" links. They appear with your next export and
+  sync.
+
+### Fixed
+
+- The card of work that a person sent back says "sent back at acceptance" and
+  lists the criteria it misses. It said that QA found a defect, and showed the
+  person's words on a board that may be public.
+- `dag-tool export-abk` keeps a finished item while an item you added by hand
+  still depends on it or belongs to it. Dropping it made the manifest invalid.
+
 ## [0.62.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.3) (2026-12-24)
 
 ### Changed
