@@ -79,11 +79,11 @@ that order is authoritative, and ABK's projection should show it. ABK's own
 scoring decides order only when ABK is used standalone, where no layer 3
 exists.
 
-This is the owner's direction of 2026-11-11 and is not yet what the code does.
-Two gaps are recorded as proposals in `ROADMAP.md`: an Intention node carries
-no impact or effort, so each task gets fixed values by task kind; and
-`dag-tool export-abk` hands those values to ABK, which computes its own
-Priority from them.
+This is the owner's direction of 2026-11-11, and since 2026-12-11 the code does
+it: `dag-tool export-abk` writes this framework's final score on each item as
+`framework_score`, and ABK shows it as Priority instead of computing its own.
+One gap remains, recorded as a proposal in `ROADMAP.md`: an Intention node
+carries no impact or effort, so each task gets fixed values by task kind.
 
 ### agentic-qa-kit owns
 
@@ -161,6 +161,9 @@ triage authorizes into an ABK manifest and never calls GitHub:
 - One `Task` per authorized Intention node, keyed by canonical GUID, with item
   id `SDLC-` plus the GUID's first 8 hex digits. Relationship tasks have no
   single node and are not exported.
+- The title and description are written for someone who sees only the board:
+  what the requirement is, and why it is open. A QA finding appears by its
+  title only.
 - The base manifest supplies `github`, `workflow` and `scoring`. Items without
   a `guid` pass through unchanged. GUID items are rewritten on each run except
   their `status` and `sprint`, which are the team's execution state.

@@ -17,14 +17,27 @@ from aio_agentic_sdlc.abk_export import (
     CONTRACT,
     CONTRACT_VERSION,
     AbkExportError,
+    _card,
     export_abk_manifest,
     framework_scores,
     newly_finished,
 )
 from aio_agentic_sdlc.dag_cli import cli
-from aio_agentic_sdlc.evidence import EvidenceEvaluator, EvidenceLedger
+from aio_agentic_sdlc.diffing_engine import DiffingEngine
+from aio_agentic_sdlc.drift_triage import (
+    DriftTriageEngine,
+    TriageDecision,
+    TriageDecisionSet,
+)
+from aio_agentic_sdlc.evidence import (
+    EvidenceEvaluator,
+    EvidenceLedger,
+    load_evidence_ledger,
+    record_evidence,
+)
 from aio_agentic_sdlc.intent_ir import ApprovalState
 from tests.test_evidence import _manager, _node, _record
+from tests.test_seam_b_findings import BEFORE, MAPPED_GUID, _revert
 
 FIXTURE = Path(__file__).parent / "fixtures" / "seam-a" / "work.json"
 GUID = "3f2b8c1e-6d4a-4b7e-9c2f-8a1d5e6f7a90"
@@ -66,6 +79,101 @@ def test_authorized_work_exports_exactly_the_pinned_manifest():
     guid_items = [item for item in manifest["items"] if item.get("guid")]
     assert [item["guid"] for item in guid_items] == [GUID]
     assert UNAPPROVED not in json.dumps(manifest)
+
+
+def _exported(intention, reality, **options):
+    base = _fixture()["base_manifest"]
+    manifest = export_abk_manifest(intention, reality, base, **options)
+    return next(item for item in manifest["items"] if item.get("guid"))
+
+
+def _assert_readable(item):
+    text = f"{item['title']}\n{item['description']}"
+    assert item["guid"] not in text
+    for jargon in ("canonical", "GUID", "deterministic", "dag-tool", "mapping"):
+        assert jargon not in text
+
+
+def test_a_card_for_unbuilt_work_says_what_to_build():
+    node = _node(GUID)
+    node.description = "Shows one number on the dashboard."
+    intention, reality = _manager(node), _manager()
+    key = f"intent:{GUID}"
+    decision = TriageDecision(
+        subject_key=key,
+        classification="missing_implementation",
+        rationale="No code yet.",
+        evidence=["src"],
+        decided_by="Owner",
+        decided_at="2026-12-24T00:00:00+00:00",
+        subject_digest=DriftTriageEngine(intention, reality).subject_digest(
+            key, "investigate_intent", [GUID]
+        ),
+    )
+
+    item = _exported(
+        intention,
+        reality,
+        decisions=TriageDecisionSet(schema_version=2, decisions=[decision]),
+    )
+
+    assert item["title"] == "Build Widget"
+    assert item["description"] == (
+        "Shows one number on the dashboard.\n\n"
+        "This is approved, and no code is recorded for it yet."
+    )
+    _assert_readable(item)
+
+
+def test_a_card_for_unproven_work_lists_what_is_not_proven():
+    intention, reality, evidence = _scenario()
+
+    item = _exported(intention, reality, evidence=evidence)
+
+    assert item["title"] == "Finish and verify Widget"
+    assert "- The widget renders." in item["description"]
+    _assert_readable(item)
+
+
+def test_a_card_for_reopened_work_names_the_defect_but_not_its_details(tmp_path):
+    node = _node(MAPPED_GUID)
+    intention = _manager(node)
+    ledger_path = tmp_path / "evidence.json"
+    test = next(
+        r
+        for r in node.intent.acceptance_criteria[0].required_evidence
+        if r.startswith("test:")
+    )
+    record_evidence(
+        ledger_path, intention, _record(node, reference=test, recorded_at=BEFORE)
+    )
+    _revert(ledger_path, intention)
+    ledger = load_evidence_ledger(ledger_path)
+    (finding,) = ledger.qa_dispositions
+
+    item = _exported(
+        intention, _manager(_node(MAPPED_GUID)), evidence=EvidenceEvaluator(ledger)
+    )
+
+    assert item["title"] == "Fix Widget: QA found a defect"
+    assert f"- {finding.title}" in item["description"]
+    for step in finding.defect.steps:
+        assert step not in item["description"]
+    _assert_readable(item)
+
+
+def test_a_card_for_drifted_work_says_what_differs():
+    node = _node(GUID)
+    node.domain = "web"
+    observed = _node(GUID)
+    observed.domain = "data"
+    task = DiffingEngine(_manager(node), _manager(observed)).calculate_diff()
+    (task,) = task["nodes"].values()
+
+    title, description = _card(node, task, None)
+
+    assert title == "Update Widget to match its design"
+    assert description.endswith("- Domain drift: intention 'web', reality 'data'")
 
 
 def test_manual_items_and_team_execution_state_survive_a_reexport():

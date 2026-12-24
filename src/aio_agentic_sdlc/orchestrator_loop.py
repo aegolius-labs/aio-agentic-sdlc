@@ -225,18 +225,20 @@ def ingest_diff(decisions=None):
     core.prioritize_items()
 
 
-def reopening_findings(task, node):
+def reopening_findings(task, node, ledger=None):
     """Return the QA findings that reopened the criteria this task must meet.
 
     A finding is left out once evidence was recorded after it and a later
     finding reopened the criterion: the earlier defect was already dealt with.
+    Without a ``ledger``, the workspace's evidence ledger is read.
     """
 
     unverified = (task.get("evidence") or {}).get("unverified_criteria") or []
     if node is None or not unverified:
         return []
     intent_id = str(UUID(str(node.id)))
-    ledger = workspace_evidence().ledger
+    if ledger is None:
+        ledger = workspace_evidence().ledger
     findings = []
     for criterion_id in unverified:
         subject = (intent_id, criterion_id)
