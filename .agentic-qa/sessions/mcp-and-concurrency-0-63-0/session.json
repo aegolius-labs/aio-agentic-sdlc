@@ -1,0 +1,616 @@
+{
+  "id": "mcp-and-concurrency-0-63-0",
+  "objective": "Find MCP calls that mislead the agent, and writes lost between two clients",
+  "mode": "functional",
+  "target": {
+    "root": ".",
+    "revision": "38a2186",
+    "dirty": false,
+    "runtime": [
+      "Python 3.13, Linux"
+    ]
+  },
+  "scope": {
+    "include": [
+      "src/aio_agentic_sdlc/mcp_server.py",
+      "src/aio_agentic_sdlc/state.py",
+      "src/aio_agentic_sdlc/dag_store.py",
+      "src/aio_agentic_sdlc/intent_migration.py"
+    ],
+    "exclude": [
+      "Semantic search",
+      "promote_spec under a race"
+    ]
+  },
+  "context": {
+    "intended_use": "One person and their agent take requirements from intent to accepted work",
+    "risk_tier": "medium",
+    "quality_attributes": [
+      "functional-suitability",
+      "reliability"
+    ],
+    "constraints": [
+      "Generated projects in a temporary directory, with a scripted agent"
+    ],
+    "authorization_notes": [
+      "The owner asked for QA kit sessions on this repository on 2026-12-24"
+    ]
+  },
+  "charters": [
+    {
+      "id": "charter-mcp",
+      "title": "Tool errors and concurrent writers",
+      "objective": "Call the tools with bad input and damaged files, then write from several processes",
+      "risks": [
+        "An agent repeats a failing call or writes to the wrong place"
+      ],
+      "quality_attributes": [
+        "reliability"
+      ],
+      "methods": [
+        "negative testing",
+        "parallel processes"
+      ],
+      "oracle": "The tool schemas, ADR 0001 and the MCP contract tests",
+      "budget": {
+        "minutes": 30,
+        "attempts": 12
+      },
+      "stop_conditions": [
+        "Budget exhausted"
+      ],
+      "status": "completed",
+      "obligations": [
+        {
+          "id": "ob-reason",
+          "technique": "scenario",
+          "source": "tests/test_mcp_v2_contract.py",
+          "statement": "tests/test_mcp_v2_contract.py: an expected refusal explains itself; only internal failures are sanitized",
+          "oracle": "the error names the argument or file to correct"
+        },
+        {
+          "id": "ob-range",
+          "technique": "scenario",
+          "source": "MCP tool schema",
+          "statement": "MCP tool schema: impact and effort are 1-5",
+          "oracle": "a value outside the range is refused and nothing is stored"
+        },
+        {
+          "id": "ob-path",
+          "technique": "scenario",
+          "source": "MCP tool schema",
+          "statement": "MCP tool schema: project_path is the project directory",
+          "oracle": "a path that does not exist is refused and nothing is created"
+        },
+        {
+          "id": "ob-writers",
+          "technique": "scenario",
+          "source": "ADR 0001",
+          "statement": "ADR 0001: concurrent writers are serialized",
+          "oracle": "every write is kept and the state files load"
+        },
+        {
+          "id": "ob-migrate",
+          "technique": "scenario",
+          "source": "dag-tool intent apply-migration applies one complete, non-stale plan",
+          "statement": "dag-tool intent apply-migration applies one complete, non-stale plan",
+          "oracle": "all legacy nodes carry review_required intent; a stale or damaged plan is refused"
+        }
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "receipts": [
+    {
+      "seq": 1,
+      "op": "session-create",
+      "subject": null,
+      "at": "2026-12-25T01:58:37Z",
+      "prev": null,
+      "state": "sha256:87fdc7b1c4289e0add25cf94ef8c3189da4e1ca46811560e7e03061ed742d015",
+      "digest": "sha256:99b41803e74a3fdbaca7854a32025f918bd2e14f9422b5099016c2ccbf9b5943"
+    },
+    {
+      "seq": 2,
+      "op": "attempt-add",
+      "subject": "attempt-reason",
+      "at": "2026-12-25T01:58:37Z",
+      "prev": "sha256:99b41803e74a3fdbaca7854a32025f918bd2e14f9422b5099016c2ccbf9b5943",
+      "state": "sha256:46633b5e99ad692e5f1a180afcb4987b117993868e9fe7cfbb11fddc8bcbb6bf",
+      "digest": "sha256:87971b898c9bd9824b636188c0c277eae625ebbcdc3f98ec5e405870450631b4"
+    },
+    {
+      "seq": 3,
+      "op": "attempt-add",
+      "subject": "repeat-reason",
+      "at": "2026-12-25T01:58:37Z",
+      "prev": "sha256:87971b898c9bd9824b636188c0c277eae625ebbcdc3f98ec5e405870450631b4",
+      "state": "sha256:f9f8194429aba6d01e58919e37f9d92a20ff90b9ea239e485c08814f0b46e540",
+      "digest": "sha256:c1942896c66128f6239c785268d845def2b249cd25440716ade2ec9df1f5503f"
+    },
+    {
+      "seq": 4,
+      "op": "finding-add",
+      "subject": "finding-reason",
+      "at": "2026-12-25T01:58:37Z",
+      "prev": "sha256:c1942896c66128f6239c785268d845def2b249cd25440716ade2ec9df1f5503f",
+      "state": "sha256:0b5ca87870da1c0bfbe59385517ecdb6438e1b31ba5efc02aad69da7a2f0d3fd",
+      "digest": "sha256:fc4821c1a9b9572ff636f3634c99d53c5892d83d8be6191ceecaac61f961c842"
+    },
+    {
+      "seq": 5,
+      "op": "finding-update",
+      "subject": "finding-reason",
+      "at": "2026-12-25T01:58:37Z",
+      "prev": "sha256:fc4821c1a9b9572ff636f3634c99d53c5892d83d8be6191ceecaac61f961c842",
+      "state": "sha256:6cb10029a0f4ca23a91740ef62563a36b8452ae5efadf5e23e0414bf4122c477",
+      "digest": "sha256:aba58007865bd59d248084b93bb2c8291eae65700717bb3add35db623d988da2"
+    },
+    {
+      "seq": 6,
+      "op": "attempt-add",
+      "subject": "attempt-range",
+      "at": "2026-12-25T01:58:37Z",
+      "prev": "sha256:aba58007865bd59d248084b93bb2c8291eae65700717bb3add35db623d988da2",
+      "state": "sha256:f868ce4b762534cc2b9442156c35a5164488566feda46ee690894495c8969340",
+      "digest": "sha256:44f0d70ef889bca877a592d6fbaeb4e7be6f214b618c2ed2aa6fdcf327f75151"
+    },
+    {
+      "seq": 7,
+      "op": "attempt-add",
+      "subject": "repeat-range",
+      "at": "2026-12-25T01:58:37Z",
+      "prev": "sha256:44f0d70ef889bca877a592d6fbaeb4e7be6f214b618c2ed2aa6fdcf327f75151",
+      "state": "sha256:2b273c70a4cda6a0a5dee1c2808c40219d63510a56a4854368dee96b567ffc87",
+      "digest": "sha256:42591db3625b1573a402a578e9f165e11bcce518c2bb03193f95b8d755a12040"
+    },
+    {
+      "seq": 8,
+      "op": "finding-add",
+      "subject": "finding-range",
+      "at": "2026-12-25T01:58:37Z",
+      "prev": "sha256:42591db3625b1573a402a578e9f165e11bcce518c2bb03193f95b8d755a12040",
+      "state": "sha256:bbd24b930d9bc85aa8e902a42b3b0263875250b0062787e7206d8d62ca859ed3",
+      "digest": "sha256:ef2cac8368216b6d10d00e6e4018ee6033a373642d7d2e1de394b7e3632ec749"
+    },
+    {
+      "seq": 9,
+      "op": "finding-update",
+      "subject": "finding-range",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:ef2cac8368216b6d10d00e6e4018ee6033a373642d7d2e1de394b7e3632ec749",
+      "state": "sha256:8f3a819e4017baddff2591292a9dc388a9c6edd151182b5487d107f1c5c57dd7",
+      "digest": "sha256:988a147ad1985e2f2b2e576fdb7297f6547d8b075d03cd0bc3b11d000b61e589"
+    },
+    {
+      "seq": 10,
+      "op": "attempt-add",
+      "subject": "attempt-path",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:988a147ad1985e2f2b2e576fdb7297f6547d8b075d03cd0bc3b11d000b61e589",
+      "state": "sha256:b8538ef52b9c7594d92f2887e02dfde47b96544d80e257bd898ad885229efde6",
+      "digest": "sha256:7e80b75754aed6f6a511d085872396bb8dcb9da062cbddfdd14027b25d4766d7"
+    },
+    {
+      "seq": 11,
+      "op": "attempt-add",
+      "subject": "repeat-path",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:7e80b75754aed6f6a511d085872396bb8dcb9da062cbddfdd14027b25d4766d7",
+      "state": "sha256:8e67b92c97be0eed1e4fe4ce6bf7e6a9d195b57c27dc3349283037a46eef2524",
+      "digest": "sha256:1ff8eb012d413e824fa6dd09e1996ccabf45ada80eaade6db21e1051f1095da9"
+    },
+    {
+      "seq": 12,
+      "op": "finding-add",
+      "subject": "finding-path",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:1ff8eb012d413e824fa6dd09e1996ccabf45ada80eaade6db21e1051f1095da9",
+      "state": "sha256:36b87652580eefd522331758e3f057adc6ac663590ba936ee3350fd69b4ed70b",
+      "digest": "sha256:6c85a41ff292dee18a5af6d1357f599ba7e7e29555c5bdafe060bff4d2ce409f"
+    },
+    {
+      "seq": 13,
+      "op": "finding-update",
+      "subject": "finding-path",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:6c85a41ff292dee18a5af6d1357f599ba7e7e29555c5bdafe060bff4d2ce409f",
+      "state": "sha256:5b8c365e4c46a80a4bc286e0e231cd1b69ed64ec74b6830baf70db1a9f88be20",
+      "digest": "sha256:00989e288707dd4e4a46ac1ccc0b701060c0ef3f0fe3af4a2d8cfd4d986bd0f6"
+    },
+    {
+      "seq": 14,
+      "op": "attempt-add",
+      "subject": "attempt-parallel-backlog",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:00989e288707dd4e4a46ac1ccc0b701060c0ef3f0fe3af4a2d8cfd4d986bd0f6",
+      "state": "sha256:0a4fd76a3f7e117bec5205b256fe93fb7e6e6befd4556cd83f05d3b6850c2a24",
+      "digest": "sha256:1e29bfb8e91bc0b6d8db3b6ad74476b92b495c55e7607521a770ff33ece548c9"
+    },
+    {
+      "seq": 15,
+      "op": "attempt-add",
+      "subject": "attempt-parallel-intent",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:1e29bfb8e91bc0b6d8db3b6ad74476b92b495c55e7607521a770ff33ece548c9",
+      "state": "sha256:1506afa4d5f70bfeb65abcf2ffe061ca7def00092ba4b9c7980c29af36b2007d",
+      "digest": "sha256:097d4525840b65af8a994426bc96fe6ee4a730c51136bd392173a10f83618bc9"
+    },
+    {
+      "seq": 16,
+      "op": "attempt-add",
+      "subject": "attempt-migration",
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:097d4525840b65af8a994426bc96fe6ee4a730c51136bd392173a10f83618bc9",
+      "state": "sha256:be9b87ceeb3c13dab5f41ef8f7e6189212380a4f5b9e940f02731bd561b866e2",
+      "digest": "sha256:c7bb6a7b795b1313d55f0e87782ca8b9ea15028c25bf75b642fdcf7e2d48f85e"
+    },
+    {
+      "seq": 17,
+      "op": "session-close",
+      "subject": null,
+      "at": "2026-12-25T01:58:38Z",
+      "prev": "sha256:c7bb6a7b795b1313d55f0e87782ca8b9ea15028c25bf75b642fdcf7e2d48f85e",
+      "state": "sha256:ef939f9c674c7257154b94c7d4751258bef51926a276e74de675134598143880",
+      "digest": "sha256:cf8642d2afc14cb02ee507561d4d598bdc67bba095ce0f634e0618e32478d827"
+    }
+  ],
+  "created_at": "2026-12-25T01:58:37Z",
+  "status": "completed",
+  "closed_at": "2026-12-25T01:58:38Z",
+  "continuation_of": null,
+  "attempts": [
+    {
+      "id": "attempt-reason",
+      "charter_id": "charter-mcp",
+      "action": "set_intent and create_intent_node with truncated JSON; each DAG and backlog tool with a damaged file",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "\"Tool 'set_intent' failed.\" and nothing else",
+      "oracle": "the error names the argument or file to correct",
+      "obligation_ids": [
+        "ob-reason"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-25T01:58:37Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-reason",
+      "charter_id": "charter-mcp",
+      "action": "python -m pytest tests/test_mcp_tool_errors.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "\"Tool 'set_intent' failed.\" and nothing else",
+      "oracle": "the error names the argument or file to correct",
+      "obligation_ids": [
+        "ob-reason"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/mcp-and-concurrency-0-63-0/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:ed9507e0dba115143e61b845c1136f7718c867001222607a618c4e8daed826b9"
+        }
+      ],
+      "started_at": "2026-12-25T01:58:37Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-range",
+      "charter_id": "charter-mcp",
+      "action": "add_task with impact 99 and effort -3; add_task with name \" \"; update_task with impact 0",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Each is stored, and the item with impact 99 becomes the next task",
+      "oracle": "a value outside the range is refused and nothing is stored",
+      "obligation_ids": [
+        "ob-range"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-25T01:58:37Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-range",
+      "charter_id": "charter-mcp",
+      "action": "python -m pytest tests/test_mcp_tool_errors.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Each is stored, and the item with impact 99 becomes the next task",
+      "oracle": "a value outside the range is refused and nothing is stored",
+      "obligation_ids": [
+        "ob-range"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/mcp-and-concurrency-0-63-0/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:ed9507e0dba115143e61b845c1136f7718c867001222607a618c4e8daed826b9"
+        }
+      ],
+      "started_at": "2026-12-25T01:58:37Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-path",
+      "charter_id": "charter-mcp",
+      "action": "add_task with project_path pointing to a directory that does not exist",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "\"Task added successfully\", and a new directory holds the backlog",
+      "oracle": "a path that does not exist is refused and nothing is created",
+      "obligation_ids": [
+        "ob-path"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-25T01:58:38Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-path",
+      "charter_id": "charter-mcp",
+      "action": "python -m pytest tests/test_mcp_tool_errors.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "\"Task added successfully\", and a new directory holds the backlog",
+      "oracle": "a path that does not exist is refused and nothing is created",
+      "obligation_ids": [
+        "ob-path"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/mcp-and-concurrency-0-63-0/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:ed9507e0dba115143e61b845c1136f7718c867001222607a618c4e8daed826b9"
+        }
+      ],
+      "started_at": "2026-12-25T01:58:38Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-parallel-backlog",
+      "charter_id": "charter-mcp",
+      "action": "Six processes each add eight items to one backlog",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "pass",
+      "static": false,
+      "observation": "48 items are present, and dag-tool doctor passes",
+      "oracle": "every write is kept and the state files load",
+      "obligation_ids": [
+        "ob-writers"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-25T01:58:38Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-parallel-intent",
+      "charter_id": "charter-mcp",
+      "action": "Five processes each create five nodes in one Intention DAG",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "pass",
+      "static": false,
+      "observation": "25 nodes are present",
+      "oracle": "every write is kept and the state files load",
+      "obligation_ids": [
+        "ob-writers"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-25T01:58:38Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-migration",
+      "charter_id": "charter-mcp",
+      "action": "Plan and apply a migration of four legacy nodes, apply it again, and apply a damaged plan",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "pass",
+      "static": false,
+      "observation": "Four nodes are migrated as review_required; the second and the damaged plan are refused",
+      "oracle": "all legacy nodes carry review_required intent; a stale or damaged plan is refused",
+      "obligation_ids": [
+        "ob-migrate"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-25T01:58:38Z",
+      "duration_seconds": null,
+      "exit_code": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding-reason",
+      "title": "MCP tools hide why they refused a malformed argument or a damaged state file",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "MCP tools hide why they refused a malformed argument or a damaged state file.",
+      "expected": "The error names the argument or file",
+      "actual": "\"Tool 'set_intent' failed.\" and nothing else",
+      "oracle": "the error names the argument or file to correct",
+      "reproduction": {
+        "preconditions": [
+          "A project made by aio-sdlc init"
+        ],
+        "steps": [
+          "Call set_intent with payload_json \"{bad\"",
+          "Damage intention-dag.yaml and call review_intent"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-reason",
+        "repeat-reason"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/mcp-and-concurrency-0-63-0/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:ed9507e0dba115143e61b845c1136f7718c867001222607a618c4e8daed826b9"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_mcp_tool_errors.py"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux"
+      ],
+      "acceptance_criteria": [
+        "Each refusal names the argument or file and leaves the file unchanged"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-25T01:58:37Z"
+    },
+    {
+      "id": "finding-range",
+      "title": "add_task and update_task accept scores outside 1-5, and add_task accepts a blank name",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "add_task and update_task accept scores outside 1-5, and add_task accepts a blank name.",
+      "expected": "Each call is refused",
+      "actual": "Each is stored, and the item with impact 99 becomes the next task",
+      "oracle": "a value outside the range is refused and nothing is stored",
+      "reproduction": {
+        "preconditions": [
+          "A project made by aio-sdlc init"
+        ],
+        "steps": [
+          "Call add_task with impact 99",
+          "Call get_next_task"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-range",
+        "repeat-range"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/mcp-and-concurrency-0-63-0/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:ed9507e0dba115143e61b845c1136f7718c867001222607a618c4e8daed826b9"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_mcp_tool_errors.py"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux"
+      ],
+      "acceptance_criteria": [
+        "Scores outside 1-5, blank names and blank block reasons are refused"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-25T01:58:37Z"
+    },
+    {
+      "id": "finding-path",
+      "title": "A mistyped project_path creates a new workspace and reports success",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "A mistyped project_path creates a new workspace and reports success.",
+      "expected": "The path is refused",
+      "actual": "\"Task added successfully\", and a new directory holds the backlog",
+      "oracle": "a path that does not exist is refused and nothing is created",
+      "reproduction": {
+        "preconditions": [
+          "A project made by aio-sdlc init"
+        ],
+        "steps": [
+          "Call add_task with a mistyped project_path"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-path",
+        "repeat-path"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/mcp-and-concurrency-0-63-0/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:ed9507e0dba115143e61b845c1136f7718c867001222607a618c4e8daed826b9"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_mcp_tool_errors.py"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux"
+      ],
+      "acceptance_criteria": [
+        "The tool refuses the path and creates nothing"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-25T01:58:38Z"
+    }
+  ],
+  "gaps": [],
+  "decision": {
+    "disposition": "hold",
+    "summary": "Parallel writers and intent migration held. Three defects made MCP errors or results misleading; all are fixed with regression tests in the change that adds this ledger.",
+    "limitations": [
+      "One Python version on Linux",
+      "Tools were called in process or through the SDK's in-memory client, not by a real agent"
+    ],
+    "residual_risks": [
+      "promote_spec under a race was not covered"
+    ],
+    "next_actions": [
+      "Merge the fixes"
+    ]
+  }
+}

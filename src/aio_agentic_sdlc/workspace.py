@@ -89,6 +89,10 @@ def _validated_workspace_root(project_path: str | Path = ".") -> Path:
                 "Canonical workspace must be a real directory, not a symlink or file."
             )
     else:
+        if not Path(project_path).is_dir():
+            raise WorkspaceMigrationError(
+                f"Project directory does not exist: {project_path}."
+            )
         root.mkdir(parents=True, exist_ok=True)
         if root.is_symlink() or not root.is_dir():
             raise WorkspaceMigrationError(
