@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which search feature or surface does this apply to?",
+      "status": "open"
+    },
+    {
+      "question": "How fast is search now, and what latency target or improvement counts as 'faster'?",
+      "status": "open"
+    },
+    {
+      "question": "Which measure of speed matters (e.g. server response time or time until results appear on screen), and under what data volume and load?",
+      "status": "open"
+    },
+    {
+      "question": "How many results are shown per page now, and how many should be shown?",
+      "status": "open"
+    },
+    {
+      "question": "Should the number of results per page be fixed or selectable by the user?",
+      "status": "open"
+    },
+    {
+      "question": "If showing more results per page slows search, which goal takes priority?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.4,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Search is faster than it was before the change.",
+      "required_evidence": [
+        "test:search-speed-improved"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Search shows more results per page than it did before the change.",
+      "required_evidence": [
+        "test:search-results-per-page-increased"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

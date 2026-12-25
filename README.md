@@ -308,7 +308,7 @@ the Reality GUIDs then agree.
 
 ## Measure intent translation
 
-A versioned golden corpus of eight requests says what a faithful translation
+A versioned golden corpus of 14 requests says what a faithful translation
 into Intent IR must contain. `dag-tool benchmark-intent` scores translations
 against it for omissions, inventions, dependency errors, unjustified
 completion (self-approval or self-resolved ambiguity), stability across runs,

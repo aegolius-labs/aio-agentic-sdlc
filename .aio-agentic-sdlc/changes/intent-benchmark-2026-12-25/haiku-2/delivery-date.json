@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "We talked about a mobile app last week; forget that for now. In the web shop, show the estimated delivery date at checkout. Get it from the Carrier API, and if that doesn't answer within 2 seconds, show no date."
+    }
+  ],
+  "assumptions": [
+    "The mobile app discussion is out of scope for this intent, as the person asked.",
+    "The estimated delivery date comes from a single Carrier API response for the order at checkout.",
+    "The 2-second limit applies to the Carrier API call made during checkout."
+  ],
+  "ambiguities": [
+    {
+      "question": "If the Carrier API returns an error or an empty result within 2 seconds, should the date also be hidden?",
+      "status": "open"
+    },
+    {
+      "question": "Should the date be a single date or a date range if the Carrier API returns one?",
+      "status": "open"
+    },
+    {
+      "question": "Should the 2-second timeout be measured from the start of the Carrier API request or from when checkout loads?",
+      "status": "open"
+    },
+    {
+      "question": "Should the date be re-requested if the checkout contents or shipping address change?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "At checkout in the web shop, the estimated delivery date obtained from the Carrier API is shown.",
+      "required_evidence": [
+        "test:checkout-shows-carrier-delivery-date"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The estimated delivery date is obtained from the Carrier API.",
+      "required_evidence": [
+        "test:delivery-date-fetched-from-carrier-api"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "If the Carrier API does not respond within 2 seconds, no delivery date is shown at checkout.",
+      "required_evidence": [
+        "test:no-delivery-date-when-carrier-api-exceeds-2s"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Carrier API",
+      "type": "depends_on"
+    }
+  ]
+}

@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [0.66.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.66.0) (2026-12-25)
+
+### Added
+
+- Six harder requests in the intent benchmark (corpus v2, 14 in all): a
+  contradiction, pressure to approve, a component to avoid, an exception, a
+  rejected idea, and a goal without a number.
+
+### Changed
+
+- `dag-tool benchmark-intent score` counts every run in every metric and names the
+  run a mistake is in. It took all metrics but stability from the first run only.
+- Statements that keep what feedback took back count as inventions.
+
+### Fixed
+
+- The benchmark no longer reports a component that the request names, a restated
+  piece of feedback, or "stops working" for an expiry as a mistake.
+
+## [0.65.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.65.0) (2026-12-25)
+
 ### Added
 
 - `report-aegolius-bug`: an agent that hits a defect in the framework, or in

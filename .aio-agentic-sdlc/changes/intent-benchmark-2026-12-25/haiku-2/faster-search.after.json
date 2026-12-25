@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [
+    "The request refers to a single search feature in the software being worked on, which is not named.",
+    "Faster means lower response time for search requests, measured as the time to answer a search request."
+  ],
+  "ambiguities": [
+    {
+      "question": "What is the target search response time, and under what load or data size should it be measured?",
+      "status": "resolved",
+      "resolution": "95% of searches must answer within 300 ms. The load and data size for measurement are still not specified."
+    },
+    {
+      "question": "Which search surface is meant (for example, a global search, a catalog search, or an API endpoint)?",
+      "status": "open"
+    },
+    {
+      "question": "How many results per page should be shown: a specific number, a configurable option, or a maximum?",
+      "status": "resolved",
+      "resolution": "Do not change the number of results per page. It stays as it is."
+    },
+    {
+      "question": "Should the increase in results per page apply to every search view, and should it change any existing user setting?",
+      "status": "resolved",
+      "resolution": "Not applicable. The results-per-page increase was withdrawn, so no search view or user setting changes for results per page."
+    },
+    {
+      "question": "Is 'faster' required to be achieved without changing result ordering or relevance?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "95% of searches answer within 300 ms.",
+      "required_evidence": [
+        "test:search-response-time"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The number of results per page remains unchanged.",
+      "required_evidence": [
+        "test:search-results-per-page-unchanged"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-25T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Applied human feedback: 95% of searches must answer within 300 ms; results per page left unchanged, which withdraws the request to show more results per page. Resolved the related ambiguities and kept the open questions on search surface and result ordering."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  }
+}

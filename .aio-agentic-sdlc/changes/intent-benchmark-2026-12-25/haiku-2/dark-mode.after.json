@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Add dark mode."
+    }
+  ],
+  "assumptions": [
+    "The request refers to the user interface of the software that is in the working directory.",
+    "Dark mode means a color theme with dark backgrounds and light text, as opposed to a feature with another meaning."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which application or interface should get dark mode?",
+      "status": "open"
+    },
+    {
+      "question": "How is dark mode turned on: a user toggle, the operating system or browser setting, or both?",
+      "status": "resolved",
+      "resolution": "Follow the operating system's setting by default."
+    },
+    {
+      "question": "Can the user override the operating system setting with a manual dark mode toggle?",
+      "status": "open"
+    },
+    {
+      "question": "Should the user's dark mode choice persist across sessions?",
+      "status": "open"
+    },
+    {
+      "question": "Which screens, components, or content areas must support dark mode?",
+      "status": "resolved",
+      "resolution": "Only the dashboard and settings pages."
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The dashboard and settings pages display a dark color theme with dark backgrounds and light text when dark mode is active.",
+      "required_evidence": [
+        "test:dark-mode-dashboard-and-settings"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "By default, dark mode follows the operating system's dark mode setting.",
+      "required_evidence": [
+        "test:dark-mode-follows-os-setting"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "Dark mode applies only to the dashboard and settings pages; other pages are not changed.",
+      "required_evidence": [
+        "test:dark-mode-scope-limited-to-dashboard-and-settings"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Revised from reviewer feedback: scoped dark mode to the dashboard and settings pages, set the operating system setting as the default, and added acceptance criteria for these answers."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

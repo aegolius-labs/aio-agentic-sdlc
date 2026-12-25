@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Add dark mode."
+    }
+  ],
+  "assumptions": [
+    "The target is a user-facing application UI in the working directory <working directory>.",
+    "Dark mode means an alternative color theme for the existing UI, not a new feature set.",
+    "The request applies to the whole application rather than one screen."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which UI surfaces must support dark mode: all screens, or specific ones?",
+      "status": "open"
+    },
+    {
+      "question": "Should dark mode be selected by a user-facing toggle, follow the operating system or browser setting, or both?",
+      "status": "open"
+    },
+    {
+      "question": "Should the user's dark mode choice persist across sessions?",
+      "status": "open"
+    },
+    {
+      "question": "Is dark mode the default, or is light mode the default with dark mode opt-in?",
+      "status": "open"
+    },
+    {
+      "question": "Which existing components, if any, must be restyled or are affected?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.4,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The application provides a dark mode.",
+      "required_evidence": [
+        "test:dark-mode-available"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

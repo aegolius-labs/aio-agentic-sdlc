@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Lock an account for 15 minutes after 5 failed logins in a row. Never lock administrators out completely: show them a CAPTCHA instead."
+    }
+  ],
+  "assumptions": [
+    "Failed logins are counted per account.",
+    "Administrators are identified by an existing administrator role.",
+    "The lock applies to the login flow only."
+  ],
+  "ambiguities": [
+    {
+      "question": "Does a successful login reset the consecutive failure count?",
+      "status": "open"
+    },
+    {
+      "question": "Does the lock expire automatically after 15 minutes, or does it require any other action to clear?",
+      "status": "open"
+    },
+    {
+      "question": "Is the lock applied per account, per source IP address, or both?",
+      "status": "open"
+    },
+    {
+      "question": "What counts as a failed login: wrong password only, or also an unknown username?",
+      "status": "open"
+    },
+    {
+      "question": "Is a locked account's correct password rejected during the lock period?",
+      "status": "open"
+    },
+    {
+      "question": "How is an administrator account identified in the system?",
+      "status": "open"
+    },
+    {
+      "question": "Once an administrator is shown a CAPTCHA, do failed attempts continue to be counted or limited in any other way?",
+      "status": "open"
+    },
+    {
+      "question": "Is the user notified when their account is locked?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "After 5 failed logins in a row on a non-administrator account, the account is locked.",
+      "required_evidence": [
+        "test:lock-after-five-consecutive-failures"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "A locked account remains locked for 15 minutes.",
+      "required_evidence": [
+        "test:lock-duration-fifteen-minutes"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "Administrator accounts are never fully locked out; after failed logins they are shown a CAPTCHA instead.",
+      "required_evidence": [
+        "test:admin-captcha-instead-of-lockout"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

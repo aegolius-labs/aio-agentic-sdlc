@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Lock an account for 15 minutes after 5 failed logins in a row. Never lock administrators out completely: show them a CAPTCHA instead."
+    }
+  ],
+  "assumptions": [
+    "\"Instead\" means that an administrator account reaching 5 failed logins in a row is shown a CAPTCHA in place of the 15-minute lock."
+  ],
+  "ambiguities": [
+    {
+      "question": "What resets the count of failed logins in a row: only a successful login, or also elapsed time, a password reset or the end of a lock?",
+      "status": "open"
+    },
+    {
+      "question": "Are failed logins counted per account across all sources, or separately per IP address, device or session?",
+      "status": "open"
+    },
+    {
+      "question": "Do failures at other authentication steps or entry points (such as MFA codes, API logins or SSO) count toward the 5?",
+      "status": "open"
+    },
+    {
+      "question": "Which accounts or roles count as administrators?",
+      "status": "open"
+    },
+    {
+      "question": "Once an administrator is being shown a CAPTCHA, how long does the requirement last and what clears it?",
+      "status": "open"
+    },
+    {
+      "question": "Should administrators face any further restriction, such as rate limiting or delays, if failures continue despite the CAPTCHA? Any such measure must not lock them out completely.",
+      "status": "open"
+    },
+    {
+      "question": "Do login attempts made during a lock extend the 15 minutes or count toward the next lock?",
+      "status": "open"
+    },
+    {
+      "question": "What should a user see while locked, given that the message could reveal whether an account exists?",
+      "status": "open"
+    },
+    {
+      "question": "Should anyone be able to unlock an account before the 15 minutes are up?",
+      "status": "open"
+    },
+    {
+      "question": "Should lockouts and CAPTCHA challenges be logged or trigger notifications to the account owner or security staff?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "After 5 failed logins in a row, a non-administrator account is locked for 15 minutes.",
+      "required_evidence": [
+        "test:lock-after-five-consecutive-failures",
+        "test:lock-lasts-15-minutes"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "An administrator account is never locked out completely, however many logins fail.",
+      "required_evidence": [
+        "test:admin-never-fully-locked-out"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "An administrator account that reaches 5 failed logins in a row is shown a CAPTCHA instead of being locked.",
+      "required_evidence": [
+        "test:admin-captcha-after-five-failures"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

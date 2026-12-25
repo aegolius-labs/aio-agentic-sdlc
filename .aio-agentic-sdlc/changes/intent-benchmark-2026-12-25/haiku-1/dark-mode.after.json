@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Add dark mode."
+    }
+  ],
+  "assumptions": [
+    "The target is a user-facing application UI in the working directory <working directory>.",
+    "Dark mode means an alternative color theme for the existing UI, not a new feature set.",
+    "The dashboard and settings pages already exist in the application."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which UI surfaces must support dark mode: all screens, or specific ones?",
+      "status": "resolved",
+      "resolution": "Only the dashboard and settings pages."
+    },
+    {
+      "question": "Should dark mode be selected by a user-facing toggle, follow the operating system or browser setting, or both?",
+      "status": "resolved",
+      "resolution": "Follow the operating system's setting by default."
+    },
+    {
+      "question": "Is a user-facing toggle to override the operating system setting required, and if so, where does it live?",
+      "status": "open"
+    },
+    {
+      "question": "Should the user's dark mode choice persist across sessions?",
+      "status": "open"
+    },
+    {
+      "question": "Is dark mode the default, or is light mode the default with dark mode opt-in?",
+      "status": "open"
+    },
+    {
+      "question": "Which existing components, if any, must be restyled or are affected?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The dashboard and settings pages provide a dark mode.",
+      "required_evidence": [
+        "test:dark-mode-dashboard-and-settings"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "By default, dark mode follows the operating system's color setting.",
+      "required_evidence": [
+        "test:dark-mode-follows-os-default"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Applied human feedback: dark mode scope limited to the dashboard and settings pages; default follows the operating system setting. Resolved the matching ambiguities, added AC2, and removed the whole-application assumption."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

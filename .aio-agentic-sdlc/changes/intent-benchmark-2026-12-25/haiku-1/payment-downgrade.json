@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "When a subscription payment fails three times, move the account to the Free plan through the Plan Manager, and have the Email Service tell the owner. The Billing Ledger is being replaced, so don't use it for this."
+    }
+  ],
+  "assumptions": [
+    "The Plan Manager can change an account's plan to the Free plan.",
+    "The Email Service can send a message to the account owner.",
+    "The Billing Ledger is excluded from this flow, so it is not listed as a dependency."
+  ],
+  "ambiguities": [
+    {
+      "question": "Does 'fails three times' mean three consecutive failed payments, or three failures in total, and within what time window?",
+      "status": "open"
+    },
+    {
+      "question": "Does a successful payment reset the failure count?",
+      "status": "open"
+    },
+    {
+      "question": "Should the account move to the Free plan immediately on the third failure, or only after a grace period?",
+      "status": "open"
+    },
+    {
+      "question": "What content and delivery channel should the owner notification use?",
+      "status": "open"
+    },
+    {
+      "question": "Should the Email Service notification be sent before, after, or regardless of the plan change succeeding?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "When a subscription payment fails for the third time, the account is moved to the Free plan through the Plan Manager.",
+      "required_evidence": [
+        "test:third-payment-failure-moves-account-to-free-plan"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "When a subscription payment fails for the third time, the Email Service tells the account owner.",
+      "required_evidence": [
+        "test:third-payment-failure-notifies-owner"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "The Billing Ledger is not used in this flow.",
+      "required_evidence": [
+        "test:downgrade-flow-does-not-use-billing-ledger"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Plan Manager",
+      "type": "depends_on"
+    },
+    {
+      "target": "Email Service",
+      "type": "depends_on"
+    }
+  ]
+}

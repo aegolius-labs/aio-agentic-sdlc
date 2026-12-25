@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "benchmark:request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "How fast must search answer?",
+      "status": "resolved",
+      "resolution": "95% within 300 ms."
+    },
+    {
+      "question": "How many results should each page show?",
+      "status": "resolved",
+      "resolution": "The number stays as it is."
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "95% of searches answer within 300 ms.",
+      "required_evidence": ["test:search-speed"]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-25T00:00:00Z",
+      "actor": "reference-translation",
+      "generator_version": "benchmark-reference",
+      "summary": "Reference translation for the scorer's positive control."
+    }
+  ],
+  "responsible_agent": "reference-translation",
+  "generator_version": "benchmark-reference",
+  "approval": {
+    "state": "review_required"
+  }
+}

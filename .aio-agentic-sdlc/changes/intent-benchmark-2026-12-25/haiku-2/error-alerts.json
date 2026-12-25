@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Alert the on-call engineer when the error rate stays above 2% for 5 minutes. Above 10%, alert immediately. Send no alerts during a deploy."
+    }
+  ],
+  "assumptions": [
+    "The error rate is a percentage of failed requests out of total requests over the same measurement window.",
+    "Alerts go to the on-call engineer through an existing paging or notification channel.",
+    "\"Stays above 2% for 5 minutes\" means every measurement in a continuous 5-minute window is above 2%.",
+    "The 2% and 10% thresholds are compared against the same error-rate metric.",
+    "Suppression during a deploy applies to both the 2% and the 10% alerts, as the request's wording \"no alerts\" implies."
+  ],
+  "ambiguities": [
+    {
+      "question": "How is the error rate measured (which requests count, the denominator, and the metric's granularity)?",
+      "status": "open"
+    },
+    {
+      "question": "What signal defines a deploy's start and end (for example a CI/CD event, a deploy flag, or a fixed time window), and how is it detected?",
+      "status": "open"
+    },
+    {
+      "question": "If the error rate stays above 2% through the start of a deploy, should the alert be suppressed, deferred until the deploy ends, or dropped?",
+      "status": "open"
+    },
+    {
+      "question": "If an alert is suppressed during a deploy and the error rate is still above threshold when the deploy ends, should it fire then?",
+      "status": "open"
+    },
+    {
+      "question": "What does \"immediately\" mean for the 10% alert (for example, on the first measurement above 10%, or after a short confirmation window)?",
+      "status": "open"
+    },
+    {
+      "question": "Once the 2% alert has fired, should it re-alert, and when does it re-arm after the error rate drops back below 2%?",
+      "status": "open"
+    },
+    {
+      "question": "Which paging or notification channel should be used, and how is the on-call engineer identified?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "An alert is sent to the on-call engineer when the error rate stays above 2% for 5 minutes.",
+      "required_evidence": [
+        "test:alert-on-sustained-2-percent-error-rate"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "An alert is sent immediately when the error rate goes above 10%.",
+      "required_evidence": [
+        "test:immediate-alert-above-10-percent-error-rate"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "No alerts are sent while a deploy is in progress.",
+      "required_evidence": [
+        "test:no-alerts-during-deploy"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

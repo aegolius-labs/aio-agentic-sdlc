@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Lock an account for 15 minutes after 5 failed logins in a row. Never lock administrators out completely: show them a CAPTCHA instead."
+    }
+  ],
+  "assumptions": [
+    "\"Account\" means an application user login account.",
+    "Administrators are identifiable as a distinct role at login time.",
+    "The 15-minute lock starts when the fifth consecutive failed login occurs.",
+    "The CAPTCHA for administrators is shown in place of the account lock once the failure threshold is reached."
+  ],
+  "ambiguities": [
+    {
+      "question": "Does a successful login reset the consecutive-failure counter?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 15-minute lock expire automatically, and does a failed attempt during the lock extend it?",
+      "status": "open"
+    },
+    {
+      "question": "How is an administrator identified (role flag, group membership, or a fixed account list)?",
+      "status": "open"
+    },
+    {
+      "question": "For administrators, does the CAPTCHA appear at the same fifth failure, and does solving it reset the failure counter?",
+      "status": "open"
+    },
+    {
+      "question": "Is the lock applied per account, per source IP address, or both?",
+      "status": "open"
+    },
+    {
+      "question": "Is a locked-out user notified (on screen or by email), and what message do they see?",
+      "status": "open"
+    },
+    {
+      "question": "Can an administrator who fails the CAPTCHA be blocked at all, and if so for how long?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "After 5 failed logins in a row, a non-administrator account is locked for 15 minutes.",
+      "required_evidence": [
+        "test:lock-after-five-consecutive-failures"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "An administrator account is never locked out completely; after the failure threshold it is shown a CAPTCHA instead of a lock.",
+      "required_evidence": [
+        "test:admin-captcha-instead-of-lock"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

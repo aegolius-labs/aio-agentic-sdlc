@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Send a push notification when an order ships. Use the Notification Gateway, and react to events from the Order Service."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Who should receive the push notification (for example, the customer who placed the order, a separate gift recipient, or internal staff)?",
+      "status": "open"
+    },
+    {
+      "question": "Which Order Service event indicates that an order has shipped, and what data does it carry?",
+      "status": "open"
+    },
+    {
+      "question": "What should the notification say, including its title, body, any order or tracking details, any link target and the supported languages?",
+      "status": "open"
+    },
+    {
+      "question": "If an order ships in several parts, should there be a notification per shipment, one for the first shipment or one when the whole order has shipped?",
+      "status": "open"
+    },
+    {
+      "question": "How should duplicate or redelivered shipment events be handled?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen if the Notification Gateway is unavailable or rejects the request (for example, retries, dead-lettering or alerting)?",
+      "status": "open"
+    },
+    {
+      "question": "How soon after the order ships must the notification be sent?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen if the recipient has no registered device or has disabled or opted out of push notifications?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "When an order ships, a push notification is sent.",
+      "required_evidence": [
+        "test:push-notification-on-order-shipped"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The push notification is sent using the Notification Gateway.",
+      "required_evidence": [
+        "test:push-sent-via-notification-gateway"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "The notification is triggered by reacting to events from the Order Service.",
+      "required_evidence": [
+        "test:reacts-to-order-service-events"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Notification Gateway",
+      "type": "depends_on"
+    },
+    {
+      "target": "Order Service",
+      "type": "subscribes"
+    }
+  ]
+}

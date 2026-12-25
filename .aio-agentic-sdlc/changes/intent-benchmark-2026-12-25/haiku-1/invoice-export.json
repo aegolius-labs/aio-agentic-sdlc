@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Let users export their invoices as CSV. It must reuse the existing Report Builder and finish in under 10 seconds for 10,000 rows."
+    }
+  ],
+  "assumptions": [
+    "Invoices already exist in the system and can be read for the requesting user.",
+    "The existing Report Builder can produce CSV output or be extended to do so without a separate export pipeline.",
+    "CSV is the only export format requested."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which invoice fields should the CSV include, and in what column order?",
+      "status": "open"
+    },
+    {
+      "question": "Does 'their invoices' mean invoices the user created, invoices addressed to the user, or invoices of an account or organization the user belongs to?",
+      "status": "open"
+    },
+    {
+      "question": "Should the export cover all of the user's invoices or respect filters such as date range or status?",
+      "status": "open"
+    },
+    {
+      "question": "Is the export synchronous in the browser, or may it run as a background job with a later download?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 10-second limit include file download time, and on what hardware and data shape is it measured?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen for exports larger than 10,000 rows: no limit, a cap, or pagination?",
+      "status": "open"
+    },
+    {
+      "question": "Which CSV conventions apply: delimiter, quoting, character encoding (for example UTF-8 with or without BOM), and line endings?",
+      "status": "open"
+    },
+    {
+      "question": "Is the Report Builder to be used as-is, or may it be modified to support this export?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Users can export their invoices as CSV.",
+      "required_evidence": [
+        "test:invoice-csv-export"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The CSV export is produced by reusing the existing Report Builder.",
+      "required_evidence": [
+        "test:report-builder-reuse-for-csv-export"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "The CSV export of 10,000 rows finishes in under 10 seconds.",
+      "required_evidence": [
+        "test:csv-export-10k-rows-under-10s"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Report Builder",
+      "type": "depends_on"
+    }
+  ]
+}

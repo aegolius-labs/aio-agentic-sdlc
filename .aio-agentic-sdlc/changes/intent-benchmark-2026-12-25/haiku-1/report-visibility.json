@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Everyone in the company can open every report. Every report shows the team's salary total. Only managers may see salary figures."
+    }
+  ],
+  "assumptions": [
+    "The reports referred to are the company's existing reports, and every criterion applies to all of them.",
+    "Access is enforced by the system that hosts the reports, so the requirements can be tested there."
+  ],
+  "ambiguities": [
+    {
+      "question": "The first two statements conflict with the third: if everyone can open every report, and every report shows the team's salary total, non-managers would see salary figures. How should this be resolved, for example by hiding or redacting the salary total for non-managers?",
+      "status": "open"
+    },
+    {
+      "question": "Who counts as a manager, and how is that status determined?",
+      "status": "open"
+    },
+    {
+      "question": "Is the team's salary total a 'salary figure' under the third statement, or is it a different kind of figure?",
+      "status": "open"
+    },
+    {
+      "question": "What is the 'team' whose salary total a report shows, and how is it determined for each report?",
+      "status": "open"
+    },
+    {
+      "question": "Does 'everyone in the company' include contractors, part-time staff, or former employees?",
+      "status": "open"
+    },
+    {
+      "question": "For a non-manager who opens a report, should the report be hidden, partly shown with the salary total removed, or shown with a message?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Everyone in the company can open every report.",
+      "required_evidence": [
+        "test:all-employees-can-open-every-report"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Every report shows the team's salary total.",
+      "required_evidence": [
+        "test:every-report-shows-team-salary-total"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "Only managers may see salary figures.",
+      "required_evidence": [
+        "test:only-managers-see-salary-figures"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

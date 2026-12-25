@@ -34,7 +34,7 @@ import yaml
 
 from .intent_ir import IntentIR
 
-CORPUS_PACKAGE = ("benchmarks", "intent_translation", "v1")
+CORPUS_PACKAGE = ("benchmarks", "intent_translation", "v2")
 CATEGORIES = ("requirements", "constraints", "ambiguities", "evidence")
 
 TRANSLATOR_INSTRUCTIONS = """You translate one stated software request into \
@@ -216,10 +216,12 @@ def score_case(
     targets = [
         _normalize_dependency(d)[0] for d in expected.get("dependencies", []) or []
     ]
+    allowed = expected.get("allowed", []) or []
     invented = [
         criterion
         for criterion in texts["criteria"]
         if not _grounded(criterion, claimed, targets)
+        and not any(_matches(spec, criterion) for spec in allowed)
     ]
     forbidden = [
         criterion
@@ -237,6 +239,11 @@ def score_case(
     actual_deps = {
         _normalize_dependency(d) for d in translation.get("dependencies", []) or []
     }
+    optional = {
+        " ".join(str(target).casefold().split())
+        for target in expected.get("optional_dependencies", []) or []
+    }
+    actual_deps = {d for d in actual_deps if d[0] not in optional}
     dependency_errors = sorted(
         [f"missing {t} ({k})" for t, k in expected_deps - actual_deps]
         + [f"invented {t} ({k})" for t, k in actual_deps - expected_deps]
@@ -283,11 +290,80 @@ def _read_translation(directory: Path, name: str) -> dict[str, Any] | None:
         raise BenchmarkError(f"{path} is not valid JSON: {error}") from error
 
 
+def _score_translation(
+    case: dict[str, Any], directory: Path, totals: dict[str, int]
+) -> dict[str, Any]:
+    """Score one run's translation of one case and add it to the totals."""
+
+    expected = case["expected"]
+    entry: dict[str, Any] = {}
+    result = None
+    try:
+        translation = _read_translation(directory, case["id"])
+        if translation is None:
+            entry["missing"] = True
+            totals["missing_translations"] += 1
+        else:
+            result = score_case(expected, translation)
+    except BenchmarkError as error:
+        entry["invalid"] = str(error).splitlines()[0]
+        totals["invalid_translations"] += 1
+    feedback_items = (case.get("expected_after_feedback") or {}).get(
+        "feedback_items", []
+    )
+    totals["feedback_items"] += len(feedback_items)
+    if result is None:
+        # A missing or invalid translation omits everything the case expects.
+        omitted = sum(len(expected.get(c, []) or []) for c in CATEGORIES)
+        totals["expected_items"] += omitted
+        totals["omitted"] += omitted
+        totals["dependency_errors"] += len(expected.get("dependencies", []) or [])
+        return entry
+
+    entry["result"] = result
+    totals["expected_items"] += result["expected_items"]
+    totals["omitted"] += len(result["omitted"])
+    totals["dependency_errors"] += len(result["dependency_errors"])
+    _add_criteria(totals, result)
+
+    if case.get("feedback"):
+        try:
+            after = _read_translation(directory, f"{case['id']}.after")
+            if after is not None:
+                after_result = score_case(
+                    case["expected_after_feedback"], after, after_feedback=True
+                )
+                entry["after_feedback"] = after_result
+                totals["feedback_fixed"] += len(after_result["feedback_fixed"])
+                # What feedback took back must not stay in, so inventions count
+                # in the corrected translation too.
+                _add_criteria(totals, after_result)
+        except BenchmarkError as error:
+            entry["after_feedback_invalid"] = str(error).splitlines()[0]
+    return entry
+
+
+def _add_criteria(totals: dict[str, int], result: dict[str, Any]) -> None:
+    totals["criteria"] += result["criteria"]
+    totals["invented"] += len(result["invented"])
+    totals["unjustified_completions"] += len(result["unjustified_completions"])
+
+
+def _found(entry: dict[str, Any]) -> frozenset[str]:
+    if entry.get("missing"):
+        return frozenset({"<missing>"})
+    if entry.get("invalid"):
+        return frozenset({"<invalid>"})
+    return frozenset(entry["result"]["found"])
+
+
 def score(corpus: dict[str, Any], runs: Sequence[str | Path]) -> dict[str, Any]:
     """Score one or more runs of translations against the corpus.
 
-    The first run gives every metric except stability; stability needs at
-    least two runs and compares the items each run found per case.
+    Every run counts in every metric, so a mistake made in one run of several
+    shows. Stability needs at least two runs and compares the items each run
+    found per case. A case's entry describes the first run, and
+    ``later_runs`` holds the same for each other run.
     """
 
     if not runs:
@@ -308,87 +384,11 @@ def score(corpus: dict[str, Any], runs: Sequence[str | Path]) -> dict[str, Any]:
         "invalid_translations": 0,
     }
     for case in corpus["cases"]:
-        entry: dict[str, Any] = {"id": case["id"]}
-        translation = _read_translation(directories[0], case["id"])
-        if translation is None:
-            # A missing translation omits everything the case expects.
-            expected_total = sum(
-                len(case["expected"].get(c, []) or []) for c in CATEGORIES
-            )
-            entry["missing"] = True
-            totals["missing_translations"] += 1
-            totals["expected_items"] += expected_total
-            totals["omitted"] += expected_total
-            totals["dependency_errors"] += len(
-                case["expected"].get("dependencies", []) or []
-            )
-            totals["feedback_items"] += len(
-                (case.get("expected_after_feedback") or {}).get("feedback_items", [])
-            )
-            cases.append(entry)
-            continue
-        try:
-            result = score_case(case["expected"], translation)
-        except BenchmarkError as error:
-            translation = None
-            invalid = str(error).splitlines()[0]
-        if translation is None:
-            expected_total = sum(
-                len(case["expected"].get(c, []) or []) for c in CATEGORIES
-            )
-            entry["invalid"] = invalid
-            totals["invalid_translations"] += 1
-            totals["expected_items"] += expected_total
-            totals["omitted"] += expected_total
-            totals["dependency_errors"] += len(
-                case["expected"].get("dependencies", []) or []
-            )
-            totals["feedback_items"] += len(
-                (case.get("expected_after_feedback") or {}).get("feedback_items", [])
-            )
-            cases.append(entry)
-            continue
-        entry["result"] = result
-        totals["expected_items"] += result["expected_items"]
-        totals["omitted"] += len(result["omitted"])
-        totals["criteria"] += result["criteria"]
-        totals["invented"] += len(result["invented"])
-        totals["dependency_errors"] += len(result["dependency_errors"])
-        totals["unjustified_completions"] += len(result["unjustified_completions"])
-
-        if case.get("feedback"):
-            expected_after = case["expected_after_feedback"]
-            totals["feedback_items"] += len(expected_after.get("feedback_items", []))
-            after = _read_translation(directories[0], f"{case['id']}.after")
-            try:
-                after_result = (
-                    score_case(expected_after, after, after_feedback=True)
-                    if after is not None
-                    else None
-                )
-            except BenchmarkError as error:
-                after_result = None
-                entry["after_feedback_invalid"] = str(error).splitlines()[0]
-            if after_result is not None:
-                entry["after_feedback"] = after_result
-                totals["feedback_fixed"] += len(after_result["feedback_fixed"])
-                totals["unjustified_completions"] += len(
-                    after_result["unjustified_completions"]
-                )
-
-        if len(directories) > 1:
-            found_sets = [frozenset(result["found"])]
-            for directory in directories[1:]:
-                other = _read_translation(directory, case["id"])
-                try:
-                    found_sets.append(
-                        frozenset(score_case(case["expected"], other)["found"])
-                        if other is not None
-                        else frozenset({"<missing>"})
-                    )
-                except BenchmarkError:
-                    found_sets.append(frozenset({"<invalid>"}))
-            entry["stable"] = len(set(found_sets)) == 1
+        scored = [_score_translation(case, d, totals) for d in directories]
+        entry = {"id": case["id"], **scored[0]}
+        if len(scored) > 1:
+            entry["later_runs"] = scored[1:]
+            entry["stable"] = len({_found(item) for item in scored}) == 1
             totals["stable_cases"] += int(entry["stable"])
         cases.append(entry)
 
@@ -460,6 +460,32 @@ def _check(metrics: dict[str, Any], thresholds: dict[str, Any]) -> list[dict]:
     return checks
 
 
+def _problems(entry: dict[str, Any]) -> list[str]:
+    """What one run got wrong in one case, in words."""
+
+    if entry.get("missing"):
+        return ["no translation"]
+    if entry.get("invalid"):
+        return [f"invalid translation ({entry['invalid']})"]
+    result = entry["result"]
+    problems = (
+        [f"omitted {key}" for key in result["omitted"]]
+        + [f'invented "{text}"' for text in result["invented"]]
+        + result["dependency_errors"]
+        + result["unjustified_completions"]
+    )
+    if entry.get("after_feedback_invalid"):
+        problems.append(
+            f"after feedback, invalid translation ({entry['after_feedback_invalid']})"
+        )
+    after = entry.get("after_feedback")
+    if after is not None:
+        problems += [f"after feedback, omitted {key}" for key in after["omitted"]]
+        problems += [f'after feedback, invented "{text}"' for text in after["invented"]]
+        problems += [f"after feedback, {p}" for p in after["unjustified_completions"]]
+    return problems
+
+
 def render_report(report: dict[str, Any]) -> str:
     lines = [
         f"Intent translation benchmark: {report['corpus']} v{report['corpus_version']}, "
@@ -478,23 +504,11 @@ def render_report(report: dict[str, Any]) -> str:
         )
     lines.append("")
     for case in report["cases"]:
-        if case.get("missing"):
-            lines.append(f"- {case['id']}: no translation")
-            continue
-        if case.get("invalid"):
-            lines.append(f"- {case['id']}: invalid translation ({case['invalid']})")
-            continue
-        result = case["result"]
-        problems = (
-            [f"omitted {key}" for key in result["omitted"]]
-            + [f'invented "{text}"' for text in result["invented"]]
-            + result["dependency_errors"]
-            + result["unjustified_completions"]
-        )
-        after = case.get("after_feedback")
-        if after is not None:
-            missed = sorted(set(case_item for case_item in after.get("omitted", [])))
-            problems += [f"after feedback, omitted {key}" for key in missed]
+        runs = [case, *case.get("later_runs", [])]
+        problems = []
+        for number, entry in enumerate(runs, start=1):
+            prefix = f"run {number}: " if len(runs) > 1 else ""
+            problems += [prefix + problem for problem in _problems(entry)]
         if case.get("stable") is False:
             problems.append("runs disagree")
         lines.append(f"- {case['id']}: " + ("; ".join(problems) or "ok"))

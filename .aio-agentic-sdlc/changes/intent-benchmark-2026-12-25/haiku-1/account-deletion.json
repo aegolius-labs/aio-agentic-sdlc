@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "When a customer closes their account, delete their personal data within 30 days, except invoices, which tax law requires us to keep."
+    }
+  ],
+  "assumptions": [
+    "The 30-day period starts on the day the account is closed.",
+    "Invoices are the only records exempt from deletion; all other personal data tied to the closed account is in scope.",
+    "Deleting personal data includes data held in the system the request concerns, not only the primary customer record."
+  ],
+  "ambiguities": [
+    {
+      "question": "What counts as personal data for this requirement (for example name, email, address, payment details, usage logs, support tickets)?",
+      "status": "open"
+    },
+    {
+      "question": "Does the invoice exception cover only the invoice record itself, or also personal data inside invoices such as the customer's name and address?",
+      "status": "open"
+    },
+    {
+      "question": "What event counts as 'closes their account': an explicit customer request, a billing lapse or non-payment, or either?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 30-day deletion deadline also apply to backups, logs and third-party processors that hold the customer's data?",
+      "status": "open"
+    },
+    {
+      "question": "How long must invoices be retained under the applicable tax law, and when does that retention period end?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen if deletion fails or is only partly complete within 30 days (for example, escalation, retry, or notification)?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "When a customer closes their account, their personal data is deleted within 30 days.",
+      "required_evidence": [
+        "test:account-closure-deletes-personal-data-within-30-days"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "When a customer closes their account, their invoices are not deleted and are retained.",
+      "required_evidence": [
+        "test:account-closure-retains-invoices"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

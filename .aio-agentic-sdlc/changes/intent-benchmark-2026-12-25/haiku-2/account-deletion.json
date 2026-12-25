@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "When a customer closes their account, delete their personal data within 30 days, except invoices, which tax law requires us to keep."
+    }
+  ],
+  "assumptions": [
+    "The company's systems hold the customer's personal data and can be changed to delete it.",
+    "The 30-day period runs from the moment the account is closed.",
+    "Invoices are the only exception to deletion; all other personal data falls under the rule."
+  ],
+  "ambiguities": [
+    {
+      "question": "What counts as 'personal data' for this rule (for example names, email addresses, IP logs, usage history, support tickets, backups)?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 30-day deadline start when the customer requests closure or when the account is actually closed?",
+      "status": "open"
+    },
+    {
+      "question": "How long must invoices be kept under the applicable tax law, and when does that retention period end?",
+      "status": "open"
+    },
+    {
+      "question": "Should personal data inside retained invoices (such as the customer's name and address) be kept as-is or redacted?",
+      "status": "open"
+    },
+    {
+      "question": "Do backups and replicated copies have to be purged within the same 30 days?",
+      "status": "open"
+    },
+    {
+      "question": "Is the deletion expected to be automatic, or can it be a manual process run by staff?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "When a customer closes their account, all of that customer's personal data is deleted within 30 days.",
+      "required_evidence": [
+        "test:account-closure-deletes-personal-data-within-30-days"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Invoices for a closed customer account are not deleted, because tax law requires them to be kept.",
+      "required_evidence": [
+        "test:invoices-retained-after-account-closure"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

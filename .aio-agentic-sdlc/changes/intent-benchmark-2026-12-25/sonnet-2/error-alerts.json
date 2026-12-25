@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Alert the on-call engineer when the error rate stays above 2% for 5 minutes. Above 10%, alert immediately. Send no alerts during a deploy."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which service, system or endpoints does the error rate cover?",
+      "status": "open"
+    },
+    {
+      "question": "How is the error rate defined: which responses or events count as errors, and over what denominator?",
+      "status": "open"
+    },
+    {
+      "question": "Over what measurement window and sampling interval is the error rate calculated, and does a single dip to 2% or below reset the 5-minute period?",
+      "status": "open"
+    },
+    {
+      "question": "Does 'alert immediately' above 10% mean on the first sample over the threshold, and is a minimum request volume required?",
+      "status": "open"
+    },
+    {
+      "question": "How is a deploy detected, and when does it start and end, including any grace period after it?",
+      "status": "open"
+    },
+    {
+      "question": "Does 'no alerts during a deploy' also suppress the immediate alert above 10%?",
+      "status": "open"
+    },
+    {
+      "question": "If the error rate is still above a threshold when a deploy ends, should an alert be sent then, and does time spent above 2% during the deploy count toward the 5 minutes?",
+      "status": "open"
+    },
+    {
+      "question": "Through which channel is the on-call engineer alerted, and how is the current on-call engineer determined?",
+      "status": "open"
+    },
+    {
+      "question": "Should alerts repeat, escalate or resolve while the condition continues or clears, and should a rise above 10% after a 2% alert send a second alert?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen if error rate data or deploy status is unavailable?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "When no deploy is in progress and the error rate stays above 2% for 5 minutes, the on-call engineer is alerted.",
+      "required_evidence": [
+        "test:sustained-error-rate-alert"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "When no deploy is in progress and the error rate is above 10%, the on-call engineer is alerted immediately, without waiting for the 5-minute period.",
+      "required_evidence": [
+        "test:critical-error-rate-immediate-alert"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "No alerts are sent during a deploy.",
+      "required_evidence": [
+        "test:no-alerts-during-deploy"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

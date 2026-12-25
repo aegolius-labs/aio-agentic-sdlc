@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Alert the on-call engineer when the error rate stays above 2% for 5 minutes. Above 10%, alert immediately. Send no alerts during a deploy."
+    }
+  ],
+  "assumptions": [
+    "The error rate is the share of failed requests out of total requests for the monitored service.",
+    "Alerts are delivered to the on-call engineer through an existing paging or alerting channel."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which service, endpoint, or scope is the error rate measured over?",
+      "status": "open"
+    },
+    {
+      "question": "How is the error rate calculated (over what time window and sample size)?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 2% rule re-alert while the rate stays elevated, or fire only once per breach?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 10% immediate alert also wait for the 5-minute window to be exceeded, or is there no delay at all?",
+      "status": "open"
+    },
+    {
+      "question": "How is a deploy window defined and detected (manual flag, CI/CD signal, or fixed schedule)?",
+      "status": "open"
+    },
+    {
+      "question": "If the error rate is above 10% during a deploy, should the immediate alert be suppressed or still sent?",
+      "status": "open"
+    },
+    {
+      "question": "If the error rate drops back below 2% before 5 minutes elapse, does the pending alert reset?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The on-call engineer is alerted when the error rate stays above 2% for 5 minutes.",
+      "required_evidence": [
+        "test:alert-when-error-rate-above-2pct-for-5min"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The on-call engineer is alerted immediately when the error rate is above 10%.",
+      "required_evidence": [
+        "test:alert-immediately-when-error-rate-above-10pct"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "No alerts are sent during a deploy.",
+      "required_evidence": [
+        "test:no-alerts-during-deploy"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

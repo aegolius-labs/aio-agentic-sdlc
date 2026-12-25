@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [
+    "The request refers to a single search feature in the software being worked on, which is not named.",
+    "\"Results per page\" refers to the page size of search results, not to a separate pagination control.",
+    "Faster means lower response time for search requests. The request does not say which operation or measure."
+  ],
+  "ambiguities": [
+    {
+      "question": "What is the target search response time, and under what load or data size should it be measured?",
+      "status": "open"
+    },
+    {
+      "question": "Which search surface is meant (for example, a global search, a catalog search, or an API endpoint)?",
+      "status": "open"
+    },
+    {
+      "question": "How many results per page should be shown: a specific number, a configurable option, or a maximum?",
+      "status": "open"
+    },
+    {
+      "question": "Should the increase in results per page apply to every search view, and should it change any existing user setting?",
+      "status": "open"
+    },
+    {
+      "question": "Is 'faster' required to be achieved without changing result ordering or relevance?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.4,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Search requests complete faster than the current baseline, measured against a target that is still to be defined.",
+      "required_evidence": [
+        "test:search-response-time"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "A search results page displays more results per page than it did before the change.",
+      "required_evidence": [
+        "test:search-results-per-page"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  }
+}

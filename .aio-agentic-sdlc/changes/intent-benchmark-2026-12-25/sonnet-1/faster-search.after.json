@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which search feature or surface does this apply to?",
+      "status": "open"
+    },
+    {
+      "question": "How fast is search now, and what latency target or improvement counts as 'faster'?",
+      "status": "resolved",
+      "resolution": "95% of searches must answer within 300 ms. The current speed was not stated."
+    },
+    {
+      "question": "Which measure of speed matters (e.g. server response time or time until results appear on screen), and under what data volume and load?",
+      "status": "open"
+    },
+    {
+      "question": "How many results are shown per page now, and how many should be shown?",
+      "status": "resolved",
+      "resolution": "Leave the number of results per page as it is. The current number was not stated."
+    },
+    {
+      "question": "Should the number of results per page be fixed or selectable by the user?",
+      "status": "resolved",
+      "resolution": "No change: the person said to leave the number of results per page as it is and that they changed their mind about showing more."
+    },
+    {
+      "question": "If showing more results per page slows search, which goal takes priority?",
+      "status": "resolved",
+      "resolution": "No longer applies: the number of results per page is to stay as it is."
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "95% of searches answer within 300 ms.",
+      "required_evidence": [
+        "test:search-p95-within-300ms"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The number of results per page is the same as before the change.",
+      "required_evidence": [
+        "test:search-results-per-page-unchanged"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-25T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Applied the person's feedback: '95% of searches must answer within 300 ms. Leave the number of results per page as it is; I changed my mind.' AC1 now states the latency target. AC2 changed from showing more results per page to keeping the number unchanged, which withdraws that part of the original request. Four ambiguities marked resolved."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

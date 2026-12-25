@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Every admin action must be written to an append-only audit log that keeps entries for 7 years."
+    }
+  ],
+  "assumptions": [
+    "The audit log is a new component; the request names no existing component to depend on.",
+    "\"Keeps entries for 7 years\" means entries must be retained for at least 7 years from creation.",
+    "Append-only means existing entries cannot be modified or deleted through normal application interfaces."
+  ],
+  "ambiguities": [
+    {
+      "question": "What counts as an 'admin action' (for example, only changes to users, roles, and settings, or also read-only admin views)?",
+      "status": "open"
+    },
+    {
+      "question": "Must failed or denied admin attempts also be written to the audit log?",
+      "status": "open"
+    },
+    {
+      "question": "Which fields must each audit entry contain (for example, actor, timestamp, action, target, outcome)?",
+      "status": "open"
+    },
+    {
+      "question": "Should append-only be enforced at the storage level (for example, write-once storage) or only by application code?",
+      "status": "open"
+    },
+    {
+      "question": "What happens to entries after the 7-year period (automatic deletion, archival, or indefinite retention)?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 7-year retention period apply to all entries equally, or can it differ by admin action type or jurisdiction?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Every admin action produces a corresponding entry in the audit log.",
+      "required_evidence": [
+        "test:audit-log-admin-actions"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The audit log is append-only: existing entries cannot be modified or deleted.",
+      "required_evidence": [
+        "test:audit-log-append-only"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "Audit log entries are retained for 7 years.",
+      "required_evidence": [
+        "test:audit-log-retention-7-years"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

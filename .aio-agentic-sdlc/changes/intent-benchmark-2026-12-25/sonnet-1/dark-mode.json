@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Add dark mode."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which application, site or screens should get dark mode?",
+      "status": "open"
+    },
+    {
+      "question": "How is dark mode activated: a manual toggle, the operating system or browser preference, or both?",
+      "status": "open"
+    },
+    {
+      "question": "Should light mode remain available, and which mode is the default?",
+      "status": "open"
+    },
+    {
+      "question": "Should the user's mode choice persist across sessions or devices?",
+      "status": "open"
+    },
+    {
+      "question": "Is there a color palette or design specification for dark mode?",
+      "status": "open"
+    },
+    {
+      "question": "Are there accessibility requirements, such as minimum contrast ratios?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.4,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "A dark mode is available.",
+      "required_evidence": [
+        "test:dark-mode-available"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}
