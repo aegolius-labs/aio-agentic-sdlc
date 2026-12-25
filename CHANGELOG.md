@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.64.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.64.0) (2026-12-25)
+## [0.65.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.65.0) (2026-12-25)
 
 ### Added
 

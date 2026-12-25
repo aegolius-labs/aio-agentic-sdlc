@@ -1257,8 +1257,10 @@ nodes:
   type: component
   name: score
   description: "Score one or more runs of translations against the corpus.\n\n   \
-    \ The first run gives every metric except stability; stability needs at\n    least\
-    \ two runs and compares the items each run found per case.\n    "
+    \ Every run counts in every metric, so a mistake made in one run of several\n\
+    \    shows. Stability needs at least two runs and compares the items each run\n\
+    \    found per case. A case's entry describes the first run, and\n    ``later_runs``\
+    \ holds the same for each other run.\n    "
 - id: 3d05d271-51db-5c4b-a011-5173f33fe840
   type: component
   name: render_report
