@@ -126,10 +126,10 @@ Stale quickly — re-measure rather than trusting these numbers.
 
 | | |
 | --- | --- |
-| Intention nodes | 67 (97 edges), all carrying Intent IR |
-| Approval states | 51 `approved`, 16 `rejected` |
-| Reality nodes | 541 (tests excluded since #102) |
-| Confirmed nodes | 31; `dag-tool mapping receipt check` counts the receipts |
+| Intention nodes | 68 (97 edges), all carrying Intent IR |
+| Approval states | 52 `approved`, 16 `rejected` |
+| Reality nodes | 550 (tests excluded since #102) |
+| Confirmed nodes | 32; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
@@ -204,8 +204,8 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **833 passed,
-5 skipped** (measured 2026-12-24, without the Codex CLI). Windows counts differ because of the symlink tests
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **943 passed,
+5 skipped** (measured 2026-12-25, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 
 Seven symlink and TOCTOU tests fail on the current Windows machine with

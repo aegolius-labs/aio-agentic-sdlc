@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.64.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.64.0) (2026-12-25)
+
+### Added
+
+- `dag-tool qa ask` puts each QA finding that no approved requirement covers in the
+  inbox, with its reproduction, and waits for a person.
+- `dag-tool qa record --disposition new-requirement` drafts a requirement that
+  quotes the person and cites the finding. It needs approval like any other.
+  `--disposition leave` records why the defect stays, and it is not raised again.
+
+### Changed
+
+- **Breaking:** `dag-tool qa record` no longer accepts `bug-handoff`, and `qa
+  propose` proposes `ask-person` instead. A Bug on the board was never built by this
+  framework. agentic-qa-kit used alone still hands its bugs to the board. Ledgers
+  that hold a `bug-handoff` still load, but versions before 0.64.0 can't read a
+  ledger that holds one of the new answers.
+
 ## [0.63.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.3) (2026-12-25)
 
 ### Changed

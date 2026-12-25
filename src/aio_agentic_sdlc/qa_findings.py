@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","identity_approval":{"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","evidence_digest":"7ec258abb458091612ae00438ab7ae11a41bdd9eb17363b2db45787bb0a81e6d","intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","rationale":"qa_findings.py reads the agentic-qa-kit export and routes each finding to a disposition. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516"},"intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","maintenance_approval":{"approved_at":"2026-12-24T19:14:23+00:00","approved_by":"Felix","evidence_digest":"7130240746d223c5d5217b4bb7515f74db4a806f3c7a2e42d812aceacba89f39","rationale":"Same module, same responsibility: it now also copies the defect's details into the disposition. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"92397c48f9e01298fd96a4a1f97078f187bf9a7f3431c25480e662db850ec416"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"3a03d51a4af3c6a04f90cb16519b2a758f4130817555f177a3e887abc925e2c9","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"3a03d51a4af3c6a04f90cb16519b2a758f4130817555f177a3e887abc925e2c9"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","identity_approval":{"approved_at":"2026-12-22T05:48:02+00:00","approved_by":"Felix","candidate_reality_id":"463c1ba1-1575-5638-8a42-c7b9c49f81da","evidence_digest":"7ec258abb458091612ae00438ab7ae11a41bdd9eb17363b2db45787bb0a81e6d","intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","rationale":"qa_findings.py reads the agentic-qa-kit export and routes each finding to a disposition. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"5526538bf3de41906891b5ae541aef9a993d4ed699366e66b37554d8c0b65516"},"intent_id":"f4d2f082-e822-4aa6-b74d-38b14bd84c87","maintenance_approval":{"approved_at":"2026-12-25T05:06:01.598701+00:00","approved_by":"Felix","evidence_digest":"20097410dc4af67abd4cef50283604e00286b1bc07382bf38c0e26e3928951ed","rationale":"qa_findings.py now sends findings outside approved intent to a person; it still reads the export and routes each finding. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"47a37efdc0b331298d823b175068aa00e2d2e5ede664340da175b87990340c20"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/qa_findings.py","source_sha256":"b21240633fb7265fc4179e190ac9070e1608a2075d73245d6fd825baf6c20e3a","symbol_kind":"module","symbol_name":"qa_findings.py","symbol_sha256":"b21240633fb7265fc4179e190ac9070e1608a2075d73245d6fd825baf6c20e3a"}
 # aio-sdlc-node: f4d2f082-e822-4aa6-b74d-38b14bd84c87
 """Consume agentic-qa-kit findings as evidence and choose their disposition (Seam B).
 
@@ -6,19 +6,18 @@ The kit exports confirmed findings as an `aqk-findings` document. This module
 validates such a document, proposes a disposition for each finding, and records
 the disposition a person chose, with its reason, in the evidence ledger.
 
-A finding has exactly two dispositions (owner decision, 2026-11-11):
+A finding inside the accepted intent of the Intention node it names is proposed
+as `revert-node`. Recording that reopens one acceptance criterion of the node,
+so the diff regenerates the work as a `verify_acceptance` task. No new work item
+is created. It needs a named approver.
 
-- `revert-node`: the defect falls inside the accepted intent of the Intention
-  node the finding names. Recording it reopens one acceptance criterion of that
-  node, so the diff regenerates the work as a `verify_acceptance` task. No new
-  work item is created. It needs a named approver.
-- `bug-handoff`: the defect falls outside modeled intent. The kit's own
-  `backlog-export` then emits one Bug payload for agentic-backlog-kit.
-
-A finding names its node by canonical GUID when the QA session knew it. A
-finding with no GUID, a GUID the Intention DAG does not define, or a GUID whose
-node is not approved intent is proposed as `bug-handoff` and reported. It is
-never matched by title or id, because that would be a guess.
+A finding with no GUID, a GUID the Intention DAG does not define, or a GUID whose
+node is not approved intent is proposed as `ask-person` and reported: a person
+wants a requirement for it or leaves it (see `outside_findings`). It is never
+matched by title or id, because that would be a guess. It is never handed to
+agentic-backlog-kit as a Bug either: this framework builds from requirements, so
+a Bug would be a second record that nothing here acts on (owner decision,
+2026-12-25).
 
 Everything here is evidence. Proposing is read-only, and recording never edits
 the Intention DAG: approved intent stays approved, and the node returns to the
@@ -40,6 +39,8 @@ from uuid import UUID
 
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.evidence import (
+    ASK_PERSON,
+    NEW_REQUIREMENT,
     EvidenceLedger,
     QADefect,
     QADisposition,
@@ -275,17 +276,19 @@ def _propose(finding: dict[str, Any], nodes_by_guid: dict[str, Any]) -> dict[str
         "node_name": node.name if node is not None else None,
     }
     if guid is None:
-        code, disposition = "no_guid", "bug-handoff"
+        code, disposition = "no_guid", ASK_PERSON
         reason = (
             "The QA session named no Intention node, so the defect is outside "
             "modeled intent. It is never matched by title or id."
         )
     elif node is None:
-        code, disposition = "guid_not_in_intention", "bug-handoff"
+        code, disposition = "guid_not_in_intention", ASK_PERSON
         reason = f"No Intention node has GUID {guid}; reported, not guessed."
     elif node.intent is None or node.intent.approval.state != ApprovalState.APPROVED:
         state = "none" if node.intent is None else node.intent.approval.state.value
-        code, disposition = "intent_not_approved", "bug-handoff"
+        code, disposition = "intent_not_approved", ASK_PERSON
+        if state in (ApprovalState.DRAFT.value, ApprovalState.REVIEW_REQUIRED.value):
+            code = "intent_waits_for_approval"
         reason = (
             f"'{node.name}' is not accepted intent (approval state {state}), "
             "so there is no accepted node to revert."
@@ -306,6 +309,25 @@ def _propose(finding: dict[str, Any], nodes_by_guid: dict[str, Any]) -> dict[str
     if code == "inside_accepted_intent":
         proposal["criteria"] = [c.id for c in node.intent.acceptance_criteria]
     return proposal
+
+
+def propose_one(finding: dict[str, Any], intention: DAGManager) -> dict[str, Any]:
+    """Propose what happens to one finding; read-only."""
+
+    return _propose(finding, _nodes_by_guid(intention))
+
+
+def find_finding(
+    document: dict[str, Any], session_id: str, finding_id: str
+) -> dict[str, Any]:
+    """Return one finding of a valid document."""
+
+    validate_findings(document)
+    source = finding_source(session_id, finding_id)
+    finding = next((f for f in document["findings"] if f["source"] == source), None)
+    if finding is None:
+        raise FindingsError(f"The document has no finding {source}")
+    return finding
 
 
 def _nodes_by_guid(intention: DAGManager) -> dict[str, Any]:
@@ -344,9 +366,7 @@ def propose_dispositions(
             "revert-node": sum(
                 f["proposed_disposition"] == "revert-node" for f in findings
             ),
-            "bug-handoff": sum(
-                f["proposed_disposition"] == "bug-handoff" for f in findings
-            ),
+            ASK_PERSON: sum(f["proposed_disposition"] == ASK_PERSON for f in findings),
             "recorded": sum(f["recorded"] is not None for f in findings),
         },
         "findings": findings,
@@ -366,6 +386,7 @@ def record_disposition(
     recorded_at: str | datetime,
     criterion_id: str | None = None,
     approved_by: str | None = None,
+    drafted_intent_id: str | None = None,
     project_root: str | Path | None = None,
 ) -> QADisposition:
     """Record the chosen disposition of one finding, with its reason.
@@ -375,12 +396,17 @@ def record_disposition(
     the evidence ledger under its lock; the Intention DAG is never written.
     """
 
-    validate_findings(document)
-    source = finding_source(session_id, finding_id)
-    finding = next((f for f in document["findings"] if f["source"] == source), None)
-    if finding is None:
-        raise FindingsError(f"The document has no finding {source}")
-    proposal = _propose(finding, _nodes_by_guid(intention))
+    finding = find_finding(document, session_id, finding_id)
+    source = finding["source"]
+    proposal = propose_one(finding, intention)
+    if disposition == "bug-handoff":
+        raise FindingsError(
+            "bug-handoff is not available in a project that uses this framework: a "
+            "Bug on the board would be a second record that nothing here builds from. "
+            "A person can choose new-requirement or leave."
+        )
+    if disposition == NEW_REQUIREMENT and drafted_intent_id is None:
+        raise FindingsError("new-requirement names the requirement that was drafted")
     if disposition == "revert-node" and proposal["intent_id"] is None:
         raise FindingsError(
             f"revert-node needs a finding that names an Intention node; "
@@ -399,7 +425,8 @@ def record_disposition(
         title=finding["title"],
         disposition=disposition,
         proposed_disposition=proposal["proposed_disposition"],
-        intent_id=(str(UUID(proposal["intent_id"])) if proposal["intent_id"] else None),
+        intent_id=drafted_intent_id
+        or (str(UUID(proposal["intent_id"])) if proposal["intent_id"] else None),
         criterion_id=criterion_id,
         reason=reason,
         recorded_by=recorded_by,
@@ -425,7 +452,7 @@ def render_proposals(report: dict[str, Any]) -> str:
         f"QA findings ({report['contract']} v{report['contract_version']}, "
         f"{report['digest']})",
         f"{summary['findings']} finding(s): {summary['revert-node']} revert-node, "
-        f"{summary['bug-handoff']} bug-handoff proposed; "
+        f"{summary[ASK_PERSON]} for a person to answer; "
         f"{summary['recorded']} recorded.",
         "",
     ]
@@ -448,7 +475,14 @@ def render_proposals(report: dict[str, Any]) -> str:
                 )
             )
         else:
-            lines.append("  Recorded: nothing yet; `dag-tool qa record` records it.")
+            lines.append(
+                "  Recorded: nothing yet. "
+                + (
+                    "`dag-tool qa ask` puts the question in the inbox."
+                    if finding["proposed_disposition"] == ASK_PERSON
+                    else "`dag-tool qa record` records it."
+                )
+            )
     lines.append("")
     lines.append(
         "Proposals are evidence. revert-node needs a named approver and never "
@@ -461,10 +495,12 @@ __all__ = [
     "CONTRACT",
     "SUPPORTED_CONTRACT_VERSIONS",
     "FindingsError",
+    "find_finding",
     "finding_source",
     "findings_digest",
     "load_findings",
     "propose_dispositions",
+    "propose_one",
     "record_disposition",
     "render_proposals",
     "validate_findings",

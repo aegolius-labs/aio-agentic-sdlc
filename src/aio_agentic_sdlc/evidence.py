@@ -172,15 +172,24 @@ class QADefect(BaseModel):
     steps: list[NonEmptyStr] = Field(default_factory=list)
 
 
+REVERT_NODE = "revert-node"
+NEW_REQUIREMENT = "new-requirement"
+LEAVE = "leave"
+# Not a disposition: what is proposed when only a person can choose one.
+ASK_PERSON = "ask-person"
+
+
 class QADisposition(BaseModel):
     """The disposition this framework chose for one QA finding (Seam B).
 
     `revert-node` reopens one acceptance criterion of an approved Intention
     node: evidence recorded before it no longer counts for that criterion, so
     the node returns to the diff until fresh evidence is recorded. It needs a
-    named approver and never edits the Intention DAG. `bug-handoff` reopens
-    nothing; the finding goes to agentic-backlog-kit as a Bug payload. Choosing
+    named approver and never edits the Intention DAG. `new-requirement` and
+    `leave` are a person's answer about a defect that no approved requirement
+    covers; `intent_id` then names the requirement that was drafted. Choosing
     other than the proposed disposition also needs a named approver.
+    `bug-handoff` is no longer chosen, but ledgers from before 0.64.0 hold it.
 
     `defect` tells the implementing agent what to fix. `superseded_evidence`
     maps each file or URL that backed the criterion when it was reopened to the
@@ -196,8 +205,8 @@ class QADisposition(BaseModel):
     finding_id: NonEmptyStr
     findings_digest: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
     title: NonEmptyStr
-    disposition: Literal["revert-node", "bug-handoff"]
-    proposed_disposition: Literal["revert-node", "bug-handoff"]
+    disposition: Literal["revert-node", "new-requirement", "leave", "bug-handoff"]
+    proposed_disposition: Literal["revert-node", "ask-person", "bug-handoff"]
     intent_id: NonEmptyStr | None = None
     criterion_id: NonEmptyStr | None = None
     reason: NonEmptyStr
@@ -232,7 +241,11 @@ class QADisposition(BaseModel):
                     "revert-node requires approved_by: a person approves it"
                 )
         elif self.criterion_id is not None:
-            raise EvidenceError("bug-handoff reopens no criterion")
+            raise EvidenceError(f"{self.disposition} reopens no criterion")
+        if self.disposition in (NEW_REQUIREMENT, LEAVE) and not self.approved_by:
+            raise EvidenceError(
+                f"{self.disposition} requires approved_by: a person decides it"
+            )
         if self.disposition != self.proposed_disposition and not self.approved_by:
             raise EvidenceError(
                 "choosing other than the proposed disposition requires approved_by"
