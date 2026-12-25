@@ -22,7 +22,11 @@ The contract (``seam-a-work`` v2, fixture ``tests/fixtures/seam-a/work.json``):
   :func:`newly_finished` names the items that need one.
 - Title and description are written for someone who sees only the board: what
   the requirement is, and why it is open. They name a QA finding by its title
-  only, because a public repository shows them to everyone.
+  only, and leave out what a person said when sending work back, because a
+  public repository shows them to everyone.
+- ``depends_on`` lists the items of the requirements it depends on, so the board
+  shows the build order as "blocked by" links. A requirement without an item,
+  because it is not authorized or its closed item was dropped, has no link.
 - Version 2 adds ``framework_score`` to every exported item: the final score
   this framework's backlog scoring (``core._compute_sorted_items``) gives its
   diff work over the whole diff, the highest when one GUID has several tasks.
@@ -39,10 +43,14 @@ from uuid import UUID
 
 from aio_agentic_sdlc.core import _compute_sorted_items
 from aio_agentic_sdlc.dag_manager import DAGManager
-from aio_agentic_sdlc.dag_models import Node
+from aio_agentic_sdlc.dag_models import EdgeType, Node
 from aio_agentic_sdlc.diffing_engine import DiffingEngine, DiffPolicy
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine, TriageDecisionSet
-from aio_agentic_sdlc.evidence import EvidenceEvaluator, EvidenceLedger
+from aio_agentic_sdlc.evidence import (
+    AcceptanceRefusal,
+    EvidenceEvaluator,
+    EvidenceLedger,
+)
 from aio_agentic_sdlc.orchestrator_loop import reopening_findings
 
 CONTRACT = "seam-a-work"
@@ -102,10 +110,23 @@ def _card(
         ledger = evidence.ledger if evidence else EvidenceLedger()
         findings = reopening_findings(task, node, ledger)
         if findings:
-            title = f"Fix {name}: QA found a defect"
-            why = "This was finished, and then QA found a problem:\n" + "\n".join(
-                f"- {finding.title}" for finding in findings
+            refused = [f for f in findings if isinstance(f, AcceptanceRefusal)]
+            defects = [f for f in findings if f not in refused]
+            title = f"Fix {name}: " + (
+                "QA found a defect" if defects else "sent back at acceptance"
             )
+            why = ""
+            if defects:
+                why = "This was finished, and then QA found a problem:\n"
+                why += "\n".join(f"- {finding.title}" for finding in defects)
+            if refused:
+                sent_back = {f.criterion_id for f in refused}
+                why += "\n\n" if why else ""
+                why += "A person sent this back. It does not meet:\n" + "\n".join(
+                    f"- {criterion.statement.strip()}"
+                    for criterion in node.intent.acceptance_criteria
+                    if criterion.id in sent_back
+                )
         else:
             title = f"Finish and verify {name}"
             why = "The code exists, but these requirements are not proven yet:\n"
@@ -132,9 +153,8 @@ def _unproven(node: Node, task: dict[str, Any]) -> list[str]:
     ]
 
 
-def _criteria(intention: DAGManager, guid: str) -> list[str]:
-    node = intention.nodes.get(guid)
-    if node is None or node.intent is None:
+def _criteria(node: Node) -> list[str]:
+    if node.intent is None:
         return []
     return [
         criterion.statement.strip()
@@ -174,6 +194,19 @@ def framework_scores(diff: dict[str, Any]) -> dict[str, float]:
         return {}
     _compute_sorted_items(nodes, edges)
     return {name: float(node["scores"]["final"]) for name, node in nodes.items()}
+
+
+def _link_dependencies(intention: DAGManager, items: list[dict[str, Any]]) -> None:
+    """Give each item the requirements it depends on that have an item too."""
+
+    ids = {item["guid"]: item["id"] for item in items}
+    needs: dict[str, set[str]] = {guid: set() for guid in ids}
+    for edge in intention.get_edges(edge_type=EdgeType.DEPENDS_ON):
+        source, target = _guid(edge.source), _guid(edge.target)
+        if source in ids and target in ids:
+            needs[source].add(ids[target])
+    for item in items:
+        item["depends_on"] = sorted(needs[item["guid"]])
 
 
 def _closed_guids(observed_state: dict[str, Any] | None) -> set[str]:
@@ -248,7 +281,7 @@ def export_abk_manifest(
                 "title": "; ".join(title for title, _ in cards),
                 "type": ITEM_TYPE,
                 "description": "\n\n".join(description for _, description in cards),
-                "acceptance_criteria": _criteria(intention, guid),
+                "acceptance_criteria": _criteria(nodes[guid]),
                 "parent": None,
                 "depends_on": [],
                 "impact": max(task["impact"] for _, task in tasks),
@@ -266,9 +299,15 @@ def export_abk_manifest(
         )
 
     closed = _closed_guids(observed_state)
+    # An item a person added may still point at finished work, so that stays.
+    wanted = {
+        item_id
+        for item in manual
+        for item_id in (item.get("parent"), *(item.get("depends_on") or []))
+    }
     finished = []
     for guid, item in sorted(previous.items()):
-        if guid in work or guid in closed:
+        if guid in work or (guid in closed and item["id"] not in wanted):
             continue
         kept = copy.deepcopy(item)
         kept["guid"] = guid
@@ -279,6 +318,7 @@ def export_abk_manifest(
             raise AbkExportError(f"ABK item id {kept['id']} is used twice")
         taken.add(kept["id"])
         finished.append(kept)
+    _link_dependencies(intention, exported + finished)
 
     manifest = copy.deepcopy(base_manifest)
     manifest["schema_version"] = ABK_SCHEMA_VERSION

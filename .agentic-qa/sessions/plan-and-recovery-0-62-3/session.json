@@ -1,0 +1,417 @@
+{
+  "id": "plan-and-recovery-0-62-3",
+  "objective": "Check that planning and the documented recovery steps do what they say",
+  "mode": "functional",
+  "target": {
+    "root": ".",
+    "revision": "e810efe",
+    "dirty": false,
+    "runtime": [
+      "Python 3.13, Linux"
+    ]
+  },
+  "scope": {
+    "include": [
+      "src/aio_agentic_sdlc/cli.py",
+      "src/aio_agentic_sdlc/install_check.py",
+      "src/aio_agentic_sdlc/state.py",
+      "doc/recovery.md"
+    ],
+    "exclude": [
+      "Concurrent writers",
+      "MCP server connection"
+    ]
+  },
+  "context": {
+    "intended_use": "One person and their agent take requirements from intent to accepted work",
+    "risk_tier": "medium",
+    "quality_attributes": [
+      "functional-suitability",
+      "reliability"
+    ],
+    "constraints": [
+      "Generated projects in a temporary directory, with a scripted agent"
+    ],
+    "authorization_notes": [
+      "The owner asked for QA kit sessions on this repository on 2026-12-24"
+    ]
+  },
+  "charters": [
+    {
+      "id": "charter-recovery",
+      "title": "Damaged state and the plan",
+      "objective": "Damage each state file, follow recovery.md, and compare plan with apply",
+      "risks": [
+        "A person is told that all is well when it is not"
+      ],
+      "quality_attributes": [
+        "reliability"
+      ],
+      "methods": [
+        "fault injection on copies",
+        "comparison testing"
+      ],
+      "oracle": "doc/recovery.md",
+      "budget": {
+        "minutes": 30,
+        "attempts": 12
+      },
+      "stop_conditions": [
+        "Budget exhausted"
+      ],
+      "status": "completed",
+      "obligations": [
+        {
+          "id": "ob-plan",
+          "technique": "scenario",
+          "source": "doc/recovery.md",
+          "statement": "recovery.md: aio-sdlc plan shows the diff that the next apply ingests",
+          "oracle": "plan and the backlog after apply name the same tasks"
+        },
+        {
+          "id": "ob-doctor",
+          "technique": "scenario",
+          "source": "doc/recovery.md",
+          "statement": "recovery.md: dag-tool doctor reports which state file does not load",
+          "oracle": "the damaged file is named and the exit code is 1"
+        },
+        {
+          "id": "ob-recover",
+          "technique": "scenario",
+          "source": "doc/recovery.md",
+          "statement": "recovery.md lists what each refusal means and how to recover",
+          "oracle": "following it leaves a working project"
+        }
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "receipts": [
+    {
+      "seq": 1,
+      "op": "session-create",
+      "subject": null,
+      "at": "2026-12-24T23:36:36Z",
+      "prev": null,
+      "state": "sha256:9184ac486473f3ad178a939bd1112f2552835f406f3a254dfd018c86f5d89966",
+      "digest": "sha256:8bc09494c4e3d0e5304d3eb40018baf1a2315af5518c3f492712a8c8ac0a5772"
+    },
+    {
+      "seq": 2,
+      "op": "attempt-add",
+      "subject": "attempt-plan",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:8bc09494c4e3d0e5304d3eb40018baf1a2315af5518c3f492712a8c8ac0a5772",
+      "state": "sha256:8772bd2e30494bbaf9262fbad6df25b45ec9e84eb0b18e21efe05ff9544a4081",
+      "digest": "sha256:3725671dcf0c6ea7ee494eb2bb2ac69d2230eb5a4e727888da9827af55bb7d8d"
+    },
+    {
+      "seq": 3,
+      "op": "attempt-add",
+      "subject": "repeat-plan",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:3725671dcf0c6ea7ee494eb2bb2ac69d2230eb5a4e727888da9827af55bb7d8d",
+      "state": "sha256:6b45ed171e96fc5bcb4465750d2453380a86b5e813444b435971cfaffe3ed781",
+      "digest": "sha256:8c4414dd7dee621e5ba80cfa0dec17dd02075170f036fd7325a604b6dd15f1ab"
+    },
+    {
+      "seq": 4,
+      "op": "finding-add",
+      "subject": "finding-plan",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:8c4414dd7dee621e5ba80cfa0dec17dd02075170f036fd7325a604b6dd15f1ab",
+      "state": "sha256:673419658099ec8e6d7d95a404489738355a2de30f8a574131823cb5a637f365",
+      "digest": "sha256:5b2fb6a8c7cf63521a7e2d546cbe2d80e34c827c4d065f483546d7a98b635fbd"
+    },
+    {
+      "seq": 5,
+      "op": "finding-update",
+      "subject": "finding-plan",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:5b2fb6a8c7cf63521a7e2d546cbe2d80e34c827c4d065f483546d7a98b635fbd",
+      "state": "sha256:a4538fd9ebf894632bdae5fc907df32281d4e7dabca3e7cb10f58d77665b2e1a",
+      "digest": "sha256:3aa5a2a1d11b544e20a908372d367c2c46ddbeb576457bfc7e5fe0ee1df184b6"
+    },
+    {
+      "seq": 6,
+      "op": "attempt-add",
+      "subject": "attempt-doctor",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:3aa5a2a1d11b544e20a908372d367c2c46ddbeb576457bfc7e5fe0ee1df184b6",
+      "state": "sha256:c9e926046be4c905141d6f9a7d734ce2cb5e487654e0e044aed20679035d475d",
+      "digest": "sha256:f2d1fa489d8751a4861fd389daec21e5bc09ac1bbcac372cfed0652851d0eb42"
+    },
+    {
+      "seq": 7,
+      "op": "attempt-add",
+      "subject": "repeat-doctor",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:f2d1fa489d8751a4861fd389daec21e5bc09ac1bbcac372cfed0652851d0eb42",
+      "state": "sha256:63dc609e451c64d97c4904a4a81b137087d52dab90a3947306160f222edee197",
+      "digest": "sha256:142b33dc15ad20cf51134df4cedafc367e91a1593f0247e0b6f37d5ecee13db6"
+    },
+    {
+      "seq": 8,
+      "op": "finding-add",
+      "subject": "finding-doctor",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:142b33dc15ad20cf51134df4cedafc367e91a1593f0247e0b6f37d5ecee13db6",
+      "state": "sha256:c6de8ae8a7d87e3f920957d8d2f514dd42de1cbe8c45817cc926523c5926accd",
+      "digest": "sha256:22dc6d33349904ba986c58b20d844e328373fa463bb9a014e841890c182b8148"
+    },
+    {
+      "seq": 9,
+      "op": "finding-update",
+      "subject": "finding-doctor",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:22dc6d33349904ba986c58b20d844e328373fa463bb9a014e841890c182b8148",
+      "state": "sha256:eeeec18350a8c3fff7b565a2abefbe3e941aa641aba62169762c61edf1a5e1c3",
+      "digest": "sha256:d39f6b0bb855faa33e85213e9aefd72bf74be8b2629ff9a955ba3b9396b6f21f"
+    },
+    {
+      "seq": 10,
+      "op": "attempt-add",
+      "subject": "attempt-documented-recovery",
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:d39f6b0bb855faa33e85213e9aefd72bf74be8b2629ff9a955ba3b9396b6f21f",
+      "state": "sha256:0631a1f472fbf91d01d774df270655698344284f66ced1ce92e62eb573f7b7da",
+      "digest": "sha256:ac34d4db1e027988f2e1549556ce7d6e9debbf0bcb6c24f706025ab82014049f"
+    },
+    {
+      "seq": 11,
+      "op": "session-close",
+      "subject": null,
+      "at": "2026-12-24T23:36:36Z",
+      "prev": "sha256:ac34d4db1e027988f2e1549556ce7d6e9debbf0bcb6c24f706025ab82014049f",
+      "state": "sha256:505a1f42867c0df57380ebf1d1dff6411706eb5ba31ca899c9de4a5b25e3b14c",
+      "digest": "sha256:1f1544eafecbc25bf9e2e37086e0a30078f62710f6fc5af1f9d80d168cc6cd32"
+    }
+  ],
+  "created_at": "2026-12-24T23:36:36Z",
+  "status": "completed",
+  "closed_at": "2026-12-24T23:36:36Z",
+  "continuation_of": null,
+  "attempts": [
+    {
+      "id": "attempt-plan",
+      "charter_id": "charter-recovery",
+      "action": "aio-sdlc plan, then apply, on a requirement whose code exists without evidence",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "plan shows no tasks; apply runs an agent on \"Verify acceptance of Component Token Verifier\"",
+      "oracle": "plan and the backlog after apply name the same tasks",
+      "obligation_ids": [
+        "ob-plan"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:36:36Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-plan",
+      "charter_id": "charter-recovery",
+      "action": "python -m pytest tests/test_diff_to_backlog.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "plan shows no tasks; apply runs an agent on \"Verify acceptance of Component Token Verifier\"",
+      "oracle": "plan and the backlog after apply name the same tasks",
+      "obligation_ids": [
+        "ob-plan"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/plan-and-recovery-0-62-3/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:3399d2fd8976a4e0d55d6345429435d6ebb21abfdb9f5be8dcd0ad5cfae647e6"
+        }
+      ],
+      "started_at": "2026-12-24T23:36:36Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-doctor",
+      "charter_id": "charter-recovery",
+      "action": "dag-tool doctor --no-mcp after damaging each file",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "\"All checks passed\", exit code 0",
+      "oracle": "the damaged file is named and the exit code is 1",
+      "obligation_ids": [
+        "ob-doctor"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:36:36Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-doctor",
+      "charter_id": "charter-recovery",
+      "action": "python -m pytest tests/test_install_check.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "\"All checks passed\", exit code 0",
+      "oracle": "the damaged file is named and the exit code is 1",
+      "obligation_ids": [
+        "ob-doctor"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/plan-and-recovery-0-62-3/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:3399d2fd8976a4e0d55d6345429435d6ebb21abfdb9f5be8dcd0ad5cfae647e6"
+        }
+      ],
+      "started_at": "2026-12-24T23:36:36Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-documented-recovery",
+      "charter_id": "charter-recovery",
+      "action": "A torn last journal line, a damaged first line followed by the documented rebuild, a newer backlog schema, a legacy backlog with migrate-state, a damaged evidence ledger, and an empty Intention DAG",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "pass",
+      "static": false,
+      "observation": "Each is repaired, or refused with a message that recovery.md explains, and the rebuilt project works",
+      "oracle": "following it leaves a working project",
+      "obligation_ids": [
+        "ob-recover"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:36:36Z",
+      "duration_seconds": null,
+      "exit_code": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding-plan",
+      "title": "aio-sdlc plan leaves out work that the next apply takes",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "aio-sdlc plan leaves out work that the next apply takes.",
+      "expected": "Both show the same work",
+      "actual": "plan shows no tasks; apply runs an agent on \"Verify acceptance of Component Token Verifier\"",
+      "oracle": "plan and the backlog after apply name the same tasks",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo"
+        ],
+        "steps": [
+          "Finish the closed-loop demo",
+          "Remove its evidence ledger",
+          "Run aio-sdlc plan, then aio-sdlc apply"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-plan",
+        "repeat-plan"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/plan-and-recovery-0-62-3/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:3399d2fd8976a4e0d55d6345429435d6ebb21abfdb9f5be8dcd0ad5cfae647e6"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_diff_to_backlog.py"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux"
+      ],
+      "acceptance_criteria": [
+        "plan lists every task that apply would ingest"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:36:36Z"
+    },
+    {
+      "id": "finding-doctor",
+      "title": "dag-tool doctor passes with a damaged config.json, backlog.json or journal",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "summary": "dag-tool doctor passes with a damaged config.json, backlog.json or journal.",
+      "expected": "The check fails and names the file",
+      "actual": "\"All checks passed\", exit code 0",
+      "oracle": "the damaged file is named and the exit code is 1",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo"
+        ],
+        "steps": [
+          "Replace config.json with a single brace",
+          "Run dag-tool doctor"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-doctor",
+        "repeat-doctor"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/plan-and-recovery-0-62-3/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:3399d2fd8976a4e0d55d6345429435d6ebb21abfdb9f5be8dcd0ad5cfae647e6"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_install_check.py"
+        }
+      ],
+      "limitations": [
+        "One Python version on Linux"
+      ],
+      "acceptance_criteria": [
+        "doctor fails and names each file that does not load"
+      ],
+      "suspected_root_cause": "unknown",
+      "recorded_at": "2026-12-24T23:36:36Z"
+    }
+  ],
+  "gaps": [],
+  "decision": {
+    "disposition": "hold",
+    "summary": "The documented recovery steps work. plan and doctor each reported less than the truth; both are fixed with regression tests in the change that adds this ledger.",
+    "limitations": [
+      "One Python version on Linux, with a scripted agent"
+    ],
+    "residual_risks": [
+      "Concurrent writers were not covered"
+    ],
+    "next_actions": [
+      "Merge the fixes"
+    ]
+  }
+}

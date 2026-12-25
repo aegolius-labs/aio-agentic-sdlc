@@ -472,7 +472,8 @@ def plan_cmd(args):
 
     from .archiver import PRDArchiver
     from .dag_manager import DAGManager
-    from .diffing_engine import DiffingEngine
+    from .diffing_engine import DiffingEngine, DiffPolicy
+    from .orchestrator_loop import workspace_evidence
 
     try:
         if os.path.exists(INBOX_DIR) and os.path.isdir(INBOX_DIR):
@@ -525,7 +526,13 @@ def plan_cmd(args):
 
         intention_dag = DAGManager.load(INTENTION_DAG_FILE)
         reality_dag = DAGManager.load(REALITY_DAG_FILE)
-        engine = DiffingEngine(intention_dag, reality_dag)
+        # The same diff that apply turns into tasks.
+        engine = DiffingEngine(
+            intention_dag,
+            reality_dag,
+            policy=DiffPolicy.complete(intention_dag),
+            evidence=workspace_evidence(),
+        )
         diff = engine.calculate_diff()
         print(json.dumps(diff, indent=2))
     except Exception as e:

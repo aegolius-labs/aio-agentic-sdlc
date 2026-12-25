@@ -305,8 +305,9 @@ def prioritize_items(project_path="."):
 def get_next_item(project_path=".", *, where=None):
     """Return the highest-priority workable item and an optional warning.
 
-    ``where`` optionally restricts which items may be selected; it receives
-    each backlog item and must return True for an eligible one.
+    Work from the diff that nobody has authorized yet is never offered. ``where``
+    optionally restricts the selection further; it receives each backlog item and
+    must return True for an eligible one.
     """
     import copy
 
@@ -323,13 +324,24 @@ def get_next_item(project_path=".", *, where=None):
 
     top_key = ordered_keys[0] if ordered_keys else None
     target_key = None
+    withheld = []
     for key in ordered_keys:
         item = nodes[key]
         if where is not None and not where(item):
             continue
         if _get_status(item) != "Completed" and not _get_blockers(item):
+            if item.get("implementation_authorized") is False:
+                withheld.append(key)
+                continue
             target_key = key
             break
+    undecided = (
+        f"{len(withheld)} item(s) wait for a person to approve the requirement or "
+        "decide its triage, starting with "
+        f"'{withheld[0]}'. See `dag-tool triage`."
+        if withheld
+        else None
+    )
 
     if target_key is None:
         if where is not None:
@@ -338,6 +350,8 @@ def get_next_item(project_path=".", *, where=None):
                 "No eligible workable items remain. Items are completed, blocked, "
                 "or not eligible.",
             )
+        if undecided:
+            return None, f"No workable items remain. {undecided}"
         return (
             None,
             "No workable items remain. All items are either completed or blocked.",
@@ -357,8 +371,8 @@ def get_next_item(project_path=".", *, where=None):
         "scores": target_item.get("scores", {}),
     }
 
-    warning = None
-    if top_key and top_key != target_key:
+    warning = undecided
+    if top_key and top_key != target_key and top_key not in withheld:
         top_item = nodes[top_key]
         if _get_status(top_item) not in ["Completed", "Done"]:
             top_blockers = _get_blockers(top_item)

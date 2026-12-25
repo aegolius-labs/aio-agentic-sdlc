@@ -1,0 +1,7 @@
+FAILED tests/test_diff_to_backlog.py::test_plan_shows_the_work_that_apply_would_take
+FAILED tests/test_install_check.py::test_doctor_names_the_state_file_that_does_not_load[config.json-{]
+FAILED tests/test_install_check.py::test_doctor_names_the_state_file_that_does_not_load[config.json-[]]
+FAILED tests/test_install_check.py::test_doctor_names_the_state_file_that_does_not_load[backlog.json-{]
+FAILED tests/test_install_check.py::test_doctor_names_the_state_file_that_does_not_load[backlog.json-{"schema_version": 99}]
+FAILED tests/test_install_check.py::test_doctor_names_the_state_file_that_does_not_load[state-audit.jsonl-garbage\n{"phase": "committed"}\n]
+6 failed, 15 passed in 3.11s

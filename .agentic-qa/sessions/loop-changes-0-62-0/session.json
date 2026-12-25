@@ -113,204 +113,204 @@
       "seq": 1,
       "op": "session-create",
       "subject": null,
-      "at": "2026-12-24T23:12:15Z",
+      "at": "2026-12-24T23:26:43Z",
       "prev": null,
-      "state": "sha256:c626d9bae3aad5b1b3c80f27eec73d34cf2e4f764bfe792681c34537869e84d3",
-      "digest": "sha256:69ba418e7c725613324c4f2c16cc44038092634b3e87432c0c69d1dc5cddf630"
+      "state": "sha256:56a274781d6e5603bb283e041e2331d223c1647f16a611c49f1b427f01bb35be",
+      "digest": "sha256:2464c61e7f85b3762a8d76a6ed18c410749b79ef8644b5245013117be8078b92"
     },
     {
       "seq": 2,
       "op": "attempt-add",
       "subject": "attempt-refuse",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:69ba418e7c725613324c4f2c16cc44038092634b3e87432c0c69d1dc5cddf630",
-      "state": "sha256:5f864aa3da48379fac458802cfdc4c5668d66d52481b0f19ff7c7c18a4ff43a9",
-      "digest": "sha256:82288690e17fc9674860d6948c5ee7593385514157995a5d86d12cf3f2ad5c24"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:2464c61e7f85b3762a8d76a6ed18c410749b79ef8644b5245013117be8078b92",
+      "state": "sha256:70c7b99e4e676c771ac6255e7f2e7a06eb2458d902be9fc37e5d53660f3489bf",
+      "digest": "sha256:45e61c7cf9512de772c7bd7b1a205c2997a49318d520075e55ba1c5100509301"
     },
     {
       "seq": 3,
       "op": "finding-add",
       "subject": "finding-refuse",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:82288690e17fc9674860d6948c5ee7593385514157995a5d86d12cf3f2ad5c24",
-      "state": "sha256:7e5e4b8d5ff828127d3a50133cdbf9344f30c5d1da426e80c62d9d5a95f82a65",
-      "digest": "sha256:da03c656bdbcf09e8f3a5f8f9a2c00ef2c9d6a98ae270fe45f103a22a4d9d4fa"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:45e61c7cf9512de772c7bd7b1a205c2997a49318d520075e55ba1c5100509301",
+      "state": "sha256:c0907a5486dcef375dde1d2caee8a1e60a935cdd85bf3cc715c2d9473740cb8a",
+      "digest": "sha256:e9f880c847d10db8bae5e95af88053024f0809ddb29bab9cc27f493ad0d7f34c"
     },
     {
       "seq": 4,
       "op": "attempt-add",
       "subject": "attempt-over-100",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:da03c656bdbcf09e8f3a5f8f9a2c00ef2c9d6a98ae270fe45f103a22a4d9d4fa",
-      "state": "sha256:efea37761af2307a4e3c7adcdd3e5ff658078f0ef0c20bbdc413c6c61609d193",
-      "digest": "sha256:2851e153217ee01a81c02d2590d4c59bc5f5b817ab0d1f38e9e29d5a1eb7dbbe"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:e9f880c847d10db8bae5e95af88053024f0809ddb29bab9cc27f493ad0d7f34c",
+      "state": "sha256:f9312fc1735e2d59f787b541a634a62179188dbc150bde86c6468aa57a04342b",
+      "digest": "sha256:ad99b7612707d0851befed40dfff7277607c53d2d729a764bae2e9bd5e694df4"
     },
     {
       "seq": 5,
       "op": "finding-add",
       "subject": "finding-over-100",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:2851e153217ee01a81c02d2590d4c59bc5f5b817ab0d1f38e9e29d5a1eb7dbbe",
-      "state": "sha256:65936ea60d4dca64848f78972e72c18da1400557647b0afd93c5ecc531d95843",
-      "digest": "sha256:fecbe8fbaa8670f3597f4f167aa8ae3c3d9d6dde71520a20e338659d75a4bcc4"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:ad99b7612707d0851befed40dfff7277607c53d2d729a764bae2e9bd5e694df4",
+      "state": "sha256:a37041301b66a5985215818b3488d4cdbeec484285bf7db05d9c6aa9bb608330",
+      "digest": "sha256:3507509b1e2024c17c2dd580f3713d9ec42be984fe98899b999b8506d3562349"
     },
     {
       "seq": 6,
       "op": "attempt-add",
       "subject": "attempt-rename",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:fecbe8fbaa8670f3597f4f167aa8ae3c3d9d6dde71520a20e338659d75a4bcc4",
-      "state": "sha256:a6ca5c57abf8cd7a59cdffc535a2861e8bada1ef4a2d15b36560b19b33fbb925",
-      "digest": "sha256:3920260315603699eeb7bc22bee50f48422cd2cfdad987e4636cdc8d96993234"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:3507509b1e2024c17c2dd580f3713d9ec42be984fe98899b999b8506d3562349",
+      "state": "sha256:e7d18d7b34d5a472fc7a5e5764e3759cbb40e29c9042a9122811f3c074c98c62",
+      "digest": "sha256:a7575a6b31a174797ea19f11b7f8956735f575007df905fc5a35678a80f7dd2a"
     },
     {
       "seq": 7,
       "op": "finding-add",
       "subject": "finding-rename",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:3920260315603699eeb7bc22bee50f48422cd2cfdad987e4636cdc8d96993234",
-      "state": "sha256:146f53d764b4ea6a0a1a565491397cbf93823a0c6749745bf4a87850368e79cc",
-      "digest": "sha256:2b4fc1fa4d11bdb55d57d6ef5cf2adf1406d418d6931a820b331303a5e517149"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:a7575a6b31a174797ea19f11b7f8956735f575007df905fc5a35678a80f7dd2a",
+      "state": "sha256:86df6296b8d35e8898bca995088028e6d1248293b0d4c23a40c35d99b231332f",
+      "digest": "sha256:746df57be0ba3b2e998fc175484054cc35169ab347f7d8af53976c509a67fb12"
     },
     {
       "seq": 8,
       "op": "attempt-add",
       "subject": "attempt-depends",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:2b4fc1fa4d11bdb55d57d6ef5cf2adf1406d418d6931a820b331303a5e517149",
-      "state": "sha256:30d01b9ca42a005101d366124f6f20000440aa3095c100b08ec4241e6cb5e580",
-      "digest": "sha256:91660de917518126358acd85c3baf32457d45f731bc893ed90b4da9b427627e8"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:746df57be0ba3b2e998fc175484054cc35169ab347f7d8af53976c509a67fb12",
+      "state": "sha256:2e0e1419b08863b2df2e46eefdfcf6d0c9f64dceead5f833db0deb5f5142d296",
+      "digest": "sha256:b0ec3047faeded38d5c875438c96bca194e9abf56b269c24262b1a155f64e554"
     },
     {
       "seq": 9,
       "op": "finding-add",
       "subject": "finding-depends",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:91660de917518126358acd85c3baf32457d45f731bc893ed90b4da9b427627e8",
-      "state": "sha256:af1dfc5c29eeb4c34b7fe9be1c27fd48b5302b4c7560136d67f048beb51e77a1",
-      "digest": "sha256:6958b2ff4d12fcc4054a53500a6bc0692c94fb6169429b7ba4c7d919ca991564"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:b0ec3047faeded38d5c875438c96bca194e9abf56b269c24262b1a155f64e554",
+      "state": "sha256:eaf778a94acbc58c8a3572e0e52ff80c96e3ebd838499dd25aac46dd1c5728b9",
+      "digest": "sha256:7f54e9c87e296d03c2b7acddc7ad7e560fa79dae880fa8f1227ca6b0327a3faa"
     },
     {
       "seq": 10,
       "op": "attempt-add",
       "subject": "attempt-finished-dependency",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:6958b2ff4d12fcc4054a53500a6bc0692c94fb6169429b7ba4c7d919ca991564",
-      "state": "sha256:71ab7ed4a8a1d92ea38a069c4af74f3179c95fb445ec98ae540a7bcbb7e8d3ca",
-      "digest": "sha256:3361b3d9063b8f61f62efa1da3e113e63a404529e92a73bf7b6379716968ff44"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:7f54e9c87e296d03c2b7acddc7ad7e560fa79dae880fa8f1227ca6b0327a3faa",
+      "state": "sha256:b29c11d91f78a47fe4eeec3b2b8fc0b166357d0fa43e60a3139bb8953d6b5f69",
+      "digest": "sha256:f809f86d595a9d38d112e41d7ce3e4af9288894a98bc64cd9b4c92bdd5fc3520"
     },
     {
       "seq": 11,
       "op": "finding-add",
       "subject": "finding-finished-dependency",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:3361b3d9063b8f61f62efa1da3e113e63a404529e92a73bf7b6379716968ff44",
-      "state": "sha256:b3d1b6811ccea54472719fa4339e4df25d59b13498b84bbca61f0a6cf51f8eee",
-      "digest": "sha256:91849d2aa7a0e6b8f3d705c7a99a3573b7e34a69c291378253e60ab1a0a2303c"
+      "at": "2026-12-24T23:26:43Z",
+      "prev": "sha256:f809f86d595a9d38d112e41d7ce3e4af9288894a98bc64cd9b4c92bdd5fc3520",
+      "state": "sha256:057c6855397970dccbac17f331e534909806cae8a498cb5995188ec98006fd5f",
+      "digest": "sha256:59d77714005bede81533046688c9d51cbd2fe6ab09812fcae6de263b58a06c83"
     },
     {
       "seq": 12,
       "op": "attempt-add",
       "subject": "attempt-deliver",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:91849d2aa7a0e6b8f3d705c7a99a3573b7e34a69c291378253e60ab1a0a2303c",
-      "state": "sha256:018af3d793f8786008ad483d87c6726c752d32ab32ff00b4ffa7ab4d28d6163c",
-      "digest": "sha256:c865d485730d7dfb1e81248875ca73d5fc0f4a9e804e95c138c1bf2de6606e94"
+      "at": "2026-12-24T23:26:44Z",
+      "prev": "sha256:59d77714005bede81533046688c9d51cbd2fe6ab09812fcae6de263b58a06c83",
+      "state": "sha256:48386d3b9ecd893c35fcede7021c5ca39500f26bcb41d6938c0e95bed8efdf71",
+      "digest": "sha256:fbaa14ca9ed810cc66137a6b576609d05ddbd7cfcac66626c73d0abf2a43aad6"
     },
     {
       "seq": 13,
       "op": "finding-add",
       "subject": "finding-deliver",
-      "at": "2026-12-24T23:12:15Z",
-      "prev": "sha256:c865d485730d7dfb1e81248875ca73d5fc0f4a9e804e95c138c1bf2de6606e94",
-      "state": "sha256:69ac439083880d9cb9d230b26797c56dde491d92c20dd05b1c4c875e00913d3b",
-      "digest": "sha256:c8746ebcac7a29da8651c3b4cfc5d36327b7db9432ea4359204b26c5b4ed3c22"
+      "at": "2026-12-24T23:26:44Z",
+      "prev": "sha256:fbaa14ca9ed810cc66137a6b576609d05ddbd7cfcac66626c73d0abf2a43aad6",
+      "state": "sha256:d7dce03e7eea1262b93321c2f1e088c205597964fecf2405dd86cb4fc7685aaa",
+      "digest": "sha256:ad8ffea75885351ac09e688512108f13055f7ae202a7581747653ffa0e3acb42"
     },
     {
       "seq": 14,
       "op": "attempt-add",
       "subject": "attempt-repeat",
-      "at": "2026-12-24T23:12:47Z",
-      "prev": "sha256:c8746ebcac7a29da8651c3b4cfc5d36327b7db9432ea4359204b26c5b4ed3c22",
-      "state": "sha256:ca52ae9f45d93934d6045bfcfa99efb24c16fb746187fadb300288385018c716",
-      "digest": "sha256:f936bf225dac4d8cdddf6edd2563152816cf5886a0e8d54e9527d24ddc2ad10f"
+      "at": "2026-12-24T23:26:44Z",
+      "prev": "sha256:ad8ffea75885351ac09e688512108f13055f7ae202a7581747653ffa0e3acb42",
+      "state": "sha256:f6fb3a2bac045047fbf3f5d9a65f7f16ed01952401244ed0ac6abad1967c53e9",
+      "digest": "sha256:fa68dd7c06437b5e8fbbd777f1aff5cc1b0f2cd3da1500e0db9ba7c72e6dcbdb"
     },
     {
       "seq": 15,
       "op": "attempt-add",
       "subject": "attempt-deliver-repeat",
-      "at": "2026-12-24T23:12:47Z",
-      "prev": "sha256:f936bf225dac4d8cdddf6edd2563152816cf5886a0e8d54e9527d24ddc2ad10f",
-      "state": "sha256:9b8d2352553c3b87996cfd4752b71770331cff55eb757bdabe268e8de8d0cffc",
-      "digest": "sha256:bbeafadb1d9fc22fc5c4fb7cc9878029c7954414ba996548ae53735313282233"
+      "at": "2026-12-24T23:26:44Z",
+      "prev": "sha256:fa68dd7c06437b5e8fbbd777f1aff5cc1b0f2cd3da1500e0db9ba7c72e6dcbdb",
+      "state": "sha256:3e635bd4ebbff3737b5b505f34ce45900e0150080458e51d7d3c41b6c7b3c5fb",
+      "digest": "sha256:370ed0bcabd497bbf9d8d9b55d8f80ab7568b70fb0d2f026cd18f5daa1c94e4a"
     },
     {
       "seq": 16,
       "op": "finding-update",
       "subject": "finding-deliver",
-      "at": "2026-12-24T23:12:47Z",
-      "prev": "sha256:bbeafadb1d9fc22fc5c4fb7cc9878029c7954414ba996548ae53735313282233",
-      "state": "sha256:97f7ce74ce24354d52c18e6211d6cb02a370ae356fbfe5fb2c67b27d9620cb90",
-      "digest": "sha256:8b31d61818c2344518fb40b75d850f45a46b037d9ba0576fe9aa7eebe1deecf7"
+      "at": "2026-12-24T23:26:44Z",
+      "prev": "sha256:370ed0bcabd497bbf9d8d9b55d8f80ab7568b70fb0d2f026cd18f5daa1c94e4a",
+      "state": "sha256:60ac16cbdefe16061a8b346d955a57c710df84668d94b87a9d062f159a9cf36c",
+      "digest": "sha256:63cabf0d6fc01e516d4647603a89aca032842471d8896781093afdeed43b8e77"
     },
     {
       "seq": 17,
       "op": "finding-update",
       "subject": "finding-refuse",
-      "at": "2026-12-24T23:12:57Z",
-      "prev": "sha256:8b31d61818c2344518fb40b75d850f45a46b037d9ba0576fe9aa7eebe1deecf7",
-      "state": "sha256:390d8e95788b60d6c46e20752cabb8029b2ec9d2d5b8cca8f9c6a671f677d273",
-      "digest": "sha256:7d526cde38ec30b3650acf6eb81b11c969388c81535e13408f2e87a6f5b94c42"
+      "at": "2026-12-24T23:27:14Z",
+      "prev": "sha256:63cabf0d6fc01e516d4647603a89aca032842471d8896781093afdeed43b8e77",
+      "state": "sha256:9bc378fbbc506672f55574d4a99924b933b57ec47884ae2e6faaba060e0cb388",
+      "digest": "sha256:a61685449b68831c2af9b9a46cfe48b73e97485068a3e002cdecfa844339284d"
     },
     {
       "seq": 18,
       "op": "finding-update",
       "subject": "finding-over-100",
-      "at": "2026-12-24T23:12:57Z",
-      "prev": "sha256:7d526cde38ec30b3650acf6eb81b11c969388c81535e13408f2e87a6f5b94c42",
-      "state": "sha256:cda768a8a9fa2a274a02a16f8ee1a25f8fcece6ce3ba2ff736a89ff3a2ac7b87",
-      "digest": "sha256:753770acce643a7e1d98950516ab56130c54c6433c60d2760c91793084be3769"
+      "at": "2026-12-24T23:27:14Z",
+      "prev": "sha256:a61685449b68831c2af9b9a46cfe48b73e97485068a3e002cdecfa844339284d",
+      "state": "sha256:936f50f36f9b75005b9512cc786eee98c1343bd61b5885c43fccbc297d410eba",
+      "digest": "sha256:8a34ddc0393cf6544d7f88334c0ae2c5c4ad6af0d6d1f5eb345b68972b8d8854"
     },
     {
       "seq": 19,
       "op": "finding-update",
       "subject": "finding-rename",
-      "at": "2026-12-24T23:12:57Z",
-      "prev": "sha256:753770acce643a7e1d98950516ab56130c54c6433c60d2760c91793084be3769",
-      "state": "sha256:e9fd8e8932f25153a035370b4809ee5418404253f1862a97533942ed3e30fdb0",
-      "digest": "sha256:6f85ddb267f58e6ff315ba994a5e678a65d55fa153a0f94f0d05b9f67b3355b8"
+      "at": "2026-12-24T23:27:14Z",
+      "prev": "sha256:8a34ddc0393cf6544d7f88334c0ae2c5c4ad6af0d6d1f5eb345b68972b8d8854",
+      "state": "sha256:bc98d1f3b7f2f90d7874bc8a8423bbc4d7dca6c792b58af55646532cdd1faafe",
+      "digest": "sha256:fb8f152e246486bce0d6e4d4df40211456e2b307ae35f21d52dd145a7f197bf6"
     },
     {
       "seq": 20,
       "op": "finding-update",
       "subject": "finding-depends",
-      "at": "2026-12-24T23:12:57Z",
-      "prev": "sha256:6f85ddb267f58e6ff315ba994a5e678a65d55fa153a0f94f0d05b9f67b3355b8",
-      "state": "sha256:e56c1eb6beff9f2494d64461c1c6dae9a07db78f2b75332951b993a7a059e4de",
-      "digest": "sha256:471774aba7a4eb5a6d856927bf2d7e150c721ae587b37c7f58c4e740eb6c1f70"
+      "at": "2026-12-24T23:27:14Z",
+      "prev": "sha256:fb8f152e246486bce0d6e4d4df40211456e2b307ae35f21d52dd145a7f197bf6",
+      "state": "sha256:197ef61b1129dae4c48df7d19d3dad048fc483e34fec1fd47f0d2957cd2daceb",
+      "digest": "sha256:ecee7ec2e7e00092967ff07ebc7b42b21ed0b55265d012bc0d0a0ace5f95b937"
     },
     {
       "seq": 21,
       "op": "finding-update",
       "subject": "finding-finished-dependency",
-      "at": "2026-12-24T23:12:57Z",
-      "prev": "sha256:471774aba7a4eb5a6d856927bf2d7e150c721ae587b37c7f58c4e740eb6c1f70",
-      "state": "sha256:a33add7e9fc82d65477168fe8220ee8139818611214d4b5faa158cfbb025be8a",
-      "digest": "sha256:60450a353f5dfa6c8c75a9d97b91605efaf1308fed2356bbc50b81cfe231bcac"
+      "at": "2026-12-24T23:27:14Z",
+      "prev": "sha256:ecee7ec2e7e00092967ff07ebc7b42b21ed0b55265d012bc0d0a0ace5f95b937",
+      "state": "sha256:4612e49b2c12471ea447ecdd330ad43c1493fd594b03f8657c1f8810248bc675",
+      "digest": "sha256:cf556477d2c1d86e4453aa06628851fcd2e94a0d10824acb4f14792be59ef368"
     },
     {
       "seq": 22,
       "op": "session-close",
       "subject": null,
-      "at": "2026-12-24T23:12:57Z",
-      "prev": "sha256:60450a353f5dfa6c8c75a9d97b91605efaf1308fed2356bbc50b81cfe231bcac",
-      "state": "sha256:0ec1b081912aef4fe13f91c48225cf53dccd41f9b0900a3eabb7cedf320060c7",
-      "digest": "sha256:c572a09f9dc4222c09e04c7348602d7ab963f7352630e4739a51244756a4724c"
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:cf556477d2c1d86e4453aa06628851fcd2e94a0d10824acb4f14792be59ef368",
+      "state": "sha256:1aa263fe45f8fe6d80794ebaee7150c07973afed32e468213c4ea9e597fe43ae",
+      "digest": "sha256:3b02cffa82289ad4eabd2de3a22762754a3a26000e62511b30e6106118e1f186"
     }
   ],
-  "created_at": "2026-12-24T23:12:15Z",
+  "created_at": "2026-12-24T23:26:43Z",
   "status": "completed",
-  "closed_at": "2026-12-24T23:12:57Z",
+  "closed_at": "2026-12-24T23:27:15Z",
   "continuation_of": null,
   "attempts": [
     {
@@ -330,7 +330,7 @@
         "ob-refuse"
       ],
       "evidence": [],
-      "started_at": "2026-12-24T23:12:15Z",
+      "started_at": "2026-12-24T23:26:43Z",
       "duration_seconds": null,
       "exit_code": null
     },
@@ -351,7 +351,7 @@
         "ob-over-100"
       ],
       "evidence": [],
-      "started_at": "2026-12-24T23:12:15Z",
+      "started_at": "2026-12-24T23:26:43Z",
       "duration_seconds": null,
       "exit_code": null
     },
@@ -372,7 +372,7 @@
         "ob-rename"
       ],
       "evidence": [],
-      "started_at": "2026-12-24T23:12:15Z",
+      "started_at": "2026-12-24T23:26:43Z",
       "duration_seconds": null,
       "exit_code": null
     },
@@ -393,7 +393,7 @@
         "ob-depends"
       ],
       "evidence": [],
-      "started_at": "2026-12-24T23:12:15Z",
+      "started_at": "2026-12-24T23:26:43Z",
       "duration_seconds": null,
       "exit_code": null
     },
@@ -414,7 +414,7 @@
         "ob-finished-dependency"
       ],
       "evidence": [],
-      "started_at": "2026-12-24T23:12:15Z",
+      "started_at": "2026-12-24T23:26:43Z",
       "duration_seconds": null,
       "exit_code": null
     },
@@ -435,7 +435,7 @@
         "ob-deliver"
       ],
       "evidence": [],
-      "started_at": "2026-12-24T23:12:15Z",
+      "started_at": "2026-12-24T23:26:44Z",
       "duration_seconds": null,
       "exit_code": null
     },
@@ -466,7 +466,7 @@
           "digest": "sha256:51cb98ac9b20ef2b029c523c11d925deacf0e214167246bc747f37d4f11bbe09"
         }
       ],
-      "started_at": "2026-12-24T23:12:47Z",
+      "started_at": "2026-12-24T23:26:44Z",
       "duration_seconds": null
     },
     {
@@ -491,7 +491,7 @@
           "digest": "sha256:c7fe1a8f7b202db7772b17bf116179d8753d5a107c0e4aced21d14e904f0ec9b"
         }
       ],
-      "started_at": "2026-12-24T23:12:47Z",
+      "started_at": "2026-12-24T23:26:44Z",
       "duration_seconds": null,
       "exit_code": null
     }
@@ -527,8 +527,7 @@
       "evidence": [
         {
           "kind": "regression-test",
-          "location": "tests/test_acceptance_refusal.py",
-          "digest": "sha256:882bb359a8ffb9369a7872b58f935fa56c80e0edb2808297ca4e775b54653264"
+          "location": "regression tests in tests/test_acceptance_refusal.py"
         },
         {
           "kind": "test-output",
@@ -543,7 +542,7 @@
         "The command refuses the time, or the trace says not done"
       ],
       "suspected_root_cause": "unknown",
-      "recorded_at": "2026-12-24T23:12:15Z"
+      "recorded_at": "2026-12-24T23:26:43Z"
     },
     {
       "id": "finding-over-100",
@@ -574,8 +573,7 @@
       "evidence": [
         {
           "kind": "regression-test",
-          "location": "tests/test_diff_to_backlog.py",
-          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+          "location": "regression tests in tests/test_diff_to_backlog.py"
         },
         {
           "kind": "test-output",
@@ -590,7 +588,7 @@
         "105 unbuilt requirements give 105 open tasks"
       ],
       "suspected_root_cause": "unknown",
-      "recorded_at": "2026-12-24T23:12:15Z"
+      "recorded_at": "2026-12-24T23:26:43Z"
     },
     {
       "id": "finding-rename",
@@ -621,8 +619,7 @@
       "evidence": [
         {
           "kind": "regression-test",
-          "location": "tests/test_diff_to_backlog.py",
-          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+          "location": "regression tests in tests/test_diff_to_backlog.py"
         },
         {
           "kind": "test-output",
@@ -637,7 +634,7 @@
         "Only the renamed task exists, still open"
       ],
       "suspected_root_cause": "unknown",
-      "recorded_at": "2026-12-24T23:12:15Z"
+      "recorded_at": "2026-12-24T23:26:43Z"
     },
     {
       "id": "finding-depends",
@@ -668,8 +665,7 @@
       "evidence": [
         {
           "kind": "regression-test",
-          "location": "tests/test_diff_to_backlog.py",
-          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+          "location": "regression tests in tests/test_diff_to_backlog.py"
         },
         {
           "kind": "test-output",
@@ -684,7 +680,7 @@
         "apply starts with the requirement the other depends on"
       ],
       "suspected_root_cause": "unknown",
-      "recorded_at": "2026-12-24T23:12:15Z"
+      "recorded_at": "2026-12-24T23:26:43Z"
     },
     {
       "id": "finding-finished-dependency",
@@ -715,8 +711,7 @@
       "evidence": [
         {
           "kind": "regression-test",
-          "location": "tests/test_diff_to_backlog.py",
-          "digest": "sha256:e1e17df9bf80c5cce845a4b30c21a06e23e7a09f6499883a614ba9b666962ae5"
+          "location": "regression tests in tests/test_diff_to_backlog.py"
         },
         {
           "kind": "test-output",
@@ -731,7 +726,7 @@
         "The highest-scoring open item is next"
       ],
       "suspected_root_cause": "unknown",
-      "recorded_at": "2026-12-24T23:12:15Z"
+      "recorded_at": "2026-12-24T23:26:43Z"
     },
     {
       "id": "finding-deliver",
@@ -774,7 +769,7 @@
         "The commit can be recorded after the mistake"
       ],
       "suspected_root_cause": "unknown",
-      "recorded_at": "2026-12-24T23:12:15Z"
+      "recorded_at": "2026-12-24T23:26:44Z"
     }
   ],
   "gaps": [],

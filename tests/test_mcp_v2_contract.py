@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from mcp.client import Client
 from aio_agentic_sdlc import mcp_server as mcp_server_module
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Metadata, Node, NodeType
+from aio_agentic_sdlc.intent_store import decide_intent_file
 from aio_agentic_sdlc.mcp_server import mcp
 from aio_agentic_sdlc.reality_dag_generator import RealityDAGGenerator
 from aio_agentic_sdlc.workspace import (
@@ -991,7 +993,7 @@ async def test_v2_client_exercises_every_published_tool(mode, tmp_path, monkeypa
         )
         assert "existing.md" in duplicate_result
 
-        # A new node waits for review; the revision below carries the approval.
+        # A new node and a revision both wait for review; a person decides after.
         new_intent = {
             **_intent_payload(revision=1),
             "approval": {"state": "review_required"},
@@ -1013,13 +1015,28 @@ async def test_v2_client_exercises_every_published_tool(mode, tmp_path, monkeypa
             "set_intent",
             {
                 "node_id": node_id,
-                "payload_json": json.dumps(_intent_payload(revision=2)),
+                "payload_json": json.dumps(
+                    {
+                        **_intent_payload(revision=2),
+                        "approval": {"state": "review_required"},
+                    }
+                ),
                 "expected_revision": 1,
                 "project_path": project_path,
             },
         )
         intention = DAGManager.load(str(tmp_path / INTENTION_DAG_FILE))
         assert intention.get_node(node_id).intent.revision_history[-1].revision == 2
+        decide_intent_file(
+            tmp_path / INTENTION_DAG_FILE,
+            node_id,
+            state="approved",
+            decided_by="Test Reviewer",
+            decided_at=datetime.now(timezone.utc),
+            rationale="Wanted.",
+            expected_revision=2,
+            generator_version="t",
+        )
 
         assert (
             await call_success("validate_intent", {"project_path": project_path})

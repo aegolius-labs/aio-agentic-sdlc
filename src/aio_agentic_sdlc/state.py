@@ -106,8 +106,17 @@ def _read_audit_events(project_path: str) -> list[dict[str, Any]]:
         }
         _append_audit_event(project_path, repair_event)
 
+    events = parse_audit_events(complete_payload)
+    if repair_event:
+        events.append(repair_event)
+    return events
+
+
+def parse_audit_events(payload: bytes) -> list[dict[str, Any]]:
+    """Parse complete journal lines, and refuse a damaged one."""
+
     events = []
-    for line_number, raw_line in enumerate(complete_payload.splitlines(), start=1):
+    for line_number, raw_line in enumerate(payload.splitlines(), start=1):
         if not raw_line.strip():
             continue
         try:
@@ -121,8 +130,6 @@ def _read_audit_events(project_path: str) -> list[dict[str, Any]]:
                 f"Invalid audit record at line {line_number}: expected an object."
             )
         events.append(event)
-    if repair_event:
-        events.append(repair_event)
     return events
 
 
