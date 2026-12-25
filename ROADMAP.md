@@ -245,8 +245,8 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   languages (`tests/fixtures/mixed-python-typescript`) and GUID traceability
   across them. `dag-tool mapping` reviews, approves, checks and refreshes
   receipts in TypeScript source with `//` comments, bound to the symbol like
-  Python ones (2026-12-21). Still open: the ontology-boundary review
-  (ONTOLOGY-AC2) is the owner's.
+  Python ones (2026-12-21). The owner accepted the seven node types and eight
+  edge types as language-neutral on 2026-12-25, which completes the node.
 - [x] A clean environment installs and validates the CLI, MCP server and all
   three host plugins through documented contracts. On Linux, Windows and macOS, CI
   installs the wheel alone and runs `dag-tool doctor`, which performs a real
