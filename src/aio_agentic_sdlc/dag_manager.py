@@ -36,6 +36,13 @@ class DAGManager:
                 data = yaml.safe_load(f)
         except FileNotFoundError as error:
             raise DAGNotFoundError(f"DAG file does not exist: {filepath}") from error
+        except (UnicodeDecodeError, yaml.YAMLError) as error:
+            mark = getattr(error, "problem_mark", None)
+            where = f" at line {mark.line + 1}" if mark else ""
+            raise DAGValidationError(
+                f"DAG file is not valid YAML{where}: {filepath}. Restore it from "
+                "version control."
+            ) from error
 
         if not isinstance(data, dict):
             raise DAGValidationError(
@@ -43,6 +50,15 @@ class DAGManager:
                 "version control."
             )
         metadata = Metadata(**data.get("metadata", {}))
+        for key in ("nodes", "edges"):
+            entries = data.get(key, [])
+            if not isinstance(entries, list) or not all(
+                isinstance(entry, dict) for entry in entries
+            ):
+                raise DAGValidationError(
+                    f"DAG file has a '{key}' section that is not a list of "
+                    f"entries: {filepath}."
+                )
         nodes = [Node(**n) for n in data.get("nodes", [])]
         edges = [Edge(**e) for e in data.get("edges", [])]
 

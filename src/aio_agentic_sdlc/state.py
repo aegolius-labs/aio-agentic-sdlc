@@ -309,6 +309,15 @@ def migrate_backlog_data(data: dict[str, Any]) -> dict[str, Any]:
     return migrated
 
 
+def _read_backlog(path: str | os.PathLike[str]) -> dict[str, Any]:
+    with open(path, "r", encoding="utf-8") as handle:
+        try:
+            data = json.load(handle)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise BacklogStateError(f"{BACKLOG_FILE} is not valid JSON: {exc}") from exc
+    return migrate_backlog_data(data)
+
+
 def load_backlog(project_path: str = ".") -> dict[str, Any]:
     with workspace_migration_lock(project_path):
         require_current_workspace(project_path)
@@ -317,8 +326,7 @@ def load_backlog(project_path: str = ".") -> dict[str, Any]:
             backlog_path = workspace_file_path(project_path, BACKLOG_FILE)
             if not os.path.exists(backlog_path):
                 return migrate_backlog_data({})
-            with open(backlog_path, "r", encoding="utf-8") as handle:
-                return migrate_backlog_data(json.load(handle))
+            return _read_backlog(backlog_path)
 
 
 def mutate_backlog(
@@ -339,8 +347,7 @@ def mutate_backlog(
             _recover_incomplete_transactions(project_path)
             backlog_path = workspace_file_path(project_path, BACKLOG_FILE)
             if os.path.exists(backlog_path):
-                with open(backlog_path, "r", encoding="utf-8") as handle:
-                    data = migrate_backlog_data(json.load(handle))
+                data = _read_backlog(backlog_path)
             else:
                 data = migrate_backlog_data({})
 
