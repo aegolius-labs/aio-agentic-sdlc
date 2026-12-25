@@ -27,7 +27,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | List accepted work, or record where it went | CLI only | `uv run aio-sdlc deliver ["<task name>" --commit ... --recorded-by ...]` |
 | Explain one requirement from want to evidence | CLI only | `uv run dag-tool trace --intent-id ...` |
 | Export authorized work for GitHub | CLI only | `uv run dag-tool export-abk ...` |
-| Read QA findings and record what happens to each | CLI only | `uv run dag-tool qa propose ...`, `uv run dag-tool qa record ...` |
+| Read QA findings and record what happens to each | CLI only | `uv run dag-tool qa propose ...`, `uv run dag-tool qa ask ...`, `uv run dag-tool qa record ...` |
 | Review a source mapping | `review_mapping` | `uv run dag-tool mapping review ...` |
 | Approve an exact reviewed mapping | `approve_mapping` | `uv run dag-tool mapping approve ...` |
 | Review a confirmed mapping receipt | `review_mapping_receipt` | `uv run dag-tool mapping receipt review ...` |

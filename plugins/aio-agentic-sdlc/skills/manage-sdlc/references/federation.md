@@ -33,9 +33,17 @@ breaks an approved requirement.
 - **It does, and the work was already accepted.** The requirement has to reopen. `dag-tool qa propose`
   and `dag-tool qa record` do that from an `aqk-findings` document. If the kit cannot export one, say
   that the reopening could not be recorded. Never write the document by hand.
-- **It does not.** The kit's handoff skill makes it a Bug on GitHub. This framework does not build
-  from GitHub issues, so if the person wants it fixed here, take it through
-  [roles/intake.md](roles/intake.md) as a new want.
+- **It does not.** Do not hand it off as a Bug: this framework does not build from GitHub issues. Run
+  `dag-tool qa ask --project-path . --findings <file>`, show the person the document it writes and ask
+  what they want. Draft nothing before they answer. Then run the command from the document with their
+  own words as `--reason`:
+  - `new-requirement` drafts a requirement at `review_required`. Check with them that its criterion
+    says what they want, revise it with `dag-tool intent set` if not, and ask them to approve it as in
+    [intent-node.md](intent-node.md).
+  - `leave` records why it stays, and it is not raised again.
+
+  If the kit cannot export the document and the person wants the fix, take it through
+  [roles/intake.md](roles/intake.md) as a new want, quoting them and citing the finding.
 
 `aio-sdlc apply` gives the implementer the requirement and the defect. If you hand the work over
 yourself, include the finding and its reproduction. Record new evidence only from a test that fails on

@@ -186,26 +186,35 @@ fixture `tests/fixtures/seam-b/findings.json` and the `dag-tool qa` consumer.
 The kit does not emit the document yet, and its byte-identical copy of the
 fixture is still to come (`ROADMAP.md`, M5).
 
-An AQK finding has exactly two legitimate dispositions. When composed, this
-framework chooses between them explicitly, because only it knows whether a
-defect falls inside accepted intent:
+When composed, this framework chooses what happens to an AQK finding, because
+only it knows whether a defect falls inside accepted intent:
 
 - **`revert-node`** — the defect falls inside existing accepted intent. The
   correct action is to revert the responsible Intention DAG node to an open
   state so the diff regenerates the work. No new work item is created. This is
   the default inside a full `aio-agentic-sdlc` pipeline and matches the
   `sdlc_qa` role's revert logic.
-- **`bug-handoff`** — the defect falls outside modeled intent, or AQK is being
-  used standalone without this framework. AQK emits one Bug payload for ABK
-  ingestion.
+- **A person answers** — the defect falls outside accepted intent. It waits in
+  the inbox with its reproduction, and nothing is drafted or built from it. If
+  the person wants it fixed (`new-requirement`), a requirement is drafted at
+  `review_required` that quotes them and cites the finding. If they leave it
+  as it is (`leave`), the reason is recorded.
+
+This is the owner's decision of 2026-12-25. Until then such a defect went to
+the board as a Bug, where this framework never built a fix, because it works
+only from requirements. The governing rule holds: the finding stays evidence,
+and the person's own statement is what proposes new intent.
+
+Used standalone, AQK emits one Bug payload for ABK ingestion (`bug-handoff`).
+That is its only disposition there, and it is not available here: inside a
+project that uses this framework, a Bug payload would be a second record of
+the same work.
 
 This framework records which disposition it chose and why (owner decision,
 2026-11-11, replacing the earlier wording that had AQK record it). AQK supplies
 the evidence: the confirmed finding, its reproduction and its limitations.
-Standalone, AQK has nothing to choose, because `bug-handoff` is the only
-disposition available. Emitting a Bug payload for a defect that belongs to an
-existing accepted node is a contract violation: it creates a second, competing
-record of the same work.
+Emitting a Bug payload for a defect that belongs to an existing accepted node
+is a contract violation.
 
 The kit hands confirmed findings across as an `aqk-findings` document, read
 through `aio_agentic_sdlc.qa_findings`:
@@ -230,9 +239,13 @@ through `aio_agentic_sdlc.qa_findings`:
 
 `dag-tool qa propose --project-path <dir> --findings <file>` is read-only. For
 each finding it proposes `revert-node` when the GUID names an approved
-Intention node, and `bug-handoff` otherwise, with the reason: `no_guid`,
-`guid_not_in_intention` or `intent_not_approved`. An unmapped finding is
-reported, never guessed.
+Intention node, and `ask-person` otherwise, with the reason: `no_guid`,
+`guid_not_in_intention`, `intent_waits_for_approval` or `intent_not_approved`.
+An unmapped finding is reported, never guessed.
+
+`dag-tool qa ask` puts each unanswered `ask-person` finding in
+`.aio-agentic-sdlc/inbox/findings/`. `aio-sdlc plan` leaves that directory
+alone, so the Architect drafts nothing from it.
 
 `dag-tool qa record` records the chosen disposition and its reason in the
 evidence ledger (`.aio-agentic-sdlc/evidence.json`, `qa_dispositions`) under
@@ -245,9 +258,14 @@ the ledger's lock. A finding takes exactly one disposition.
   authorizes. It ends when evidence recorded after the disposition meets every
   reference of the criterion again. Approved intent is not touched; the node
   is open because its acceptance evidence no longer holds (ADR 0003).
-- `bug-handoff` reopens nothing. The kit's `backlog-export` emits the Bug
-  payload. Choosing other than the proposed disposition also needs a named
-  approver.
+- `new-requirement` needs the person (`--approved-by`) and their words
+  (`--reason`). It drafts one Intention node, whose GUID follows from the
+  finding, and approves nothing. It is refused when an approved requirement
+  covers the finding, or when the named one still waits for approval.
+- `leave` needs the person and their reason, and reopens nothing. The finding
+  is not raised again. A later session that reports the same defect is a new
+  finding, because findings are never matched by title.
+- Ledgers from before 0.64.0 may hold `bug-handoff`. It still loads.
 
 ## The product playbook
 

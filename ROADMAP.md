@@ -203,8 +203,10 @@ Reference Demo (`cb02a996`).
   `agentic-backlog-kit` manifest carrying canonical GUIDs, with fixtures held
   on both sides. `dag-tool export-abk`, contract `seam-a-work` v1.
 - [ ] Seam B: a QA finding inside accepted intent reverts the responsible
-  node (`revert-node`) through an approval-gated transition, and only findings
-  outside intent become Bug payloads. This framework chooses the disposition
+  node (`revert-node`) through an approval-gated transition. A finding outside
+  it waits for a person, who wants a requirement for it or leaves it (Outside
+  Finding Intake, `f4cee19c`; owner decision, 2026-12-25, replacing the Bug
+  payload). This framework chooses the disposition
   when it consumes a finding and records it with the reason (owner decision,
   2026-11-11). `agentic-qa-kit` supplies the evidence and does not choose.
   The framework side is built: contract `aqk-findings` v1, its fixture and
@@ -245,8 +247,8 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   languages (`tests/fixtures/mixed-python-typescript`) and GUID traceability
   across them. `dag-tool mapping` reviews, approves, checks and refreshes
   receipts in TypeScript source with `//` comments, bound to the symbol like
-  Python ones (2026-12-21). Still open: the ontology-boundary review
-  (ONTOLOGY-AC2) is the owner's.
+  Python ones (2026-12-21). The owner accepted the seven node types and eight
+  edge types as language-neutral on 2026-12-25, which completes the node.
 - [x] A clean environment installs and validates the CLI, MCP server and all
   three host plugins through documented contracts. On Linux, Windows and macOS, CI
   installs the wheel alone and runs `dag-tool doctor`, which performs a real

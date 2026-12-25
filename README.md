@@ -530,5 +530,15 @@ uv run dag-tool qa record --project-path . --findings findings.json \
 
 `revert-node` reopens one acceptance criterion of an approved node, so the
 node returns to the diff until fresh evidence meets it. It never edits the
-Intention DAG. `bug-handoff` leaves the Bug payload to the kit's
-`backlog-export`. The contract is in `doc/authority-model.md`.
+Intention DAG.
+
+A defect that no approved requirement covers waits for a person:
+
+```bash
+uv run dag-tool qa ask --project-path . --findings findings.json
+```
+
+Each such finding goes to `.aio-agentic-sdlc/inbox/findings/` with its
+reproduction and the two answers. `new-requirement` drafts a requirement that
+quotes the person and still needs their approval. `leave` records why the defect
+stays. The contract is in `doc/authority-model.md`.

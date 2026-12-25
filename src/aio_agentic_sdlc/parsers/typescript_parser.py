@@ -77,6 +77,8 @@ def is_declaration_file(file_path: str) -> bool:
     return file_path.casefold().endswith((".d.ts", ".d.tsx"))
 
 
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-25T05:03:32.825046+00:00","approved_by":"Felix","candidate_reality_id":"b0475f18-b4db-52d6-a4b0-fb04296e17cf","evidence_digest":"ffc424d3f470f1653807bf1e7d9d4c0152e1e68bbda6b1212e3346e856565ad2","intent_id":"15302505-8828-525a-bebb-f72621f467a1","rationale":"TypeScriptParser emits the shared core ontology for the second language, which is what this node added. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/typescript_parser.py","source_sha256":"2f300eb9aea82542a72504c4df9a043d1efd03b0c10310a9f5e25514c800c4c2","symbol_kind":"class","symbol_name":"TypeScriptParser","symbol_sha256":"b572b47c54084b3aa0948b813766d37cfc4a8e5c152bfbdc3ebfd4f4c09be8f3"}
+# aio-sdlc-node: 15302505-8828-525a-bebb-f72621f467a1
 class TypeScriptParser(BaseFileParser):
     """Parse one `.ts` or `.tsx` file into Reality nodes and edges."""
 
