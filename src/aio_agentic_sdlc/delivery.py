@@ -26,6 +26,7 @@ from aio_agentic_sdlc.evidence import (
     EVIDENCE_LEDGER_FILE,
     DeliveryRecord,
     EvidenceLedger,
+    locator_source,
     record_delivery,
 )
 
@@ -139,6 +140,32 @@ def _missing_from(project_path: str, commit: str, trace: dict[str, Any]) -> list
             if not re.search(rf"\b{re.escape(name)}\b", content)
         ]
     return missing
+
+
+def evidence_missing_from(
+    delivery: DeliveryRecord, project_path: str = "."
+) -> list[str]:
+    """Return the evidence files that the delivered commit lacks.
+
+    That is worth saying but no reason to refuse: a review is often written
+    after the commit that it is about.
+    """
+
+    from aio_agentic_sdlc.traceability import build_trace
+
+    trace = build_trace(project_path, delivery.intent_id)
+    files = {
+        locator_source(support["locator"])
+        for criterion in trace["acceptance"]
+        for reference in criterion["references"]
+        for support in reference.get("supporting", [])
+    }
+    return [
+        path
+        for path in sorted(files)
+        if (Path(project_path) / path).is_file()
+        and _git(project_path, "cat-file", "-e", f"{delivery.commit}:./{path}") is None
+    ]
 
 
 def _task_intent(item: Any) -> str | None:

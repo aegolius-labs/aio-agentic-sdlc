@@ -51,6 +51,7 @@ QA_SANDBOX_DIR = ".qa-sandbox"
 # State that a build or a QA run may touch without changing the project's work.
 OUTSIDE_THE_WORK = (".aio-agentic-sdlc", QA_LEDGER_DIR, QA_SANDBOX_DIR)
 MAX_CHANGE_CHARS = 60_000
+MAX_REPORT_CHARS = 12_000
 
 QA_INSTRUCTIONS = (
     "You are the sdlc_qa agent. Another agent built the change below. "
@@ -67,6 +68,7 @@ class QAResult:
     ledger_kept: bool = False
     changed_files: bool = False
     ran_code: bool | None = None
+    base: str | None = None
 
 
 def qa_step_enabled(project_path: str = ".") -> bool:
@@ -82,30 +84,45 @@ def qa_step_enabled(project_path: str = ".") -> bool:
 
 
 def read_verdict(reply: Any) -> tuple[str, str]:
-    """Return the verdict an agent's reply ends with, and its report.
+    """Return the last verdict in an agent's reply, and everything else it said.
 
-    A failure without a reproduction is not one the builder can act on, so it
-    counts as no verdict, as does a reply that names none.
+    Agents put the verdict before the details, after them, or both, so its
+    place decides nothing. A failure without any detail is not one the builder
+    can act on, so it counts as no verdict, as does a reply that names none.
     """
 
     text = reply if isinstance(reply, str) else ""
-    lines = text.splitlines()
-    for index in range(len(lines) - 1, -1, -1):
-        verdict = VERDICTS.get(lines[index].strip(" \t#*_:.").upper())
-        if verdict is None:
-            continue
-        report = "\n".join(lines[index + 1 :]).strip()
-        if verdict == FAILED and not report:
-            return UNCLEAR, "The QA agent reported a failure without a reproduction."
-        return verdict, report
-    return UNCLEAR, text.strip()[-2000:] or "The QA agent returned no reply."
+    verdict, kept = None, []
+    for line in text.splitlines():
+        said = _bare(line.replace("*", "")).removeprefix("VERDICT:").strip()
+        if said in VERDICTS:
+            verdict = VERDICTS[said]
+        elif said.startswith("QA FAILED:"):  # the finding is on the same line
+            verdict = FAILED
+            kept.append(line)
+        elif said not in CODE_RUN:
+            kept.append(line)
+    report = "\n".join(kept).strip()
+    if len(report) > MAX_REPORT_CHARS:
+        report = "(The start is left out.)\n" + report[-MAX_REPORT_CHARS:]
+    if verdict is None:
+        return UNCLEAR, report or "The QA agent returned no reply."
+    if verdict == FAILED and not report:
+        return UNCLEAR, "The QA agent reported a failure without a reproduction."
+    return verdict, report
+
+
+def _bare(line: str) -> str:
+    """Return a line without the Markdown an agent may put around it."""
+
+    return line.strip(" \t#*_`:.").upper()
 
 
 def read_code_run(reply: Any) -> bool | None:
     """Return whether the agent says it ran the code, or None if it doesn't say."""
 
     lines = reply.splitlines() if isinstance(reply, str) else []
-    said = (CODE_RUN.get(line.strip(" \t#*_.").upper()) for line in reversed(lines))
+    said = (CODE_RUN.get(_bare(line)) for line in reversed(lines))
     return next((ran for ran in said if ran is not None), None)
 
 
@@ -183,11 +200,11 @@ def qa_order(requirement: str, change: str, builder_reply: Any) -> str:
             "- Report a failure only for a criterion that is not met, and only with a "
             "reproduction: the exact input or command, what should happen, and what "
             "happens instead.",
-            "- Before your verdict, write a line that says only CODE RUN: YES if you "
-            "ran the code or its tests, or CODE RUN: NO if you only read them.",
-            "- End your reply with a line that says only QA PASSED or QA FAILED. "
-            "After QA PASSED, list what you checked and what you could not check. "
-            "After QA FAILED, give the reproduction.",
+            "- Reply in this order. First your report: the reproduction of each "
+            "failure, or else what you checked and what you could not check. Then a "
+            "line that says only CODE RUN: YES if you ran the code or its tests, or "
+            "CODE RUN: NO if you only read them. Then a last line that says only "
+            "QA PASSED or QA FAILED.",
         ]
     )
 
@@ -238,7 +255,7 @@ def _qa_ledger() -> str:
     return _digest_files(sorted(p for p in root.rglob("*") if p.is_file()))
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"6b7136f5-dc0e-5551-9b35-2a3cb951e43e","identity_approval":{"approved_at":"2026-12-24T22:09:13.864133+00:00","approved_by":"Felix","candidate_reality_id":"6b7136f5-dc0e-5551-9b35-2a3cb951e43e","evidence_digest":"b5967550e9bc51fd88e09c82fbb2cad89799f92bf91b5b461d7cf43482fb9f35","intent_id":"7657a312-1f10-53c0-9846-5908c803f7d1","rationale":"check_build gives the QA agent its order, reads its verdict and checks that it changed no approval record. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/qa_step.py","source_sha256":"722dc5e482385a2d50daf8403c2851e826c4e97c33206d985bad49ffb952db0d","symbol_kind":"function","symbol_name":"check_build","symbol_sha256":"fd2c8c971e4578f6a8ccfe76a3ad61697034fce826b34a6ac719f41e3c0adc86"},"intent_id":"7657a312-1f10-53c0-9846-5908c803f7d1","maintenance_approval":{"approved_at":"2026-12-24T23:17:30.236240+00:00","approved_by":"Felix","evidence_digest":"649fb1c5d96702d1695553beeb5e87d278f68ec7edc693dab7445507053bd1f1","rationale":"check_build now also keeps whether the QA agent ran the code; it is still the QA step. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"01c36c0460c5fc6e223c8e0a2821225ac13bcbc60a8fcbc402f538a1073385af"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/qa_step.py","source_sha256":"1470cc6fc578dd0b6f86a2cf4ed78935c0e414bb2fafca53b1cefd44f071b1c1","symbol_kind":"function","symbol_name":"check_build","symbol_sha256":"c085c04402acd9c341283d63e43ddf334a1fac6a3600e53dd563b9883024db3c"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"6b7136f5-dc0e-5551-9b35-2a3cb951e43e","identity_approval":{"approved_at":"2026-12-24T22:09:13.864133+00:00","approved_by":"Felix","candidate_reality_id":"6b7136f5-dc0e-5551-9b35-2a3cb951e43e","evidence_digest":"b5967550e9bc51fd88e09c82fbb2cad89799f92bf91b5b461d7cf43482fb9f35","intent_id":"7657a312-1f10-53c0-9846-5908c803f7d1","rationale":"check_build gives the QA agent its order, reads its verdict and checks that it changed no approval record. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/qa_step.py","source_sha256":"722dc5e482385a2d50daf8403c2851e826c4e97c33206d985bad49ffb952db0d","symbol_kind":"function","symbol_name":"check_build","symbol_sha256":"fd2c8c971e4578f6a8ccfe76a3ad61697034fce826b34a6ac719f41e3c0adc86"},"intent_id":"7657a312-1f10-53c0-9846-5908c803f7d1","maintenance_approval":{"approved_at":"2026-12-25T02:04:19.939233+00:00","approved_by":"Felix","evidence_digest":"c89a78cab57533c55cc3e12eba2d5bddef8bdec3b1ec1a18a59cd69a703e1494","rationale":"check_build now also keeps the commit it compared with; it is still the QA step. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"db00fd1976a4cff8e003f2f75c50217302413fd312aaa5299d12ec1e6423385f"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/qa_step.py","source_sha256":"8683016ec542ece6222e0683d447bc122404b3b3dc50634e65666baaad4873af","symbol_kind":"function","symbol_name":"check_build","symbol_sha256":"8b57e0719ff1bde4f691663ffb34bbfff317f6ff44502410c4c612075ed25812"}
 # aio-sdlc-node: 7657a312-1f10-53c0-9846-5908c803f7d1
 async def check_build(
     requirement: str, base: str | None, builder_reply: Any, run_agent: Any
@@ -262,8 +279,18 @@ async def check_build(
             + report
         )
     return QAResult(
-        verdict, report, ledger_kept=_qa_ledger() != ledger, ran_code=ran_code
+        verdict,
+        report,
+        ledger_kept=_qa_ledger() != ledger,
+        ran_code=ran_code,
+        base=base,
     )
+
+
+def needs_new_check(record: dict[str, Any] | None) -> bool:
+    """Return whether the last check left a build without a usable verdict."""
+
+    return bool(record) and record["verdict"] in (UNCLEAR, OVERSTEPPED)
 
 
 def qa_record(result: QAResult, returns: int) -> dict[str, Any]:
@@ -276,6 +303,7 @@ def qa_record(result: QAResult, returns: int) -> dict[str, Any]:
         "evidence_ledger": QA_LEDGER_DIR if result.ledger_kept else None,
         "changed_files": result.changed_files,
         "ran_code": result.ran_code,
+        "base": result.base,
     }
 
 
@@ -290,7 +318,7 @@ def describe_qa(record: dict[str, Any]) -> str:
     }[record["verdict"]]
     if record["verdict"] in (PASSED, FAILED):
         opening += {
-            True: " It says it ran the code.",
+            True: " It says it ran the code or its tests.",
             False: " It only read the code and ran nothing.",
             None: " It did not say whether it ran the code.",
         }[record.get("ran_code")]

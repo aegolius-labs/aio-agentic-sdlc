@@ -129,6 +129,9 @@ async def test_command_runtime_failure_raises():
         await CommandRuntime([sys.executable, "-c", "raise SystemExit(3)"]).run(
             "s", "p"
         )
+    script = "print('Usage limit reached.'); raise SystemExit(1)"
+    with pytest.raises(AgentRuntimeError, match="It said: Usage limit reached"):
+        await CommandRuntime([sys.executable, "-c", script]).run("s", "p")
     with pytest.raises(AgentRuntimeError, match="Could not start"):
         await CommandRuntime(["aio-sdlc-no-such-agent-cli"]).run("s", "p")
 

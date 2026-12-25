@@ -49,11 +49,11 @@ def test_files_without_receipts_and_string_literals_are_ignored():
     assert mapping_receipt_freshness(literal, "a.py") is None
 
 
-def test_moved_or_malformed_receipts_are_invalid():
+def test_a_moved_receipt_is_stale_and_a_malformed_one_is_invalid():
     _, annotated = _confirmed_source()
     moved = mapping_receipt_freshness(annotated, "src/elsewhere.py")
-    assert moved["status"] == "invalid"
-    assert "source_path" in moved["error"]
+    assert moved["status"] == "stale"
+    assert "moved from src/runtime.py to src/elsewhere.py" in moved["error"]
 
     neutral = b"class RuntimeBoundary:\n    pass\n"
     _, unknown = _confirmed_source(

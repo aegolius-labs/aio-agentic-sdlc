@@ -80,7 +80,9 @@ def test_gated_is_the_default_and_work_that_left_the_diff_waits(project):
     assert core.get_next_item(where=orchestrator_loop._is_authorized)[0] is None
 
 
-def test_approval_completes_the_work_and_records_who(project):
+def test_approval_completes_the_work_and_records_who(project, monkeypatch):
+    # This project has no DAGs. test_delivery.py covers the check on real ones.
+    monkeypatch.setattr(approval_gate, "_require_complete", lambda *_: None)
     project(_diff_task())
     project()
 

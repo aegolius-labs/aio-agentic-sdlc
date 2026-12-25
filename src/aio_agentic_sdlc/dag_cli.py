@@ -744,8 +744,8 @@ def _receipt_problem(receipt):
             f"{receipt['symbol_name']} changed since its mapping receipt was approved."
         )
     return (
-        f"{changed} Review it with `dag-tool mapping receipt review --intent-id "
-        f"{receipt['intent_id']}`, then refresh it with a named approver."
+        f"{changed} Review it with `dag-tool mapping receipt review "
+        f"--project-path . --intent-id {receipt['intent_id']}`, then refresh it with a named approver."
     )
 
 

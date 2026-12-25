@@ -831,6 +831,12 @@ nodes:
   type: component
   name: current_deliveries
   description: Return the deliveries of the requirement as it stands now.
+- id: 13642d78-637d-574b-aa51-6826196cd240
+  type: component
+  name: evidence_missing_from
+  description: "Return the evidence files that the delivered commit lacks.\n\n   \
+    \ That is worth saying but no reason to refuse: a review is often written\n  \
+    \  after the commit that it is about.\n    "
 - id: f6eb6585-e384-523e-ae44-4e3309ea965d
   type: component
   name: accepted_requirements
@@ -1117,6 +1123,10 @@ nodes:
   type: component
   name: load_evidence_ledger
   description: Load and validate a ledger; a missing file is an empty ledger.
+- id: 7eb45413-4d2e-5979-b34a-5ec12b8da3a8
+  type: component
+  name: locator_source
+  description: The file or URL a locator points into, without its test or anchor.
 - id: e0d7c364-1e0f-507e-848a-21bb6022c328
   type: component
   name: record_evidence
@@ -1710,6 +1720,10 @@ nodes:
   description: "Return a digest of the project's files, or None outside a Git work\
     \ tree.\n\n    The framework's own state is left out: the loop changes it on every\
     \ run.\n    "
+- id: 01cc9217-80d3-571f-a411-3d9fde028f9b
+  type: component
+  name: unfinished_diff_tasks
+  description: Return the names of diff tasks that are not completed.
 - id: 47757762-ac3c-582e-a93a-0bee49c1de94
   type: component
   name: main_loop
@@ -1779,9 +1793,11 @@ nodes:
 - id: fbe914dd-1734-5a0d-a32b-4550d7844373
   type: component
   name: read_verdict
-  description: "Return the verdict an agent's reply ends with, and its report.\n\n\
-    \    A failure without a reproduction is not one the builder can act on, so it\n\
-    \    counts as no verdict, as does a reply that names none.\n    "
+  description: "Return the last verdict in an agent's reply, and everything else it\
+    \ said.\n\n    Agents put the verdict before the details, after them, or both,\
+    \ so its\n    place decides nothing. A failure without any detail is not one the\
+    \ builder\n    can act on, so it counts as no verdict, as does a reply that names\
+    \ none.\n    "
 - id: 347766b2-80e6-5f1d-8444-2105f441b50f
   type: component
   name: read_code_run
@@ -1811,6 +1827,10 @@ nodes:
   type: component
   name: check_build
   description: Have a separate agent check one build. Never raises for its failure.
+- id: 5c307960-ba73-5323-a528-7b06b4cd5af5
+  type: component
+  name: needs_new_check
+  description: Return whether the last check left a build without a usable verdict.
 - id: 0aa19448-c41c-56da-b172-5a57f2362509
   type: component
   name: qa_record
@@ -1969,11 +1989,18 @@ nodes:
   type: component
   name: comment_prefix
   description: Function comment_prefix
+- id: 4fd871a3-e462-5062-ba9b-1aa853388a7e
+  type: component
+  name: split_byte_order_mark
+  description: Split off the mark that Windows editors may write before the first
+    line.
 - id: 28f4eb8a-1809-51e9-8f04-827b00f3808f
   type: component
   name: parse_mapping_receipt_annotation
-  description: Validate one exact receipt-marker pair and return annotation-neutral
-    bytes.
+  description: "Validate one exact receipt-marker pair and return annotation-neutral\
+    \ bytes.\n\n    With ``allow_moved`` the receipt may name another path or symbol\
+    \ name than\n    the ones given: the marker traveled with code that was moved\
+    \ or renamed.\n    "
 - id: eead12e1-3524-5e23-99c1-c23c44e35eba
   type: component
   name: canonical_node_marker
@@ -2010,7 +2037,7 @@ nodes:
 - id: df736232-96a5-5ac3-9962-e026eda094da
   type: component
   name: annotation_symbol_sha256
-  description: Function annotation_symbol_sha256
+  description: Hash the symbol under the marker, by default the one the receipt names.
 - id: 3337985c-d662-5f20-b465-e2cfe35cbb59
   type: component
   name: mapping_receipt_freshness
@@ -2132,6 +2159,10 @@ nodes:
   type: component
   name: build_trace
   description: Collect one node's trace from the project's files. Read-only.
+- id: 17a40a2e-29d2-5548-a150-c8e739aab100
+  type: component
+  name: missing_reasons
+  description: Return what a requirement still lacks, as sentences for a person.
 - id: ff1366e5-7159-51ff-b13d-9a97251b4c51
   type: component
   name: render_trace_markdown
@@ -2949,6 +2980,9 @@ edges:
   target: 329bb781-b054-5d50-997c-f0b876af4078
   type: contains
 - source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
+  target: 13642d78-637d-574b-aa51-6826196cd240
+  type: contains
+- source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
   target: f6eb6585-e384-523e-ae44-4e3309ea965d
   type: contains
 - source: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
@@ -3127,6 +3161,9 @@ edges:
   type: contains
 - source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   target: 0832ebed-e715-5804-8694-8bad443c3608
+  type: contains
+- source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  target: 7eb45413-4d2e-5979-b34a-5ec12b8da3a8
   type: contains
 - source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   target: e0d7c364-1e0f-507e-848a-21bb6022c328
@@ -3534,6 +3571,9 @@ edges:
   target: e95deda8-e211-5d2a-a1e3-2fbd8b17b4af
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: 01cc9217-80d3-571f-a411-3d9fde028f9b
+  type: contains
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 47757762-ac3c-582e-a93a-0bee49c1de94
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
@@ -3595,6 +3635,9 @@ edges:
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   target: 7657a312-1f10-53c0-9846-5908c803f7d1
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 5c307960-ba73-5323-a528-7b06b4cd5af5
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   target: 0aa19448-c41c-56da-b172-5a57f2362509
@@ -3702,6 +3745,9 @@ edges:
   target: c98095bf-5b49-562e-a4e1-c0ab0d32da19
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 4fd871a3-e462-5062-ba9b-1aa853388a7e
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: 28f4eb8a-1809-51e9-8f04-827b00f3808f
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
@@ -3796,6 +3842,9 @@ edges:
   type: contains
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 07a54dfc-b328-5f36-be18-ca3f69222326
+  type: contains
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: 17a40a2e-29d2-5548-a150-c8e739aab100
   type: contains
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: ff1366e5-7159-51ff-b13d-9a97251b4c51
@@ -4434,6 +4483,9 @@ edges:
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
@@ -4447,6 +4499,9 @@ edges:
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415

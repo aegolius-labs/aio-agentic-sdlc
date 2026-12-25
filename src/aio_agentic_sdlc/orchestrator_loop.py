@@ -212,10 +212,13 @@ def ingest_diff(decisions=None):
                     b for b in task["blockers"] if b != AWAITING_APPROVAL
                 ]
                 task["status"] = "Blocked" if task["blockers"] else "New"
+                if qa_step.needs_new_check(task.get("qa")):
+                    task.pop("qa")  # a person took the work as it was
                 task["resolution"] = "reopened: the task is in the diff again"
             if task.get("status") == "Completed" and is_diff_task(task):
                 task["status"] = "New"
                 task["resolution"] = "reopened: the task is in the diff again"
+                task.pop("qa", None)  # it was about the build that was accepted
             existing_items[task["name"]] = task
             current.add(task["name"])
         elif hasattr(task, "id"):
@@ -359,7 +362,7 @@ def work_order(task, intention_dag=None, *, rules=True):
             lines = [
                 (
                     "Implement the approved requirement below. A person confirmed "
-                    "that nothing implements it yet."
+                    "that nothing implemented it when this work was authorized."
                     if rules
                     else "The change was made to implement this approved requirement."
                 )
@@ -383,11 +386,11 @@ def work_order(task, intention_dag=None, *, rules=True):
                 lines += _describe_finding(finding)
             if rules:
                 lines.append(
-                    "For each one, first write a test that fails because of it, then "
-                    "fix the code. The earlier tests passed with the problem in "
-                    "place, so they do not show that it is fixed. If the code is "
-                    "already right and only a test is missing, add that test, leave "
-                    "the code alone and say so."
+                    "For each one: if the code is already right and only a test is "
+                    "missing, add that test, leave the code alone and say so. "
+                    "Otherwise, first write a test that fails because of it, then fix "
+                    "the code. The earlier tests passed with the problem in place, so "
+                    "they do not show that it is fixed."
                 )
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
         if node.description:
@@ -463,12 +466,41 @@ def project_fingerprint():
     return digest.hexdigest()
 
 
+async def _check(task, base, reply):
+    """Have a separate agent check the build that is in the project now."""
+
+    built = project_fingerprint()
+    result = await qa_step.check_build(
+        work_order(task, rules=False), base, reply, run_agent
+    )
+    return replace(result, changed_files=built != project_fingerprint())
+
+
+def _outcome(result, returns):
+    """Return the blocker and the record that one finished check leaves."""
+
+    blocker = qa_step.QA_BLOCKERS.get(result.verdict, AWAITING_EVIDENCE)
+    return blocker, qa_step.qa_record(result, returns)
+
+
 async def _build_and_check(task):
     """Build one task and check it. Returns (variance report, blocker, QA record)."""
 
     check = qa_step.qa_step_enabled()
     base = qa_step.git_head()
     result, returns, sent_back = None, 0, ""
+    earlier = task.get("qa") if isinstance(task, dict) else None
+    if check and qa_step.needs_new_check(earlier):
+        # The build is there and only its check is missing, so check it first.
+        base = earlier.get("base") or base
+        result = await _check(task, base, "")
+        if result.verdict != qa_step.FAILED:
+            return None, *_outcome(result, returns)
+        returns = 1
+        sent_back = qa_step.returned_work(result.report)
+    elif earlier and earlier["verdict"] == qa_step.FAILED:
+        # A person let work go on that QA could still break: say what broke it.
+        sent_back = qa_step.returned_work(earlier["report"])
     while True:
         before = project_fingerprint()
         reply = await execute_task_with_agent(task, sent_back)
@@ -478,25 +510,22 @@ async def _build_and_check(task):
         built = project_fingerprint()
         if before is not None and before == built:
             if result is None:
-                return None, NO_CHANGES, None
+                # Nothing was built, so what QA said about the work still stands.
+                return None, NO_CHANGES, earlier
             # Sent back, and the builder stands by its work: a person decides.
             disputed = f"{result.report}\n\nThe builder changed nothing and replied:\n"
             result = replace(result, report=disputed + str(reply or "").strip()[-2000:])
             break
         if not check:
             return None, AWAITING_EVIDENCE, None
-        result = await qa_step.check_build(
-            work_order(task, rules=False), base, reply, run_agent
-        )
-        result = replace(result, changed_files=built != project_fingerprint())
+        result = await _check(task, base, reply)
         if result.verdict != qa_step.FAILED:
             break
         if returns == qa_step.MAX_RETURNS_TO_BUILDER:
             break
         returns += 1
         sent_back = qa_step.returned_work(result.report)
-    blocker = qa_step.QA_BLOCKERS.get(result.verdict, AWAITING_EVIDENCE)
-    return None, blocker, qa_step.qa_record(result, returns)
+    return None, *_outcome(result, returns)
 
 
 def _record_qa(name, record):
@@ -512,6 +541,17 @@ def _record_qa(name, record):
         return None, True
 
     mutate_backlog(".", operation="backlog.qa", mutator=mutate)
+
+
+def unfinished_diff_tasks():
+    """Return the names of diff tasks that are not completed."""
+
+    nodes = (core.load_backlog() or {}).get("nodes") or {}
+    return [
+        name
+        for name, item in nodes.items()
+        if is_diff_task(item) and item.get("status") != "Completed"
+    ]
 
 
 def _is_authorized(item):

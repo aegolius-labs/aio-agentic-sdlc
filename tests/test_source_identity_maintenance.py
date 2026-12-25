@@ -347,7 +347,7 @@ def test_receipt_refresh_rejects_stale_digest_without_mutation(tmp_path):
     [
         lambda receipt: {**receipt, "unknown": "field"},
         lambda receipt: {**receipt, "intent_id": ORIGINAL_REALITY_ID},
-        lambda receipt: {**receipt, "symbol_name": "DifferentBoundary"},
+        lambda receipt: {**receipt, "symbol_kind": "function"},
         lambda receipt: {**receipt, "approved_at": "2026-08-21T12:00:00"},
     ],
 )

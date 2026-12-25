@@ -427,7 +427,8 @@ async def test_concurrent_v2_mapping_receipt_refreshes_commit_one_transition(
     assert refreshed["receipt"]["identity_approval"] == receipt
     assert refreshed["postcondition"]["classification"] == "confirmed"
     assert _tool_text(rejected[0]) == (
-        "Error refreshing mapping receipt: stale receipt evidence digest"
+        "Error refreshing mapping receipt: stale receipt evidence digest: pass "
+        "the 'Evidence digest' that a fresh `dag-tool mapping receipt review` prints"
     )
     content = source.read_bytes()
     assert content.count(b"aio-sdlc-node:") == 1
