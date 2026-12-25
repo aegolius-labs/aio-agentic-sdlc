@@ -658,7 +658,8 @@ def symbol_source_sha256(
         )
     if len(matches) != 1:
         raise SourceMarkerError(
-            f"no single {symbol_kind} {symbol_name!r} follows its mapping marker"
+            f"no single {symbol_kind} {symbol_name!r} follows its mapping marker: "
+            "it was renamed, moved or removed"
         )
     first, last = matches[0]
     lines = neutral_content.splitlines(keepends=True)

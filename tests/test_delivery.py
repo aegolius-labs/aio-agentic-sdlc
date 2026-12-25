@@ -182,7 +182,8 @@ def test_a_commit_without_the_tests_is_recorded_with_a_note(project):
     assert "does not contain tests/test_tokens.py" in said
 
 
-def test_work_that_lost_its_mapping_is_not_approved(project):
+@pytest.mark.parametrize("reality_is_current", [True, False])
+def test_work_that_lost_its_mapping_is_not_approved(project, reality_is_current):
     source = project / "src/demo_app/tokens.py"
     text = source.read_text(encoding="utf-8")
     source.write_text(
@@ -191,16 +192,23 @@ def test_work_that_lost_its_mapping_is_not_approved(project):
         ),
         encoding="utf-8",
     )
-    run(
-        project, "generate-reality", "--dir", ".", "--system", "Demo",
-        "--output", f"{STATE}/reality-dag.yaml", module="dag_cli",
-    )  # fmt: skip
+    if reality_is_current:
+        run(
+            project, "generate-reality", "--dir", ".", "--system", "Demo",
+            "--output", f"{STATE}/reality-dag.yaml", module="dag_cli",
+        )  # fmt: skip
 
     said = run(
         project, "approve", _name(project), "--approved-by", "Test Reviewer",
         "--rationale", "It works.", expect=1,
     )  # fmt: skip
     assert "is not complete any more" in said
+    assert "dag-tool mapping review --project-path . --intent-id" in said
+    report = run(
+        project, "trace", "--project-path", ".", "--intent-id", DEMO_INTENT_ID,
+        module="dag_cli",
+    )  # fmt: skip
+    assert "**Status: not done yet.**" in report
 
 
 def test_the_trace_says_when_the_mapped_code_itself_changed(project):

@@ -126,6 +126,9 @@ async def _show(stdout: asyncio.StreamReader) -> str:
     return "".join(parts)
 
 
+MAX_FAILURE_CHARS = 1_000
+
+
 class CommandRuntime:
     """Run an agent CLI with the prompt on stdin."""
 
@@ -164,8 +167,11 @@ class CommandRuntime:
         )
         await process.wait()
         if process.returncode != 0:
+            # A CLI often says why on stdout, such as a usage limit that was reached.
+            said = reply.strip()[-MAX_FAILURE_CHARS:]
             raise AgentRuntimeError(
                 f"Runtime command {self.argv[0]!r} exited with {process.returncode}."
+                + (f" It said: {said}" if said else "")
             )
         return reply
 

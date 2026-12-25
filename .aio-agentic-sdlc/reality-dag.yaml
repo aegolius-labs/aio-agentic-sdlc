@@ -1720,6 +1720,10 @@ nodes:
   description: "Return a digest of the project's files, or None outside a Git work\
     \ tree.\n\n    The framework's own state is left out: the loop changes it on every\
     \ run.\n    "
+- id: 01cc9217-80d3-571f-a411-3d9fde028f9b
+  type: component
+  name: unfinished_diff_tasks
+  description: Return the names of diff tasks that are not completed.
 - id: 47757762-ac3c-582e-a93a-0bee49c1de94
   type: component
   name: main_loop
@@ -1823,6 +1827,10 @@ nodes:
   type: component
   name: check_build
   description: Have a separate agent check one build. Never raises for its failure.
+- id: 5c307960-ba73-5323-a528-7b06b4cd5af5
+  type: component
+  name: needs_new_check
+  description: Return whether the last check left a build without a usable verdict.
 - id: 0aa19448-c41c-56da-b172-5a57f2362509
   type: component
   name: qa_record
@@ -3563,6 +3571,9 @@ edges:
   target: e95deda8-e211-5d2a-a1e3-2fbd8b17b4af
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: 01cc9217-80d3-571f-a411-3d9fde028f9b
+  type: contains
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 47757762-ac3c-582e-a93a-0bee49c1de94
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
@@ -3624,6 +3635,9 @@ edges:
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   target: 7657a312-1f10-53c0-9846-5908c803f7d1
+  type: contains
+- source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  target: 5c307960-ba73-5323-a528-7b06b4cd5af5
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   target: 0aa19448-c41c-56da-b172-5a57f2362509
@@ -4466,6 +4480,9 @@ edges:
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: de3f9dc4-b9ca-5503-8839-ec3fa49a442f
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
@@ -4479,6 +4496,9 @@ edges:
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  type: depends_on
+- source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415

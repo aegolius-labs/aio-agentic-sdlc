@@ -11,16 +11,25 @@
 - `dag-tool trace` lists every time finished work was refused, and says at the
   top when the mapped code changed after the work was finished.
 - `aio-sdlc deliver` says when the commit lacks a file that the evidence points to.
-- `aio-sdlc apply` says when finished work waits for a person, instead of asking
-  for more triage decisions.
+- `aio-sdlc apply` says when finished work waits for a person and when nothing is
+  left to build, instead of asking for more triage decisions. In a project without
+  a requirement or a Reality file, it says what to run first.
+- `aio-sdlc approve` says when no check by a QA agent is recorded for the work.
+- When an agent command fails, the error repeats the end of what it printed, such
+  as a usage limit that was reached.
 
 ### Fixed
 
 - A QA failure keeps its reproduction wherever the agent puts the verdict. When
   the verdict came last, the report was dropped and the failure did not count.
+- When a QA run gives no verdict, unblocking the work has QA check the same build
+  again. It used to start the builder, which had nothing to change, and the missing
+  check was forgotten.
 - Work that a person lets go on after a QA failure gives the builder that failure.
 - `aio-sdlc approve` refuses work that is no longer complete, such as work whose
-  mapping comment was deleted by a later edit.
+  mapping comment was deleted by a later edit, even when the Reality file is older
+  than that edit. It says how to link the code again.
+- `dag-tool mapping receipt check` prints a review command that runs as written.
 - A mapping receipt can follow code that was moved or renamed.
   `dag-tool mapping receipt review` shows what changed, and a named approver
   refreshes it. The only way out used to be deleting the marker by hand.

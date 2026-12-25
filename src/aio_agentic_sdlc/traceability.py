@@ -24,6 +24,7 @@ from uuid import UUID
 from .config import load_config
 from .core import AWAITING_APPROVAL
 from .dag_manager import DAGManager
+from .dag_models import NodeType
 from .delivery import (
     current_deliveries,
     delivered_when,
@@ -35,6 +36,7 @@ from .drift_triage import DriftTriageEngine, TriageDecisionSet
 from .evidence import EvidenceEvaluator, load_evidence_ledger
 from .mapping import MappingEngine
 from .qa_step import describe_qa
+from .reality_dag_generator import RealityDAGGenerator
 from .reconciliation import ReconciliationEngine
 from .workspace import (
     BACKLOG_FILE,
@@ -56,6 +58,10 @@ LEVEL_WORDS = {
 
 CLASSIFICATION_WORDS = {
     "confirmed": "implemented, and a person approved which code implements it",
+    "marker_lost": (
+        "the comment that linked the code to it is gone, and the Reality file still "
+        "shows the state before that"
+    ),
     "unmapped": "no implementation has been linked to it yet",
     "ambiguous": "several pieces of code could implement it; a person must choose",
     "structural_candidate": (
@@ -83,8 +89,25 @@ TRIAGE_WORDS = {
 }
 
 
+MARKER_LOST = "marker_lost"
+
+
 class TraceError(ValueError):
     """The trace cannot be built from the project's state."""
+
+
+def _in_the_code(root: Path, reality: Any, canonical: str) -> bool:
+    """Return whether the code itself still carries a node's identity.
+
+    The Reality file is as old as its last `generate-reality`. An edit since
+    then can remove a mapping comment that the file still reports.
+    """
+
+    system = next(
+        (n.name for n in reality.nodes.values() if n.type == NodeType.SYSTEM), ""
+    )
+    current = RealityDAGGenerator(root_dir=str(root), system_name=system).generate()
+    return any(node_id.lower() == canonical for node_id in current.nodes)
 
 
 def build_trace(
@@ -126,6 +149,8 @@ def build_trace(
         None,
     )
     classification = record["classification"] if record else "unmapped"
+    if classification == "confirmed" and not _in_the_code(root, reality, canonical):
+        classification = MARKER_LOST
 
     evaluator = EvidenceEvaluator(
         load_evidence_ledger(root / WORKSPACE_DIR / "evidence.json"),

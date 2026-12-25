@@ -547,11 +547,23 @@ def apply_cmd(args):
     from .core import load_backlog
     from .dag_store import guarded_file_path
     from .drift_triage import TriageDecisionSet
-    from .orchestrator_loop import NO_CHANGES, main_loop
-    from .qa_step import QA_BLOCKERS, describe_qa
+    from .orchestrator_loop import NO_CHANGES, main_loop, unfinished_diff_tasks
+    from .qa_step import QA_BLOCKERS, describe_qa, needs_new_check
 
     try:
         decisions = None
+        if not os.path.exists(INTENTION_DAG_FILE):
+            raise ValueError(
+                "this project has no requirement yet. Write what you want as Intent "
+                "IR and add it with `dag-tool intent create-node`, or tell your agent "
+                "what you want if it has the SDLC plugin."
+            )
+        if not os.path.exists(REALITY_DAG_FILE):
+            raise ValueError(
+                "nothing has compared the code with the requirements yet. Run "
+                "`dag-tool generate-reality --dir . --system <name> --output "
+                f"{REALITY_DAG_FILE}`."
+            )
         if getattr(args, "decisions", None):
             decision_path = guarded_file_path(args.decisions)
             decisions = TriageDecisionSet.model_validate_json(
@@ -580,10 +592,11 @@ def apply_cmd(args):
         elif blocker := next(
             (b for b in QA_BLOCKERS.values() if b in item.get("blockers", [])), None
         ):
+            again = "check" if needs_new_check(item["qa"]) else "build"
             print(
                 f"Apply built '{executed}' and stopped: a person must look at it. "
                 f"{describe_qa(item['qa'])}\n\n{item['qa']['report']}\n\n"
-                "To have an agent build it again, run `aio-sdlc unblock "
+                f"To have an agent {again} it again, run `aio-sdlc unblock "
                 f'"{executed}" "{blocker.split(":", 1)[0]}"`, then apply. If the '
                 "requirement itself is wrong, revise the intent. If the work is "
                 "right, map it and record its evidence."
@@ -597,14 +610,21 @@ def apply_cmd(args):
                 f"Apply executed '{executed}'. It is blocked as awaiting evidence "
                 "until a later apply no longer finds it in the diff; then it "
                 "awaits `aio-sdlc approve` unless approval_mode is bypass. "
-                "Regenerate Reality (dag-tool generate-reality) and record "
-                "acceptance evidence (dag-tool evidence record) first."
+                "First regenerate Reality (dag-tool generate-reality), approve which "
+                "code implements it (dag-tool mapping review, then approve), record "
+                "acceptance evidence (dag-tool evidence record) and regenerate "
+                "Reality again."
             )
         elif waiting := awaiting_approval():
             print(
                 "Apply completed: no work is left to build. A person must accept or "
                 f"send back {len(waiting)} finished task(s). `aio-sdlc approve` lists "
                 "them."
+            )
+        elif not unfinished_diff_tasks():
+            print(
+                "Apply completed: nothing is left to build. The code meets every "
+                "requirement in the Intention DAG that is approved."
             )
         else:
             print(
@@ -633,6 +653,8 @@ def approve_cmd(args):
                     print(f"  {describe_qa(items[name]['qa'])}")
                     for line in items[name]["qa"]["report"].splitlines():
                         print(f"  | {line}".rstrip())
+                else:
+                    print("  No check by a separate QA agent is recorded for it.")
             return
         if not args.approved_by or not args.rationale:
             raise ValueError("approve needs --approved-by and --rationale")
