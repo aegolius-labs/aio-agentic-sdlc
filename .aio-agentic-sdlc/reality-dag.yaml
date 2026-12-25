@@ -54,6 +54,103 @@ nodes:
   name: sdlc_scribe
   description: Align user-facing documentation with accepted, verified repository
     behavior.
+- id: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  type: module
+  name: report_bug.py
+  description: Module plugins.aio-agentic-sdlc.skills.report-aegolius-bug.scripts.report_bug
+- id: 02e23dc8-fa27-5f5b-bf61-7865c8fad91f
+  type: component
+  name: ReportError
+  description: The report cannot be used as written; the message says what to change.
+- id: a7da4967-49f8-543e-8508-554f763f3bda
+  type: component
+  name: TransportError
+  description: GitHub could not be reached or refused the request.
+- id: fa3f85cd-885a-57dd-8164-0b2c7541824a
+  type: component
+  name: state_dir
+  description: Function state_dir
+- id: d41f6878-d038-550c-aeb9-20b088371dfb
+  type: component
+  name: settings_path
+  description: Function settings_path
+- id: 5b2e5b81-4c5e-5530-a196-c332a663190c
+  type: component
+  name: load_settings
+  description: Function load_settings
+- id: 7daca17b-70e2-520f-90ca-ccd2d5a997a2
+  type: component
+  name: save_settings
+  description: Function save_settings
+- id: 88573a5c-06e2-5c63-95e1-a627f37578b0
+  type: component
+  name: current_mode
+  description: Return the mode and where it came from. `unset` means nobody chose
+    yet.
+- id: ec2f58cf-b966-52a0-8a16-1083d5c60b7d
+  type: component
+  name: private_names
+  description: Names that would tell a reader whose project or computer this is.
+- id: 0be947a3-edf5-5359-a669-ef155cb0fbdc
+  type: component
+  name: privacy_problems
+  description: Function privacy_problems
+- id: e97082e4-61ed-53cc-a325-088f97ddabb1
+  type: component
+  name: installed_version
+  description: Name the installed copy this script belongs to, if it is that product's.
+- id: ebdc0590-2d2f-52d3-a0ab-2474e4192c49
+  type: component
+  name: detect_host
+  description: Use only a signal the host or the person set, never a guess.
+- id: 9f9bc55a-ac7b-50de-8718-d65e57c8386e
+  type: component
+  name: validate
+  description: Function validate
+- id: 1f8e0387-5fe2-5847-8fb2-3a031e52c681
+  type: component
+  name: fingerprint
+  description: Function fingerprint
+- id: b336b23c-cdda-5b6e-a1de-5777fb61f82c
+  type: component
+  name: marker
+  description: Function marker
+- id: 975395fd-7c4f-5088-813a-e27bb938632c
+  type: component
+  name: render
+  description: Function render
+- id: d3091a6f-29fa-5e12-8f06-339a01de1247
+  type: component
+  name: github
+  description: Call the REST API through a signed-in `gh`, or directly with a token.
+- id: a0e6896c-7a62-500c-9257-3a2e5d1986de
+  type: component
+  name: list_issues
+  description: Function list_issues
+- id: 141256ea-fcb3-517e-893e-e2b6025937b4
+  type: component
+  name: find_existing
+  description: Return the same report still open, the same one closed, and lookalikes.
+- id: 700b0f72-10dc-5c4d-8eaa-84041072786d
+  type: component
+  name: save_draft
+  description: Function save_draft
+- id: 5c0c275f-5287-59f5-bd36-599d49f436d9
+  type: component
+  name: file_report
+  description: Function file_report
+- id: d539af4b-8cdc-5314-bc5d-146194b290bf
+  type: component
+  name: build_parser
+  description: Function build_parser
+- id: 31a4e31f-cc9f-5e61-a046-010b1999b86b
+  type: component
+  name: run
+  description: Function run
+- id: baf92c44-023b-5072-a017-11dafa07463a
+  type: component
+  name: main
+  description: Function main
 - id: 391a970e-235c-5c2e-9563-704be8eea2dc
   type: module
   name: __init__.py
@@ -2482,6 +2579,78 @@ edges:
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 1f2db192-e092-5b9f-b281-878f83be11a1
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 02e23dc8-fa27-5f5b-bf61-7865c8fad91f
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: a7da4967-49f8-543e-8508-554f763f3bda
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: fa3f85cd-885a-57dd-8164-0b2c7541824a
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: d41f6878-d038-550c-aeb9-20b088371dfb
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 5b2e5b81-4c5e-5530-a196-c332a663190c
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 7daca17b-70e2-520f-90ca-ccd2d5a997a2
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 88573a5c-06e2-5c63-95e1-a627f37578b0
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: ec2f58cf-b966-52a0-8a16-1083d5c60b7d
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 0be947a3-edf5-5359-a669-ef155cb0fbdc
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: e97082e4-61ed-53cc-a325-088f97ddabb1
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: ebdc0590-2d2f-52d3-a0ab-2474e4192c49
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 9f9bc55a-ac7b-50de-8718-d65e57c8386e
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 1f8e0387-5fe2-5847-8fb2-3a031e52c681
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: b336b23c-cdda-5b6e-a1de-5777fb61f82c
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 975395fd-7c4f-5088-813a-e27bb938632c
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: d3091a6f-29fa-5e12-8f06-339a01de1247
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: a0e6896c-7a62-500c-9257-3a2e5d1986de
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 141256ea-fcb3-517e-893e-e2b6025937b4
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 700b0f72-10dc-5c4d-8eaa-84041072786d
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 5c0c275f-5287-59f5-bd36-599d49f436d9
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: d539af4b-8cdc-5314-bc5d-146194b290bf
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: 31a4e31f-cc9f-5e61-a046-010b1999b86b
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: baf92c44-023b-5072-a017-11dafa07463a
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 391a970e-235c-5c2e-9563-704be8eea2dc

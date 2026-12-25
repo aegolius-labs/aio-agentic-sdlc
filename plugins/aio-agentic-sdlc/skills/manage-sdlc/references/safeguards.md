@@ -20,6 +20,8 @@ smallest decision needed to resume. Test failures are feedback, not automaticall
   external write not already authorized.
 - Do not commit, push, open a pull request, change issues, or publish artifacts merely because a
   legacy role prompt says to do so.
+- The one standing permission is `$report-aegolius-bug`, once a person has turned it on. It covers only
+  defects in Aegolius Labs products, on those products' own repositories.
 
 ## Validation
 

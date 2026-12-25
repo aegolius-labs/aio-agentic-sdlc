@@ -40,6 +40,8 @@ architecture, implementation, review, and coordination.
    delivered: when it is merged, for work that is not published, or when it is released. Then run
    `aio-sdlc init --delivered-when merge` or `--delivered-when release`. Without the option, `init`
    guesses from the project and says so. The choice is the person's.
+7. After a first setup, ask once whether agents may report defects in this framework. The
+   `$report-aegolius-bug` skill has the question. Skip it if it is already answered.
 
 ## Before any code
 
@@ -74,6 +76,12 @@ only with steps that you can do from this page.
 - Use UV for Python environment and command execution.
 - Work test-first for implementation changes and run proportionate validation before completion.
 - Follow [references/safeguards.md](references/safeguards.md) for blocking and delivery rules.
+
+## When the framework itself is wrong
+
+If a tool, command or skill of this framework crashes, contradicts its documentation or gives a wrong
+result, use `$report-aegolius-bug`. That is never intent or work for the person's project. A defect
+in the person's own software is, and goes through the pipeline instead.
 
 ## Return results
 

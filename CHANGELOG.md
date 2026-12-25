@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.65.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.65.0) (2026-12-25)
+## [0.66.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.66.0) (2026-12-25)
 
 ### Added
 
@@ -20,6 +20,17 @@
 
 - The benchmark no longer reports a component that the request names, a restated
   piece of feedback, or "stops working" for an expiry as a mistake.
+
+## [0.65.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.65.0) (2026-12-25)
+
+### Added
+
+- `report-aegolius-bug`: an agent that hits a defect in the framework, or in
+  another Aegolius Labs product, files it with the maintainers. It asks once per
+  computer whether it may: automatically, only after you read each report, or
+  never. Reports with paths, credentials, or names from your project are refused,
+  and a vulnerability is never posted. See
+  [bug reports from agents](https://github.com/aegolius-labs/.github/blob/main/docs/bug-reports.md).
 
 ## [0.64.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.64.0) (2026-12-25)
 
