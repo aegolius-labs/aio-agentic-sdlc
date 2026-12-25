@@ -14,8 +14,8 @@
 # good and an adequate translator both scored perfectly. Each new case holds
 # one trap that a careless translation falls into, named in its comment.
 #
-# The thresholds are a proposal until the owner approves the corpus
-# (BENCHMARK-AC1 requires review:golden-case-approval).
+# The owner approved this corpus and its thresholds on 2026-12-25
+# (BENCHMARK-AC1). A changed case or threshold needs a new approval.
 corpus: intent-translation
 version: 2
 thresholds:

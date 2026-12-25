@@ -48,9 +48,19 @@ alone, kept the exception, dropped the rejected idea and made up no number.
 - Two runs per model is a small sample for stability.
 - The scorer matches keywords, so a new wording can be reported as a mistake.
   A person has to read each reported problem, as here.
-- The corpus and its thresholds are a proposal until the owner approves them
-  (BENCHMARK-AC1, `review:golden-case-approval`).
 
 One folder path in `haiku-1/dark-mode.json` and `haiku-1/dark-mode.after.json`
 was replaced with `<working directory>`. Nothing else in the translations was
 changed.
+
+## Approval
+
+On 2026-12-25 the owner approved the corpus and its thresholds by going with
+Claude's recommendation (`cmsg_01H6h6R14w6V5U5ujGndShfcBCtBLbtAnJoBxBvazCasE6`).
+He didn't say that he had reviewed the 14 requests. All four evidence
+references of Intent Translation Benchmark (`d64fbc3a`) are recorded.
+
+The node is mapped to the `score` function. That mapping is Claude's
+recommendation, recorded in his name under his 2026-12-22 instruction
+(`cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf`). He didn't review it
+individually.

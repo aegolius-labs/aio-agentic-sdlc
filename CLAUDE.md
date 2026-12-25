@@ -128,15 +128,15 @@ Stale quickly — re-measure rather than trusting these numbers.
 | --- | --- |
 | Intention nodes | 68 (97 edges), all carrying Intent IR |
 | Approval states | 52 `approved`, 16 `rejected` |
-| Reality nodes | 550 (tests excluded since #102) |
-| Confirmed nodes | 32; `dag-tool mapping receipt check` counts the receipts |
+| Reality nodes | 574 (tests excluded since #102) |
+| Confirmed nodes | 33; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
 that were unconfirmed and unclassified (`.aio-agentic-sdlc/changes/mapping-triage-2026-11-08/`).
 Triage now authorizes 2 items: the reference demo waits on a person's review, and QA
 Evidence Intake waits on `agentic-qa-kit`. Directories, data files, systems and containers can't be observed or
-mapped, which is a permanent limit (`doc/mapping-review.md`). They make up part of the 47 items
+mapped, which is a permanent limit (`doc/mapping-review.md`). They make up part of the 49 items
 that sit as `framework_tooling_drift`. Each triage decision binds to its own subject, so it goes stale
 only when that node or its evidence changes.
 

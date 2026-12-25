@@ -1360,7 +1360,7 @@ nodes:
   type: component
   name: score_case
   description: Score one translation against one expectation.
-- id: e57a58c5-9aa6-5e9b-9ccc-9767245e5f90
+- id: d64fbc3a-bdde-5672-8645-4aaa75464e46
   type: component
   name: score
   description: "Score one or more runs of translations against the corpus.\n\n   \
@@ -3478,7 +3478,7 @@ edges:
   target: 61ef9c8b-782f-52b7-b3dd-962aef2f518e
   type: contains
 - source: 1caad0fe-09aa-5751-81d2-0a7397547f02
-  target: e57a58c5-9aa6-5e9b-9ccc-9767245e5f90
+  target: d64fbc3a-bdde-5672-8645-4aaa75464e46
   type: contains
 - source: 1caad0fe-09aa-5751-81d2-0a7397547f02
   target: 3d05d271-51db-5c4b-a011-5173f33fe840

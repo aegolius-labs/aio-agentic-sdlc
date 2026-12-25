@@ -1719,6 +1719,51 @@
       "recorded_at": "2026-12-25T05:02:40Z",
       "approved_by": "Felix",
       "statement_sha256": "07ed9393e8577a6017bbf98e85ddd139550ce3c68f779b1d590c4de24214f3e8"
+    },
+    {
+      "intent_id": "d64fbc3a-bdde-5672-8645-4aaa75464e46",
+      "criterion_id": "BENCHMARK-AC1",
+      "reference": "fixture:intent-translation-golden-corpus",
+      "level": "behaviorally_verified",
+      "locator": "src/aio_agentic_sdlc/benchmarks/intent_translation/v2/corpus.yaml",
+      "summary": "Corpus v2, 14 requests that cover every dimension the criterion names. Two models translated all of it twice, and the scorer read the results.",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T06:11:56.501443Z",
+      "statement_sha256": "58f0e198a4d72c489ad8a7002f226d2b39c9a1d8c9c4df95cfdc57bd8df029c0"
+    },
+    {
+      "intent_id": "d64fbc3a-bdde-5672-8645-4aaa75464e46",
+      "criterion_id": "BENCHMARK-AC1",
+      "reference": "review:golden-case-approval",
+      "level": "approved",
+      "locator": "src/aio_agentic_sdlc/benchmarks/intent_translation/v2/corpus.yaml",
+      "summary": "The owner approved corpus v2 and its thresholds by going with the recommendation on the decision card (cmsg_01H6h6R14w6V5U5ujGndShfcBCtBLbtAnJoBxBvazCasE6). He did not say he had reviewed the 14 requests.",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T06:11:07Z",
+      "approved_by": "Felix",
+      "statement_sha256": "58f0e198a4d72c489ad8a7002f226d2b39c9a1d8c9c4df95cfdc57bd8df029c0"
+    },
+    {
+      "intent_id": "d64fbc3a-bdde-5672-8645-4aaa75464e46",
+      "criterion_id": "BENCHMARK-AC2",
+      "reference": "test:intent-translation-benchmark",
+      "level": "tested",
+      "locator": "tests/test_intent_benchmark.py",
+      "summary": "The reference translations pass every threshold, and each metric, stability and correction included, has a mistake that makes it fire.",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T06:11:57.711773Z",
+      "statement_sha256": "9f19a5b175ba21bd643d6d7e4ab382c1345e75423b4e0e63a755ad0fa78fb503"
+    },
+    {
+      "intent_id": "d64fbc3a-bdde-5672-8645-4aaa75464e46",
+      "criterion_id": "BENCHMARK-AC2",
+      "reference": "ci:intent-quality-thresholds",
+      "level": "behaviorally_verified",
+      "locator": "https://github.com/aegolius-labs/aio-agentic-sdlc/actions/runs/51737247897",
+      "summary": "Run on main at 3823be9: the installed wheel scores the reference translations against the corpus thresholds, and the suite runs the failing cases.",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T06:11:58.389514Z",
+      "statement_sha256": "9f19a5b175ba21bd643d6d7e4ab382c1345e75423b4e0e63a755ad0fa78fb503"
     }
   ]
 }

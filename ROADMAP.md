@@ -193,11 +193,12 @@ Reference Demo (`cb02a996`).
   contract ("Seam C") or becomes part of this framework's Intake path is
   undecided (owner, 2026-11-11); see
   [doc/authority-model.md](doc/authority-model.md#the-product-playbook).
-- [ ] A versioned golden corpus measures intent translation.
+- [x] A versioned golden corpus measures intent translation.
   `dag-tool benchmark-intent` and corpus v2 (14 requests) exist, and two
   models were measured on it on 2026-12-25. Both pass, so it guards against a
-  translator that gets worse but doesn't rank models. The corpus and its
-  thresholds wait for the owner's approval (BENCHMARK-AC1).
+  translator that gets worse but doesn't rank models. The owner
+  approved the corpus and its thresholds on 2026-12-25 on Claude's
+  recommendation (BENCHMARK-AC1).
 
 ## M5: Federation seams
 
