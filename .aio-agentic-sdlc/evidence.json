@@ -1630,6 +1630,50 @@
       "summary": "init asks once and stores the answer; the suggestion and the run without a person are tested beside it.",
       "recorded_by": "Claude (map the full product user flow thread)",
       "recorded_at": "2026-12-24T22:10:14.181949Z"
+    },
+    {
+      "intent_id": "f4cee19c-5137-5b4a-b54e-39bd3e4cf89e",
+      "criterion_id": "OUTSIDE-AC1",
+      "reference": "test:outside-finding-waits-for-person",
+      "level": "tested",
+      "locator": "tests/test_outside_findings.py::test_an_outside_finding_waits_in_the_inbox_with_its_reproduction",
+      "summary": "The finding waits in the inbox with its reproduction, and plan does not draft from it.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T05:06:24.702535Z",
+      "statement_sha256": "e5cc6ed3bc4a06f07d5b13c4c34f9cc89ccbd09a06b63271c734a06a7195b649"
+    },
+    {
+      "intent_id": "f4cee19c-5137-5b4a-b54e-39bd3e4cf89e",
+      "criterion_id": "OUTSIDE-AC2",
+      "reference": "test:outside-finding-needs-stated-want",
+      "level": "tested",
+      "locator": "tests/test_outside_findings.py::test_a_wanted_fix_becomes_a_requirement_that_still_needs_approval",
+      "summary": "The draft quotes the person, cites the finding and waits for approval.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T05:06:25.337426Z",
+      "statement_sha256": "1c3d84d23cd71a8c1d2084fa86e658fa5273a24968d25ea77c8c85a05a0f4717"
+    },
+    {
+      "intent_id": "f4cee19c-5137-5b4a-b54e-39bd3e4cf89e",
+      "criterion_id": "OUTSIDE-AC3",
+      "reference": "test:outside-finding-can-be-left",
+      "level": "tested",
+      "locator": "tests/test_outside_findings.py::test_a_finding_that_is_left_is_not_raised_again",
+      "summary": "The reason is recorded and the finding is not asked about again.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T05:06:25.976562Z",
+      "statement_sha256": "bbc6e3c342ef9eef6f429ec22c2f73d17e9f5e9504b58dac6d72be106f913cc0"
+    },
+    {
+      "intent_id": "f4cee19c-5137-5b4a-b54e-39bd3e4cf89e",
+      "criterion_id": "OUTSIDE-AC4",
+      "reference": "test:outside-finding-has-one-record",
+      "level": "tested",
+      "locator": "tests/test_outside_findings.py::test_an_outside_finding_is_never_handed_to_the_board",
+      "summary": "bug-handoff is refused and no output leads to a Bug payload.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T05:06:26.690746Z",
+      "statement_sha256": "226d84ea0bd7002c17b4289dc57f723818b420a51fb9a4c5e090ce760cdc8c96"
     }
   ]
 }

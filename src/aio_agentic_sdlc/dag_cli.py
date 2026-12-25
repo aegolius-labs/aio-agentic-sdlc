@@ -29,6 +29,9 @@ from aio_agentic_sdlc.drift_triage import (
 )
 from aio_agentic_sdlc.evidence import (
     EVIDENCE_LEDGER_FILE,
+    LEAVE,
+    NEW_REQUIREMENT,
+    REVERT_NODE,
     EvidenceEvaluator,
     EvidenceLevel,
     EvidenceRecord,
@@ -54,6 +57,10 @@ from aio_agentic_sdlc.mapping import (
     render_receipt_refresh_review,
 )
 from aio_agentic_sdlc.observed_state import load_observed_state
+from aio_agentic_sdlc.outside_findings import (
+    answer_finding,
+    ask_about_outside_findings,
+)
 from aio_agentic_sdlc.qa_findings import (
     load_findings,
     propose_dispositions,
@@ -1107,6 +1114,28 @@ def qa_propose(project_path, findings, output_format):
         sys.exit(1)
 
 
+@qa.command("ask")
+@_PROJECT_PATH
+@_FINDINGS
+def qa_ask(project_path, findings):
+    """Put findings that no approved requirement covers in the inbox.
+
+    Each waits there with its reproduction until a person answers through
+    `dag-tool qa record`. Nothing is drafted or handed to a board before that.
+    """
+
+    try:
+        root = Path(os.path.abspath(project_path))
+        waiting = ask_about_outside_findings(root, load_findings(findings))
+        if not waiting:
+            click.echo("No finding needs an answer.")
+        for document in waiting:
+            click.echo(f"Waiting for a person: {document}")
+    except Exception as e:
+        click.secho(f"Error asking about QA findings: {str(e)}", err=True, fg="red")
+        sys.exit(1)
+
+
 @qa.command("record")
 @_PROJECT_PATH
 @_FINDINGS
@@ -1115,19 +1144,32 @@ def qa_propose(project_path, findings, output_format):
 @click.option(
     "--disposition",
     required=True,
-    type=click.Choice(["revert-node", "bug-handoff"]),
+    type=click.Choice([REVERT_NODE, NEW_REQUIREMENT, LEAVE]),
     help="The chosen disposition.",
 )
 @click.option(
     "--criterion-id",
     help="For revert-node: the node's acceptance criterion the finding reopens.",
 )
-@click.option("--reason", required=True, help="Why this disposition was chosen.")
+@click.option(
+    "--reason",
+    required=True,
+    help="Why this was chosen. For new-requirement and leave: the person's words.",
+)
 @click.option("--recorded-by", required=True, help="Identity recording it.")
 @click.option("--recorded-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
     "--approved-by",
-    help="The person approving; required for revert-node or to override the proposal.",
+    help="The person deciding. Every disposition needs one.",
+)
+@click.option("--name", help="For new-requirement: its name (default: the title).")
+@click.option(
+    "--type",
+    "node_type",
+    type=click.Choice([t.value for t in NodeType]),
+    default=NodeType.COMPONENT.value,
+    show_default=True,
+    help="For new-requirement: its node type.",
 )
 def qa_record(
     project_path,
@@ -1140,29 +1182,52 @@ def qa_record(
     recorded_by,
     recorded_at,
     approved_by,
+    name,
+    node_type,
 ):
     """Record one finding's disposition and reason in the evidence ledger.
 
-    Never edits the Intention DAG. revert-node reopens one acceptance criterion
-    of an approved node, so the node returns to the diff as verification work.
+    revert-node reopens one acceptance criterion of an approved node, so the
+    node returns to the diff as verification work. It never edits the Intention
+    DAG. new-requirement drafts a requirement that waits for approval, and leave
+    settles the finding. Both are a person's answer.
     """
 
     try:
         root = Path(os.path.abspath(project_path))
-        record = record_disposition(
-            root / EVIDENCE_LEDGER_FILE,
-            load_findings(findings),
-            DAGManager.load(str(root / INTENTION_DAG_FILE)),
-            session_id=session_id,
-            finding_id=finding_id,
-            disposition=disposition,
-            reason=reason,
-            recorded_by=recorded_by,
-            recorded_at=audit_time(recorded_at, "--recorded-at"),
-            criterion_id=criterion_id,
-            approved_by=approved_by,
-            project_root=root,
-        )
+        document = load_findings(findings)
+        when = audit_time(recorded_at, "--recorded-at")
+        if disposition != REVERT_NODE:
+            if criterion_id:
+                raise ValueError(f"{disposition} reopens no criterion")
+            record = answer_finding(
+                root,
+                document,
+                session_id=session_id,
+                finding_id=finding_id,
+                disposition=disposition,
+                reason=reason,
+                recorded_by=recorded_by,
+                recorded_at=when,
+                approved_by=approved_by,
+                name=name,
+                node_type=node_type,
+            )
+        else:
+            record = record_disposition(
+                root / EVIDENCE_LEDGER_FILE,
+                document,
+                DAGManager.load(str(root / INTENTION_DAG_FILE)),
+                session_id=session_id,
+                finding_id=finding_id,
+                disposition=disposition,
+                reason=reason,
+                recorded_by=recorded_by,
+                recorded_at=when,
+                criterion_id=criterion_id,
+                approved_by=approved_by,
+                project_root=root,
+            )
         click.echo(f"Recorded {record.disposition} for {record.source}.")
         if record.disposition == "revert-node":
             click.echo(
@@ -1170,11 +1235,15 @@ def qa_record(
                 "the node stays in the diff until evidence recorded after this "
                 "finding meets it."
             )
-        else:
+        elif record.disposition == NEW_REQUIREMENT:
             click.echo(
-                "Emit the Bug payload with the QA kit: qa backlog-export "
-                f"{record.session_id} {record.finding_id} --input <fields.json>"
+                f"Drafted requirement {record.intent_id}. It waits for approval: "
+                f"review it with `dag-tool intent-summary --file {INTENTION_DAG_FILE} "
+                f"--node-id {record.intent_id}`, then record the person's decision "
+                "with `dag-tool intent decide`."
             )
+        else:
+            click.echo("It stays as it is and is not raised again.")
     except Exception as e:
         click.secho(f"Error recording the QA disposition: {str(e)}", err=True, fg="red")
         sys.exit(1)

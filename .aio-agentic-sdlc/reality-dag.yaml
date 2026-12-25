@@ -542,13 +542,21 @@ nodes:
   type: component
   name: qa_propose
   description: Propose revert-node or bug-handoff for each finding. Read-only.
+- id: f916ac5d-9195-510f-a0b1-77cb1604ad2c
+  type: component
+  name: qa_ask
+  description: "Put findings that no approved requirement covers in the inbox.\n\n\
+    \    Each waits there with its reproduction until a person answers through\n \
+    \   `dag-tool qa record`. Nothing is drafted or handed to a board before that.\n\
+    \    "
 - id: f7995d4d-835e-57af-a23a-42623eaa256f
   type: component
   name: qa_record
   description: "Record one finding's disposition and reason in the evidence ledger.\n\
-    \n    Never edits the Intention DAG. revert-node reopens one acceptance criterion\n\
-    \    of an approved node, so the node returns to the diff as verification work.\n\
-    \    "
+    \n    revert-node reopens one acceptance criterion of an approved node, so the\n\
+    \    node returns to the diff as verification work. It never edits the Intention\n\
+    \    DAG. new-requirement drafts a requirement that waits for approval, and leave\n\
+    \    settles the finding. Both are a person's answer.\n    "
 - id: 3e8a1ea7-2960-5b5d-ab75-4b455163995e
   type: component
   name: visualize
@@ -1050,9 +1058,11 @@ nodes:
     \n    `revert-node` reopens one acceptance criterion of an approved Intention\n\
     \    node: evidence recorded before it no longer counts for that criterion, so\n\
     \    the node returns to the diff until fresh evidence is recorded. It needs a\n\
-    \    named approver and never edits the Intention DAG. `bug-handoff` reopens\n\
-    \    nothing; the finding goes to agentic-backlog-kit as a Bug payload. Choosing\n\
-    \    other than the proposed disposition also needs a named approver.\n\n    `defect`\
+    \    named approver and never edits the Intention DAG. `new-requirement` and\n\
+    \    `leave` are a person's answer about a defect that no approved requirement\n\
+    \    covers; `intent_id` then names the requirement that was drafted. Choosing\n\
+    \    other than the proposed disposition also needs a named approver.\n    `bug-handoff`\
+    \ is no longer chosen, but ledgers from before 0.64.0 hold it.\n\n    `defect`\
     \ tells the implementing agent what to fix. `superseded_evidence`\n    maps each\
     \ file or URL that backed the criterion when it was reopened to the\n    file's\
     \ SHA-256 (empty for a URL). That evidence passed with the defect in\n    the\
@@ -1742,6 +1752,32 @@ nodes:
     \ the agent returned a variance report,\n       the task is held with that report\
     \ instead (see ``variance``).\n\n    Returns the executed task's name, or None\
     \ when nothing is authorized.\n    "
+- id: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: module
+  name: outside_findings.py
+  description: Module src.aio_agentic_sdlc.outside_findings
+- id: 83293ed7-b255-5edc-bd7c-09dc650a33ab
+  type: component
+  name: requirement_id
+  description: Return the GUID of the requirement that would come from one finding.
+- id: 52a50119-c00d-50d8-a9ab-545ac8a22448
+  type: component
+  name: waiting_document
+  description: Return the project path of the document that asks about one finding.
+- id: f4cee19c-5137-5b4a-b54e-39bd3e4cf89e
+  type: component
+  name: ask_about_outside_findings
+  description: Put each unanswered outside finding in the inbox. Returns the documents.
+- id: e282501e-29a1-553f-839a-19d067e0439d
+  type: component
+  name: draft_requirement
+  description: Return the requirement a person asked for, waiting for their approval.
+- id: a99f9abf-dfe1-5fda-b589-d419f8ec9557
+  type: component
+  name: answer_finding
+  description: "Record a person's answer, and draft the requirement if they want one.\n\
+    \n    The draft is written first: its id follows from the finding, so an\n   \
+    \ interrupted answer can be given again without a second draft.\n    "
 - id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
   name: qa_findings.py
@@ -1766,6 +1802,14 @@ nodes:
   type: component
   name: load_findings
   description: Read and validate one findings document from disk.
+- id: df8f0287-5301-598d-9f78-5646d60b1a8e
+  type: component
+  name: propose_one
+  description: Propose what happens to one finding; read-only.
+- id: f87137c7-b616-510a-ae72-b8448c8fb654
+  type: component
+  name: find_finding
+  description: Return one finding of a valid document.
 - id: 54b469e2-ae4a-5f63-877d-4c19d090e817
   type: component
   name: propose_dispositions
@@ -2789,6 +2833,9 @@ edges:
   target: c7082390-c4a1-5839-a44e-4ff4ec594f1f
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: f916ac5d-9195-510f-a0b1-77cb1604ad2c
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: f7995d4d-835e-57af-a23a-42623eaa256f
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
@@ -3584,6 +3631,24 @@ edges:
   target: 47757762-ac3c-582e-a93a-0bee49c1de94
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: contains
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 83293ed7-b255-5edc-bd7c-09dc650a33ab
+  type: contains
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 52a50119-c00d-50d8-a9ab-545ac8a22448
+  type: contains
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: f4cee19c-5137-5b4a-b54e-39bd3e4cf89e
+  type: contains
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: e282501e-29a1-553f-839a-19d067e0439d
+  type: contains
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: a99f9abf-dfe1-5fda-b589-d419f8ec9557
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: contains
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
@@ -3600,6 +3665,12 @@ edges:
   type: contains
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   target: d0ff9a03-5315-5efd-a6d4-d09d5ae0d8cd
+  type: contains
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: df8f0287-5301-598d-9f78-5646d60b1a8e
+  type: contains
+- source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  target: f87137c7-b616-510a-ae72-b8448c8fb654
   type: contains
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   target: 54b469e2-ae4a-5f63-877d-4c19d090e817
@@ -4139,6 +4210,9 @@ edges:
   target: 5406acd4-3d11-5240-8675-a123aa874379
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
@@ -4415,6 +4489,36 @@ edges:
   target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
   type: depends_on
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 391a970e-235c-5c2e-9563-704be8eea2dc
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 7e96ebb9-baca-5acc-9c69-605df0a7d51f
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 2f396232-c75e-5a6d-b04b-0fa5f940313b
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  type: depends_on
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
