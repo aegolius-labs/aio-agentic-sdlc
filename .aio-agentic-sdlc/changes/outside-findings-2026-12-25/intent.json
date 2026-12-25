@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "document",
+      "reference": "product-flow-map:2026-12-24",
+      "statement": "Loop H: a bug outside any requirement goes to the GitHub board, and the framework's work list ignores it."
+    },
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcDcdVyWUmQ141DBn6Ckx4Dn",
+      "statement": "Chose \"Bugs outside any requirement now\": a confirmed bug with no requirement becomes a proposed one you approve."
+    }
+  ],
+  "assumptions": [
+    "A finding is evidence. Only a person's statement can turn it into a proposed requirement.",
+    "A kit used alone keeps handing its bugs to the board.",
+    "This changes the Seam B section of doc/authority-model.md, which sends these bugs to the board today."
+  ],
+  "ambiguities": [
+    {
+      "question": "Should these bugs go through Intake instead of straight to the board? Recommended: yes, because a bug on the board alone is never built by the framework.",
+      "status": "resolved",
+      "resolution": "Through Intake. The owner chose this on 2026-12-25."
+    },
+    {
+      "question": "Which answers can a person give? Recommended: want it fixed, or leave it as it is with a reason.",
+      "status": "resolved",
+      "resolution": "Want it fixed, or leave it as it is with a reason. The owner chose the draft with this recommendation on 2026-12-25."
+    }
+  ],
+  "confidence": 0.9,
+  "acceptance_criteria": [
+    {
+      "id": "OUTSIDE-AC1",
+      "statement": "A confirmed finding with no approved requirement waits in the inbox for a person, with its reproduction.",
+      "required_evidence": ["test:outside-finding-waits-for-person"]
+    },
+    {
+      "id": "OUTSIDE-AC2",
+      "statement": "When the person wants it fixed, Intake drafts a requirement at review_required that quotes the person and cites the finding. Nothing is drafted before that.",
+      "required_evidence": ["test:outside-finding-needs-stated-want"]
+    },
+    {
+      "id": "OUTSIDE-AC3",
+      "statement": "When the person leaves it as it is, the reason is recorded and the finding is not raised again.",
+      "required_evidence": ["test:outside-finding-can-be-left"]
+    },
+    {
+      "id": "OUTSIDE-AC4",
+      "statement": "In a project that uses this framework, no Bug payload is handed to the board for the finding.",
+      "required_evidence": ["test:outside-finding-has-one-record"]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-25T05:03:00Z",
+      "actor": "sdlc_architect",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the flow map, with the owner's answers."
+    }
+  ],
+  "responsible_agent": "sdlc_architect",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

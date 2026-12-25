@@ -5,10 +5,10 @@ version 1. The kit will hold a byte-identical copy and assert that its export
 emits exactly this shape. The two repositories do not import each other, so the
 fixture is the contract.
 
-A finding has two dispositions. `revert-node` reopens the acceptance of an
-approved Intention node, so the diff regenerates the work; it needs a named
-approver and never edits the Intention DAG. `bug-handoff` is the only choice for
-a finding with no GUID or an unknown one, which is reported and never guessed.
+`revert-node` reopens the acceptance of an approved Intention node, so the diff
+regenerates the work; it needs a named approver and never edits the Intention
+DAG. A finding with no GUID or an unknown one is reported and never guessed: a
+person answers it (`tests/test_outside_findings.py`).
 
 If the fixture test fails, the seam moved. Update both fixtures together and say
 so in the change; do not quietly relax the assertion.
@@ -209,17 +209,17 @@ def test_a_finding_on_an_approved_node_proposes_revert_node():
         assert rounding["intent_id"] == stored
         assert rounding["criteria"] == ["AC1"]
         assert "Widget" in rounding["reason"]
-        assert encoding["proposed_disposition"] == "bug-handoff"
+        assert encoding["proposed_disposition"] == "ask-person"
         assert report["authority"] == "evidence"
         assert report["summary"] == {
             "findings": 2,
             "revert-node": 1,
-            "bug-handoff": 1,
+            "ask-person": 1,
             "recorded": 0,
         }
 
 
-def test_findings_without_a_resolvable_guid_are_handed_off_not_guessed():
+def test_findings_without_a_resolvable_guid_go_to_a_person_not_guessed():
     document = _document()
     # Same title and id as a node would not help: matching is by GUID only.
     document["findings"][0]["intent_guid"] = "00000000-0000-4000-8000-000000000000"
@@ -229,18 +229,22 @@ def test_findings_without_a_resolvable_guid_are_handed_off_not_guessed():
     report = propose_dispositions(_resealed(document), _manager(node))
 
     unknown, missing = report["findings"]
-    assert unknown["proposed_disposition"] == "bug-handoff"
+    assert unknown["proposed_disposition"] == "ask-person"
     assert unknown["reason_code"] == "guid_not_in_intention"
     assert unknown["intent_id"] is None
-    assert missing["proposed_disposition"] == "bug-handoff"
+    assert missing["proposed_disposition"] == "ask-person"
     assert missing["reason_code"] == "no_guid"
 
 
 @pytest.mark.parametrize(
-    "state",
-    [ApprovalState.REVIEW_REQUIRED, ApprovalState.REJECTED, ApprovalState.DRAFT],
+    ("state", "code"),
+    [
+        (ApprovalState.REVIEW_REQUIRED, "intent_waits_for_approval"),
+        (ApprovalState.DRAFT, "intent_waits_for_approval"),
+        (ApprovalState.REJECTED, "intent_not_approved"),
+    ],
 )
-def test_a_node_without_approved_intent_is_outside_accepted_intent(state):
+def test_a_node_without_approved_intent_is_outside_accepted_intent(state, code):
     node = _node(MAPPED_GUID)
     node.intent.approval.state = state
     node.intent.approval.approved_by = None
@@ -248,8 +252,8 @@ def test_a_node_without_approved_intent_is_outside_accepted_intent(state):
 
     rounding, _ = propose_dispositions(_document(), _manager(node))["findings"]
 
-    assert rounding["proposed_disposition"] == "bug-handoff"
-    assert rounding["reason_code"] == "intent_not_approved"
+    assert rounding["proposed_disposition"] == "ask-person"
+    assert rounding["reason_code"] == code
     assert rounding["intent_id"] == MAPPED_GUID
 
 
@@ -331,24 +335,32 @@ def test_revert_node_is_refused_outside_accepted_intent(tmp_path):
         )
 
 
-def test_bug_handoff_is_recorded_for_an_unmapped_finding(tmp_path):
+def test_a_ledger_from_before_0_64_with_a_bug_handoff_still_loads(tmp_path):
     ledger = tmp_path / "evidence.json"
-
-    recorded = record_disposition(
-        ledger,
-        _document(),
-        _manager(_node(MAPPED_GUID)),
-        session_id="qa-example",
-        finding_id="finding-export-encoding",
-        disposition="bug-handoff",
-        reason="No Intention node models CSV export.",
-        recorded_by="sdlc_qa",
-        recorded_at=APPROVED,
+    recorded = {
+        "source": "agentic-qa-kit:session=qa-example;finding=finding-export-encoding",
+        "session_id": "qa-example",
+        "finding_id": "finding-export-encoding",
+        "findings_digest": _document()["digest"],
+        "title": "Export drops accents",
+        "disposition": "bug-handoff",
+        "proposed_disposition": "bug-handoff",
+        "reason": "No Intention node models CSV export.",
+        "recorded_by": "sdlc_qa",
+        "recorded_at": APPROVED,
+    }
+    ledger.write_text(
+        json.dumps({"schema_version": 1, "records": [], "qa_dispositions": [recorded]}),
+        encoding="utf-8",
     )
 
-    assert recorded.disposition == "bug-handoff"
-    assert recorded.intent_id is None
-    assert recorded.approved_by is None
+    report = propose_dispositions(
+        _document(),
+        _manager(_node(MAPPED_GUID)),
+        ledger=load_evidence_ledger(ledger),
+    )
+
+    assert report["findings"][1]["recorded"]["disposition"] == "bug-handoff"
 
 
 def test_overriding_the_proposal_needs_a_named_approver(tmp_path):
@@ -357,7 +369,7 @@ def test_overriding_the_proposal_needs_a_named_approver(tmp_path):
     arguments = {
         "session_id": "qa-example",
         "finding_id": "finding-rounding",
-        "disposition": "bug-handoff",
+        "disposition": "leave",
         "reason": "The session named this node, but the defect is in a caller.",
         "recorded_by": "sdlc_qa",
         "recorded_at": APPROVED,
@@ -370,7 +382,7 @@ def test_overriding_the_proposal_needs_a_named_approver(tmp_path):
         ledger, _document(), intention, approved_by="Owner", **arguments
     )
     assert recorded.proposed_disposition == "revert-node"
-    assert recorded.disposition == "bug-handoff"
+    assert recorded.disposition == "leave"
 
 
 def test_a_finding_takes_exactly_one_disposition(tmp_path):
@@ -463,7 +475,7 @@ def test_the_reopening_ends_only_with_evidence_recorded_after_it(tmp_path):
     assert _plan(node, load_evidence_ledger(ledger_path))["nodes"] == {}
 
 
-def test_bug_handoff_does_not_reopen_any_node(tmp_path):
+def test_leaving_a_finding_reopens_no_node(tmp_path):
     node = _node(MAPPED_GUID)
     ledger_path = tmp_path / "evidence.json"
     intention = _manager(node)
@@ -474,7 +486,7 @@ def test_bug_handoff_does_not_reopen_any_node(tmp_path):
         intention,
         session_id="qa-example",
         finding_id="finding-rounding",
-        disposition="bug-handoff",
+        disposition="leave",
         reason="The defect is in a caller outside this node.",
         recorded_by="sdlc_qa",
         recorded_at=APPROVED,
@@ -538,7 +550,7 @@ def test_cli_proposes_then_records_a_disposition(tmp_path):
     report = json.loads(proposed.output)
     assert [f["proposed_disposition"] for f in report["findings"]] == [
         "revert-node",
-        "bug-handoff",
+        "ask-person",
     ]
     assert not (workspace / "evidence.json").exists()
 
@@ -547,7 +559,7 @@ def test_cli_proposes_then_records_a_disposition(tmp_path):
         ["qa", "propose", "--project-path", str(tmp_path), "--findings", str(FIXTURE)],
     )
     assert human.exit_code == 0, human.output
-    assert "revert-node" in human.output and "bug-handoff" in human.output
+    assert "revert-node" in human.output and "for a person to answer" in human.output
 
     recorded = runner.invoke(
         cli,
@@ -581,32 +593,6 @@ def test_cli_proposes_then_records_a_disposition(tmp_path):
     ledger = load_evidence_ledger(workspace / "evidence.json")
     assert [d.disposition for d in ledger.qa_dispositions] == ["revert-node"]
     assert (workspace / "intention-dag.yaml").read_bytes() == intention_before
-
-    handoff = runner.invoke(
-        cli,
-        [
-            "qa",
-            "record",
-            "--project-path",
-            str(tmp_path),
-            "--findings",
-            str(FIXTURE),
-            "--session-id",
-            "qa-example",
-            "--finding-id",
-            "finding-export-encoding",
-            "--disposition",
-            "bug-handoff",
-            "--reason",
-            "No Intention node models CSV export.",
-            "--recorded-by",
-            "sdlc_qa",
-            "--recorded-at",
-            APPROVED,
-        ],
-    )
-    assert handoff.exit_code == 0, handoff.output
-    assert "backlog-export qa-example finding-export-encoding" in handoff.output
 
 
 def test_cli_refuses_revert_node_without_an_approver(tmp_path):

@@ -205,8 +205,10 @@ Reference Demo (`cb02a996`).
   `agentic-backlog-kit` manifest carrying canonical GUIDs, with fixtures held
   on both sides. `dag-tool export-abk`, contract `seam-a-work` v1.
 - [ ] Seam B: a QA finding inside accepted intent reverts the responsible
-  node (`revert-node`) through an approval-gated transition, and only findings
-  outside intent become Bug payloads. This framework chooses the disposition
+  node (`revert-node`) through an approval-gated transition. A finding outside
+  it waits for a person, who wants a requirement for it or leaves it (Outside
+  Finding Intake, `f4cee19c`; owner decision, 2026-12-25, replacing the Bug
+  payload). This framework chooses the disposition
   when it consumes a finding and records it with the reason (owner decision,
   2026-11-11). `agentic-qa-kit` supplies the evidence and does not choose.
   The framework side is built: contract `aqk-findings` v1, its fixture and
