@@ -124,6 +124,14 @@ tasks you already listed in Open-Spec or Spec-Kit files, and `--empty` skips
 those too. It also writes a short skill for agents that lack the plugin, and a
 `.gitignore` for the local state.
 
+To set up the companion kits in the same step, use `setup` instead. It runs `init`
+with the defaults, says which kits are installed, and prints the install commands
+for a missing one. It installs nothing itself and never writes to GitHub:
+
+```bash
+agb setup --host claude-code --use agentic-backlog-kit --decline agentic-qa-kit
+```
+
 ### Choosing an Agent Runtime
 
 `aio-sdlc apply` and the PRD step of `aio-sdlc plan` hand work to an agent.

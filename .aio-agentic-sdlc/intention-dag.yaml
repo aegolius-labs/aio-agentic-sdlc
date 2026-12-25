@@ -5101,6 +5101,82 @@ nodes:
       rationale: Felix chose "Bugs outside any requirement now" on the decision card
         of 2026-12-25 (cmsg_01H6h6R14w6V5U5ujGndShfcDcdVyWUmQ141DBn6Ckx4Dn). The card
         said that this changes the authority model.
+- id: 3ce32f67-6d60-5bb0-9d8b-3da9940d6572
+  type: component
+  name: Product Setup
+  description: Sets up the framework and the kits a person wants in one conversation.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: document
+      reference: product-flow-map:2026-12-24
+      statement: 'Step "Set up the products": each product has its own setup, and
+        nothing connects them. One shared setup is an assumption of the map, not a
+        stated want.'
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcRctJiHNEYFcGtpsEDgXMKp
+      statement: '"Yes but private for now", answering whether to build one plugin
+        from the products and one shared setup. "Private" is about where the plugin
+        is published.'
+    assumptions:
+    - Each kit stays installable and usable alone.
+    - Setup lives in this framework, because it is the product the kits serve.
+    - Setup gives the install command for a missing kit. It never installs one itself.
+    ambiguities:
+    - question: 'Is one shared setup wanted at all? Recommended: yes, once the kits
+        are at 1.0.'
+      status: resolved
+      resolution: Yes, now. The owner said yes on 2026-12-25 to one plugin and one
+        shared setup, before the kits reach 1.0.
+    - question: 'Which kits are offered? Recommended: the backlog kit and the QA kit.
+        The playbook waits until its place is decided.'
+      status: resolved
+      resolution: The backlog kit and the QA kit. The owner's yes on 2026-12-25 was
+        to the option that leaves the playbook out while it is private.
+    confidence: 0.9
+    acceptance_criteria:
+    - id: SETUP-AC1
+      statement: Setup reports which products are present, which are missing, and
+        the exact install command for each missing one on the current host.
+      required_evidence:
+      - test:setup-reports-products
+    - id: SETUP-AC2
+      statement: A person can decline any kit, and setup finishes without it.
+      required_evidence:
+      - test:setup-without-kits
+    - id: SETUP-AC3
+      statement: Setup never writes to GitHub. Creating the board stays with the backlog
+        kit and its confirmed plan.
+      required_evidence:
+      - test:setup-never-writes-remotely
+    - id: SETUP-AC4
+      statement: Running setup again changes no setting that the person has already
+        chosen.
+      required_evidence:
+      - test:setup-is-repeatable
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-25T23:20:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the flow map, with the owner's answer.
+    - revision: 2
+      recorded_at: '2026-12-25T23:25:29.874794Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.66.1.dev1+ge21655c64
+      summary: 'Approved by Felix: Felix answered "Yes but private for now" on 2026-12-25
+        (cmsg_01H6h6R14w6V5U5ujGndShfcRctJiHNEYFcGtpsEDgXMKp) to one plugin and one
+        shared setup. Claude read it as the recommended option. He did not review
+        the wording of the draft individually.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.66.1.dev1+ge21655c64
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-25T23:25:29.874794Z'
+      rationale: Felix answered "Yes but private for now" on 2026-12-25 (cmsg_01H6h6R14w6V5U5ujGndShfcRctJiHNEYFcGtpsEDgXMKp)
+        to one plugin and one shared setup. Claude read it as the recommended option.
+        He did not review the wording of the draft individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

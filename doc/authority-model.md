@@ -300,6 +300,17 @@ zero-runtime-dependency standard-library implementation, while this framework
 carries a substantial dependency set. Merging would impose that dependency set
 on the targeted use case that motivated the extraction.
 
+## One product, several repositories
+
+The owner decided on 2026-12-25 that the repositories can ship as one product: a
+plugin assembled from a pinned release of each. Only the packaging changes. Each
+repository still owns its layer, keeps its own releases and stays installable on
+its own, and nothing is edited in the assembled plugin.
+
+`aio-sdlc setup` is the shared entry point. It sets up this framework, records
+which kits a person wants, and gives the install command for a missing one. It
+never writes to GitHub: the board comes from ABK's own confirmed plan.
+
 ## Revisiting this decision
 
 Federation is the current decision, not a permanent one. The owner raised

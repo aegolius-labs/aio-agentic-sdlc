@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.67.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.0) (2026-12-25)
+
+### Added
+
+- `aio-sdlc setup`: one setup for the framework and the kits. It prepares the
+  project, says which of `agentic-backlog-kit` and `agentic-qa-kit` are installed,
+  prints the install commands for a missing one, and remembers which ones you
+  decline. It installs nothing and never writes to GitHub. The skill asks which
+  kits you want when it sets a project up.
+
+### Fixed
+
+- A bug report from a plugin that holds several products names the release of the
+  product it is about.
+
 ## [0.66.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.66.0) (2026-12-25)
 
 ### Added

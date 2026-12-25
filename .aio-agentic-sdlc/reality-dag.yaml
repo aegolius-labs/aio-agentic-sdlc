@@ -318,6 +318,10 @@ nodes:
   type: component
   name: init_cmd
   description: Function init_cmd
+- id: b9e6db9e-a1c3-5ec7-9bfa-d4e0846cdbf0
+  type: component
+  name: setup_cmd
+  description: Function setup_cmd
 - id: b8ca9ec5-256e-5445-9785-9e2bec5e75a1
   type: component
   name: add_cmd
@@ -1877,6 +1881,38 @@ nodes:
   description: "Record a person's answer, and draft the requirement if they want one.\n\
     \n    The draft is written first: its id follows from the finding, so an\n   \
     \ interrupted answer can be given again without a second draft.\n    "
+- id: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  type: module
+  name: product_setup.py
+  description: Module src.aio_agentic_sdlc.product_setup
+- id: 86a7ddbe-97d2-5a03-8d99-2f0885f0594a
+  type: component
+  name: Kit
+  description: A product that extends the framework.
+- id: 2bf65bd9-d844-5889-bb7d-07760e65d07a
+  type: component
+  name: Host
+  description: How one agent host installs and lists plugins.
+- id: 5243e127-2f87-52c4-919b-aa6d80aeea8b
+  type: component
+  name: installed_plugins
+  description: Return the host's own list of plugins, or None when it can't be read.
+- id: 6c32c98a-c38c-5883-b672-8d598b1867dc
+  type: component
+  name: record_choices
+  description: "Return the configuration with the person's answers about the kits.\n\
+    \n    A kit that the person didn't answer about keeps its earlier answer.\n  \
+    \  "
+- id: 3ce32f67-6d60-5bb0-9d8b-3da9940d6572
+  type: component
+  name: report_products
+  description: "Say for each kit whether it is present, chosen and set up, and what\
+    \ is next.\n\n    `present` is None when neither the plugin nor the host could\
+    \ tell.\n    "
+- id: 59f93158-f2d5-5b47-86c1-29ef4770af52
+  type: component
+  name: render_products
+  description: Render the report for a person.
 - id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
   name: qa_findings.py
@@ -2771,6 +2807,9 @@ edges:
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 195ac99f-003a-56d4-8367-ddaaa3b90f44
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: b9e6db9e-a1c3-5ec7-9bfa-d4e0846cdbf0
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: b8ca9ec5-256e-5445-9785-9e2bec5e75a1
@@ -3820,6 +3859,27 @@ edges:
   target: a99f9abf-dfe1-5fda-b589-d419f8ec9557
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  type: contains
+- source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  target: 86a7ddbe-97d2-5a03-8d99-2f0885f0594a
+  type: contains
+- source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  target: 2bf65bd9-d844-5889-bb7d-07760e65d07a
+  type: contains
+- source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  target: 5243e127-2f87-52c4-919b-aa6d80aeea8b
+  type: contains
+- source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  target: 6c32c98a-c38c-5883-b672-8d598b1867dc
+  type: contains
+- source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  target: 3ce32f67-6d60-5bb0-9d8b-3da9940d6572
+  type: contains
+- source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  target: 59f93158-f2d5-5b47-86c1-29ef4770af52
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: contains
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
@@ -4315,6 +4375,9 @@ edges:
   target: dda24752-8c90-5617-8ee2-4727bb22232f
   type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  type: depends_on
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: ba789bdf-cf76-51a0-b81b-846b151e4289
@@ -4691,6 +4754,9 @@ edges:
   type: depends_on
 - source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
   type: depends_on
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
