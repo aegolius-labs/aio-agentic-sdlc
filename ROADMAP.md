@@ -183,7 +183,9 @@ Reference Demo (`cb02a996`).
 - [x] A separate agent tries to break each build before a person sees it (QA
   Step), a person can send finished work back (Approval Gate), and accepted
   work records where it went (Delivery Record). The owner approved all three on
-  2026-12-24.
+  2026-12-24. On 2026-12-25 a signed-in Claude as the QA agent caught the planted
+  bugs and passed the correct builds. The builder was scripted, so a whole loop
+  with a real builder is still to be run.
 - [ ] Proposal, no Intention node yet: Intake uses the stage and decision
   guidance from `agentic-product-playbook` when it scaffolds a project and
   creates its DAG. The playbook proposes intent at `review_required` and

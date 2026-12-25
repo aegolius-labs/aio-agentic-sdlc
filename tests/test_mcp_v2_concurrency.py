@@ -331,7 +331,9 @@ async def test_concurrent_v2_mapping_approvals_commit_one_exact_receipt(tmp_path
     receipt_result = json.loads(_tool_text(successful[0]))
     assert receipt_result["postcondition"]["classification"] == "confirmed"
     assert _tool_text(rejected[0]) == (
-        "Error approving mapping: mapping approval requires one unique candidate"
+        "Error approving mapping: mapping approval requires one unique candidate. "
+        "If you chose the candidate yourself, add --selection-mode "
+        "explicit_observed_guid"
     )
 
     lines = source.read_text(encoding="utf-8").splitlines()

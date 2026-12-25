@@ -1,3 +1,4 @@
+from argparse import Namespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from aio_agentic_sdlc.cli import main
@@ -50,7 +51,7 @@ def test_plan_cmd_with_inbox_files(
     mock_open.return_value = mock_file
 
     mock_diff_instance = MagicMock()
-    mock_diff_instance.calculate_diff.return_value = {"nodes": [], "edges": []}
+    mock_diff_instance.calculate_diff.return_value = {"nodes": {}, "edges": []}
     mock_diff_engine.return_value = mock_diff_instance
 
     # Make prd3.md raise an exception when archived to test that the loop continues
@@ -60,7 +61,11 @@ def test_plan_cmd_with_inbox_files(
 
     mock_archiver.return_value.archive.side_effect = mock_archive_side_effect
 
-    plan_cmd(MagicMock())
+    with (
+        patch("aio_agentic_sdlc.cli._require_dags"),
+        patch("aio_agentic_sdlc.orchestrator_loop.authorized_subjects"),
+    ):
+        plan_cmd(Namespace(decisions=None))
 
     mock_architect_subagent.assert_awaited_once_with(
         [f"{INBOX_DIR}/prd1.md", f"{INBOX_DIR}/prd2.md", f"{INBOX_DIR}/prd3.md"]
@@ -88,10 +93,14 @@ def test_plan_cmd_without_inbox_files(mock_diff_engine, mock_dag_manager, mock_e
     mock_exists.return_value = False
 
     mock_diff_instance = MagicMock()
-    mock_diff_instance.calculate_diff.return_value = {"nodes": [], "edges": []}
+    mock_diff_instance.calculate_diff.return_value = {"nodes": {}, "edges": []}
     mock_diff_engine.return_value = mock_diff_instance
 
-    plan_cmd(MagicMock())
+    with (
+        patch("aio_agentic_sdlc.cli._require_dags"),
+        patch("aio_agentic_sdlc.orchestrator_loop.authorized_subjects"),
+    ):
+        plan_cmd(Namespace(decisions=None))
 
     mock_diff_engine.assert_called_once()
     mock_diff_instance.calculate_diff.assert_called_once()

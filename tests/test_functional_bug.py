@@ -1,3 +1,4 @@
+from argparse import Namespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from aio_agentic_sdlc.cli import plan_cmd
@@ -34,7 +35,11 @@ def test_cli_unconditional_archival_edge_case(
     mock_diff_instance = MagicMock()
     mock_diff_instance.calculate_diff.return_value = {}
     mock_diff_engine.return_value = mock_diff_instance
-    plan_cmd(MagicMock())
+    with (
+        patch("aio_agentic_sdlc.cli._require_dags"),
+        patch("aio_agentic_sdlc.orchestrator_loop.authorized_subjects"),
+    ):
+        plan_cmd(Namespace(decisions=None))
     mock_architect_subagent.assert_awaited_once_with(
         [f"{INBOX_DIR}/test_prd.md", f"{INBOX_DIR}/innocent_file.md"]
     )
