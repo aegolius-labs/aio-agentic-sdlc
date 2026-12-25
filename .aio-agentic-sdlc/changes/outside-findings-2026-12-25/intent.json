@@ -34,30 +34,22 @@
     {
       "id": "OUTSIDE-AC1",
       "statement": "A confirmed finding with no approved requirement waits in the inbox for a person, with its reproduction.",
-      "required_evidence": [
-        "test:outside-finding-waits-for-person"
-      ]
+      "required_evidence": ["test:outside-finding-waits-for-person"]
     },
     {
       "id": "OUTSIDE-AC2",
       "statement": "When the person wants it fixed, Intake drafts a requirement at review_required that quotes the person and cites the finding. Nothing is drafted before that.",
-      "required_evidence": [
-        "test:outside-finding-needs-stated-want"
-      ]
+      "required_evidence": ["test:outside-finding-needs-stated-want"]
     },
     {
       "id": "OUTSIDE-AC3",
       "statement": "When the person leaves it as it is, the reason is recorded and the finding is not raised again.",
-      "required_evidence": [
-        "test:outside-finding-can-be-left"
-      ]
+      "required_evidence": ["test:outside-finding-can-be-left"]
     },
     {
       "id": "OUTSIDE-AC4",
       "statement": "In a project that uses this framework, no Bug payload is handed to the board for the finding.",
-      "required_evidence": [
-        "test:outside-finding-has-one-record"
-      ]
+      "required_evidence": ["test:outside-finding-has-one-record"]
     }
   ],
   "revision_history": [
