@@ -218,7 +218,7 @@ def test_an_unknown_setting_fails_before_anything_is_built(apply, monkeypatch):
 @pytest.mark.parametrize(
     "said, shown",
     [
-        ("CODE RUN: YES\n", "It says it ran the code."),
+        ("CODE RUN: YES\n", "It says it ran the code or its tests."),
         ("**CODE RUN: NO**\n", "It only read the code and ran nothing."),
         ("", "It did not say whether it ran the code."),
     ],
@@ -228,3 +228,92 @@ def test_a_pass_says_whether_the_code_was_run(apply, said, shown):
 
     assert item["qa"]["verdict"] == "passed"
     assert shown in output
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        f"QA FAILED\n{REPRODUCTION}\nQA FAILED",
+        f"{REPRODUCTION}\n\nCODE RUN: NO\n**QA FAILED**",
+        f"QA FAILED\n{REPRODUCTION}",
+    ],
+)
+def test_the_reproduction_counts_wherever_the_verdict_is(reply):
+    assert qa_step.read_verdict(reply) == (qa_step.FAILED, REPRODUCTION)
+
+
+def test_a_pass_keeps_what_was_and_was_not_checked(apply):
+    checked = "I tried accents. I could not check timing."
+    _, item, output = apply(f"{checked}\nCODE RUN: YES\nQA PASSED")
+
+    assert item["qa"]["report"] == checked
+    assert checked in output
+
+
+def test_work_let_go_on_after_a_failure_carries_the_reproduction(apply):
+    apply(FAILURE, FAILURE, FAILURE)
+    core.remove_blocker(TASK, QA_BLOCKERS["failed"])
+
+    agents, _, _ = apply("QA PASSED\nFine.")
+
+    assert REPRODUCTION in agents.builder_orders[0]
+
+
+def test_a_missing_verdict_is_asked_for_again_on_the_same_build(apply):
+    apply(FAILURE, _crash)
+    core.remove_blocker(TASK, "QA gave no verdict")
+
+    agents, item, output = apply(FAILURE, "QA PASSED\nFixed.")
+
+    assert "New file src/tokens.py:\nBUILD = 2" in agents.qa_orders[0]
+    (order,) = agents.builder_orders  # only because this check found a failure
+    assert REPRODUCTION in order
+    assert item["qa"]["verdict"] == "passed"
+    assert item["qa"]["returned_to_builder"] == 1
+
+
+def test_a_missing_verdict_after_unblocking_still_needs_a_person(apply):
+    _, _, output = apply(_crash)
+    assert "To have an agent check it again" in output
+    core.remove_blocker(TASK, "QA gave no verdict")
+
+    agents, item, _ = apply(_crash)
+
+    assert agents.builder_orders == []
+    assert item["blockers"] == [QA_BLOCKERS["unclear"]]
+
+
+def test_the_check_covers_a_build_that_was_committed_meanwhile(apply):
+    apply(_crash)
+    git(".", "add", "-A")
+    git(".", "commit", "-qm", "the build")
+    core.remove_blocker(TASK, "QA gave no verdict")
+
+    agents, _, _ = apply("QA PASSED\nFine.")
+
+    assert "+BUILD = 1" in agents.qa_orders[0]
+
+
+def test_a_failure_is_kept_when_the_builder_then_changes_nothing(apply):
+    reply = "The report is wrong."
+    apply(FAILURE, build=reply)
+    core.remove_blocker(TASK, QA_BLOCKERS["failed"])
+    # The stand-in writes the same file again, so nothing changes.
+    _, item, _ = apply(build=reply)
+
+    assert item["blockers"] == [orchestrator_loop.NO_CHANGES]
+    assert item["qa"]["verdict"] == "failed"
+    assert REPRODUCTION in item["qa"]["report"]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [f"Verdict: QA FAILED\n{REPRODUCTION}", f"**QA FAILED**: {REPRODUCTION}"],
+)
+def test_common_ways_to_write_a_failure_count(reply):
+    verdict, report = qa_step.read_verdict(reply)
+    assert verdict == "failed" and REPRODUCTION in report
+
+
+def test_a_pass_with_a_condition_is_not_a_pass():
+    assert qa_step.read_verdict("QA PASSED: except for accents")[0] == "unclear"

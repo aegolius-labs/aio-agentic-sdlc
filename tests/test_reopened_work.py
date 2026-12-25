@@ -90,7 +90,7 @@ def test_the_work_order_carries_the_requirement_and_the_defect(project):
         assert step in order
     assert "first write a test that fails because of it" in order
     assert "record it with `dag-tool evidence record`" not in order
-    assert "If the code is already right and only a test is missing" in order
+    assert "if the code is already right and only a test is missing" in order
 
 
 def test_the_qa_agent_gets_the_requirement_without_an_order_to_build(project):

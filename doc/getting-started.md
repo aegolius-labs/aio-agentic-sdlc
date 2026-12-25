@@ -41,7 +41,8 @@ has a complete example to copy. Pick a new UUID for the node.
 
 ```bash
 dag-tool intent create-node --file .aio-agentic-sdlc/intention-dag.yaml \
-  --node-id <guid> --type component --name "Invoice Export" --payload-file intent.json
+  --node-id <guid> --type component --name "Invoice Export" \
+  --description "Exports invoices as CSV files." --payload-file intent.json
 dag-tool intent-summary --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid>
 ```
 
@@ -153,7 +154,8 @@ aio-sdlc deliver "<task name>" --commit <sha> --pull-request <link> \
 ```
 
 `--pull-request` and `--release` are optional. The command only records: it never
-pushes, merges or releases.
+pushes, merges or releases. It writes to `.aio-agentic-sdlc/evidence.json`, so
+commit that file.
 
 `trace` explains the requirement from what you asked for to the evidence that it
 is done, and to where it was delivered.

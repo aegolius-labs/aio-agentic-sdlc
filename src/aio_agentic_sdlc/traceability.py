@@ -24,6 +24,7 @@ from uuid import UUID
 from .config import load_config
 from .core import AWAITING_APPROVAL
 from .dag_manager import DAGManager
+from .dag_models import NodeType
 from .delivery import (
     current_deliveries,
     delivered_when,
@@ -35,6 +36,7 @@ from .drift_triage import DriftTriageEngine, TriageDecisionSet
 from .evidence import EvidenceEvaluator, load_evidence_ledger
 from .mapping import MappingEngine
 from .qa_step import describe_qa
+from .reality_dag_generator import RealityDAGGenerator
 from .reconciliation import ReconciliationEngine
 from .workspace import (
     BACKLOG_FILE,
@@ -56,6 +58,10 @@ LEVEL_WORDS = {
 
 CLASSIFICATION_WORDS = {
     "confirmed": "implemented, and a person approved which code implements it",
+    "marker_lost": (
+        "the comment that linked the code to it is gone, and the Reality file still "
+        "shows the state before that"
+    ),
     "unmapped": "no implementation has been linked to it yet",
     "ambiguous": "several pieces of code could implement it; a person must choose",
     "structural_candidate": (
@@ -83,8 +89,25 @@ TRIAGE_WORDS = {
 }
 
 
+MARKER_LOST = "marker_lost"
+
+
 class TraceError(ValueError):
     """The trace cannot be built from the project's state."""
+
+
+def _in_the_code(root: Path, reality: Any, canonical: str) -> bool:
+    """Return whether the code itself still carries a node's identity.
+
+    The Reality file is as old as its last `generate-reality`. An edit since
+    then can remove a mapping comment that the file still reports.
+    """
+
+    system = next(
+        (n.name for n in reality.nodes.values() if n.type == NodeType.SYSTEM), ""
+    )
+    current = RealityDAGGenerator(root_dir=str(root), system_name=system).generate()
+    return any(node_id.lower() == canonical for node_id in current.nodes)
 
 
 def build_trace(
@@ -126,6 +149,8 @@ def build_trace(
         None,
     )
     classification = record["classification"] if record else "unmapped"
+    if classification == "confirmed" and not _in_the_code(root, reality, canonical):
+        classification = MARKER_LOST
 
     evaluator = EvidenceEvaluator(
         load_evidence_ledger(root / WORKSPACE_DIR / "evidence.json"),
@@ -270,6 +295,16 @@ def build_trace(
             else None
         ),
         "tasks": tasks,
+        "refusals": [
+            {
+                "criterion_id": r.criterion_id,
+                "by": r.refused_by,
+                "at": r.recorded_at.isoformat(),
+                "reason": r.reason,
+            }
+            for r in evaluator.ledger.refusals
+            if r.intent_id == canonical
+        ],
         "delivery": {
             "counts_when": delivered_when(load_config(str(root))),
             "counts_since": counts_since.isoformat() if counts_since else None,
@@ -281,7 +316,9 @@ def build_trace(
     }
 
 
-def _missing(trace: dict[str, Any]) -> list[str]:
+def missing_reasons(trace: dict[str, Any]) -> list[str]:
+    """Return what a requirement still lacks, as sentences for a person."""
+
     reasons = []
     if trace["approval"]["state"] != "approved":
         reasons.append(
@@ -318,6 +355,14 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
             "acceptance criterion has the evidence it requires. `aio-sdlc approve` "
             "records the acceptance."
         )
+    elif trace["done"] and any(
+        r["status"] != "fresh" for r in trace["implementation"]["receipts"]
+    ):
+        lines.append(
+            "**Status: finished, but its code changed since.** Every acceptance "
+            "criterion has evidence, and a person approved which code implements the "
+            "requirement. That code has changed, so the evidence may no longer hold."
+        )
     elif trace["done"]:
         lines.append(
             "**Status: done.** The requirement is implemented, a person approved "
@@ -327,7 +372,7 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
     else:
         lines.append("**Status: not done yet.**")
         lines.append("")
-        lines.extend(f"- {reason}" for reason in _missing(trace))
+        lines.extend(f"- {reason}" for reason in missing_reasons(trace))
     lines.extend(["", "## What was wanted", ""])
     if trace["description"]:
         lines.extend([trace["description"], ""])
@@ -380,9 +425,18 @@ def render_trace_markdown(trace: dict[str, Any]) -> str:
         lines.append("No work is outstanding for this requirement.")
     for task in trace["tasks"]:
         detail = f"; {task['resolution']}" if task.get("resolution") else ""
-        lines.append(f"- Task \"{task['name']}\": {task['status']}{detail}.")
+        line = f"- Task \"{task['name']}\": {task['status']}{detail}"
+        lines.append(line if line.endswith((".", "!", "?")) else f"{line}.")
         if task.get("qa"):
             lines.append(f"  - {describe_qa(task['qa'])}")
+
+    if trace["refusals"]:
+        lines.extend(["", "Finished work was sent back:"])
+        lines.extend(
+            f"- {r['by']} refused it on {r['at']}, because it missed "
+            f"{r['criterion_id']}: {r['reason']}"
+            for r in trace["refusals"]
+        )
 
     implementation = trace["implementation"]
     lines.extend(["", "## Where it is implemented", ""])

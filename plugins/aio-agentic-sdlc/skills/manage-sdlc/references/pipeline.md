@@ -61,6 +61,7 @@ the agent's reply and remove the cause before you unblock the task.
 When the build returns, `apply` starts a second agent that tries to break it. If that agent can, the
 task goes back to the builder with the reproduction, at most twice. After that, or without a clear
 verdict, the task is blocked and `apply` prints the report: show it to the person and let them decide.
+Without a verdict, unblocking the task has the next `apply` check the same build again.
 `"qa_step": "off"` in `config.json` turns the step off. Turn it off only when the person asks.
 
 The implementing agent follows [roles/implementer.md](roles/implementer.md): a red-green-refactor
