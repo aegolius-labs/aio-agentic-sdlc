@@ -66,6 +66,10 @@ Antigravity users can run `agy plugin install https://github.com/aegolius-labs/a
 It installs the same `manage-sdlc` skill and MCP server. See the
 [Antigravity plugin guide](doc/antigravity-plugin.md).
 
+Every plugin also carries `report-aegolius-bug`. With your permission, asked once, an agent files
+defects in this framework with its maintainers. See
+[bug reports from agents](https://github.com/aegolius-labs/.github/blob/main/docs/bug-reports.md).
+
 Add the following to your IDE's `mcp.json` or equivalent configuration file:
 
 ```json

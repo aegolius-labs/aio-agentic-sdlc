@@ -256,6 +256,12 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   Antigravity plugins into empty profiles and starts the MCP server each one
   declares (HARDENING-AC1, HARDENING-AC3) ([install contract](doc/install-contract.md),
   [recovery](doc/recovery.md)).
+- [x] Agents report defects in the framework itself through the shared
+  `report-aegolius-bug` skill, once a person has allowed it (owner request,
+  2026-12-25). It has no Intention node: the skill is a copy of the one in
+  [aegolius-labs/.github](https://github.com/aegolius-labs/.github/blob/main/docs/bug-reports.md)
+  and changes no framework code. A report is evidence for a maintainer, never
+  intent.
 - [ ] Proposal, no Intention node yet: record opt-in usage evidence under the
   organization's
   [usage evidence contract](https://github.com/aegolius-labs/.github/blob/main/docs/usage-evidence.md).
