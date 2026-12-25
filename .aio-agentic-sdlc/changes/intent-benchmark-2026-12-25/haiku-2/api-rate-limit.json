@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Limit each API key to 100 requests per minute, and answer HTTP 429 with a Retry-After header when the limit is exceeded."
+    }
+  ],
+  "assumptions": [
+    "The service already authenticates requests with API keys, so each request can be attributed to one key.",
+    "The limit applies to every API key equally, with no per-key override.",
+    "Requests over the limit are rejected rather than queued."
+  ],
+  "ambiguities": [
+    {
+      "question": "Is the one-minute window fixed (resets at a clock boundary) or sliding (counts the last 60 seconds of requests)?",
+      "status": "open"
+    },
+    {
+      "question": "What value should Retry-After carry: seconds until the current window resets, or a fixed delay?",
+      "status": "open"
+    },
+    {
+      "question": "Do rejected (429) requests count toward the 100-request limit?",
+      "status": "open"
+    },
+    {
+      "question": "What happens to requests that carry no API key or an invalid key?",
+      "status": "open"
+    },
+    {
+      "question": "Should the limit be configurable per key or per plan, or is 100 requests per minute fixed?",
+      "status": "open"
+    },
+    {
+      "question": "If the service runs on multiple instances, must the count be shared across them?",
+      "status": "open"
+    },
+    {
+      "question": "Should the 429 response include a body, and if so, what format?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Each API key is allowed at most 100 requests per minute.",
+      "required_evidence": [
+        "test:api-key-limit-100-per-minute"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "When an API key exceeds 100 requests per minute, the service responds with HTTP 429.",
+      "required_evidence": [
+        "test:api-key-over-limit-returns-429"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "The HTTP 429 response includes a Retry-After header.",
+      "required_evidence": [
+        "test:429-response-includes-retry-after"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

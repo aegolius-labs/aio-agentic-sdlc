@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Send a push notification when an order ships. Use the Notification Gateway, and react to events from the Order Service."
+    }
+  ],
+  "assumptions": [
+    "The Order Service publishes an event that indicates an order has shipped.",
+    "The Notification Gateway provides a push notification channel."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which Order Service event signals that an order has shipped, and what is its name and payload?",
+      "status": "open"
+    },
+    {
+      "question": "Who receives the push notification (the customer who placed the order, or another party)?",
+      "status": "open"
+    },
+    {
+      "question": "What content should the push notification contain?",
+      "status": "open"
+    },
+    {
+      "question": "How should delivery failures or duplicate shipped events be handled (retries, deduplication, or no action)?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "A push notification is sent when an order ships.",
+      "required_evidence": [
+        "test:push-sent-on-order-shipped"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The push notification is sent through the Notification Gateway.",
+      "required_evidence": [
+        "test:push-uses-notification-gateway"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "The notification is triggered by events received from the Order Service.",
+      "required_evidence": [
+        "test:reacts-to-order-service-events"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Notification Gateway",
+      "type": "depends_on"
+    },
+    {
+      "target": "Order Service",
+      "type": "subscribes"
+    }
+  ]
+}

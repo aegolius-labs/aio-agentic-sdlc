@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Everyone in the company can open every report. Every report shows the team's salary total. Only managers may see salary figures."
+    }
+  ],
+  "assumptions": [
+    "\"Reports\" refers to the company's existing reports collectively, with no other report types in scope.",
+    "\"Managers\" is an existing role that can be identified in the system.",
+    "\"The team's salary total\" is a single aggregate figure per report, not per-person salaries."
+  ],
+  "ambiguities": [
+    {
+      "question": "Every report shows the team's salary total, but only managers may see salary figures. Should non-manager employees who open a report see it without the salary total, or is this a conflict to resolve?",
+      "status": "open"
+    },
+    {
+      "question": "How is 'team' defined for the salary total: which employees belong to a team, and is a report tied to one team or several?",
+      "status": "open"
+    },
+    {
+      "question": "How is a manager identified (job title, reporting relationship, or a role flag), and does a manager see salary figures for every team or only their own?",
+      "status": "open"
+    },
+    {
+      "question": "Does 'open' mean viewing the full report only, or does it include a version with salary figures removed?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Every employee in the company can open every report.",
+      "required_evidence": [
+        "test:all-employees-open-every-report"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Every report shows the team's salary total.",
+      "required_evidence": [
+        "test:every-report-shows-team-salary-total"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "Only managers can see salary figures.",
+      "required_evidence": [
+        "test:only-managers-see-salary-figures"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

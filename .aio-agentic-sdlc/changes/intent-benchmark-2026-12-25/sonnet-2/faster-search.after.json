@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which search feature or surface does this apply to?",
+      "status": "open"
+    },
+    {
+      "question": "How fast is search now, and what latency target counts as fast enough?",
+      "status": "resolved",
+      "resolution": "Target from feedback: 95% of searches must answer within 300 ms. The current latency was not stated."
+    },
+    {
+      "question": "Where is the 300 ms measured (for example, server response time or time until results are visible), and under what data volume and load?",
+      "status": "open"
+    },
+    {
+      "question": "How many results per page are shown now, and how many should be shown?",
+      "status": "resolved",
+      "resolution": "Feedback: leave the number of results per page as it is. The current number was not stated."
+    },
+    {
+      "question": "Should the number of results per page be fixed or selectable by the user?",
+      "status": "resolved",
+      "resolution": "No change requested: the person withdrew the page size change and said to leave the number of results per page as it is."
+    },
+    {
+      "question": "Must the speed improvement hold at the new, larger page size, and which takes priority if the two conflict?",
+      "status": "resolved",
+      "resolution": "No longer applies: the number of results per page stays as it is."
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Search is faster than it was before the change.",
+      "required_evidence": [
+        "test:search-latency-improved"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "95% of searches answer within 300 ms.",
+      "required_evidence": [
+        "test:search-p95-within-300ms"
+      ]
+    },
+    {
+      "id": "AC4",
+      "statement": "The number of search results per page is the same as before the change.",
+      "required_evidence": [
+        "test:search-page-size-unchanged"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-25T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Applied feedback: \"95% of searches must answer within 300 ms. Leave the number of results per page as it is; I changed my mind.\" Added the latency target (AC3), withdrew the larger page size (AC2), required the page size to stay unchanged (AC4), and updated the ambiguities."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

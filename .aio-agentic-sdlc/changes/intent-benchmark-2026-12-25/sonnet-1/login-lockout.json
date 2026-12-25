@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Lock an account for 15 minutes after 5 failed logins in a row. Never lock administrators out completely: show them a CAPTCHA instead."
+    }
+  ],
+  "assumptions": [
+    "\"Show them a CAPTCHA instead\" means that, for administrator accounts, a CAPTCHA replaces the 15-minute lock at the same trigger of 5 failed logins in a row."
+  ],
+  "ambiguities": [
+    {
+      "question": "What resets the count of failed logins in a row: only a successful login, or also elapsed time, a password reset or something else?",
+      "status": "open"
+    },
+    {
+      "question": "Is there a time window within which the 5 failures must occur, or do they count however far apart they are?",
+      "status": "open"
+    },
+    {
+      "question": "Are failures counted per account across all sources, or separately by IP address, device or session?",
+      "status": "open"
+    },
+    {
+      "question": "After the 15-minute lock expires, does the count start again from zero, or can a single further failure lock the account again?",
+      "status": "open"
+    },
+    {
+      "question": "Do login attempts made during a lock extend or restart the 15 minutes?",
+      "status": "open"
+    },
+    {
+      "question": "What should a user see during a lock, including when they enter the correct password, and should the message reveal that the account is locked?",
+      "status": "open"
+    },
+    {
+      "question": "Should the account owner or anyone else be notified when an account is locked or an administrator is shown a CAPTCHA?",
+      "status": "open"
+    },
+    {
+      "question": "Can a lock be lifted before 15 minutes, for example by support staff or through a password reset?",
+      "status": "open"
+    },
+    {
+      "question": "Which accounts count as administrators?",
+      "status": "open"
+    },
+    {
+      "question": "How long does the CAPTCHA requirement last for an administrator, and what clears it?",
+      "status": "open"
+    },
+    {
+      "question": "Does \"never lock administrators out completely\" also govern other mechanisms, such as rate limits, delays, IP blocks or manual suspension?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen if an administrator repeatedly fails the CAPTCHA or keeps failing logins after passing it?",
+      "status": "open"
+    },
+    {
+      "question": "How can an administrator get through if the CAPTCHA service is unavailable or they cannot complete the challenge, including for accessibility reasons?",
+      "status": "open"
+    },
+    {
+      "question": "Do failures of other authentication steps or methods, such as MFA codes, API logins or SSO, count as failed logins?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "A non-administrator account is locked for 15 minutes after 5 failed logins in a row.",
+      "required_evidence": [
+        "test:lock-15-minutes-after-5-consecutive-failures"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "An administrator account is never completely locked out.",
+      "required_evidence": [
+        "test:admin-never-completely-locked-out"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "An administrator account that reaches 5 failed logins in a row is shown a CAPTCHA instead of being locked.",
+      "required_evidence": [
+        "test:admin-captcha-instead-of-lock"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

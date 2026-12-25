@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Alert the on-call engineer when the error rate stays above 2% for 5 minutes. Above 10%, alert immediately. Send no alerts during a deploy."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which service, system or endpoints is the error rate measured for, and is it evaluated per service or in aggregate?",
+      "status": "open"
+    },
+    {
+      "question": "How is the error rate defined (which responses or events count as errors, and what is the denominator)?",
+      "status": "open"
+    },
+    {
+      "question": "Over what window or sampling interval is the error rate calculated, including for the immediate alert above 10%?",
+      "status": "open"
+    },
+    {
+      "question": "Does 'stays above 2% for 5 minutes' require every sample in the period to exceed 2%, or the average over 5 minutes, and what resets the timer?",
+      "status": "open"
+    },
+    {
+      "question": "How should missing data or very low traffic be handled?",
+      "status": "open"
+    },
+    {
+      "question": "Through which channel is the on-call engineer alerted, and how is the current on-call engineer determined?",
+      "status": "open"
+    },
+    {
+      "question": "How quickly must an alert be delivered for it to count as 'immediately'?",
+      "status": "open"
+    },
+    {
+      "question": "How is the start and end of a deploy detected, and does any settling period after a deploy count as part of it?",
+      "status": "open"
+    },
+    {
+      "question": "Does the deploy suppression apply only to deploys of the monitored service, or to any deploy?",
+      "status": "open"
+    },
+    {
+      "question": "If the error rate is still above a threshold when a deploy ends, should an alert be sent then, and does time above 2% during the deploy count toward the 5 minutes?",
+      "status": "open"
+    },
+    {
+      "question": "Should alerts repeat, be deduplicated or escalate while the condition persists or goes unacknowledged, and should a recovery notification be sent?",
+      "status": "open"
+    },
+    {
+      "question": "If a 2% alert has already been sent and the rate then exceeds 10%, should a second alert be sent?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Outside a deploy, when the error rate stays above 2% for 5 minutes, the on-call engineer is alerted.",
+      "required_evidence": [
+        "test:sustained-error-rate-above-2-percent-alerts"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Outside a deploy, when the error rate is above 10%, the on-call engineer is alerted immediately, without waiting for the 5-minute period.",
+      "required_evidence": [
+        "test:error-rate-above-10-percent-alerts-immediately"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "No alerts are sent during a deploy.",
+      "required_evidence": [
+        "test:no-alerts-during-deploy"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

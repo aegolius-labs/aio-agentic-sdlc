@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "When a subscription payment fails three times, move the account to the Free plan through the Plan Manager, and have the Email Service tell the owner. The Billing Ledger is being replaced, so don't use it for this."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Must the three payment failures be consecutive, or do they count cumulatively, and over what time window or billing cycle?",
+      "status": "open"
+    },
+    {
+      "question": "Do retries of the same charge each count as a separate failure, or does the count apply to distinct billing attempts?",
+      "status": "open"
+    },
+    {
+      "question": "Does a successful payment reset the failure count?",
+      "status": "open"
+    },
+    {
+      "question": "Which component or event source reports payment failures and tracks the failure count, given that the Billing Ledger must not be used?",
+      "status": "open"
+    },
+    {
+      "question": "Should the move to the Free plan happen immediately on the third failure, or after a grace period or at the end of the billing period?",
+      "status": "open"
+    },
+    {
+      "question": "Who is the account owner to be notified, particularly if an account has multiple owners or a separate billing contact?",
+      "status": "open"
+    },
+    {
+      "question": "What should the message to the owner say?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen if the Plan Manager fails to move the account or the Email Service fails to send the message?",
+      "status": "open"
+    },
+    {
+      "question": "What happens to account data or usage that exceeds Free plan limits?",
+      "status": "open"
+    },
+    {
+      "question": "How should accounts already on the Free plan, or already having three or more failures, be handled?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "When a subscription payment fails three times, the account is moved to the Free plan.",
+      "required_evidence": [
+        "test:downgrade-after-three-payment-failures"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The move to the Free plan is performed through the Plan Manager.",
+      "required_evidence": [
+        "test:downgrade-via-plan-manager"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "When a subscription payment fails three times, the Email Service tells the account owner.",
+      "required_evidence": [
+        "test:owner-notified-by-email-service"
+      ]
+    },
+    {
+      "id": "AC4",
+      "statement": "The Billing Ledger is not used for this behavior.",
+      "required_evidence": [
+        "test:no-billing-ledger-usage"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Plan Manager",
+      "type": "depends_on"
+    },
+    {
+      "target": "Email Service",
+      "type": "depends_on"
+    }
+  ]
+}

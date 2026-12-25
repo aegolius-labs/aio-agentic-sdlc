@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Everyone in the company can open every report. Every report shows the team's salary total. Only managers may see salary figures."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "The three requirements appear to conflict: everyone can open every report and every report shows the team's salary total, yet only managers may see salary figures. What should a non-manager see on opening a report: the report with the total hidden or masked, or the total itself as an exception to the manager-only rule? Or should one of the other two requirements change?",
+      "status": "open"
+    },
+    {
+      "question": "Does a team's salary total count as a \"salary figure\" that only managers may see, or does the restriction apply only to individual salaries?",
+      "status": "open"
+    },
+    {
+      "question": "Who counts as a manager, and how is that determined?",
+      "status": "open"
+    },
+    {
+      "question": "May any manager see the salary figures for every team, or only for the team or teams they manage?",
+      "status": "open"
+    },
+    {
+      "question": "Which team is \"the team\" for a given report: the team the report is about, the author's team or the viewer's team? What should a report with no single team show?",
+      "status": "open"
+    },
+    {
+      "question": "Does \"everyone in the company\" include contractors, temporary staff and other non-employees?",
+      "status": "open"
+    },
+    {
+      "question": "Does the salary restriction also apply to exports, printouts, downloads, notifications and API access to reports?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.4,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Everyone in the company can open every report.",
+      "required_evidence": [
+        "test:all-company-users-open-every-report"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Every report shows the team's salary total. How this applies to non-managers is unresolved because it appears to conflict with AC3.",
+      "required_evidence": [
+        "test:every-report-shows-team-salary-total"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "Only managers may see salary figures.",
+      "required_evidence": [
+        "test:salary-figures-visible-only-to-managers"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Limit each API key to 100 requests per minute, and answer HTTP 429 with a Retry-After header when the limit is exceeded."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Is the one-minute window fixed (calendar-aligned), sliding, or a token bucket that permits bursts?",
+      "status": "open"
+    },
+    {
+      "question": "What value and format should Retry-After use: delay in seconds or an HTTP date, and how should it be calculated?",
+      "status": "open"
+    },
+    {
+      "question": "Do rejected requests count toward the limit?",
+      "status": "open"
+    },
+    {
+      "question": "Must the limit be enforced across all service instances combined, or separately per instance?",
+      "status": "open"
+    },
+    {
+      "question": "Does the limit apply to all endpoints as one shared quota per key, or per endpoint, and are any endpoints exempt?",
+      "status": "open"
+    },
+    {
+      "question": "How should requests with a missing or invalid API key be handled?",
+      "status": "open"
+    },
+    {
+      "question": "Are any API keys exempt or given a different limit, and must the limit be configurable?",
+      "status": "open"
+    },
+    {
+      "question": "If the rate-limit state store is unavailable, should requests be allowed or rejected?",
+      "status": "open"
+    },
+    {
+      "question": "Should the 429 response include a body or any other rate-limit headers?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Each API key is limited to 100 requests per minute.",
+      "required_evidence": [
+        "test:per-key-limit-100-per-minute"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "A request that exceeds the limit is answered with HTTP 429.",
+      "required_evidence": [
+        "test:over-limit-returns-429"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "The HTTP 429 response for an exceeded limit includes a Retry-After header.",
+      "required_evidence": [
+        "test:429-includes-retry-after"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

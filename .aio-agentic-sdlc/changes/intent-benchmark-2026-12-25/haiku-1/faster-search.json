@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [
+    "A search feature already exists in the codebase and is the target of this change.",
+    "\"Faster\" refers to the time search takes to return results to the user.",
+    "\"Results per page\" refers to a paginated search results listing with a page size that can be increased.",
+    "The change should not remove or alter existing search behavior beyond speed and page size."
+  ],
+  "ambiguities": [
+    {
+      "question": "What target speed-up is required, and how should it be measured (for example, p95 latency, a specific query set, or a specific environment)?",
+      "status": "open"
+    },
+    {
+      "question": "Which search surface is meant (web UI, API endpoint, or both)?",
+      "status": "open"
+    },
+    {
+      "question": "What is the new number of results per page, or is it a relative increase?",
+      "status": "open"
+    },
+    {
+      "question": "Should the page size be configurable by the user, or simply changed to a new fixed default?",
+      "status": "open"
+    },
+    {
+      "question": "Is there an upper limit on page size, and does a larger page size have to stay within any performance budget?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.5,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Search returns results measurably faster than the pre-change baseline under the same test conditions.",
+      "required_evidence": [
+        "test:search-latency-improved"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "A search results page displays more results per page than the pre-change page size.",
+      "required_evidence": [
+        "test:search-page-size-increased"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

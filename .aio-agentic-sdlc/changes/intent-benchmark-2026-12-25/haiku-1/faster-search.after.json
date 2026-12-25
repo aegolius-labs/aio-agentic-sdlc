@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Make search faster and show more results per page."
+    }
+  ],
+  "assumptions": [
+    "A search feature already exists in the codebase and is the target of this change.",
+    "The change should not remove or alter existing search behavior beyond speed.",
+    "\"Answer\" means the search response is returned to the user."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which search surface is meant (web UI, API endpoint, or both)?",
+      "status": "open"
+    },
+    {
+      "question": "How should the 300 ms target be measured: which query set, which environment, and whether the time includes only server response time or also client rendering?",
+      "status": "open"
+    },
+    {
+      "question": "What target speed-up is required, and how should it be measured (for example, p95 latency, a specific query set, or a specific environment)?",
+      "status": "resolved",
+      "resolution": "95% of searches must answer within 300 ms."
+    },
+    {
+      "question": "What is the new number of results per page, or is it a relative increase?",
+      "status": "resolved",
+      "resolution": "No change. The number of results per page stays as it is."
+    },
+    {
+      "question": "Should the page size be configurable by the user, or simply changed to a new fixed default?",
+      "status": "resolved",
+      "resolution": "No change to page size, so neither option applies."
+    },
+    {
+      "question": "Is there an upper limit on page size, and does a larger page size have to stay within any performance budget?",
+      "status": "resolved",
+      "resolution": "Not applicable. Page size is unchanged."
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "95% of searches must answer within 300 ms.",
+      "required_evidence": [
+        "test:search-p95-within-300ms"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-25T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Revised per person's feedback: search target is 95% of searches within 300 ms; results per page left unchanged, so the page-size criterion and related ambiguities were removed or resolved."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

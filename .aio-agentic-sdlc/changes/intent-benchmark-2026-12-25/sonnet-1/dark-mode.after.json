@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Add dark mode."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which application, site or screens should get dark mode?",
+      "status": "resolved",
+      "resolution": "Only the dashboard and settings pages."
+    },
+    {
+      "question": "What determines the mode by default?",
+      "status": "resolved",
+      "resolution": "Follow the operating system's setting by default."
+    },
+    {
+      "question": "Should users also be able to choose the mode manually, overriding the operating system's setting?",
+      "status": "open"
+    },
+    {
+      "question": "Should light mode remain available?",
+      "status": "resolved",
+      "resolution": "Following the operating system's setting by default means light mode remains in use when the operating system is set to light."
+    },
+    {
+      "question": "If a manual choice is offered, should it persist across sessions or devices?",
+      "status": "open"
+    },
+    {
+      "question": "What should be shown when the operating system expresses no light or dark preference?",
+      "status": "open"
+    },
+    {
+      "question": "Is there a color palette or design specification for dark mode?",
+      "status": "open"
+    },
+    {
+      "question": "Are there accessibility requirements, such as minimum contrast ratios?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.65,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The dashboard page supports dark mode.",
+      "required_evidence": [
+        "test:dashboard-dark-mode"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The settings page supports dark mode.",
+      "required_evidence": [
+        "test:settings-dark-mode"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "By default, the dashboard and settings pages follow the operating system's light or dark setting.",
+      "required_evidence": [
+        "test:follows-os-color-setting"
+      ]
+    },
+    {
+      "id": "AC4",
+      "statement": "Dark mode is not applied to pages other than the dashboard and settings pages.",
+      "required_evidence": [
+        "test:other-pages-unchanged"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Applied feedback: limited scope to the dashboard and settings pages, set the operating system's setting as the default, and updated ambiguities and dependencies."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "dashboard page",
+      "type": "depends_on"
+    },
+    {
+      "target": "settings page",
+      "type": "depends_on"
+    }
+  ]
+}

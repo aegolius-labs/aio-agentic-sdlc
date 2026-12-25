@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Add dark mode."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Which application, product or surface should get dark mode?",
+      "status": "resolved",
+      "resolution": "Only the dashboard and settings pages."
+    },
+    {
+      "question": "Should dark mode follow the operating system or browser setting by default?",
+      "status": "resolved",
+      "resolution": "Follow the operating system's setting by default."
+    },
+    {
+      "question": "Should users also be able to switch themes manually, overriding the operating system's setting?",
+      "status": "open"
+    },
+    {
+      "question": "If users can choose a theme manually, should the choice be remembered, and if so, across sessions only or also across devices?",
+      "status": "open"
+    },
+    {
+      "question": "Which theme should apply when no operating system preference can be detected?",
+      "status": "open"
+    },
+    {
+      "question": "Within the dashboard and settings pages, should dark mode also cover shared elements (such as navigation and dialogs), charts, images and third-party embeds?",
+      "status": "open"
+    },
+    {
+      "question": "Is there a color palette or design specification for dark mode?",
+      "status": "open"
+    },
+    {
+      "question": "Are there accessibility requirements, such as a minimum contrast level?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.6,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The dashboard page can be displayed in dark mode.",
+      "required_evidence": [
+        "test:dashboard-dark-mode"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The settings page can be displayed in dark mode.",
+      "required_evidence": [
+        "test:settings-dark-mode"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "By default, the theme of the dashboard and settings pages follows the operating system's setting.",
+      "required_evidence": [
+        "test:theme-follows-os-setting"
+      ]
+    },
+    {
+      "id": "AC4",
+      "statement": "Dark mode is not applied to any page other than the dashboard and settings pages.",
+      "required_evidence": [
+        "test:dark-mode-limited-to-scope"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Applied feedback: \"Only the dashboard and settings pages. Follow the operating system's setting by default.\""
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "dashboard page",
+      "type": "depends_on"
+    },
+    {
+      "target": "settings page",
+      "type": "depends_on"
+    }
+  ]
+}

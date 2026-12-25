@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Limit each API key to 100 requests per minute, and answer HTTP 429 with a Retry-After header when the limit is exceeded."
+    }
+  ],
+  "assumptions": [
+    "Retry-After is given in seconds, the standard HTTP form.",
+    "The limit applies to every endpoint the API key can call, not to a single endpoint."
+  ],
+  "ambiguities": [
+    {
+      "question": "Is the window fixed (for example, per calendar minute) or sliding (any 60-second period)?",
+      "status": "open"
+    },
+    {
+      "question": "What counts as one request: every HTTP call, only successful calls, or calls that pass authentication?",
+      "status": "open"
+    },
+    {
+      "question": "What should happen to requests that arrive without a valid API key?",
+      "status": "open"
+    },
+    {
+      "question": "Should the limit be enforced across multiple server instances (shared counter) or per instance?",
+      "status": "open"
+    },
+    {
+      "question": "Should the 429 response body include a specific format or error code?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Each API key is limited to 100 requests per minute.",
+      "required_evidence": [
+        "test:api-key-limit-100-per-minute"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "When an API key exceeds its limit, the API answers with HTTP status 429.",
+      "required_evidence": [
+        "test:rate-limit-exceeded-returns-429"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "When an API key exceeds its limit, the 429 response includes a Retry-After header.",
+      "required_evidence": [
+        "test:rate-limit-429-includes-retry-after"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

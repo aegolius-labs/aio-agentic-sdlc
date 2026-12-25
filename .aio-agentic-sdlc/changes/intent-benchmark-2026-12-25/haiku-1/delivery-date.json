@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "We talked about a mobile app last week; forget that for now. In the web shop, show the estimated delivery date at checkout. Get it from the Carrier API, and if that doesn't answer within 2 seconds, show no date."
+    }
+  ],
+  "assumptions": [
+    "The mobile app is out of scope for this intent, as the person asked.",
+    "The estimated delivery date is shown only in the web shop checkout.",
+    "The 2-second limit applies to the Carrier API call that fetches the estimated delivery date.",
+    "The Carrier API is used as an existing external service and is not changed by this work."
+  ],
+  "ambiguities": [
+    {
+      "question": "What should checkout show when the Carrier API returns an error or an empty result, as opposed to timing out after 2 seconds?",
+      "status": "open"
+    },
+    {
+      "question": "Should the 2-second timeout be measured from the start of the Carrier API request or from the moment the checkout page loads?",
+      "status": "open"
+    },
+    {
+      "question": "When no date is shown, should checkout display any placeholder text or message, or show nothing at all?",
+      "status": "open"
+    },
+    {
+      "question": "Is the estimated delivery date required to be shown on every checkout, or only for orders with a particular shipping method or destination?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The web shop checkout shows the estimated delivery date.",
+      "required_evidence": [
+        "test:checkout-shows-estimated-delivery-date"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The estimated delivery date is obtained from the Carrier API.",
+      "required_evidence": [
+        "test:delivery-date-fetched-from-carrier-api"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "If the Carrier API does not respond within 2 seconds, checkout shows no estimated delivery date.",
+      "required_evidence": [
+        "test:no-delivery-date-shown-when-carrier-api-exceeds-2-seconds"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Carrier API",
+      "type": "depends_on"
+    }
+  ]
+}

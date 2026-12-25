@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "Add dark mode."
+    }
+  ],
+  "assumptions": [
+    "The request refers to the user interface of the software that is in the working directory.",
+    "Dark mode means a color theme with dark backgrounds and light text, as opposed to a feature with another meaning."
+  ],
+  "ambiguities": [
+    {
+      "question": "Which application or interface should get dark mode?",
+      "status": "open"
+    },
+    {
+      "question": "How is dark mode turned on: a user toggle, the operating system or browser setting, or both?",
+      "status": "open"
+    },
+    {
+      "question": "Should the user's dark mode choice persist across sessions?",
+      "status": "open"
+    },
+    {
+      "question": "Which screens, components, or content areas must support dark mode?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.5,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The software provides a dark mode that changes the interface to a dark color theme.",
+      "required_evidence": [
+        "test:dark-mode-available"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "When a customer closes their account, delete their personal data within 30 days, except invoices, which tax law requires us to keep."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "What counts as personal data, and which systems and data stores hold it?",
+      "status": "open"
+    },
+    {
+      "question": "Does the 30-day deletion requirement cover backups, logs, caches, analytics datasets and archives?",
+      "status": "open"
+    },
+    {
+      "question": "Must personal data held by third parties or processors also be deleted within 30 days?",
+      "status": "open"
+    },
+    {
+      "question": "Does anonymizing or pseudonymizing data satisfy the deletion requirement, or must the data be physically erased?",
+      "status": "open"
+    },
+    {
+      "question": "Are the 30 days calendar days or business days, and which event starts the period?",
+      "status": "open"
+    },
+    {
+      "question": "Can a customer reopen or recover an account within the 30 days, and if so, what happens to the pending deletion?",
+      "status": "open"
+    },
+    {
+      "question": "Which records count as invoices? Are related records such as credit notes, payment records or order details also to be kept?",
+      "status": "open"
+    },
+    {
+      "question": "Which personal data within or linked to invoices does tax law require to be kept, and must any other personal data on them be removed?",
+      "status": "open"
+    },
+    {
+      "question": "How long must invoices be kept, under which jurisdiction's tax law, and should they be deleted when that period ends?",
+      "status": "open"
+    },
+    {
+      "question": "Should access to retained invoices be restricted after the account is closed?",
+      "status": "open"
+    },
+    {
+      "question": "Are there other reasons to retain data beyond the 30 days, such as legal holds, open disputes, outstanding payments, fraud prevention or other statutory obligations?",
+      "status": "open"
+    },
+    {
+      "question": "Does the requirement apply to accounts that were closed before this change takes effect?",
+      "status": "open"
+    },
+    {
+      "question": "Is a deletion audit record or a confirmation to the customer required?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.75,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "When a customer closes their account, their personal data, other than invoices, is deleted within 30 days.",
+      "required_evidence": [
+        "test:personal-data-deleted-within-30-days-of-account-closure"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Invoices of a customer who has closed their account are retained, as required by tax law, and are not removed by the personal data deletion.",
+      "required_evidence": [
+        "test:invoices-retained-after-account-closure-deletion"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": []
+}

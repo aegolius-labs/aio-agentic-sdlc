@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "request",
+      "statement": "We talked about a mobile app last week; forget that for now. In the web shop, show the estimated delivery date at checkout. Get it from the Carrier API, and if that doesn't answer within 2 seconds, show no date."
+    }
+  ],
+  "assumptions": [
+    "The mobile app mentioned in the request is out of scope, so no criteria or dependencies cover it.",
+    "\"Web shop\" and \"Carrier API\" refer to existing components."
+  ],
+  "ambiguities": [
+    {
+      "question": "What should checkout show if the Carrier API returns an error, or a response with no usable delivery date, within 2 seconds?",
+      "status": "open"
+    },
+    {
+      "question": "When no date is shown, should the area be left empty or omitted, or should a fallback message appear?",
+      "status": "open"
+    },
+    {
+      "question": "Should checkout wait for the Carrier API before rendering, or render first and add the date when it arrives?",
+      "status": "open"
+    },
+    {
+      "question": "If the Carrier API answers after 2 seconds, should the late date be ignored?",
+      "status": "open"
+    },
+    {
+      "question": "At which checkout step or steps should the estimated delivery date appear?",
+      "status": "open"
+    },
+    {
+      "question": "Should the date be requested again when the shipping address, shipping method or cart changes during checkout?",
+      "status": "open"
+    },
+    {
+      "question": "How should the estimated delivery date be presented (a single date or a range, and in what format, language and time zone)?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.85,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The web shop checkout shows the estimated delivery date.",
+      "required_evidence": [
+        "test:checkout-shows-estimated-delivery-date"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The estimated delivery date shown at checkout is obtained from the Carrier API.",
+      "required_evidence": [
+        "test:delivery-date-from-carrier-api"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "If the Carrier API does not answer within 2 seconds, checkout shows no delivery date.",
+      "required_evidence": [
+        "test:carrier-api-timeout-shows-no-date"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "intake",
+      "summary": "Translated the request."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "intake",
+  "approval": {
+    "state": "review_required"
+  },
+  "dependencies": [
+    {
+      "target": "Web shop",
+      "type": "depends_on"
+    },
+    {
+      "target": "Carrier API",
+      "type": "depends_on"
+    }
+  ]
+}
