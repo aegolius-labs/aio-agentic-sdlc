@@ -12,6 +12,11 @@
   decline. It installs nothing and never writes to GitHub. The skill asks which
   kits you want when it sets a project up.
 
+### Fixed
+
+- A bug report from a plugin that holds several products names the release of the
+  product it is about.
+
 ## [0.66.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.66.0) (2026-12-25)
 
 ### Added
