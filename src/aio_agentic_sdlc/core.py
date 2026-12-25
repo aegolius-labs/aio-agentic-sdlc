@@ -381,6 +381,12 @@ def get_next_item(project_path=".", *, where=None):
     return target_data, warning
 
 
+def _check_item_values(*, impact=None, effort=None):
+    for label, value in (("Impact", impact), ("Effort", effort)):
+        if value is not None and value not in range(1, 6):
+            raise BacklogOperationError(f"{label} must be from 1 to 5, not {value}.")
+
+
 def add_item(
     name,
     impact,
@@ -399,6 +405,10 @@ def add_item(
         raise BacklogOperationError(
             "Description cannot be empty. Please provide a detailed description of the task."
         )
+
+    if not name or not str(name).strip():
+        raise BacklogOperationError("Name cannot be empty.")
+    _check_item_values(impact=impact, effort=effort)
 
     config = load_config(project_path)
 
@@ -485,6 +495,8 @@ def update_item(
             "Description cannot be empty. Please provide a detailed description of the task."
         )
 
+    _check_item_values(impact=impact, effort=effort)
+
     config = load_config(project_path)
 
     def mutate(data):
@@ -553,6 +565,9 @@ def set_status(name, new_status, project_path="."):
 
 
 def add_blocker(name, reason, project_path="."):
+    if not reason or not str(reason).strip():
+        raise BacklogOperationError("Say why the item is blocked.")
+
     def mutate(data):
         if name not in data.get("nodes", {}):
             raise BacklogOperationError(f"Item '{name}' not found.")

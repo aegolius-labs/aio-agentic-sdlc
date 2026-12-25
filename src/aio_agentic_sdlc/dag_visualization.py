@@ -34,7 +34,10 @@ class DAGVisualizationError(ValueError):
 
 
 def _canonical_guid(value: str) -> str:
-    return str(UUID(value))
+    try:
+        return str(UUID(value))
+    except ValueError as error:
+        raise DAGVisualizationError(f"Not a node GUID: {value}") from error
 
 
 def _validate_integer(value: int, *, name: str, minimum: int) -> None:

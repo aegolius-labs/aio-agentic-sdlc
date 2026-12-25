@@ -16,6 +16,7 @@ from mcp.types import CallToolResult
 from pydantic import Field, ValidationError
 
 from .audit_time import AuditTimeError, audit_time
+from .config import ConfigError
 from .core import (
     VALID_STATUSES,
     BacklogOperationError,
@@ -103,6 +104,14 @@ _PROTECTED_STATE_PATHS = (
     f"{WORKSPACE_DIR}/semantic-cache.lock",
 )
 _PROTECTED_SOURCE_DIRECTORIES = (".agents", ".git", "src")
+
+# What a tool tells the agent about the backlog. Anything else stays sanitized.
+_BACKLOG_ERRORS = (
+    BacklogOperationError,
+    BacklogStateError,
+    ConfigError,
+    WorkspaceMigrationError,
+)
 
 
 class PromotionError(ValueError):
@@ -507,7 +516,10 @@ def get_next_task(
     ),
 ) -> str:
     """Find and return the highest-priority workable task from the backlog."""
-    target_data, warning = get_next_item(project_path)
+    try:
+        target_data, warning = get_next_item(project_path)
+    except _BACKLOG_ERRORS as e:
+        return _expected_error(f"Error: {str(e)}")
     if not target_data:
         return f"Warning: {warning}"
     return json.dumps({"target": target_data, "warning": warning}, indent=2)
@@ -553,7 +565,7 @@ def add_task(
         if warnings:
             msg += "\nWarnings:\n" + "\n".join(warnings)
         return msg
-    except (BacklogOperationError, BacklogStateError, WorkspaceMigrationError) as e:
+    except _BACKLOG_ERRORS as e:
         return _expected_error(f"Error: {str(e)}")
 
 
@@ -602,7 +614,7 @@ def update_task(
         if warnings:
             msg += "\nWarnings:\n" + "\n".join(warnings)
         return msg
-    except (BacklogOperationError, BacklogStateError, WorkspaceMigrationError) as e:
+    except _BACKLOG_ERRORS as e:
         return _expected_error(f"Error: {str(e)}")
 
 
@@ -622,7 +634,7 @@ def update_task_status(
     try:
         set_status(name, new_status, project_path)
         return f"Task '{name}' status set to '{new_status}'."
-    except (BacklogOperationError, BacklogStateError, WorkspaceMigrationError) as e:
+    except _BACKLOG_ERRORS as e:
         return _expected_error(f"Error: {str(e)}")
 
 
@@ -637,7 +649,7 @@ def remove_task(
     try:
         remove_item(name, project_path)
         return f"Task '{name}' completely removed."
-    except (BacklogOperationError, BacklogStateError, WorkspaceMigrationError) as e:
+    except _BACKLOG_ERRORS as e:
         return _expected_error(f"Error: {str(e)}")
 
 
@@ -652,7 +664,7 @@ def prioritize_backlog(
         if prioritize_items(project_path):
             return "Backlog successfully prioritized."
         return "Backlog is empty."
-    except (BacklogOperationError, BacklogStateError, WorkspaceMigrationError) as e:
+    except _BACKLOG_ERRORS as e:
         return _expected_error(f"Error: {str(e)}")
 
 
@@ -668,7 +680,7 @@ def block_task(
     try:
         add_blocker(name, reason, project_path)
         return f"Blocker added to '{name}'."
-    except (BacklogOperationError, BacklogStateError, WorkspaceMigrationError) as e:
+    except _BACKLOG_ERRORS as e:
         return _expected_error(f"Error: {str(e)}")
 
 
@@ -1175,6 +1187,14 @@ def refresh_mapping_receipt(
         )
 
 
+def _parse_intent(payload_json: str) -> IntentIR:
+    try:
+        payload = json.loads(payload_json)
+    except json.JSONDecodeError as error:
+        raise IntentStoreError(f"payload_json is not valid JSON: {error}") from error
+    return IntentIR.model_validate(payload)
+
+
 @mcp.tool()
 def set_intent(
     node_id: str = Field(..., description="Canonical Intention DAG node GUID"),
@@ -1191,7 +1211,7 @@ def set_intent(
     """Create or revise one Intent IR payload with optimistic revision protection."""
     try:
         intention_path = os.path.join(os.path.abspath(project_path), INTENTION_DAG_FILE)
-        intent = IntentIR.model_validate(json.loads(payload_json))
+        intent = _parse_intent(payload_json)
         revision = update_intent_file(
             intention_path,
             node_id,
@@ -1212,7 +1232,11 @@ def set_intent(
 @mcp.tool()
 def create_intent_node(
     node_id: str = Field(..., description="Canonical Intention DAG node GUID"),
-    node_type: str = Field(..., description="Canonical DAG node type"),
+    node_type: str = Field(
+        ...,
+        description="Canonical DAG node type: "
+        + ", ".join(kind.value for kind in NodeType),
+    ),
     name: str = Field(..., description="Human-readable node name"),
     payload_json: str = Field(
         ..., description="Initial JSON-encoded Intent IR v1 payload"
@@ -1228,11 +1252,11 @@ def create_intent_node(
         intention_path = os.path.join(os.path.abspath(project_path), INTENTION_DAG_FILE)
         node = Node(
             id=node_id,
-            type=NodeType(node_type),
+            type=node_type,
             name=name,
             domain=domain,
             description=description,
-            intent=IntentIR.model_validate(json.loads(payload_json)),
+            intent=_parse_intent(payload_json),
         )
         create_with = initial_dag_metadata(intention_path)
         revision = create_intent_node_file(

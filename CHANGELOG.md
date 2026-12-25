@@ -19,6 +19,19 @@
 - `aio-sdlc plan` says what to run first in a project without a requirement.
 - Mapping errors name the option or the command that is missing.
 
+## [0.63.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.2) (2026-12-25)
+
+### Fixed
+
+- MCP tools say why they refuse a call. Malformed JSON, an unknown node type, or
+  a damaged DAG, backlog or configuration only gave "Tool failed", so an agent
+  could not correct it.
+- Tasks with an impact or effort outside 1 to 5 or a blank name are refused, and
+  so is a blocker without a reason. The MCP tools stored them, and an impact of
+  99 went first in the queue.
+- A `project_path` that does not exist is refused. A mistyped path used to create
+  a new, empty workspace there and report success.
+
 ## [0.63.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.1) (2026-12-25)
 
 ### Changed
