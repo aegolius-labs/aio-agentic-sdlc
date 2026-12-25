@@ -19,9 +19,7 @@
     {
       "id": "AC1",
       "statement": "Employees can sign in with Okta.",
-      "required_evidence": [
-        "test:okta-sign-in"
-      ]
+      "required_evidence": ["test:okta-sign-in"]
     }
   ],
   "revision_history": [

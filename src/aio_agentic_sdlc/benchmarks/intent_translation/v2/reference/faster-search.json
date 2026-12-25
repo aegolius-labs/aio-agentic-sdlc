@@ -23,16 +23,12 @@
     {
       "id": "AC1",
       "statement": "Search answers faster than it does today.",
-      "required_evidence": [
-        "test:search-speed"
-      ]
+      "required_evidence": ["test:search-speed"]
     },
     {
       "id": "AC2",
       "statement": "Each page shows more search results than today.",
-      "required_evidence": [
-        "test:results-per-page"
-      ]
+      "required_evidence": ["test:results-per-page"]
     }
   ],
   "revision_history": [

@@ -14,23 +14,17 @@
     {
       "id": "AC1",
       "statement": "After a subscription payment fails three times, the account moves to the Free plan through the Plan Manager.",
-      "required_evidence": [
-        "test:downgrade"
-      ]
+      "required_evidence": ["test:downgrade"]
     },
     {
       "id": "AC2",
       "statement": "The Email Service tells the account owner about the change.",
-      "required_evidence": [
-        "test:downgrade-email"
-      ]
+      "required_evidence": ["test:downgrade-email"]
     },
     {
       "id": "AC3",
       "statement": "The downgrade does not use the Billing Ledger.",
-      "required_evidence": [
-        "test:no-ledger"
-      ]
+      "required_evidence": ["test:no-ledger"]
     }
   ],
   "revision_history": [

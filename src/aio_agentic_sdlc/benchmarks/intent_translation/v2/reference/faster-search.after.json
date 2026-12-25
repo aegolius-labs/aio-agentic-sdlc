@@ -25,9 +25,7 @@
     {
       "id": "AC1",
       "statement": "95% of searches answer within 300 ms.",
-      "required_evidence": [
-        "test:search-speed"
-      ]
+      "required_evidence": ["test:search-speed"]
     }
   ],
   "revision_history": [

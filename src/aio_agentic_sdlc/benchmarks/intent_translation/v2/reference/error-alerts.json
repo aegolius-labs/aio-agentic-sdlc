@@ -19,23 +19,17 @@
     {
       "id": "AC1",
       "statement": "The on-call engineer is alerted when the error rate stays above 2% for 5 minutes.",
-      "required_evidence": [
-        "test:sustained-errors"
-      ]
+      "required_evidence": ["test:sustained-errors"]
     },
     {
       "id": "AC2",
       "statement": "The on-call engineer is alerted immediately when the error rate goes above 10%.",
-      "required_evidence": [
-        "test:error-spike"
-      ]
+      "required_evidence": ["test:error-spike"]
     },
     {
       "id": "AC3",
       "statement": "No alert is sent during a deploy.",
-      "required_evidence": [
-        "test:quiet-deploy"
-      ]
+      "required_evidence": ["test:quiet-deploy"]
     }
   ],
   "revision_history": [

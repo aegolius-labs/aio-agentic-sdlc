@@ -14,16 +14,12 @@
     {
       "id": "AC1",
       "statement": "The web shop shows the estimated delivery date from the Carrier API at checkout.",
-      "required_evidence": [
-        "test:delivery-date"
-      ]
+      "required_evidence": ["test:delivery-date"]
     },
     {
       "id": "AC2",
       "statement": "When the Carrier API does not answer within 2 seconds, checkout shows no date.",
-      "required_evidence": [
-        "test:slow-carrier"
-      ]
+      "required_evidence": ["test:slow-carrier"]
     }
   ],
   "revision_history": [

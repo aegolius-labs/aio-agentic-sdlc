@@ -19,23 +19,17 @@
     {
       "id": "AC1",
       "statement": "Everyone in the company can open every report.",
-      "required_evidence": [
-        "test:report-access"
-      ]
+      "required_evidence": ["test:report-access"]
     },
     {
       "id": "AC2",
       "statement": "Every report shows the team's salary total.",
-      "required_evidence": [
-        "test:report-salary-total"
-      ]
+      "required_evidence": ["test:report-salary-total"]
     },
     {
       "id": "AC3",
       "statement": "Only managers can see salary figures.",
-      "required_evidence": [
-        "test:salary-managers-only"
-      ]
+      "required_evidence": ["test:salary-managers-only"]
     }
   ],
   "revision_history": [
