@@ -1630,6 +1630,51 @@
       "summary": "init asks once and stores the answer; the suggestion and the run without a person are tested beside it.",
       "recorded_by": "Claude (map the full product user flow thread)",
       "recorded_at": "2026-12-24T22:10:14.181949Z"
+    },
+    {
+      "intent_id": "15302505-8828-525a-bebb-f72621f467a1",
+      "criterion_id": "ONTOLOGY-AC1",
+      "reference": "test:cross-language-ontology-contract",
+      "level": "tested",
+      "locator": "tests/test_typescript_parser.py::test_cross_language_ontology_contract",
+      "summary": "One project written in Python and in TypeScript gives the same core nodes and edges.",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T05:04:29.599265Z",
+      "statement_sha256": "d78424540bd4502ed55679be1917390d903e7d9e9e6cbdc92d0df9d75abd8df4"
+    },
+    {
+      "intent_id": "15302505-8828-525a-bebb-f72621f467a1",
+      "criterion_id": "ONTOLOGY-AC1",
+      "reference": "fixture:mixed-python-typescript-project",
+      "level": "behaviorally_verified",
+      "locator": "tests/fixtures/mixed-python-typescript",
+      "summary": "The Reality generator reads this project end to end in both languages and gives matching graphs; its markers reconcile as confirmed.",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T05:04:30.094098Z",
+      "statement_sha256": "d78424540bd4502ed55679be1917390d903e7d9e9e6cbdc92d0df9d75abd8df4"
+    },
+    {
+      "intent_id": "15302505-8828-525a-bebb-f72621f467a1",
+      "criterion_id": "ONTOLOGY-AC2",
+      "reference": "test:mixed-project-guid-traceability",
+      "level": "tested",
+      "locator": "tests/test_typescript_parser.py::test_mixed_project_guid_traceability",
+      "summary": "Markers in Python and TypeScript source confirm their own nodes in one project.",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T05:04:30.560634Z",
+      "statement_sha256": "07ed9393e8577a6017bbf98e85ddd139550ce3c68f779b1d590c4de24214f3e8"
+    },
+    {
+      "intent_id": "15302505-8828-525a-bebb-f72621f467a1",
+      "criterion_id": "ONTOLOGY-AC2",
+      "reference": "review:ontology-boundary",
+      "level": "approved",
+      "locator": "src/aio_agentic_sdlc/dag_models.py",
+      "summary": "The owner accepted the seven node types and eight edge types as language-neutral on a decision card that listed them (cmsg_01H6h6R14w6V5U5ujGndShfc8BQPF7cHGqkrpHjQJQqoRy).",
+      "recorded_by": "Claude (sdlc_qa), project thread",
+      "recorded_at": "2026-12-25T05:02:40Z",
+      "approved_by": "Felix",
+      "statement_sha256": "07ed9393e8577a6017bbf98e85ddd139550ce3c68f779b1d590c4de24214f3e8"
     }
   ]
 }

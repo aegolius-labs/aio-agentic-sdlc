@@ -2309,15 +2309,15 @@ nodes:
   type: component
   name: is_declaration_file
   description: Function is_declaration_file
-- id: b0475f18-b4db-52d6-a4b0-fb04296e17cf
+- id: 15302505-8828-525a-bebb-f72621f467a1
   type: component
   name: TypeScriptParser
   description: Parse one `.ts` or `.tsx` file into Reality nodes and edges.
-- id: 4ff16ba5-ce73-5af6-8de3-10b0cbe186e9
+- id: e3eaae24-0236-5099-8fca-e83eb7043887
   type: component
   name: __init__
   description: Function __init__
-- id: b0395153-2812-5308-9052-588034fb29ea
+- id: 1f58e41a-e0d8-59c8-b08e-12e32a266dcc
   type: component
   name: parse
   description: Function parse
@@ -3959,13 +3959,13 @@ edges:
   target: 11819b36-95ad-5906-8e16-8dce5a0d9b7c
   type: contains
 - source: 1aff7c5f-a080-5009-a02b-f07a256aad13
-  target: b0475f18-b4db-52d6-a4b0-fb04296e17cf
+  target: 15302505-8828-525a-bebb-f72621f467a1
   type: contains
-- source: b0475f18-b4db-52d6-a4b0-fb04296e17cf
-  target: 4ff16ba5-ce73-5af6-8de3-10b0cbe186e9
+- source: 15302505-8828-525a-bebb-f72621f467a1
+  target: e3eaae24-0236-5099-8fca-e83eb7043887
   type: contains
-- source: b0475f18-b4db-52d6-a4b0-fb04296e17cf
-  target: b0395153-2812-5308-9052-588034fb29ea
+- source: 15302505-8828-525a-bebb-f72621f467a1
+  target: 1f58e41a-e0d8-59c8-b08e-12e32a266dcc
   type: contains
 - source: 1aff7c5f-a080-5009-a02b-f07a256aad13
   target: 9522b48f-e0b9-5be7-965a-2acf6f749b15
