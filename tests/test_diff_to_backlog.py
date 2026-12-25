@@ -6,6 +6,7 @@ import pytest
 
 from aio_agentic_sdlc import core
 from aio_agentic_sdlc.abk_export import export_abk_manifest
+from aio_agentic_sdlc.cli import plan_cmd
 from aio_agentic_sdlc.config import save_config
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Edge, EdgeType, Metadata
@@ -157,3 +158,16 @@ def test_an_unknown_requirement_does_not_drop_the_item():
     core.prioritize_items()
 
     assert list(core.load_backlog()["nodes"]) == ["kept"], json.dumps(backlog)
+
+
+def test_plan_shows_the_work_that_apply_would_take(capsys):
+    node = _node()
+    DAGManager(Metadata(name="test", version="1"), [node], []).save(INTENTION_DAG_FILE)
+    _manager(node).save(REALITY_DAG_FILE)
+
+    plan_cmd(None)
+
+    planned = json.loads(capsys.readouterr().out)["nodes"]
+    ingest_diff()
+    assert [task["action"] for task in planned.values()] == ["verify_acceptance"]
+    assert set(planned) == set(core.load_backlog()["nodes"])

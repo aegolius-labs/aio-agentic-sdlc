@@ -9,6 +9,7 @@ project, whether its state files load. It never writes a file.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import shutil
 import sys
@@ -105,9 +106,14 @@ def check_mcp_server(project_root: Path, *, timeout: float = 60.0) -> Check:
 def check_project(project_root: Path) -> Check:
     """Load whatever project state exists. A directory with none is not a failure."""
 
+    from aio_agentic_sdlc.config import ConfigError, parse_config
     from aio_agentic_sdlc.dag_manager import DAGManager
     from aio_agentic_sdlc.evidence import EVIDENCE_LEDGER_FILE, load_evidence_ledger
+    from aio_agentic_sdlc.state import migrate_backlog_data, parse_audit_events
     from aio_agentic_sdlc.workspace import (
+        AUDIT_FILE,
+        BACKLOG_FILE,
+        CONFIG_FILE,
         INTENTION_DAG_FILE,
         REALITY_DAG_FILE,
         WORKSPACE_DIR,
@@ -147,6 +153,36 @@ def check_project(project_root: Path) -> Check:
             loaded.append(f"evidence ledger ({len(records)} records)")
         except Exception as error:  # noqa: BLE001 - any failure is the finding
             problems.append(f"{EVIDENCE_LEDGER_FILE}: {error}")
+
+    # Read as they are: loading them through the state layer could repair them.
+    def backlog(path: Path) -> str:
+        items = migrate_backlog_data(json.loads(path.read_text(encoding="utf-8")))
+        return f"backlog ({len(items['nodes'])} items)"
+
+    def journal(path: Path) -> str:
+        content = path.read_bytes()
+        # A torn last line is repaired by the next write.
+        parse_audit_events(content[: content.rfind(b"\n") + 1])
+        return "audit journal"
+
+    def configuration(path: Path) -> str:
+        parse_config(path.read_text(encoding="utf-8"))
+        return "configuration"
+
+    for relative, load in (
+        (CONFIG_FILE, configuration),
+        (BACKLOG_FILE, backlog),
+        (AUDIT_FILE, journal),
+    ):
+        path = project_root / relative
+        if not path.is_file():
+            continue
+        try:
+            loaded.append(load(path))
+        except ConfigError as error:
+            problems.append(str(error))
+        except Exception as error:  # noqa: BLE001 - any failure is the finding
+            problems.append(f"{relative}: {error}")
 
     data = {"initialized": True, "loaded": loaded, "problems": problems}
     if problems:

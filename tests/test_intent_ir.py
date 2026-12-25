@@ -326,5 +326,5 @@ def test_cli_node_remove_leaves_intent_untouched(tmp_path):
     )
 
     assert result.exit_code == 1
-    assert "intent set" in result.output
+    assert "intent decide" in result.output
     assert path.read_bytes() == before

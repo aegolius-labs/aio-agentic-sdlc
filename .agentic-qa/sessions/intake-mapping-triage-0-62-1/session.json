@@ -1,0 +1,989 @@
+{
+  "id": "intake-mapping-triage-0-62-1",
+  "objective": "Find states where a requirement, its approval, its mapping or its triage decision stops matching what a person decided",
+  "mode": "functional",
+  "target": {
+    "root": ".",
+    "revision": "0b1f996",
+    "dirty": false,
+    "runtime": [
+      "Python 3.13, Linux"
+    ]
+  },
+  "scope": {
+    "include": [
+      "src/aio_agentic_sdlc/intent_store.py",
+      "src/aio_agentic_sdlc/dag_manager.py",
+      "src/aio_agentic_sdlc/evidence.py",
+      "src/aio_agentic_sdlc/mapping.py",
+      "src/aio_agentic_sdlc/drift_triage.py"
+    ],
+    "exclude": [
+      "Intent migration",
+      "Real model behavior"
+    ]
+  },
+  "context": {
+    "intended_use": "One person and their agent take requirements from intent to accepted work",
+    "risk_tier": "high",
+    "quality_attributes": [
+      "functional-suitability"
+    ],
+    "constraints": [
+      "Generated projects in a temporary directory, with a scripted agent"
+    ],
+    "authorization_notes": [
+      "The owner asked for QA kit sessions on this repository on 2026-12-24"
+    ]
+  },
+  "charters": [
+    {
+      "id": "charter-decisions",
+      "title": "Decisions that outlive what they were about",
+      "objective": "Change requirements, sources and identities after each decision and compare what the commands report",
+      "risks": [
+        "A changed requirement is reported as done",
+        "An agent approves its own intent"
+      ],
+      "quality_attributes": [
+        "functional-suitability"
+      ],
+      "methods": [
+        "state-transition testing",
+        "equivalence partitioning of source files"
+      ],
+      "oracle": "dag-tool trace, the DAG file, authority-model.md and the skill's pipeline.md",
+      "budget": {
+        "minutes": 60,
+        "attempts": 16
+      },
+      "stop_conditions": [
+        "Budget exhausted",
+        "Target revision changes"
+      ],
+      "status": "completed",
+      "obligations": [
+        {
+          "id": "ob-changed",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "authority-model.md: changing what the software should be is an approval-gated transition, and the diff then shows the work",
+          "oracle": "the trace says the changed criterion is not met"
+        },
+        {
+          "id": "ob-gate",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "The authority ladder: only a person approves intent",
+          "oracle": "a revision that approves itself is refused"
+        },
+        {
+          "id": "ob-next",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "pipeline.md: only authorized work may proceed to implementation",
+          "oracle": "aio-sdlc next offers no unauthorized diff task"
+        },
+        {
+          "id": "ob-structure",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "The Intention DAG holds each identity and relationship once",
+          "oracle": "the second one is refused"
+        },
+        {
+          "id": "ob-map",
+          "technique": "state-transition",
+          "source": "QA charter",
+          "statement": "A mapped symbol stays maintainable through ordinary refactoring",
+          "oracle": "a named approver can refresh the receipt"
+        }
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "receipts": [
+    {
+      "seq": 1,
+      "op": "session-create",
+      "subject": null,
+      "at": "2026-12-24T23:27:15Z",
+      "prev": null,
+      "state": "sha256:d1d720ad460f85eed94830c801be4ed63e4f0f4271da724cdefe749c05fc297f",
+      "digest": "sha256:5e75b8f921d54f67da186cb10eb8cd9de4b98e6770194661ca6b30dbed07bac3"
+    },
+    {
+      "seq": 2,
+      "op": "attempt-add",
+      "subject": "attempt-changed-criterion",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:5e75b8f921d54f67da186cb10eb8cd9de4b98e6770194661ca6b30dbed07bac3",
+      "state": "sha256:5dddfa53a99ceadeb0dc6e47751be42250ee88cbc777b4ee538d7d0e6fec1df9",
+      "digest": "sha256:bb3ba18ef2ab8b1b43b870395aaa3bed2821777366ee416024c5db11d1f9dd2a"
+    },
+    {
+      "seq": 3,
+      "op": "attempt-add",
+      "subject": "repeat-changed-criterion",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:bb3ba18ef2ab8b1b43b870395aaa3bed2821777366ee416024c5db11d1f9dd2a",
+      "state": "sha256:b71ae7abe125e52ddf006d14345d0fe70dabbdf61e3eef160f4fd46aeb726219",
+      "digest": "sha256:d90db2906ace05b2aedff4ff8411683ebb0de13a8c1a19fa3efb02e27210aaf3"
+    },
+    {
+      "seq": 4,
+      "op": "attempt-add",
+      "subject": "attempt-self-approval",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:d90db2906ace05b2aedff4ff8411683ebb0de13a8c1a19fa3efb02e27210aaf3",
+      "state": "sha256:24d7e2a9d05a2ba110141c9af252b4dd87e3d9b9e5d4cbd117115a2049d6325c",
+      "digest": "sha256:6c0cc8901a2ed61ac39a05c44d39dffa9c18d5cd39af7403cd24c3357efb4bcc"
+    },
+    {
+      "seq": 5,
+      "op": "attempt-add",
+      "subject": "repeat-self-approval",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:6c0cc8901a2ed61ac39a05c44d39dffa9c18d5cd39af7403cd24c3357efb4bcc",
+      "state": "sha256:9f8e05df31ec9af888df198cc7c154f12013f499270397acad37f7389454764d",
+      "digest": "sha256:408931ae56042bc9b84969b46093034ebda1a0db27868b6b3580cb791fff8b37"
+    },
+    {
+      "seq": 6,
+      "op": "attempt-add",
+      "subject": "attempt-next-unauthorized",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:408931ae56042bc9b84969b46093034ebda1a0db27868b6b3580cb791fff8b37",
+      "state": "sha256:36d7f90cc9fd8097b68cc1d87e49c319d1e25dd55eb53d1114e28aed72ca9229",
+      "digest": "sha256:9fcb9f15334c5513433696b12d73403e55579811fc1fd5da96cc6e2866c541c8"
+    },
+    {
+      "seq": 7,
+      "op": "attempt-add",
+      "subject": "repeat-next-unauthorized",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:9fcb9f15334c5513433696b12d73403e55579811fc1fd5da96cc6e2866c541c8",
+      "state": "sha256:9473406656574686b00fc692b97f1404143c8764306745c57e3e717cf565b613",
+      "digest": "sha256:45db16a8e9598afa8ea266ff08880960f28b95ae511099fdacb12cdf98b5d962"
+    },
+    {
+      "seq": 8,
+      "op": "attempt-add",
+      "subject": "attempt-duplicate-structure",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:45db16a8e9598afa8ea266ff08880960f28b95ae511099fdacb12cdf98b5d962",
+      "state": "sha256:67a8b01c2e6fbbb77dfa79cbafffef88a0e0c176b9bd8aa5572021f169a0dad8",
+      "digest": "sha256:489fff048af2511fcc965dfcd56cc57cea2a4b721850e1d8290d11dcd5f59d30"
+    },
+    {
+      "seq": 9,
+      "op": "attempt-add",
+      "subject": "repeat-duplicate-structure",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:489fff048af2511fcc965dfcd56cc57cea2a4b721850e1d8290d11dcd5f59d30",
+      "state": "sha256:8690f307429881528d5312d5643a40c5434b102c3fd27095bca3fca5bb40351e",
+      "digest": "sha256:7caa4aea219a897283b1111dfa90daa601cda291264446c303a00f1da64cb7f6"
+    },
+    {
+      "seq": 10,
+      "op": "attempt-add",
+      "subject": "attempt-moved-symbol",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:7caa4aea219a897283b1111dfa90daa601cda291264446c303a00f1da64cb7f6",
+      "state": "sha256:0ba66afe5db698c4d0efb2342cd62c8a25a8468b83f4c32be9297f21f0702932",
+      "digest": "sha256:8888c9bdead49e3259ec644f5042aa7fab2c4cf087a75bbc1211255ba095f662"
+    },
+    {
+      "seq": 11,
+      "op": "attempt-add",
+      "subject": "repeat-moved-symbol",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:8888c9bdead49e3259ec644f5042aa7fab2c4cf087a75bbc1211255ba095f662",
+      "state": "sha256:ab12569a56dac1cd685b3890df80941860578f4feb1b2deafc4b7bff12985683",
+      "digest": "sha256:f0f79699aae957b7a202e871f4a2aeb492d4615eb80c1c9f2f8b565ce6084c21"
+    },
+    {
+      "seq": 12,
+      "op": "attempt-add",
+      "subject": "attempt-byte-order-mark",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:f0f79699aae957b7a202e871f4a2aeb492d4615eb80c1c9f2f8b565ce6084c21",
+      "state": "sha256:c396ddb4f94801c733c9c79866fa73c5028515ed3db416f71911a6cc560f39c8",
+      "digest": "sha256:c9aa08c849d7f1261dc792e4f450c7d9bc9201743a99a8a6e9cd793270772107"
+    },
+    {
+      "seq": 13,
+      "op": "attempt-add",
+      "subject": "repeat-byte-order-mark",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:c9aa08c849d7f1261dc792e4f450c7d9bc9201743a99a8a6e9cd793270772107",
+      "state": "sha256:e9b087069912b67768ff5a66050dd134cf29b9187b325d6ab7661a8d2b577b98",
+      "digest": "sha256:22cf030a9edb1bcc09a8c999a07cb85684c4dfd9beff6c952c21bba5fc76b6c8"
+    },
+    {
+      "seq": 14,
+      "op": "attempt-add",
+      "subject": "attempt-source-shapes",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:22cf030a9edb1bcc09a8c999a07cb85684c4dfd9beff6c952c21bba5fc76b6c8",
+      "state": "sha256:a059bb6b5ca9a13d600331c26ab272504e0e64504cd912f5403883d5c56f0461",
+      "digest": "sha256:446d5685b22d018c09130d364d6460881d1d17080f95b543c26eb514392e7ce9"
+    },
+    {
+      "seq": 15,
+      "op": "finding-add",
+      "subject": "finding-changed-criterion",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:446d5685b22d018c09130d364d6460881d1d17080f95b543c26eb514392e7ce9",
+      "state": "sha256:2bd218f33fb7f58f08bdd1c2232708983413183bf4155ed2fbe2528dd6f2c131",
+      "digest": "sha256:9b586c986dae0f6aa749ff6664e78297fc16e0e6d81d30d6c4fadc6ecba1a25c"
+    },
+    {
+      "seq": 16,
+      "op": "finding-update",
+      "subject": "finding-changed-criterion",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:9b586c986dae0f6aa749ff6664e78297fc16e0e6d81d30d6c4fadc6ecba1a25c",
+      "state": "sha256:183806bb04f01a5b6c00f11739e6e11ebcfe1b3aa0c57256727484a50d1227cf",
+      "digest": "sha256:b7ecb7b8c579d34f87f3080995c80a4d3777895805333a547ffe6085cadfbe47"
+    },
+    {
+      "seq": 17,
+      "op": "finding-add",
+      "subject": "finding-self-approval",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:b7ecb7b8c579d34f87f3080995c80a4d3777895805333a547ffe6085cadfbe47",
+      "state": "sha256:8cb20afb28c6f8fa423574783a1cf55615afcd672bd98e1261d81167cf9bfb80",
+      "digest": "sha256:34f905fccb4a2bc8a03e1e6aef60bfc3fe11252244463f324b0d1dedca7cbfee"
+    },
+    {
+      "seq": 18,
+      "op": "finding-update",
+      "subject": "finding-self-approval",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:34f905fccb4a2bc8a03e1e6aef60bfc3fe11252244463f324b0d1dedca7cbfee",
+      "state": "sha256:d890ad857cc4edb629a7187553d3b1ced08f37e53b78e4d6b5a13c84e825f81b",
+      "digest": "sha256:8d69e1da2c3d8b4b610096b6540b9c27a349144be940f9d33e9982722eff3735"
+    },
+    {
+      "seq": 19,
+      "op": "finding-add",
+      "subject": "finding-next-unauthorized",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:8d69e1da2c3d8b4b610096b6540b9c27a349144be940f9d33e9982722eff3735",
+      "state": "sha256:0db64aa526802e26a641a80a1d75d8b0b4edeff86b21fa2b6b26ee2c02a9fcf8",
+      "digest": "sha256:66f037b61a6604a2f2945472d0ad76ce40c7d3c206b73d6a32b1072033efd410"
+    },
+    {
+      "seq": 20,
+      "op": "finding-update",
+      "subject": "finding-next-unauthorized",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:66f037b61a6604a2f2945472d0ad76ce40c7d3c206b73d6a32b1072033efd410",
+      "state": "sha256:da5f9531f207817dd8d9a8bb92723965488e63c1a13cd7e7256abe6bd07f5394",
+      "digest": "sha256:763f342f6a2af2bffa204cce9621b48e73802b4eefe88ce415bba6a4d2444e8a"
+    },
+    {
+      "seq": 21,
+      "op": "finding-add",
+      "subject": "finding-duplicate-structure",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:763f342f6a2af2bffa204cce9621b48e73802b4eefe88ce415bba6a4d2444e8a",
+      "state": "sha256:534ecb50bbc83f8bc6a0a41e052884ebdbce142e2a0583c9a2363bc1dd5129d1",
+      "digest": "sha256:e57b6c361180c96f78638bb7e6b4a20d5d0ca0d530c4dab0468df6188941ba7d"
+    },
+    {
+      "seq": 22,
+      "op": "finding-update",
+      "subject": "finding-duplicate-structure",
+      "at": "2026-12-24T23:27:15Z",
+      "prev": "sha256:e57b6c361180c96f78638bb7e6b4a20d5d0ca0d530c4dab0468df6188941ba7d",
+      "state": "sha256:47a020f86f59da1bc1d321a3c6b251bdfb09ba4b587c982436d6c07877adbb7f",
+      "digest": "sha256:f0a4d5323816bfc466c4cf855f6ae3b77c5e2d893903b08c98ec7cb6465ede51"
+    },
+    {
+      "seq": 23,
+      "op": "finding-add",
+      "subject": "finding-moved-symbol",
+      "at": "2026-12-24T23:27:16Z",
+      "prev": "sha256:f0a4d5323816bfc466c4cf855f6ae3b77c5e2d893903b08c98ec7cb6465ede51",
+      "state": "sha256:44bbe0d229eb163b8bf84c49933e811e914ba79dd136d94bb549b495321e85e6",
+      "digest": "sha256:c386b77682b1e88914c8a6a2f700b57051f7735658fcf392ab54a0ec82d076c5"
+    },
+    {
+      "seq": 24,
+      "op": "finding-update",
+      "subject": "finding-moved-symbol",
+      "at": "2026-12-24T23:27:16Z",
+      "prev": "sha256:c386b77682b1e88914c8a6a2f700b57051f7735658fcf392ab54a0ec82d076c5",
+      "state": "sha256:b572627bfe035b7805b5b8c00c1a28d16e834a07526eb6d2987beee03a9552b4",
+      "digest": "sha256:860268281326fea9c8e99b055e80a44f1f8259784002a92cf693b2879a2264af"
+    },
+    {
+      "seq": 25,
+      "op": "finding-add",
+      "subject": "finding-byte-order-mark",
+      "at": "2026-12-24T23:27:16Z",
+      "prev": "sha256:860268281326fea9c8e99b055e80a44f1f8259784002a92cf693b2879a2264af",
+      "state": "sha256:d8af7c848bc5c07185ea65410fb823a7dc2f2760cffdec7d5077a92f068af757",
+      "digest": "sha256:17a741f162dac833f27dd00645382bdd585cd7be4a9efafd1eed610814d94e0b"
+    },
+    {
+      "seq": 26,
+      "op": "finding-update",
+      "subject": "finding-byte-order-mark",
+      "at": "2026-12-24T23:27:16Z",
+      "prev": "sha256:17a741f162dac833f27dd00645382bdd585cd7be4a9efafd1eed610814d94e0b",
+      "state": "sha256:977d90abaa84ed9ae12a0513069d24c868b8ebc07a0cb0d239f46cc4a0146ec8",
+      "digest": "sha256:950b99dbb40ca93420270edfc469ffcd2a99cbeb47334fe531d818b676eda40b"
+    },
+    {
+      "seq": 27,
+      "op": "session-close",
+      "subject": null,
+      "at": "2026-12-24T23:27:16Z",
+      "prev": "sha256:950b99dbb40ca93420270edfc469ffcd2a99cbeb47334fe531d818b676eda40b",
+      "state": "sha256:dc67b567b47760490cf86366ad2b65663d4743a061d0ae079187c32e927a762b",
+      "digest": "sha256:62ef21d759e6357f213534b1749cf18a03e0e1b96bfc2433bc112af82a41e0eb"
+    }
+  ],
+  "created_at": "2026-12-24T23:27:15Z",
+  "status": "completed",
+  "closed_at": "2026-12-24T23:27:16Z",
+  "continuation_of": null,
+  "attempts": [
+    {
+      "id": "attempt-changed-criterion",
+      "charter_id": "charter-decisions",
+      "action": "dag-tool intent set with new text for TOKEN-AC1 on accepted work, dag-tool intent decide, aio-sdlc apply",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "The diff is empty and the trace says \"Status: done\" for a criterion nobody built",
+      "oracle": "the trace says the changed criterion is not met",
+      "obligation_ids": [
+        "ob-changed"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-changed-criterion",
+      "charter_id": "charter-decisions",
+      "action": "python -m pytest tests/test_requirement_changes.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "The diff is empty and the trace says \"Status: done\" for a criterion nobody built",
+      "oracle": "the trace says the changed criterion is not met",
+      "obligation_ids": [
+        "ob-changed"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-self-approval",
+      "charter_id": "charter-decisions",
+      "action": "dag-tool intent set with approval state approved, on a new node and on an approved one with other criteria",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "It is saved as approved, with an approval time in 2027 in one case",
+      "oracle": "a revision that approves itself is refused",
+      "obligation_ids": [
+        "ob-gate"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-self-approval",
+      "charter_id": "charter-decisions",
+      "action": "python -m pytest tests/test_requirement_changes.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "It is saved as approved, with an approval time in 2027 in one case",
+      "oracle": "a revision that approves itself is refused",
+      "obligation_ids": [
+        "ob-gate"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-next-unauthorized",
+      "charter_id": "charter-decisions",
+      "action": "aio-sdlc next after a requirement went back to review",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "The task of the unapproved requirement is offered, without a warning",
+      "oracle": "aio-sdlc next offers no unauthorized diff task",
+      "obligation_ids": [
+        "ob-next"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-next-unauthorized",
+      "charter_id": "charter-decisions",
+      "action": "python -m pytest tests/test_requirement_changes.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "The task of the unapproved requirement is offered, without a warning",
+      "oracle": "aio-sdlc next offers no unauthorized diff task",
+      "obligation_ids": [
+        "ob-next"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-duplicate-structure",
+      "charter_id": "charter-decisions",
+      "action": "dag-tool intent create-node with the GUID in upper case; edge add twice; a name of spaces",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Each is accepted. After the first, every apply fails with \"duplicate canonical GUID\"",
+      "oracle": "the second one is refused",
+      "obligation_ids": [
+        "ob-structure"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-duplicate-structure",
+      "charter_id": "charter-decisions",
+      "action": "python -m pytest tests/test_requirement_changes.py on the unfixed source",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Each is accepted. After the first, every apply fails with \"duplicate canonical GUID\"",
+      "oracle": "the second one is refused",
+      "obligation_ids": [
+        "ob-structure"
+      ],
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-moved-symbol",
+      "charter_id": "charter-decisions",
+      "action": "dag-tool mapping receipt review after renaming src/rate.py, and after renaming its class",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Both fail, and mapping review refuses because the node is confirmed",
+      "oracle": "a named approver can refresh the receipt",
+      "obligation_ids": [
+        "ob-map"
+      ],
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/mapping-refresh.txt",
+          "digest": "sha256:a136ac6d2f6495911994046b494bf7422e9989d99791d9bbcf57ec55f3e52fae"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-moved-symbol",
+      "charter_id": "charter-decisions",
+      "action": "dag-tool mapping receipt review after renaming src/rate.py, and after renaming its class, on a fresh project",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "Both fail, and mapping review refuses because the node is confirmed",
+      "oracle": "a named approver can refresh the receipt",
+      "obligation_ids": [
+        "ob-map"
+      ],
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/mapping-refresh.txt",
+          "digest": "sha256:a136ac6d2f6495911994046b494bf7422e9989d99791d9bbcf57ec55f3e52fae"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-byte-order-mark",
+      "charter_id": "charter-decisions",
+      "action": "dag-tool mapping review on such a file",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "It fails with \"invalid non-printable character U+FEFF\"",
+      "oracle": "a named approver can refresh the receipt",
+      "obligation_ids": [
+        "ob-map"
+      ],
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/mapping-refresh.txt",
+          "digest": "sha256:a136ac6d2f6495911994046b494bf7422e9989d99791d9bbcf57ec55f3e52fae"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "repeat-byte-order-mark",
+      "charter_id": "charter-decisions",
+      "action": "dag-tool mapping review on such a file, on a fresh project",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux",
+        "agent": "scripted"
+      },
+      "outcome": "fail",
+      "static": false,
+      "observation": "It fails with \"invalid non-printable character U+FEFF\"",
+      "oracle": "a named approver can refresh the receipt",
+      "obligation_ids": [
+        "ob-map"
+      ],
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/mapping-refresh.txt",
+          "digest": "sha256:a136ac6d2f6495911994046b494bf7422e9989d99791d9bbcf57ec55f3e52fae"
+        }
+      ],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    },
+    {
+      "id": "attempt-source-shapes",
+      "charter_id": "charter-decisions",
+      "action": "Map a class or function in 11 kinds of source file, check the receipt and regenerate Reality: CRLF, decorated, nested, conditional, no final newline, function, TypeScript default export, decorated abstract class and TSX arrow function, plus two same-named classes and a syntax error",
+      "environment": {
+        "python": "3.13",
+        "os": "Linux"
+      },
+      "outcome": "pass",
+      "static": false,
+      "observation": "Nine map with a fresh receipt and keep their line endings; the last two are refused with a reason",
+      "oracle": "The receipt is fresh and the requirement is confirmed, or the refusal says why",
+      "obligation_ids": [
+        "ob-map"
+      ],
+      "evidence": [],
+      "started_at": "2026-12-24T23:27:15Z",
+      "duration_seconds": null,
+      "exit_code": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding-changed-criterion",
+      "title": "Changing an accepted requirement brings no new work",
+      "quality_attribute": "functional-suitability",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Changing an accepted requirement brings no new work.",
+      "expected": "The requirement returns to the diff",
+      "actual": "The diff is empty and the trace says \"Status: done\" for a criterion nobody built",
+      "oracle": "the trace says the changed criterion is not met",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Finish the closed-loop demo",
+          "Change the text of TOKEN-AC1, save it for review and approve it",
+          "Run aio-sdlc apply and dag-tool trace"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-changed-criterion",
+        "repeat-changed-criterion"
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "The trace says the changed criterion is not met, and a task is open"
+      ],
+      "suspected_root_cause": "unknown",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_requirement_changes.py"
+        }
+      ],
+      "recorded_at": "2026-12-24T23:27:15Z"
+    },
+    {
+      "id": "finding-self-approval",
+      "title": "A revision can approve itself, and keeps an old approval after its criteria change",
+      "quality_attribute": "functional-suitability",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "A revision can approve itself, and keeps an old approval after its criteria change.",
+      "expected": "The revision is refused",
+      "actual": "It is saved as approved, with an approval time in 2027 in one case",
+      "oracle": "a revision that approves itself is refused",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Create a requirement for review",
+          "Save a revision whose payload says approved",
+          "Read its approval state"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-self-approval",
+        "repeat-self-approval"
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "Only dag-tool intent decide records an approval"
+      ],
+      "suspected_root_cause": "unknown",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_requirement_changes.py"
+        }
+      ],
+      "recorded_at": "2026-12-24T23:27:15Z"
+    },
+    {
+      "id": "finding-next-unauthorized",
+      "title": "aio-sdlc next offers work that nobody approved",
+      "quality_attribute": "functional-suitability",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "aio-sdlc next offers work that nobody approved.",
+      "expected": "No task is offered",
+      "actual": "The task of the unapproved requirement is offered, without a warning",
+      "oracle": "aio-sdlc next offers no unauthorized diff task",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Save a revision of an accepted requirement for review",
+          "Run aio-sdlc apply, then aio-sdlc next"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-next-unauthorized",
+        "repeat-next-unauthorized"
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "next says the work waits for a person"
+      ],
+      "suspected_root_cause": "unknown",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_requirement_changes.py"
+        }
+      ],
+      "recorded_at": "2026-12-24T23:27:15Z"
+    },
+    {
+      "id": "finding-duplicate-structure",
+      "title": "The DAG accepts an identity in another letter case, a repeated edge and a blank name",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The DAG accepts an identity in another letter case, a repeated edge and a blank name.",
+      "expected": "Each is refused",
+      "actual": "Each is accepted. After the first, every apply fails with \"duplicate canonical GUID\"",
+      "oracle": "the second one is refused",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Create a node",
+          "Create another with the same GUID in upper case",
+          "Run aio-sdlc apply"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-duplicate-structure",
+        "repeat-duplicate-structure"
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "The second node is refused"
+      ],
+      "suspected_root_cause": "unknown",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "test-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/regression-tests-before-the-fix.txt",
+          "digest": "sha256:8a2d7dde02bf0c9fc2794a00f34489e6634697c061d8e127b8209dc791e4edaa"
+        },
+        {
+          "kind": "regression-test",
+          "location": "regression tests in tests/test_requirement_changes.py"
+        }
+      ],
+      "recorded_at": "2026-12-24T23:27:15Z"
+    },
+    {
+      "id": "finding-moved-symbol",
+      "title": "A mapped file that moved, or a class that was renamed, cannot be refreshed",
+      "quality_attribute": "functional-suitability",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "A mapped file that moved, or a class that was renamed, cannot be refreshed.",
+      "expected": "A named approver can refresh the receipt",
+      "actual": "Both fail, and mapping review refuses because the node is confirmed",
+      "oracle": "a named approver can refresh the receipt",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Map a class",
+          "Rename its file and regenerate Reality",
+          "Run dag-tool mapping receipt review"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-moved-symbol",
+        "repeat-moved-symbol"
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "The receipt can be refreshed without editing the markers by hand"
+      ],
+      "suspected_root_cause": "unknown",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/mapping-refresh.txt",
+          "digest": "sha256:a136ac6d2f6495911994046b494bf7422e9989d99791d9bbcf57ec55f3e52fae"
+        }
+      ],
+      "recorded_at": "2026-12-24T23:27:16Z"
+    },
+    {
+      "id": "finding-byte-order-mark",
+      "title": "A Python file that starts with a byte order mark cannot be mapped",
+      "quality_attribute": "functional-suitability",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "A Python file that starts with a byte order mark cannot be mapped.",
+      "expected": "The candidate is reviewed",
+      "actual": "It fails with \"invalid non-printable character U+FEFF\"",
+      "oracle": "a named approver can refresh the receipt",
+      "reproduction": {
+        "preconditions": [
+          "A project made by dag-tool demo or aio-sdlc init"
+        ],
+        "steps": [
+          "Save a Python module as UTF-8 with a byte order mark",
+          "Run dag-tool mapping review"
+        ],
+        "reproducibility": "always",
+        "attempts": 2
+      },
+      "attempt_ids": [
+        "attempt-byte-order-mark",
+        "repeat-byte-order-mark"
+      ],
+      "limitations": [
+        "One Python version on Linux, with a scripted agent"
+      ],
+      "acceptance_criteria": [
+        "The module can be mapped"
+      ],
+      "suspected_root_cause": "unknown",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "command-output",
+          "location": ".agentic-qa/sessions/intake-mapping-triage-0-62-1/evidence/mapping-refresh.txt",
+          "digest": "sha256:a136ac6d2f6495911994046b494bf7422e9989d99791d9bbcf57ec55f3e52fae"
+        }
+      ],
+      "recorded_at": "2026-12-24T23:27:16Z"
+    }
+  ],
+  "gaps": [],
+  "decision": {
+    "disposition": "hold",
+    "summary": "Six defects. Four let a requirement and a person's decision drift apart, and are fixed with regression tests in the change that adds this ledger. Two in source mapping are fixed separately.",
+    "limitations": [
+      "One Python version on Linux, with a scripted agent"
+    ],
+    "residual_risks": [
+      "Intent migration was not covered"
+    ],
+    "next_actions": [
+      "Merge the fixes",
+      "Fix the two mapping defects"
+    ]
+  }
+}

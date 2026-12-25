@@ -1,0 +1,24 @@
+E       Failed: DID NOT RAISE IntentStoreError
+E       Failed: DID NOT RAISE IntentStoreError
+E       Failed: DID NOT RAISE IntentStoreError
+E       AssertionError: assert [] == ['AC1']
+E         
+E         Right contains one more item: 'AC1'
+E         Use -v to get more diff
+E       AssertionError: assert {'name': 'undecided', 'item_type': 'Task', 'impact': 3, 'effort': 2, ...} is None
+E       Failed: DID NOT RAISE DAGValidationError
+E       Failed: DID NOT RAISE DAGValidationError
+E       Failed: DID NOT RAISE DAGValidationError
+E       AttributeError: 'NoneType' object has no attribute 'get'
+E       AttributeError: 'list' object has no attribute 'get'
+FAILED tests/test_requirement_changes.py::test_a_revision_can_not_decide_on_itself[approved]
+FAILED tests/test_requirement_changes.py::test_a_revision_can_not_decide_on_itself[rejected]
+FAILED tests/test_requirement_changes.py::test_an_approval_does_not_carry_over_to_changed_criteria
+FAILED tests/test_requirement_changes.py::test_evidence_stops_counting_when_the_criterion_says_something_else
+FAILED tests/test_requirement_changes.py::test_next_never_offers_work_nobody_authorized
+FAILED tests/test_requirement_changes.py::test_a_guid_in_another_case_is_the_same_node
+FAILED tests/test_requirement_changes.py::test_the_same_edge_is_not_added_twice
+FAILED tests/test_requirement_changes.py::test_a_node_needs_a_name - Failed: ...
+FAILED tests/test_requirement_changes.py::test_an_empty_dag_file_says_what_is_wrong[]
+FAILED tests/test_requirement_changes.py::test_an_empty_dag_file_says_what_is_wrong[- a list\n]
+10 failed, 2 passed in 0.42s

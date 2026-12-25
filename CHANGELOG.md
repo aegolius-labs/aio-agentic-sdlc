@@ -2,6 +2,44 @@
 
 ## [Unreleased]
 
+## [0.63.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.0) (2026-12-24)
+
+### Added
+
+- `dag-tool export-abk` carries `depends_on` between requirements, so the GitHub
+  board shows them as "blocked by" links. They appear with your next export and
+  sync.
+
+### Changed
+
+- `dag-tool intent set` and the `set_intent` tool refuse a payload that is already
+  approved or rejected. Save the revision as `review_required`, then record the
+  person's decision with `dag-tool intent decide`. An agent could write its own
+  approval, and an old approval stayed in place when the criteria changed.
+
+### Fixed
+
+- The card of work that a person sent back says "sent back at acceptance" and
+  lists the criteria it misses. It said that QA found a defect, and showed the
+  person's words on a board that may be public.
+- `dag-tool export-abk` keeps a finished item while an item you added by hand
+  still depends on it or belongs to it. Dropping it made the manifest invalid.
+- `aio-sdlc plan` shows the work that the next `apply` would take. It left out
+  requirements whose code exists but lacks evidence, and every task past the
+  100th.
+- `dag-tool doctor` also checks the configuration, the backlog and its journal.
+  It said that all checks passed when one of them was damaged. A damaged
+  `config.json` is now named in the error.
+- Changing what a criterion says brings the requirement back as work. Evidence for
+  the earlier wording used to count for the new one, so a changed requirement
+  stayed done. Evidence recorded by earlier versions keeps counting, because its
+  wording is not known.
+- `aio-sdlc next` and the `get_next_task` tool no longer offer work from a
+  requirement that nobody approved or triaged. They say what it waits for.
+- The Intention DAG refuses a second node whose GUID differs only in letter case,
+  a repeated edge and a blank name. The first made every later `apply` fail.
+- An empty Intention DAG file is reported as such.
+
 ## [0.62.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.62.2) (2026-12-24)
 
 ### Changed

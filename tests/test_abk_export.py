@@ -23,6 +23,7 @@ from aio_agentic_sdlc.abk_export import (
     newly_finished,
 )
 from aio_agentic_sdlc.dag_cli import cli
+from aio_agentic_sdlc.dag_models import Edge, EdgeType
 from aio_agentic_sdlc.diffing_engine import DiffingEngine
 from aio_agentic_sdlc.drift_triage import (
     DriftTriageEngine,
@@ -30,6 +31,7 @@ from aio_agentic_sdlc.drift_triage import (
     TriageDecisionSet,
 )
 from aio_agentic_sdlc.evidence import (
+    AcceptanceRefusal,
     EvidenceEvaluator,
     EvidenceLedger,
     load_evidence_ledger,
@@ -162,6 +164,30 @@ def test_a_card_for_reopened_work_names_the_defect_but_not_its_details(tmp_path)
     _assert_readable(item)
 
 
+def test_a_card_for_refused_work_leaves_out_what_the_person_said():
+    node = _node(GUID)
+    criterion = node.intent.acceptance_criteria[0]
+    refusal = AcceptanceRefusal(
+        intent_id=GUID,
+        criterion_id=criterion.id,
+        task="Verify acceptance",
+        reason="The Acme account is broken.",
+        refused_by="Test Reviewer",
+        recorded_at="2026-12-24T12:00:00+00:00",
+    )
+    item = _exported(
+        _manager(node),
+        _manager(_node(GUID)),
+        evidence=EvidenceEvaluator(EvidenceLedger(refusals=[refusal])),
+    )
+
+    assert item["title"] == f"Fix {node.name}: sent back at acceptance"
+    assert criterion.statement in item["description"]
+    for private in ("Acme", "Test Reviewer", "QA"):
+        assert private not in item["title"] + item["description"]
+    _assert_readable(item)
+
+
 def test_a_card_for_drifted_work_says_what_differs():
     node = _node(GUID)
     node.domain = "web"
@@ -216,6 +242,62 @@ def test_finished_work_stays_done_until_its_issue_is_observed_closed():
         observed_state=observed,
     )
     assert [item for item in dropped["items"] if item.get("guid")] == []
+
+
+def _dependent():
+    """Two authorized requirements, where the first depends on the second."""
+
+    second = "7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d"
+    nodes = [_node(GUID), _node(second)]
+    intention = _manager(*nodes)
+    intention.edges.append(
+        Edge(source=GUID, target=second, type=EdgeType.DEPENDS_ON, description="x")
+    )
+    return intention, _manager(*nodes), second
+
+
+def test_the_board_shows_what_a_requirement_depends_on():
+    intention, reality, second = _dependent()
+    base = _fixture()["base_manifest"]
+    evidence = EvidenceEvaluator(EvidenceLedger())
+
+    manifest = export_abk_manifest(intention, reality, base, evidence=evidence)
+
+    items = {i["guid"]: i for i in manifest["items"] if i.get("guid")}
+    assert items[GUID]["depends_on"] == [items[second]["id"]]
+    assert items[second]["depends_on"] == []
+
+    # The link stays when the work is finished, and goes with its closed item.
+    done = EvidenceEvaluator(EvidenceLedger(records=[_record(_node(second))]))
+    again = export_abk_manifest(intention, reality, manifest, evidence=done)
+    by_guid = {i["guid"]: i for i in again["items"] if i.get("guid")}
+    assert by_guid[second]["status"] == "Done"
+    assert by_guid[GUID]["depends_on"] == [items[second]["id"]]
+    closed = {"items": [{"guid": second, "state": "closed"}]}
+    last = export_abk_manifest(
+        intention, reality, again, evidence=done, observed_state=closed
+    )
+    (only,) = [i for i in last["items"] if i.get("guid")]
+    assert (only["guid"], only["depends_on"]) == (GUID, [])
+
+
+def test_closed_work_stays_while_a_manual_item_depends_on_it():
+    intention, reality, second = _dependent()
+    base = _fixture()["base_manifest"]
+    done = EvidenceEvaluator(EvidenceLedger(records=[_record(_node(second))]))
+    first = export_abk_manifest(
+        intention, reality, base, evidence=EvidenceEvaluator(EvidenceLedger())
+    )
+    item_id = next(i["id"] for i in first["items"] if i.get("guid") == second)
+    manual = next(i for i in first["items"] if not i.get("guid"))
+    manual["depends_on"] = [item_id]
+
+    closed = {"items": [{"guid": second, "state": "closed"}]}
+    manifest = export_abk_manifest(
+        intention, reality, first, evidence=done, observed_state=closed
+    )
+
+    assert item_id in {i["id"] for i in manifest["items"]}
 
 
 def test_abk_export_framework_score():

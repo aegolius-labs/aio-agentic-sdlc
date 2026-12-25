@@ -1,0 +1,10 @@
+After mapping class RateLimiter in src/rate.py and renaming the file to src/moved.py:
+$ dag-tool mapping receipt review --project-path . --intent-id 15689186-a657-5974-b636-c445fdc4104f
+Error reviewing mapping receipt: mapping receipt source_path does not match the symbol (exit 1)
+
+After renaming the class to Throttle instead:
+Error reviewing mapping receipt: mapping receipt symbol_name does not match the symbol (exit 1)
+
+A module that starts with a UTF-8 byte order mark:
+$ dag-tool mapping review --project-path . --intent-id 15689186-a657-5974-b636-c445fdc4104f
+Error reviewing mapping: candidate Python source cannot be inspected: invalid non-printable character U+FEFF (rate.py, line 1) (exit 1)

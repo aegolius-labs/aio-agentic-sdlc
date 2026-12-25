@@ -37,6 +37,11 @@ class DAGManager:
         except FileNotFoundError as error:
             raise DAGNotFoundError(f"DAG file does not exist: {filepath}") from error
 
+        if not isinstance(data, dict):
+            raise DAGValidationError(
+                f"DAG file is empty or is not a DAG: {filepath}. Restore it from "
+                "version control."
+            )
         metadata = Metadata(**data.get("metadata", {}))
         nodes = [Node(**n) for n in data.get("nodes", [])]
         edges = [Edge(**e) for e in data.get("edges", [])]
@@ -199,9 +204,16 @@ class DAGManager:
         return "\n".join(lines)
 
     def add_node(self, node: Node):
-        if node.id in self.nodes:
+        # A GUID is the same identity in upper and lower case.
+        if node.id.lower() in {existing.lower() for existing in self.nodes}:
             raise DAGValidationError(f"Node {node.id} already exists.")
+        self._require_name(node)
         self.nodes[node.id] = node
+
+    @staticmethod
+    def _require_name(node: Node):
+        if not node.name.strip():
+            raise DAGValidationError(f"Node {node.id} needs a name.")
 
     def update_node(self, node_id: str, **kwargs):
         if node_id not in self.nodes:
@@ -214,6 +226,7 @@ class DAGManager:
         if set(update_data) - {"intent"}:
             self._require_structurally_mutable(node_id)
         updated_node = Node.model_validate({**node.model_dump(), **update_data})
+        self._require_name(updated_node)
         self.nodes[node_id] = updated_node
 
     def remove_node(self, node_id: str):
@@ -226,7 +239,7 @@ class DAGManager:
         if self.nodes[node_id].intent is not None:
             raise DAGValidationError(
                 f"Node {node_id} carries Intent IR and cannot be deleted. Mark it "
-                "'rejected' with `dag-tool intent set` instead; the node stays as "
+                "'rejected' with `dag-tool intent decide` instead; the node stays as "
                 "the audit record and is withheld from implementation."
             )
         for edge in self.edges:
@@ -287,6 +300,10 @@ class DAGManager:
             raise DAGValidationError(f"Target node {edge.target} does not exist.")
         self._require_structurally_mutable(edge.source)
         self._require_structurally_mutable(edge.target)
+        if self.get_edges(edge.source, edge.target, edge.type):
+            raise DAGValidationError(
+                f"Edge {edge.source} -> {edge.target} ({edge.type.value}) already exists."
+            )
 
         self.edges.append(edge)
 
