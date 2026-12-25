@@ -150,3 +150,18 @@ def test_an_agent_that_already_declares_a_node_is_not_claimed_twice(tmp_path):
 
     assert not review["approval"]["supported"]
     assert "already has a canonical source marker" in review["approval"]["blockers"][0]
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+@pytest.mark.parametrize("case", CASES)
+def test_other_line_endings_are_not_a_change(tmp_path, case, newline):
+    path, content, name, _ = CASES[case]
+    kind = NodeType.AGENT if case == "agent" else NodeType.MODULE
+    content = content.replace("\n", newline)
+    engine, source = _project(tmp_path, path, content, kind)
+    _approve(tmp_path, engine, name)
+
+    text = source.read_bytes().replace(b"\r\n", b"\n")
+    for checkout in (text, text.replace(b"\n", b"\r\n")):
+        report = mapping_receipt_freshness(checkout, path)
+        assert (report["status"], report["file_changed"]) == ("fresh", False)

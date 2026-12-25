@@ -1275,6 +1275,11 @@ class MappingEngine:
                 blockers.append(
                     f"classification is {record['classification']}, not a unique candidate"
                 )
+                blockers.append(
+                    "matching goes by name and type. If you know which code implements "
+                    "this, find its id in reality-dag.yaml and pass it as "
+                    "--candidate-reality-id"
+                )
         else:
             selected_id = self._canonical_guid(
                 candidate_reality_id,

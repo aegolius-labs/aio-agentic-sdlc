@@ -669,6 +669,7 @@ def refuse_cmd(args):
 def deliver_cmd(args):
     from .audit_time import audit_time
     from .delivery import MERGE, accepted_requirements, deliver
+    from .evidence import EVIDENCE_LEDGER_FILE
     from .traceability import build_trace
 
     try:
@@ -680,7 +681,11 @@ def deliver_cmd(args):
                 for name in names
             ]
             if not waiting:
-                print("No accepted work is waiting for a delivery record.")
+                print(
+                    "No accepted work is waiting for a delivery record here. "
+                    "Acceptance is kept in the local backlog, so another copy of "
+                    "this project may have some."
+                )
             for name in waiting:
                 print(name)
             return
@@ -694,7 +699,10 @@ def deliver_cmd(args):
             recorded_by=args.recorded_by,
             recorded_at=audit_time(args.recorded_at, "--recorded-at"),
         )
-        print(f"Recorded commit {delivery.commit[:12]} for '{args.name}'.")
+        print(
+            f"Recorded commit {delivery.commit[:12]} for '{args.name}'. Commit "
+            f"{EVIDENCE_LEDGER_FILE} so that other copies of the project show it."
+        )
         if choice != MERGE and not delivery.release:
             print(
                 "A release counts as delivery here, so it is not delivered yet. "
