@@ -21,6 +21,9 @@ dag-tool doctor
 that isn't published, or when it is released. It suggests an answer from whether
 the project already publishes releases.
 
+To add the companion kits as well, run `aio-sdlc setup --host <your agent>`. It
+says which kits are installed and how to install a missing one.
+
 `init` keeps local state out of Git with `.aio-agentic-sdlc/.gitignore`. Commit
 everything else it creates.
 

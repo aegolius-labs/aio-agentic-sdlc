@@ -20,7 +20,7 @@ SKILL_TEXT = "\n".join(
 GUIDE = (ROOT / "doc" / "getting-started.md").read_text(encoding="utf-8")
 COMMAND = re.compile(r"\b(dag-tool|aio-sdlc) ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
 # Setting a project up comes before the skill's workflow.
-SETUP = {("aio-sdlc", "init"), ("dag-tool", "doctor"), ("dag-tool", "demo")}
+SETUP = {("aio-sdlc", "init"), ("aio-sdlc", "setup"), ("dag-tool", "doctor"), ("dag-tool", "demo")}
 
 
 def _resolve(tool, first, second):

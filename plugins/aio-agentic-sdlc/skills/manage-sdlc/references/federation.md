@@ -1,7 +1,8 @@
 # Working with the other kits
 
-Two separate plugins extend this workflow. Neither is required. If one is not installed, say so and
-carry on without it. What they report is evidence: it never changes approved intent.
+Two kits extend this workflow. They come in the same plugin as this skill or as plugins of their own.
+Neither is required. If one is missing or the person declined it, say so and carry on without it.
+[setup.md](setup.md) says how to add one. What they report is evidence: it never changes approved intent.
 
 ## Show the work on GitHub
 

@@ -227,6 +227,11 @@ Reference Demo (`cb02a996`).
   of a second ranking computed by `agentic-backlog-kit` (owner direction,
   2026-11-11).
 
+- [x] One setup for the framework and the kits (Product Setup, `3ce32f67`;
+  owner decision, 2026-12-25). `aio-sdlc setup` says which kits are present,
+  records which ones a person wants or declines, and prints the install command
+  for a missing one. It installs nothing and never writes to GitHub.
+
 ## M6: Portability and hardening
 
 Intention nodes: Agent Runtime Portability (`4f6cdecf`), Cross-language
@@ -286,4 +291,5 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
 - Consolidating the kits into this repository. The owner raised it on
   2026-11-11. Federation stays the decision until the conditions in
   [doc/authority-model.md](doc/authority-model.md#revisiting-this-decision)
-  hold.
+  hold. Shipping them as one plugin doesn't need it (owner decision,
+  2026-12-25).

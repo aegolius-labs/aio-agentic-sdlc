@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "document",
+      "reference": "product-flow-map:2026-12-24",
+      "statement": "Step \"Set up the products\": each product has its own setup, and nothing connects them. One shared setup is an assumption of the map, not a stated want."
+    },
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcRctJiHNEYFcGtpsEDgXMKp",
+      "statement": "\"Yes but private for now\", answering whether to build one plugin from the products and one shared setup. \"Private\" is about where the plugin is published."
+    }
+  ],
+  "assumptions": [
+    "Each kit stays installable and usable alone.",
+    "Setup lives in this framework, because it is the product the kits serve.",
+    "Setup gives the install command for a missing kit. It never installs one itself."
+  ],
+  "ambiguities": [
+    {
+      "question": "Is one shared setup wanted at all? Recommended: yes, once the kits are at 1.0.",
+      "status": "resolved",
+      "resolution": "Yes, now. The owner said yes on 2026-12-25 to one plugin and one shared setup, before the kits reach 1.0."
+    },
+    {
+      "question": "Which kits are offered? Recommended: the backlog kit and the QA kit. The playbook waits until its place is decided.",
+      "status": "resolved",
+      "resolution": "The backlog kit and the QA kit. The owner's yes on 2026-12-25 was to the option that leaves the playbook out while it is private."
+    }
+  ],
+  "confidence": 0.9,
+  "acceptance_criteria": [
+    {
+      "id": "SETUP-AC1",
+      "statement": "Setup reports which products are present, which are missing, and the exact install command for each missing one on the current host.",
+      "required_evidence": [
+        "test:setup-reports-products"
+      ]
+    },
+    {
+      "id": "SETUP-AC2",
+      "statement": "A person can decline any kit, and setup finishes without it.",
+      "required_evidence": [
+        "test:setup-without-kits"
+      ]
+    },
+    {
+      "id": "SETUP-AC3",
+      "statement": "Setup never writes to GitHub. Creating the board stays with the backlog kit and its confirmed plan.",
+      "required_evidence": [
+        "test:setup-never-writes-remotely"
+      ]
+    },
+    {
+      "id": "SETUP-AC4",
+      "statement": "Running setup again changes no setting that the person has already chosen.",
+      "required_evidence": [
+        "test:setup-is-repeatable"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-25T23:20:00Z",
+      "actor": "sdlc_architect",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the flow map, with the owner's answer."
+    }
+  ],
+  "responsible_agent": "sdlc_architect",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

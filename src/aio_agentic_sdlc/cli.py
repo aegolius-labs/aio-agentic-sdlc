@@ -23,6 +23,13 @@ from .core import (
     set_status,
     update_item,
 )
+from .product_setup import (
+    HOSTS,
+    KIT_NAMES,
+    record_choices,
+    render_products,
+    report_products,
+)
 from .workspace import (
     ARCHIVE_DIR,
     BACKLOG_FILE,
@@ -278,6 +285,35 @@ def init_cmd(args):
     platforms_arg = getattr(args, "platforms", None)
     if platforms_arg:
         _inject_platform_rules(platforms_arg)
+
+
+def setup_cmd(args):
+    # Refuse a contradictory answer before anything is written.
+    record_choices({}, args.use, args.decline)
+    config = load_config()
+    if config.get("hierarchy") is None:
+        init_cmd(
+            argparse.Namespace(
+                yes=True,
+                empty=True,
+                validation=config.get("core", {}).get("validation_mode"),
+                delivered_when=args.delivered_when,
+            )
+        )
+    config = load_config()
+    changed = record_choices(config, args.use, args.decline)
+    if args.delivered_when:
+        changed = {**changed, "delivered_when": args.delivered_when}
+    if changed != config:
+        save_config(changed)
+    print("\nThis project is set up for the framework.")
+    if "delivered_when" not in changed:
+        print(
+            "Ask the person when finished work counts as delivered, then run this "
+            "again with --delivered-when merge or release."
+        )
+    print("\nThe kits:\n")
+    print(render_products(report_products(".", changed, args.host, args.plugin_root)))
 
 
 def add_cmd(args):
@@ -956,7 +992,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-25T02:15:48.078546+00:00","approved_by":"Felix","evidence_digest":"21bb2356a314114d41441e753e9256227dd3b1b5a12dedee62da7afee90053a0","rationale":"main only gained the --decisions option of plan; it is still the command line entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"e725e0e041fe49b2fa2113434c2d5f5d09051537f97cd5f48d7ccd5b24eaccc2"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"3c3c97a5a3d3149274c93a6b5ff03a88268c6e59b3b7594f735a0220d69266b5","symbol_kind":"function","symbol_name":"main","symbol_sha256":"8201c21de89456148724b723151a9e0d619bdc80d91116358c66f6fe7a83a874"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-25T23:26:00.042434+00:00","approved_by":"Felix","evidence_digest":"69078068949202d820dbfda56a45372e1666c1b0b73dd116f182781a7b755cb6","rationale":"main is still the backlog CLI's entry point; it gained the setup command. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"b499c7b539481dc04253788949c01c4ac55e923fbdc04c41a61a676d35855cd6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"21cb2ac9c61ba63a959b4b587332f2f7b992551ae8d8e6abf14b6d671c6df39a","symbol_kind":"function","symbol_name":"main","symbol_sha256":"bb90a8ac28ff2cbddb2f7e2df28830096d58c9f3b36e976661bbd4a53cd4fb3d"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1002,6 +1038,43 @@ def main():
     p_init.add_argument(
         "--platforms",
         help="Comma-separated platforms to generate rules for (claude, cursor, copilot, antigravity, agile)",
+    )
+
+    p_setup = subparsers.add_parser(
+        "setup",
+        help="Set the project up and say which kits are present, missing or "
+        "declined. Installs nothing and never writes to GitHub",
+    )
+    p_setup.add_argument(
+        "--host",
+        choices=sorted(HOSTS),
+        required=True,
+        help="The agent host in use, for its install commands",
+    )
+    p_setup.add_argument(
+        "--plugin-root",
+        help="The folder of the plugin that holds the framework's skill, to find "
+        "kits bundled with it",
+    )
+    p_setup.add_argument(
+        "--use",
+        action="append",
+        choices=KIT_NAMES,
+        default=[],
+        help="A kit the person wants; repeat for more",
+    )
+    p_setup.add_argument(
+        "--decline",
+        action="append",
+        choices=KIT_NAMES,
+        default=[],
+        help="A kit the person doesn't want; repeat for more",
+    )
+    p_setup.add_argument(
+        "--delivered-when",
+        choices=["merge", "release"],
+        help="What counts as delivered: merge for work that is not published, "
+        "release for work that is",
     )
 
     p_add = subparsers.add_parser("add", help="Add an item")
@@ -1150,6 +1223,8 @@ def main():
     try:
         if args.command == "init":
             init_cmd(args)
+        elif args.command == "setup":
+            setup_cmd(args)
         elif args.command == "add":
             add_cmd(args)
         elif args.command == "update":

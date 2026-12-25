@@ -1764,6 +1764,50 @@
       "recorded_by": "Claude (sdlc_qa), project thread",
       "recorded_at": "2026-12-25T06:11:58.389514Z",
       "statement_sha256": "9f19a5b175ba21bd643d6d7e4ab382c1345e75423b4e0e63a755ad0fa78fb503"
+    },
+    {
+      "intent_id": "3ce32f67-6d60-5bb0-9d8b-3da9940d6572",
+      "criterion_id": "SETUP-AC1",
+      "reference": "test:setup-reports-products",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_product_setup.py::test_reports_what_is_present_and_how_to_install_what_is_missing",
+      "summary": "On each of the three hosts, a bundled kit is reported as installed and a missing one with that host's install command.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T23:26:03.060606Z",
+      "statement_sha256": "d229b4f95da22303ee87a34acfd6e161588bf76ef45e192fb65f8c9de08cab6a"
+    },
+    {
+      "intent_id": "3ce32f67-6d60-5bb0-9d8b-3da9940d6572",
+      "criterion_id": "SETUP-AC2",
+      "reference": "test:setup-without-kits",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_product_setup.py::test_setup_finishes_without_the_kits_a_person_declines",
+      "summary": "Both kits declined: the project is set up, the choice is kept and no install command is shown.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T23:26:03.568126Z",
+      "statement_sha256": "0bac0e263c91aa931d5418ccc34a423d77981459c1d17bd7b63500f3b6f7f463"
+    },
+    {
+      "intent_id": "3ce32f67-6d60-5bb0-9d8b-3da9940d6572",
+      "criterion_id": "SETUP-AC3",
+      "reference": "test:setup-never-writes-remotely",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_product_setup.py::test_setup_runs_nothing_but_the_hosts_own_plugin_list",
+      "summary": "Setup runs only the host's plugin list, opens no connection and creates no board files.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T23:26:04.082644Z",
+      "statement_sha256": "76a80c8bfcccbd2da89e281507309f2fdc75e659883a824a3c0957e952a5240c"
+    },
+    {
+      "intent_id": "3ce32f67-6d60-5bb0-9d8b-3da9940d6572",
+      "criterion_id": "SETUP-AC4",
+      "reference": "test:setup-is-repeatable",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_product_setup.py::test_running_again_keeps_every_choice",
+      "summary": "A second run leaves the settings file byte for byte the same; a new answer changes only that answer.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-25T23:26:04.618718Z",
+      "statement_sha256": "a2e9531b687d092571edcbf351480922ee382713c6e49336d29326945ccf5609"
     }
   ]
 }
