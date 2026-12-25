@@ -357,6 +357,8 @@ def _found(entry: dict[str, Any]) -> frozenset[str]:
     return frozenset(entry["result"]["found"])
 
 
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-25T06:12:01.557758+00:00","approved_by":"Felix","candidate_reality_id":"e57a58c5-9aa6-5e9b-9ccc-9767245e5f90","evidence_digest":"396debb190efc7a92cacc081f90e417f052b02b044a9573096ad88f7d44e0ce8","intent_id":"d64fbc3a-bdde-5672-8645-4aaa75464e46","rationale":"score() measures translations against the golden cases and thresholds, which is this node's responsibility. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/intent_benchmark.py","source_sha256":"04ea4cecd905b42fdcd256bb7f8abf8112ba430604aa1c666b9f1f77747d6e97","symbol_kind":"function","symbol_name":"score","symbol_sha256":"3fc6cf2b2119594df83ce87dda464120371f3629a254bc117a7dea635c4c63a3"}
+# aio-sdlc-node: d64fbc3a-bdde-5672-8645-4aaa75464e46
 def score(corpus: dict[str, Any], runs: Sequence[str | Path]) -> dict[str, Any]:
     """Score one or more runs of translations against the corpus.
 
