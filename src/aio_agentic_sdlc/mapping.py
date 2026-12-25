@@ -1299,7 +1299,8 @@ class MappingEngine:
             ]
             if len(matching) != 1:
                 raise MappingError(
-                    "explicit observed Reality GUID does not resolve to one current node"
+                    "explicit observed Reality GUID does not resolve to one current "
+                    "node: run `dag-tool generate-reality` and look its id up again"
                 )
             selected_node = matching[0]
             selected = [
@@ -2252,7 +2253,10 @@ class MappingEngine:
                 include_context=True,
             )
             if not review["approval"]["supported"]:
-                raise MappingError("mapping approval requires one unique candidate")
+                raise MappingError(
+                    "mapping approval requires one unique candidate. If you chose the "
+                    "candidate yourself, add --selection-mode explicit_observed_guid"
+                )
 
             candidate = context["candidate"]
             current_reality_id = candidate["reality"]["id"]

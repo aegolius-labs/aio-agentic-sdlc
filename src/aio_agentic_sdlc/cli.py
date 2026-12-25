@@ -464,6 +464,35 @@ async def _run_architect_subagent(inbox_files):
     )
 
 
+def _require_dags():
+    """Say what to run first in a project that has nothing to compare yet."""
+
+    if not os.path.exists(INTENTION_DAG_FILE):
+        raise ValueError(
+            "this project has no requirement yet. Write what you want as Intent IR "
+            "and add it with `dag-tool intent create-node`, or tell your agent what "
+            "you want if it has the SDLC plugin."
+        )
+    if not os.path.exists(REALITY_DAG_FILE):
+        raise ValueError(
+            "nothing has compared the code with the requirements yet. Run `dag-tool "
+            f"generate-reality --dir . --system <name> --output {REALITY_DAG_FILE}`."
+        )
+
+
+def _read_decisions(args):
+    """Return the triage decisions named on the command line, or None."""
+
+    from .dag_store import guarded_file_path
+    from .drift_triage import TriageDecisionSet
+
+    if not getattr(args, "decisions", None):
+        return None
+    return TriageDecisionSet.model_validate_json(
+        guarded_file_path(args.decisions).read_text(encoding="utf-8")
+    )
+
+
 def plan_cmd(args):
     import asyncio
     import glob
@@ -473,9 +502,14 @@ def plan_cmd(args):
     from .archiver import PRDArchiver
     from .dag_manager import DAGManager
     from .diffing_engine import DiffingEngine, DiffPolicy
-    from .orchestrator_loop import workspace_evidence
+    from .orchestrator_loop import (
+        authorized_subjects,
+        triage_subject_key,
+        workspace_evidence,
+    )
 
     try:
+        decisions = _read_decisions(args)
         if os.path.exists(INBOX_DIR) and os.path.isdir(INBOX_DIR):
             inbox_files = glob.glob(os.path.join(INBOX_DIR, "*.md"))
             if inbox_files:
@@ -524,17 +558,33 @@ def plan_cmd(args):
                     except Exception as e:
                         print(f"Error archiving {file_path}: {e}", file=sys.stderr)
 
+        _require_dags()
         intention_dag = DAGManager.load(INTENTION_DAG_FILE)
         reality_dag = DAGManager.load(REALITY_DAG_FILE)
+        evidence = workspace_evidence()
         # The same diff that apply turns into tasks.
         engine = DiffingEngine(
             intention_dag,
             reality_dag,
             policy=DiffPolicy.complete(intention_dag),
-            evidence=workspace_evidence(),
+            evidence=evidence,
         )
         diff = engine.calculate_diff()
+        authorized = authorized_subjects(
+            intention_dag, reality_dag, decisions, evidence
+        )
+        tasks = diff.get("nodes", {}).values()
+        for task in tasks:
+            task["implementation_authorized"] = triage_subject_key(task) in authorized
         print(json.dumps(diff, indent=2))
+        ready = sum(task["implementation_authorized"] for task in tasks)
+        if ready < len(tasks):
+            print(
+                f"`aio-sdlc apply` would take {ready} of these {len(tasks)} task(s). "
+                "The others wait for a person: approve the intent or record a triage "
+                "decision, and pass the file with --decisions.",
+                file=sys.stderr,
+            )
     except Exception as e:
         print(f"Error computing diff: {e}", file=sys.stderr)
         sys.exit(1)
@@ -545,30 +595,12 @@ def apply_cmd(args):
 
     from .approval_gate import awaiting_approval
     from .core import load_backlog
-    from .dag_store import guarded_file_path
-    from .drift_triage import TriageDecisionSet
     from .orchestrator_loop import NO_CHANGES, main_loop, unfinished_diff_tasks
     from .qa_step import QA_BLOCKERS, describe_qa, needs_new_check
 
     try:
-        decisions = None
-        if not os.path.exists(INTENTION_DAG_FILE):
-            raise ValueError(
-                "this project has no requirement yet. Write what you want as Intent "
-                "IR and add it with `dag-tool intent create-node`, or tell your agent "
-                "what you want if it has the SDLC plugin."
-            )
-        if not os.path.exists(REALITY_DAG_FILE):
-            raise ValueError(
-                "nothing has compared the code with the requirements yet. Run "
-                "`dag-tool generate-reality --dir . --system <name> --output "
-                f"{REALITY_DAG_FILE}`."
-            )
-        if getattr(args, "decisions", None):
-            decision_path = guarded_file_path(args.decisions)
-            decisions = TriageDecisionSet.model_validate_json(
-                decision_path.read_text(encoding="utf-8")
-            )
+        decisions = _read_decisions(args)
+        _require_dags()
         executed = asyncio.run(main_loop(decisions))
         item = ((load_backlog() or {}).get("nodes") or {}).get(executed) or {}
         if item.get("variance"):
@@ -606,12 +638,19 @@ def apply_cmd(args):
                 print(f"{describe_qa(item['qa'])}\n")
                 if item["qa"]["report"]:
                     print(f"{item['qa']['report']}\n")
+            mapping = (
+                "check the mapping, because this code was mapped before (dag-tool "
+                "mapping receipt check, then receipt review and refresh)"
+                if item.get("action") == "verify_acceptance"
+                else "approve which code implements it (dag-tool mapping review, then "
+                "approve)"
+            )
             print(
                 f"Apply executed '{executed}'. It is blocked as awaiting evidence "
                 "until a later apply no longer finds it in the diff; then it "
                 "awaits `aio-sdlc approve` unless approval_mode is bypass. "
-                "First regenerate Reality (dag-tool generate-reality), approve which "
-                "code implements it (dag-tool mapping review, then approve), record "
+                "First regenerate Reality (dag-tool generate-reality), "
+                f"{mapping}, record "
                 "acceptance evidence (dag-tool evidence record) and regenerate "
                 "Reality again."
             )
@@ -637,7 +676,7 @@ def apply_cmd(args):
 
 
 def approve_cmd(args):
-    from .approval_gate import approve_task, awaiting_approval
+    from .approval_gate import approve_task, awaiting_approval, changed_mapping
     from .audit_time import audit_time
     from .qa_step import describe_qa
 
@@ -655,6 +694,8 @@ def approve_cmd(args):
                         print(f"  | {line}".rstrip())
                 else:
                     print("  No check by a separate QA agent is recorded for it.")
+                if changed := changed_mapping(name):
+                    print(f"  {changed}")
             return
         if not args.approved_by or not args.rationale:
             raise ValueError("approve needs --approved-by and --rationale")
@@ -915,7 +956,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-24T22:09:23.618589+00:00","approved_by":"Felix","evidence_digest":"a303c3bcf5307766bc37bdde08f3911099835b51acc4af336c367a1163bc5c18","rationale":"main gained the refuse and deliver commands and an init option; it is still the CLI entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"7474b921fcd762c31f5c5116398af456d984dd54662f00e40b73d61d0ab19026"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"6ec2e36df8943b650d4a685a691e6352747d4ba4533d0ed8cc5050f609510713","symbol_kind":"function","symbol_name":"main","symbol_sha256":"26d6243b693c9bd4ffca55e0356657fff25bf829e4b0f253081aeb66926d973a"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-25T02:15:48.078546+00:00","approved_by":"Felix","evidence_digest":"21bb2356a314114d41441e753e9256227dd3b1b5a12dedee62da7afee90053a0","rationale":"main only gained the --decisions option of plan; it is still the command line entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"e725e0e041fe49b2fa2113434c2d5f5d09051537f97cd5f48d7ccd5b24eaccc2"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"3c3c97a5a3d3149274c93a6b5ff03a88268c6e59b3b7594f735a0220d69266b5","symbol_kind":"function","symbol_name":"main","symbol_sha256":"8201c21de89456148724b723151a9e0d619bdc80d91116358c66f6fe7a83a874"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1031,7 +1072,13 @@ def main():
         help="Output file",
     )
 
-    subparsers.add_parser("plan", help="Calculate and output the DAG diff (plan)")
+    p_plan = subparsers.add_parser(
+        "plan", help="Calculate and output the DAG diff (plan)"
+    )
+    p_plan.add_argument(
+        "--decisions",
+        help="The triage decisions you give to apply, to see which work it would take",
+    )
 
     p_apply = subparsers.add_parser(
         "apply", help="Apply the diff and run the SDLC orchestrator loop"

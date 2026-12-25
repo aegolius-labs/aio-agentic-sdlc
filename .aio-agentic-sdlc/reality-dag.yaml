@@ -167,6 +167,10 @@ nodes:
   type: component
   name: awaiting_approval
   description: Function awaiting_approval
+- id: f6d15279-2c61-5920-b4c1-20eaed9866c2
+  type: component
+  name: changed_mapping
+  description: Say that a task's code changed since a person approved its mapping.
 - id: 10cf1d66-e72d-5329-ab62-bba47564a3df
   type: component
   name: approve_task
@@ -2516,6 +2520,9 @@ edges:
   type: contains
 - source: 40566eb0-0911-40cc-a1df-9ff6697734c8
   target: 26778c0f-ae78-5e6d-b630-819db02c73e1
+  type: contains
+- source: 40566eb0-0911-40cc-a1df-9ff6697734c8
+  target: f6d15279-2c61-5920-b4c1-20eaed9866c2
   type: contains
 - source: 40566eb0-0911-40cc-a1df-9ff6697734c8
   target: 10cf1d66-e72d-5329-ab62-bba47564a3df

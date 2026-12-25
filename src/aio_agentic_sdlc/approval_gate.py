@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","identity_approval":{"approved_at":"2026-12-22T07:17:22+00:00","approved_by":"Felix","candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","evidence_digest":"094e0ac6d7f86c8422fdba8fb8698e0139ff4ee0ce7800a1e23bcbb7ee4000cd","intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","rationale":"This module is the gate: it holds finished work, records the approval and applies the bypass mode. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199"},"intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","maintenance_approval":{"approved_at":"2026-12-25T02:04:14.215154+00:00","approved_by":"Felix","evidence_digest":"0526208c2f00e1561221ece6044259ba93f4efbaed6f90fc488d2e40da2614cd","rationale":"The refusal to approve now also says how to link the code again; the module is still the gate. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"48751455078ddc84360603972a019db7646ba21b4babdef9a14b8d8e1d94eb89"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"7841795a6358af3628c9d0a91a4edbce92cf1a2f5093b5ae1cded8ad2aef2096","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"7841795a6358af3628c9d0a91a4edbce92cf1a2f5093b5ae1cded8ad2aef2096"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","identity_approval":{"approved_at":"2026-12-22T07:17:22+00:00","approved_by":"Felix","candidate_reality_id":"186575e1-d696-56a5-b9dd-94200a052fa5","evidence_digest":"094e0ac6d7f86c8422fdba8fb8698e0139ff4ee0ce7800a1e23bcbb7ee4000cd","intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","rationale":"This module is the gate: it holds finished work, records the approval and applies the bypass mode. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"3366a730c1e5d15be8d60129b915588df07767408bf3687d30ab39fd7d30f199"},"intent_id":"40566eb0-0911-40cc-a1df-9ff6697734c8","maintenance_approval":{"approved_at":"2026-12-25T02:15:45.303961+00:00","approved_by":"Felix","evidence_digest":"dc0db5a43da7cec86fd3d157d208e05598aa4d0594c1a8c18a413290988fc583","rationale":"The gate now also says when mapped code changed since its approval; the module is still the gate. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"3be227cec382691fd2f1af2e47022e4cd2d24c8808fd7c1e4dd7f0e787dd12a6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/approval_gate.py","source_sha256":"30bad0805dd412c5f13fd18f579507acdfdd11c72b857b42bf61be6879607e00","symbol_kind":"module","symbol_name":"approval_gate.py","symbol_sha256":"30bad0805dd412c5f13fd18f579507acdfdd11c72b857b42bf61be6879607e00"}
 # aio-sdlc-node: 40566eb0-0911-40cc-a1df-9ff6697734c8
 """The Approval Gate: a person approves work before it completes.
 
@@ -64,16 +64,42 @@ def awaiting_approval(project_path: str = ".") -> list[str]:
     )
 
 
+def changed_mapping(name: str, project_path: str = ".") -> str | None:
+    """Say that a task's code changed since a person approved its mapping."""
+
+    from aio_agentic_sdlc.traceability import build_trace
+
+    item = ((core.load_backlog(project_path) or {}).get("nodes") or {}).get(name)
+    intent_id = _intent_id(item) if isinstance(item, dict) else None
+    if not intent_id:
+        return None
+    receipts = build_trace(project_path, intent_id)["implementation"]["receipts"]
+    if all(receipt["status"] == "fresh" for receipt in receipts):
+        return None
+    return (
+        "The code changed since a person approved that it implements this. Look at it "
+        "with `dag-tool mapping receipt review --project-path . --intent-id "
+        f"{intent_id}`, then run `dag-tool mapping receipt refresh`."
+    )
+
+
+def _intent_id(item: dict[str, Any]) -> str | None:
+    return item.get("canonical_intent_id") or (item.get("evidence") or {}).get(
+        "canonical_guid"
+    )
+
+
 def _way_back(trace: dict[str, Any], intent_id: str) -> str:
     """Return what makes work complete again that no longer is."""
 
     if trace["implementation"]["classification"] == "confirmed":
         return " Run `aio-sdlc apply` to put it back in the backlog."
     return (
-        " If the code is still there, link it again: run `dag-tool mapping review "
-        f"--project-path . --intent-id {intent_id}`, then `dag-tool mapping approve`, "
-        "`dag-tool generate-reality` and `aio-sdlc apply`. Don't record a triage "
-        "decision for it: that has an agent build it again."
+        " If the code is still there, link it again: run `dag-tool generate-reality`, "
+        f"then `dag-tool mapping review --project-path . --intent-id {intent_id}` and "
+        "`dag-tool mapping approve`, then `dag-tool generate-reality` and `aio-sdlc "
+        "apply`. Don't record a triage decision for it: that has an agent build it "
+        "again."
     )
 
 
@@ -89,9 +115,7 @@ def _require_complete(name: str, project_path: str) -> None:
     item = ((core.load_backlog(project_path) or {}).get("nodes") or {}).get(name)
     if not isinstance(item, dict) or AWAITING_APPROVAL not in item.get("blockers", []):
         return  # approve_task says what is wrong with it
-    intent_id = item.get("canonical_intent_id") or (item.get("evidence") or {}).get(
-        "canonical_guid"
-    )
+    intent_id = _intent_id(item)
     if not intent_id:
         return
     trace = build_trace(project_path, intent_id)

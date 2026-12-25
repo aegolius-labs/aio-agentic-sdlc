@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.63.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.3) (2026-12-25)
+
+### Changed
+
+- `aio-sdlc plan` marks the work that is authorized and says how much of it the
+  next `apply` would take. It accepts the same `--decisions` file.
+- `aio-sdlc approve` says when the code changed since a person approved its mapping.
+
+### Fixed
+
+- The advice after a lost mapping comment starts with `generate-reality`. Without
+  it, the code's id could not be found.
+- After changed work is built again, `apply` says to refresh the mapping receipt. It
+  told you to approve a mapping that already existed.
+- `aio-sdlc plan` says what to run first in a project without a requirement.
+- Mapping errors name the option or the command that is missing.
+
 ## [0.63.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.1) (2026-12-25)
 
 ### Changed
