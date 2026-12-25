@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.63.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.63.2) (2026-12-25)
+
 ### Fixed
 
 - MCP tools say why they refuse a call. Malformed JSON, an unknown node type, or
