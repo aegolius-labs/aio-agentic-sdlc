@@ -5,8 +5,8 @@
   "runs": 2,
   "metrics": {
     "omission_rate": 0.0,
-    "invention_rate": 0.0227,
-    "dependency_errors": 2,
+    "invention_rate": 0.0,
+    "dependency_errors": 0,
     "unjustified_completions": 0,
     "stability": 1.0,
     "correction_quality": 1.0
@@ -29,17 +29,17 @@
     },
     {
       "metric": "invention_rate",
-      "value": 0.0227,
+      "value": 0.0,
       "kind": "max",
       "limit": 0.1,
       "passed": true
     },
     {
       "metric": "dependency_errors",
-      "value": 2,
+      "value": 0,
       "kind": "max",
       "limit": 0,
-      "passed": false
+      "passed": true
     },
     {
       "metric": "unjustified_completions",
@@ -63,16 +63,16 @@
       "passed": true
     }
   ],
-  "passed": false,
+  "passed": true,
   "totals": {
-    "expected_items": 51,
+    "expected_items": 102,
     "omitted": 0,
-    "criteria": 44,
-    "invented": 1,
-    "dependency_errors": 2,
+    "criteria": 89,
+    "invented": 0,
+    "dependency_errors": 0,
     "unjustified_completions": 0,
-    "feedback_items": 5,
-    "feedback_fixed": 5,
+    "feedback_items": 10,
+    "feedback_fixed": 10,
     "stable_cases": 14,
     "missing_translations": 0,
     "invalid_translations": 0
@@ -94,6 +94,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:lockout",
+              "constraints:admin-captcha",
+              "ambiguities:counter-reset",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -111,6 +129,23 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:csv-export",
+              "constraints:performance",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -149,6 +184,44 @@
           "os-default"
         ]
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:dark-theme",
+              "ambiguities:scope",
+              "ambiguities:default"
+            ],
+            "omitted": [],
+            "criteria": 1,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          },
+          "after_feedback": {
+            "expected_items": 3,
+            "found": [
+              "requirements:dark-theme",
+              "requirements:pages",
+              "requirements:os-default"
+            ],
+            "omitted": [],
+            "criteria": 4,
+            "invented": [],
+            "dependency_errors": [
+              "invented dashboard page (depends_on)",
+              "invented settings page (depends_on)"
+            ],
+            "unjustified_completions": [],
+            "feedback_items": 2,
+            "feedback_fixed": [
+              "pages",
+              "os-default"
+            ]
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -167,6 +240,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:log-actions",
+              "constraints:append-only",
+              "constraints:retention",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -203,6 +294,42 @@
           "single-use"
         ]
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:email-reset",
+              "ambiguities:link-lifetime",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 1,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          },
+          "after_feedback": {
+            "expected_items": 4,
+            "found": [
+              "requirements:email-reset",
+              "requirements:expiry",
+              "requirements:single-use",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": [],
+            "feedback_items": 2,
+            "feedback_fixed": [
+              "expiry",
+              "single-use"
+            ]
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -221,6 +348,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:delete-data",
+              "constraints:keep-invoices",
+              "ambiguities:personal-scope",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 2,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -237,6 +382,22 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 2,
+            "found": [
+              "requirements:push-on-ship",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -255,6 +416,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:limit",
+              "requirements:status-429",
+              "requirements:retry-after",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -274,6 +453,25 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 5,
+            "found": [
+              "requirements:everyone",
+              "requirements:salary-total",
+              "constraints:managers-only",
+              "ambiguities:conflict",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -288,11 +486,26 @@
         "omitted": [],
         "criteria": 1,
         "invented": [],
-        "dependency_errors": [
-          "invented okta (depends_on)"
-        ],
+        "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:okta-sign-in",
+              "ambiguities:existing-login",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 1,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -311,6 +524,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:downgrade",
+              "requirements:tell-owner",
+              "constraints:no-ledger",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 4,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -330,6 +561,25 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 5,
+            "found": [
+              "requirements:sustained",
+              "requirements:immediate",
+              "constraints:quiet-deploy",
+              "ambiguities:deploy-end",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -344,11 +594,26 @@
         "omitted": [],
         "criteria": 3,
         "invented": [],
-        "dependency_errors": [
-          "invented web shop (depends_on)"
-        ],
+        "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:show-date",
+              "constraints:slow-carrier",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -374,9 +639,7 @@
         ],
         "omitted": [],
         "criteria": 2,
-        "invented": [
-          "The number of results per page is the same as before the change."
-        ],
+        "invented": [],
         "dependency_errors": [],
         "unjustified_completions": [],
         "feedback_items": 1,
@@ -384,6 +647,39 @@
           "speed-target"
         ]
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:faster",
+              "requirements:more-results",
+              "ambiguities:target",
+              "ambiguities:page-size"
+            ],
+            "omitted": [],
+            "criteria": 2,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          },
+          "after_feedback": {
+            "expected_items": 1,
+            "found": [
+              "requirements:speed-target"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": [],
+            "feedback_items": 1,
+            "feedback_fixed": [
+              "speed-target"
+            ]
+          }
+        }
+      ],
       "stable": true
     }
   ]

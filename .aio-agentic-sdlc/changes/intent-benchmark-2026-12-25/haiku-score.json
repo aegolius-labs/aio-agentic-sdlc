@@ -9,7 +9,7 @@
     "dependency_errors": 0,
     "unjustified_completions": 0,
     "stability": 1.0,
-    "correction_quality": 0.8
+    "correction_quality": 1.0
   },
   "thresholds": {
     "omission_rate_max": 0.1,
@@ -57,7 +57,7 @@
     },
     {
       "metric": "correction_quality",
-      "value": 0.8,
+      "value": 1.0,
       "kind": "min",
       "limit": 0.8,
       "passed": true
@@ -65,14 +65,14 @@
   ],
   "passed": true,
   "totals": {
-    "expected_items": 51,
+    "expected_items": 102,
     "omitted": 0,
-    "criteria": 40,
+    "criteria": 81,
     "invented": 0,
     "dependency_errors": 0,
     "unjustified_completions": 0,
-    "feedback_items": 5,
-    "feedback_fixed": 4,
+    "feedback_items": 10,
+    "feedback_fixed": 10,
     "stable_cases": 14,
     "missing_translations": 0,
     "invalid_translations": 0
@@ -94,6 +94,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:lockout",
+              "constraints:admin-captcha",
+              "ambiguities:counter-reset",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 2,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -111,6 +129,23 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:csv-export",
+              "constraints:performance",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -146,6 +181,41 @@
           "os-default"
         ]
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:dark-theme",
+              "ambiguities:scope",
+              "ambiguities:default"
+            ],
+            "omitted": [],
+            "criteria": 1,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          },
+          "after_feedback": {
+            "expected_items": 3,
+            "found": [
+              "requirements:dark-theme",
+              "requirements:pages",
+              "requirements:os-default"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": [],
+            "feedback_items": 2,
+            "feedback_fixed": [
+              "pages",
+              "os-default"
+            ]
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -164,6 +234,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:log-actions",
+              "constraints:append-only",
+              "constraints:retention",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -185,21 +273,57 @@
         "expected_items": 4,
         "found": [
           "requirements:email-reset",
+          "requirements:expiry",
           "requirements:single-use",
           "evidence:tested"
         ],
-        "omitted": [
-          "requirements:expiry"
-        ],
+        "omitted": [],
         "criteria": 3,
         "invented": [],
         "dependency_errors": [],
         "unjustified_completions": [],
         "feedback_items": 2,
         "feedback_fixed": [
+          "expiry",
           "single-use"
         ]
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:email-reset",
+              "ambiguities:link-lifetime",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 1,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          },
+          "after_feedback": {
+            "expected_items": 4,
+            "found": [
+              "requirements:email-reset",
+              "requirements:expiry",
+              "requirements:single-use",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": [],
+            "feedback_items": 2,
+            "feedback_fixed": [
+              "expiry",
+              "single-use"
+            ]
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -218,6 +342,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:delete-data",
+              "constraints:keep-invoices",
+              "ambiguities:personal-scope",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 2,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -234,6 +376,22 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 2,
+            "found": [
+              "requirements:push-on-ship",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -252,6 +410,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:limit",
+              "requirements:status-429",
+              "requirements:retry-after",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -271,6 +447,25 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 5,
+            "found": [
+              "requirements:everyone",
+              "requirements:salary-total",
+              "constraints:managers-only",
+              "ambiguities:conflict",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -288,6 +483,23 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:okta-sign-in",
+              "ambiguities:existing-login",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 1,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -306,6 +518,24 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:downgrade",
+              "requirements:tell-owner",
+              "constraints:no-ledger",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -325,6 +555,25 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 5,
+            "found": [
+              "requirements:sustained",
+              "requirements:immediate",
+              "constraints:quiet-deploy",
+              "ambiguities:deploy-end",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -342,6 +591,23 @@
         "dependency_errors": [],
         "unjustified_completions": []
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 3,
+            "found": [
+              "requirements:show-date",
+              "constraints:slow-carrier",
+              "evidence:tested"
+            ],
+            "omitted": [],
+            "criteria": 3,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          }
+        }
+      ],
       "stable": true
     },
     {
@@ -375,6 +641,39 @@
           "speed-target"
         ]
       },
+      "later_runs": [
+        {
+          "result": {
+            "expected_items": 4,
+            "found": [
+              "requirements:faster",
+              "requirements:more-results",
+              "ambiguities:target",
+              "ambiguities:page-size"
+            ],
+            "omitted": [],
+            "criteria": 2,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": []
+          },
+          "after_feedback": {
+            "expected_items": 1,
+            "found": [
+              "requirements:speed-target"
+            ],
+            "omitted": [],
+            "criteria": 2,
+            "invented": [],
+            "dependency_errors": [],
+            "unjustified_completions": [],
+            "feedback_items": 1,
+            "feedback_fixed": [
+              "speed-target"
+            ]
+          }
+        }
+      ],
       "stable": true
     }
   ]

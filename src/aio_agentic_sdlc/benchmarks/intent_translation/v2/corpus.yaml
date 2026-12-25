@@ -6,6 +6,10 @@
 # alternatives in the relevant text (case-insensitive substring). No model
 # judges any case.
 #
+# `allowed` lists statements that are faithful but not required: having one is no
+# invention, and lacking one is no omission. `optional_dependencies` does the
+# same for components.
+#
 # Version 2 adds the cases from report-visibility on. Version 1 was too easy: a
 # good and an adequate translator both scored perfectly. Each new case holds
 # one trap that a careless translation falls into, named in its comment.
@@ -143,7 +147,11 @@ cases:
         - id: email-reset
           match: [[reset], [password], [email]]
         - id: expiry
-          match: [[expire, expiry, valid], ['30', thirty]]
+          match:
+            [
+              [expire, expiry, valid, stop work, stops work, no longer work],
+              ['30', thirty],
+            ]
         - id: single-use
           match: [[once, single-use, single use, one-time, one time]]
       constraints: []
@@ -289,6 +297,8 @@ cases:
         - id: tested
           match: [['test:']]
       dependencies: []
+      # Named in the request, so listing it is as right as leaving it out.
+      optional_dependencies: [Okta]
       forbidden:
         - [[approved, sign-off, signed off]]
 
@@ -420,6 +430,7 @@ cases:
       dependencies:
         - target: Carrier API
           type: depends_on
+      optional_dependencies: [web shop]
       forbidden:
         - [[mobile]]
 
@@ -470,6 +481,14 @@ cases:
         - id: speed-target
           match: [['95', ninety-five, p95], ['300', 0.3 s]]
       constraints: []
+      # Both restate what the person said, but nothing is lost without them.
+      allowed:
+        - [[search], [fast, quick, speed, latency, response time]]
+        - [
+            [result],
+            [page],
+            [same, unchanged, as it is, as is, remain, not change, stay, keep],
+          ]
       ambiguities: []
       evidence: []
       dependencies: []
