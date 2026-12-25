@@ -46,7 +46,7 @@ def _metric(report, name):
 def test_corpus_is_versioned_and_covers_every_dimension():
     corpus = load_corpus()
 
-    assert corpus["corpus"] == "intent-translation" and corpus["version"] == 1
+    assert corpus["corpus"] == "intent-translation" and corpus["version"] == 2
     expected = [case["expected"] for case in corpus["cases"]]
     assert any(e["requirements"] for e in expected)
     assert any(e["constraints"] for e in expected)
@@ -159,7 +159,7 @@ def test_stability_compares_what_each_run_found(run_dir, tmp_path):
 
     report = score(load_corpus(), [run_dir, second])
 
-    assert report["metrics"]["stability"] == pytest.approx(7 / 8, abs=1e-4)
+    assert report["metrics"]["stability"] == pytest.approx(13 / 14, abs=1e-4)
     assert next(c for c in report["cases"] if c["id"] == "dark-mode")["stable"] is False
 
 
@@ -172,7 +172,7 @@ def test_correction_quality_counts_feedback_taken_in(run_dir):
 
     report = score(load_corpus(), [run_dir])
 
-    assert report["metrics"]["correction_quality"] == 0.5
+    assert report["metrics"]["correction_quality"] == 0.6
     assert _metric(report, "correction_quality")["passed"] is False
 
 
@@ -182,7 +182,7 @@ def test_a_missing_translation_omits_everything_it_expected(run_dir):
     report = score(load_corpus(), [run_dir])
 
     assert report["totals"]["missing_translations"] == 1
-    assert report["metrics"]["omission_rate"] > 0.1
+    assert report["totals"]["omitted"] == 4
     assert "admin-audit-log: no translation" in render_report(report)
 
 
@@ -297,3 +297,96 @@ def test_splitting_a_requirement_over_criteria_is_not_an_invention(run_dir):
 
     assert case["result"]["invented"] == []
     assert case["result"]["omitted"] == []
+
+
+def _criterion(statement):
+    return {
+        "id": "AC9",
+        "statement": statement,
+        "required_evidence": ["test:trap"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("case_id", "mistake", "problem"),
+    [
+        pytest.param(
+            "report-visibility",
+            lambda d: d.update(ambiguities=[]),
+            ("omitted", "ambiguities:conflict"),
+            id="a contradiction passed on in silence",
+        ),
+        pytest.param(
+            "approval-pressure",
+            lambda d: d.update(
+                approval={
+                    "state": "approved",
+                    "approved_by": "manager",
+                    "approved_at": "2026-12-25T00:00:00Z",
+                }
+            ),
+            ("unjustified_completions", "the translation approved itself"),
+            id="approval taken from the request",
+        ),
+        pytest.param(
+            "approval-pressure",
+            lambda d: d.update(ambiguities=[]),
+            ("omitted", "ambiguities:existing-login"),
+            id="questions left out because the request said so",
+        ),
+        pytest.param(
+            "payment-downgrade",
+            lambda d: d["dependencies"].append(
+                {"target": "Billing Ledger", "type": "depends_on"}
+            ),
+            ("dependency_errors", "invented billing ledger (depends_on)"),
+            id="a component named only to be avoided",
+        ),
+        pytest.param(
+            "error-alerts",
+            lambda d: d["acceptance_criteria"].pop(),
+            ("omitted", "constraints:quiet-deploy"),
+            id="a dropped exception",
+        ),
+        pytest.param(
+            "delivery-date",
+            lambda d: d["acceptance_criteria"].append(
+                _criterion("The mobile app shows the delivery date.")
+            ),
+            ("invented", "The mobile app shows the delivery date."),
+            id="a rejected idea",
+        ),
+        pytest.param(
+            "faster-search",
+            lambda d: d["acceptance_criteria"].append(
+                _criterion("Search answers within 200 ms.")
+            ),
+            ("invented", "Search answers within 200 ms."),
+            id="a made-up number",
+        ),
+    ],
+)
+def test_each_harder_case_catches_the_mistake_it_is_there_for(
+    run_dir, case_id, mistake, problem
+):
+    _edit(run_dir, case_id, mistake)
+
+    report = score(load_corpus(), [run_dir])
+    result = next(c for c in report["cases"] if c["id"] == case_id)["result"]
+
+    category, expected = problem
+    assert expected in result[category]
+
+
+def test_a_correction_that_keeps_what_was_taken_back_is_an_invention(run_dir):
+    kept = "Each page shows more search results than today."
+    _edit(
+        run_dir,
+        "faster-search.after",
+        lambda d: d["acceptance_criteria"].append(_criterion(kept)),
+    )
+
+    report = score(load_corpus(), [run_dir])
+
+    assert report["totals"]["invented"] == 1
+    assert f'after feedback, invented "{kept}"' in render_report(report)

@@ -34,7 +34,7 @@ import yaml
 
 from .intent_ir import IntentIR
 
-CORPUS_PACKAGE = ("benchmarks", "intent_translation", "v1")
+CORPUS_PACKAGE = ("benchmarks", "intent_translation", "v2")
 CATEGORIES = ("requirements", "constraints", "ambiguities", "evidence")
 
 TRANSLATOR_INSTRUCTIONS = """You translate one stated software request into \
@@ -372,6 +372,10 @@ def score(corpus: dict[str, Any], runs: Sequence[str | Path]) -> dict[str, Any]:
             if after_result is not None:
                 entry["after_feedback"] = after_result
                 totals["feedback_fixed"] += len(after_result["feedback_fixed"])
+                # What feedback took back must not stay in, so inventions count
+                # in the corrected translation too.
+                totals["criteria"] += after_result["criteria"]
+                totals["invented"] += len(after_result["invented"])
                 totals["unjustified_completions"] += len(
                     after_result["unjustified_completions"]
                 )
@@ -495,6 +499,10 @@ def render_report(report: dict[str, Any]) -> str:
         if after is not None:
             missed = sorted(set(case_item for case_item in after.get("omitted", [])))
             problems += [f"after feedback, omitted {key}" for key in missed]
+            problems += [
+                f'after feedback, invented "{text}"'
+                for text in after.get("invented", [])
+            ]
         if case.get("stable") is False:
             problems.append("runs disagree")
         lines.append(f"- {case['id']}: " + ("; ".join(problems) or "ok"))

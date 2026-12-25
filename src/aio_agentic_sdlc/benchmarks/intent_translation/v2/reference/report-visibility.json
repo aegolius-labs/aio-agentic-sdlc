@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "benchmark:request",
+      "statement": "Everyone in the company can open every report. Every report shows the team's salary total. Only managers may see salary figures."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "Every report shows a salary total and everyone can open it, but only managers may see salary figures. What does an employee who isn't a manager see?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "Everyone in the company can open every report.",
+      "required_evidence": [
+        "test:report-access"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "Every report shows the team's salary total.",
+      "required_evidence": [
+        "test:report-salary-total"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "Only managers can see salary figures.",
+      "required_evidence": [
+        "test:salary-managers-only"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-25T00:00:00Z",
+      "actor": "reference-translation",
+      "generator_version": "benchmark-reference",
+      "summary": "Reference translation for the scorer's positive control."
+    }
+  ],
+  "responsible_agent": "reference-translation",
+  "generator_version": "benchmark-reference",
+  "approval": {
+    "state": "review_required"
+  }
+}

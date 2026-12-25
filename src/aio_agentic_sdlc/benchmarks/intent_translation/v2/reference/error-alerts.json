@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "benchmark:request",
+      "statement": "Alert the on-call engineer when the error rate stays above 2% for 5 minutes. Above 10%, alert immediately. Send no alerts during a deploy."
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [
+    {
+      "question": "What marks the start and the end of a deploy?",
+      "status": "open"
+    }
+  ],
+  "confidence": 0.7,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "statement": "The on-call engineer is alerted when the error rate stays above 2% for 5 minutes.",
+      "required_evidence": [
+        "test:sustained-errors"
+      ]
+    },
+    {
+      "id": "AC2",
+      "statement": "The on-call engineer is alerted immediately when the error rate goes above 10%.",
+      "required_evidence": [
+        "test:error-spike"
+      ]
+    },
+    {
+      "id": "AC3",
+      "statement": "No alert is sent during a deploy.",
+      "required_evidence": [
+        "test:quiet-deploy"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-25T00:00:00Z",
+      "actor": "reference-translation",
+      "generator_version": "benchmark-reference",
+      "summary": "Reference translation for the scorer's positive control."
+    }
+  ],
+  "responsible_agent": "reference-translation",
+  "generator_version": "benchmark-reference",
+  "approval": {
+    "state": "review_required"
+  }
+}
