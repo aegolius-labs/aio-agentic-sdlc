@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.67.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.2) (2026-12-26)
+
+### Fixed
+
+- When an agent can neither post a bug report nor save a draft, as in a sandbox,
+  it gets the full text to hand over. The report used to be called refused.
+- A bug report that was posted but not recorded on the computer is no longer
+  called refused, which could have led to a second one. Where the daily limit
+  can't be counted, an automatic report becomes a draft.
+
 ## [0.67.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.1) (2026-12-26)
 
 ### Fixed
