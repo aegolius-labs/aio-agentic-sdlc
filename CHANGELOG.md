@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.67.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.1) (2026-12-26)
+
+### Fixed
+
+- An agent's bug report is no longer refused when this skill came from a release
+  archive or the version can't be found. It names the version in the plugin
+  manifest, or says `unknown`.
+- A bug report no longer takes its version from the tags of your own repository
+  when the plugin is copied into it. A private tag could have been posted.
+
 ## [0.67.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.0) (2026-12-25)
 
 ### Added
