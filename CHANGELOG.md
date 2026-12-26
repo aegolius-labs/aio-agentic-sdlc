@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.67.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.3) (2026-12-26)
+
+### Fixed
+
+- The bug report skill tells the agent to rewrite a refused report itself, to
+  leave private names out even when asked to include them, and to hand over an
+  unposted report's text and link exactly as they are.
+
 ## [0.67.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.2) (2026-12-26)
 
 ### Fixed
