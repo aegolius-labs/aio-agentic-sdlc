@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.67.6](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.6) (2026-12-27)
+
+### Fixed
+
+- A bug report is checked for the names of the project the person works in. The
+  script now refuses the product's install folder as that project, which made it
+  look for private names in the wrong place.
+
 ## [0.67.5](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.5) (2026-12-27)
 
 ### Fixed
