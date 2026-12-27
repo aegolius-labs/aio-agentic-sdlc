@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.67.4](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.4) (2026-12-27)
+
+### Fixed
+
+- The bug report skill pipes the report to its script instead of writing a
+  temporary file, which could be left behind with private text in it. Piped
+  text is read as UTF-8 on Windows too.
+
 ## [0.67.3](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.3) (2026-12-26)
 
 ### Fixed
