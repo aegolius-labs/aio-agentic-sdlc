@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.67.5](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.5) (2026-12-27)
+
+### Fixed
+
+- An agent must now list the private names it knows from the conversation with
+  each bug report. The script refuses a report that contains one, and never
+  posts or saves the list. Before, such a name could have been posted in
+  automatic mode. A refusal also tells the agent to rewrite the report and retry.
+
 ## [0.67.4](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.4) (2026-12-27)
 
 ### Fixed
