@@ -7,6 +7,7 @@ import sys
 import pytest
 
 from aio_agentic_sdlc import cli, product_setup
+from aio_agentic_sdlc.install_check import run_doctor
 from aio_agentic_sdlc.product_setup import KIT_NAMES, report_products
 from aio_agentic_sdlc.workspace import BACKLOG_FILE, CONFIG_FILE
 
@@ -183,3 +184,52 @@ def test_asks_what_counts_as_delivered_when_an_older_project_never_chose(
 
     assert "--delivered-when merge or release" in capsys.readouterr().out
     assert "delivered_when" not in _config(project)
+
+
+SKILL = "skills/aio-agentic-sdlc/SKILL.md"
+
+
+def test_the_project_skill_is_left_out_when_the_plugin_brings_the_full_one(
+    project, monkeypatch, capsys
+):
+    skill = project.parent / "plugin" / "skills" / "manage-sdlc" / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("the plugin's", encoding="utf-8")
+
+    _setup(monkeypatch, "--plugin-root", str(project.parent / "plugin"))
+
+    assert not list(project.glob("**/SKILL.md"))
+    assert "Agentic-Backlog" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("version", "suffix"), [("1.2.3", "@v1.2.3"), ("1.2.4.dev5+gabc", "")]
+)
+def test_the_project_skill_names_the_release_that_wrote_it(
+    project, monkeypatch, capsys, version, suffix
+):
+    monkeypatch.setattr(cli, "__version__", version)
+    _setup(monkeypatch)
+
+    printed = capsys.readouterr().out
+    for folder in (".agents", ".claude"):
+        text = (project / folder / SKILL).read_text(encoding="utf-8")
+        assert f"uvx --from {cli.SOURCE_URL}{suffix}`" in text
+        assert f"{folder}/{SKILL}" in printed
+
+
+def test_doctor_shows_the_kits_a_person_chose(project, monkeypatch):
+    _setup(monkeypatch, "--use", BACKLOG_KIT, "--decline", QA_KIT)
+
+    def kits():
+        checks = {c["name"]: c for c in run_doctor(project, mcp=False)["checks"]}
+        return checks["kits"]["data"]["kits"]
+
+    assert kits() == {
+        BACKLOG_KIT: "chosen, not set up in this project yet",
+        QA_KIT: "declined",
+    }
+    board = project / ".agentic-backlog" / "manifest.json"
+    board.parent.mkdir()
+    board.write_text("{}", encoding="utf-8")
+    assert kits()[BACKLOG_KIT] == "chosen and set up"

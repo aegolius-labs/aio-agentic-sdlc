@@ -11,7 +11,8 @@ writes to GitHub.
 
    Each choice is the person's. The framework works without either kit. If nobody can answer, leave the
    option out and say so.
-2. Run the command with their answers. Give each kit to `--use` or `--decline`:
+2. Run the command with their answers. Give each kit to `--use` or `--decline`. If `aio-sdlc` is not found,
+   add the `uvx` prefix that step 5 of "Initialize context" in [SKILL.md](../SKILL.md) describes:
 
    ```bash
    aio-sdlc setup --host <host> --plugin-root <folder> --delivered-when merge \

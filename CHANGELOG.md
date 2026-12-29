@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.69.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.69.1) (2026-12-29)
+
+### Fixed
+
+- The skill now gives a command that works right after a plugin install, when
+  `aio-sdlc` and `dag-tool` are not on the PATH. It uses the same version as the
+  plugin's MCP tools. Before, it suggested `uv run`, which fails in most projects.
+- `aio-sdlc setup` no longer adds a second skill to the project when the plugin
+  already brings the full one. The skill it does add names the release that wrote
+  it, instead of whatever is newest.
+- `dag-tool doctor` shows which kits you chose and whether each is set up.
+- Setup's output uses the product's name, and forward slashes on Windows too.
+
 ## [0.69.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.69.0) (2026-12-29)
 
 ### Added
