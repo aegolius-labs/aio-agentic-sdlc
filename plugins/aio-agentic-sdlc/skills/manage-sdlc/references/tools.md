@@ -2,48 +2,48 @@
 
 Tool names may be namespaced by the host. Match them by the operation names below.
 
-| Intent | MCP operation | UV CLI fallback |
+| Intent | MCP operation | CLI fallback |
 | --- | --- | --- |
-| Get next work | `get_next_task` | `uv run agb next` |
-| Add work | `add_task` | `uv run agb add ...` |
-| Update work | `update_task` | `uv run agb update ...` |
-| Change status | `update_task_status` | `uv run agb status ...` |
-| Remove work | `remove_task` | `uv run agb remove ...` |
-| Reprioritize | `prioritize_backlog` | `uv run agb prioritize` |
-| Add blocker | `block_task` | `uv run agb block ...` |
+| Get next work | `get_next_task` | `agb next` |
+| Add work | `add_task` | `agb add ...` |
+| Update work | `update_task` | `agb update ...` |
+| Change status | `update_task_status` | `agb status ...` |
+| Remove work | `remove_task` | `agb remove ...` |
+| Reprioritize | `prioritize_backlog` | `agb prioritize` |
+| Add blocker | `block_task` | `agb block ...` |
 | Generate framework document | `generate_document` | No manual-file fallback |
 | Check PRD overlap | `check_duplicate_prd` | Use the Python API if MCP is unavailable; needs the `semantic` extra |
 | Validate GUID links | `validate_traceability` | Use the Python API if MCP is unavailable |
-| Generate Reality DAG | `generate_reality` | `uv run dag-tool generate-reality ...` |
-| Reconcile DAG identity evidence | `reconcile_dags` | `uv run dag-tool reconcile ...` |
-| Grade acceptance evidence | `reconcile_dags` with `include_acceptance` | `uv run dag-tool reconcile --evidence .aio-agentic-sdlc/evidence.json ...` |
-| Record acceptance evidence | CLI only | `uv run dag-tool evidence record --project-path ... --intent-id ... --criterion-id ... --reference ... --level ...` |
-| Visualize or compare canonical DAGs | `visualize_dag` | `uv run dag-tool visualize --project-path ... --view ...` |
-| Triage reconciliation drift | `triage_reconciliation_drift` | `uv run dag-tool triage ...` |
-| Record a person's triage decision | CLI only | `uv run dag-tool triage-decide --subject-key intent:<guid> --classification ...` |
-| Propose requirements from a product brief | CLI only | `uv run dag-tool propose-brief --project-path . [--decision <id> --write]` |
-| Show where the project stands and what comes next | CLI only | `uv run aio-sdlc status` |
-| Run the next authorized task | CLI only | `uv run aio-sdlc apply` |
-| List or accept finished work | CLI only | `uv run aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
-| Send finished work back | CLI only | `uv run aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
-| List accepted work, or record where it went | CLI only | `uv run aio-sdlc deliver ["<task name>" --commit ... --recorded-by ...]` |
-| Explain one requirement from want to evidence | CLI only | `uv run dag-tool trace --intent-id ...` |
-| Export authorized work for GitHub | CLI only | `uv run dag-tool export-abk ...` |
-| Read QA findings and record what happens to each | CLI only | `uv run dag-tool qa propose ...`, `uv run dag-tool qa ask ...`, `uv run dag-tool qa record ...` |
-| Review a source mapping | `review_mapping` | `uv run dag-tool mapping review ...` |
-| Approve an exact reviewed mapping | `approve_mapping` | `uv run dag-tool mapping approve ...` |
-| Review a confirmed mapping receipt | `review_mapping_receipt` | `uv run dag-tool mapping receipt review ...` |
-| Refresh an exact reviewed receipt | `refresh_mapping_receipt` | `uv run dag-tool mapping receipt refresh ...` |
-| Create intent node | `create_intent_node` | `uv run dag-tool intent create-node ...` |
-| Revise Intent IR | `set_intent` | `uv run dag-tool intent set ...` |
-| Record a person's approval or rejection of intent | CLI only | `uv run dag-tool intent decide ...` |
-| Relate two intent nodes | CLI only | `uv run dag-tool edge add ...` |
-| Inventory legacy intent | Not yet exposed | `uv run dag-tool intent inventory ...` |
-| Plan legacy Intent IR migration | Not yet exposed | `uv run dag-tool intent plan-migration ...` |
-| Apply legacy Intent IR migration | Not yet exposed | `uv run dag-tool intent apply-migration ...` |
-| Validate Intent IR | `validate_intent` | `uv run dag-tool validate-intent --file ...` |
-| Review Intent IR | `review_intent` | `uv run dag-tool intent-summary --file ...` |
-| Check Intention DAG consistency | `check_intent_consistency` | `uv run dag-tool check-consistency --file ...` |
+| Generate Reality DAG | `generate_reality` | `dag-tool generate-reality ...` |
+| Reconcile DAG identity evidence | `reconcile_dags` | `dag-tool reconcile ...` |
+| Grade acceptance evidence | `reconcile_dags` with `include_acceptance` | `dag-tool reconcile --evidence .aio-agentic-sdlc/evidence.json ...` |
+| Record acceptance evidence | CLI only | `dag-tool evidence record --project-path ... --intent-id ... --criterion-id ... --reference ... --level ...` |
+| Visualize or compare canonical DAGs | `visualize_dag` | `dag-tool visualize --project-path ... --view ...` |
+| Triage reconciliation drift | `triage_reconciliation_drift` | `dag-tool triage ...` |
+| Record a person's triage decision | CLI only | `dag-tool triage-decide --subject-key intent:<guid> --classification ...` |
+| Propose requirements from a product brief | CLI only | `dag-tool propose-brief --project-path . [--decision <id> --write]` |
+| Show where the project stands and what comes next | CLI only | `aio-sdlc status` |
+| Run the next authorized task | CLI only | `aio-sdlc apply` |
+| List or accept finished work | CLI only | `aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
+| Send finished work back | CLI only | `aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
+| List accepted work, or record where it went | CLI only | `aio-sdlc deliver ["<task name>" --commit ... --recorded-by ...]` |
+| Explain one requirement from want to evidence | CLI only | `dag-tool trace --intent-id ...` |
+| Export authorized work for GitHub | CLI only | `dag-tool export-abk ...` |
+| Read QA findings and record what happens to each | CLI only | `dag-tool qa propose ...`, `dag-tool qa ask ...`, `dag-tool qa record ...` |
+| Review a source mapping | `review_mapping` | `dag-tool mapping review ...` |
+| Approve an exact reviewed mapping | `approve_mapping` | `dag-tool mapping approve ...` |
+| Review a confirmed mapping receipt | `review_mapping_receipt` | `dag-tool mapping receipt review ...` |
+| Refresh an exact reviewed receipt | `refresh_mapping_receipt` | `dag-tool mapping receipt refresh ...` |
+| Create intent node | `create_intent_node` | `dag-tool intent create-node ...` |
+| Revise Intent IR | `set_intent` | `dag-tool intent set ...` |
+| Record a person's approval or rejection of intent | CLI only | `dag-tool intent decide ...` |
+| Relate two intent nodes | CLI only | `dag-tool edge add ...` |
+| Inventory legacy intent | Not yet exposed | `dag-tool intent inventory ...` |
+| Plan legacy Intent IR migration | Not yet exposed | `dag-tool intent plan-migration ...` |
+| Apply legacy Intent IR migration | Not yet exposed | `dag-tool intent apply-migration ...` |
+| Validate Intent IR | `validate_intent` | `dag-tool validate-intent --file ...` |
+| Review Intent IR | `review_intent` | `dag-tool intent-summary --file ...` |
+| Check Intention DAG consistency | `check_intent_consistency` | `dag-tool check-consistency --file ...` |
 | Promote accepted spec | `promote_spec` | No manual-move fallback |
 
 Always pass an absolute `project_path` to tools that accept it. For `generate_document`, also pass

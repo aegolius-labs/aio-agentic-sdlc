@@ -31,11 +31,13 @@ architecture, implementation, review, and coordination.
 3. Inspect `.aio-agentic-sdlc/intention-dag.yaml`,
    `.aio-agentic-sdlc/reality-dag.yaml`, and runtime backlog state only as needed.
 4. Pass the absolute repository root as `project_path` to every MCP tool that accepts it.
-5. Prefer plugin MCP tools. Otherwise use the CLI. If `dag-tool --help` works, call `dag-tool` and
-   `aio-sdlc` directly and drop the `uv run` that the examples show. If not, use the local UV
-   environment with `uv run`. Use the portable `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc`
-   form only when the local checkout is not the intended implementation.
-
+5. Prefer plugin MCP tools. Otherwise use `dag-tool` and `aio-sdlc`, which the examples call directly.
+   Installing the plugin does not put them on the PATH. If `dag-tool --version` is not found, prefix
+   every command with `uvx --from <source>`. `<source>` is the `--from` value of this framework's MCP
+   server in `.mcp.json` or `mcp_config.json`, in the folder that holds this skill's `skills/` folder.
+   That way the commands and the MCP tools are the same version. Without that file, use
+   `git+https://github.com/aegolius-labs/aio-agentic-sdlc`. Use `uv run` only inside a checkout of the
+   framework itself.
 6. If the project has no `.aio-agentic-sdlc/` yet, or the person asks to set it up or to add a kit,
    follow [references/setup.md](references/setup.md).
 7. When the person asks where things stand or what comes next, run `aio-sdlc status`.

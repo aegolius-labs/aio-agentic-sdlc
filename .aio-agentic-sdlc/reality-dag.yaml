@@ -1360,6 +1360,11 @@ nodes:
   name: check_project
   description: Load whatever project state exists. A directory with none is not a
     failure.
+- id: e7655e47-c269-534d-84eb-ff9fc06d4f31
+  type: component
+  name: check_kits
+  description: Say what the person chose about each kit, and whether it is set up
+    here.
 - id: e8c8fb50-d14c-5e97-8ea3-8e149df6381f
   type: component
   name: check_builder
@@ -3631,6 +3636,9 @@ edges:
   type: contains
 - source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   target: febde772-30b8-5de9-a8d7-49556b07ab88
+  type: contains
+- source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
+  target: e7655e47-c269-534d-84eb-ff9fc06d4f31
   type: contains
 - source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   target: e8c8fb50-d14c-5e97-8ea3-8e149df6381f

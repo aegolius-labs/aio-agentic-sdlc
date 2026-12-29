@@ -70,7 +70,7 @@ node after the capability, not the task.
 Call `create_intent_node` with the payload. The CLI form is:
 
 ```bash
-uv run dag-tool intent create-node --file .aio-agentic-sdlc/intention-dag.yaml \
+dag-tool intent create-node --file .aio-agentic-sdlc/intention-dag.yaml \
   --node-id <guid> --type component --name "<capability>" --description "<one sentence>" \
   --payload-file <payload.json>
 ```
@@ -94,7 +94,7 @@ Record the decision only after they make it. It is theirs, so never infer it fro
 earlier approval of something else:
 
 ```bash
-uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --decided-by "<the person>" \
   --rationale "<why, in their words>" --expected-revision <current revision>
 ```

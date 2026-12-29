@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 from . import __version__
 from .agent_runtime import CLAUDE_CODE, CODEX, missing_runtime, resolve_runtime
@@ -47,6 +48,9 @@ from .workspace import (
 # The end of a name that the diff gives to a task: its requirement and GUID.
 REQUIREMENT_IN_NAME = re.compile(r"'(.+)' \[[0-9a-f-]{36}\]$")
 
+SOURCE_URL = "git+https://github.com/aegolius-labs/aio-agentic-sdlc"
+RELEASE = re.compile(r"\d+\.\d+\.\d+")
+
 STATUS_BADGES = {
     "New": "🆕",
     "In Progress": "🚧",
@@ -56,7 +60,10 @@ STATUS_BADGES = {
 
 
 def _inject_agent_skills():
-    """Extract SKILL.md from package and inject into the workspace."""
+    """Give agents without the plugin a skill for this project.
+
+    Its commands name the release that wrote it, so they keep working the same.
+    """
     try:
         content = (
             importlib.resources.files("aio_agentic_sdlc")
@@ -68,6 +75,8 @@ def _inject_agent_skills():
             f"[WARNING] Could not load bundled SKILL.md template: {e}", file=sys.stderr
         )
         return
+    if RELEASE.fullmatch(__version__):
+        content = content.replace(SOURCE_URL + "`", f"{SOURCE_URL}@v{__version__}`")
 
     # Claude Code reads .claude/skills; Codex and Antigravity read .agents/skills.
     for host_dir in (".agents", ".claude"):
@@ -78,7 +87,7 @@ def _inject_agent_skills():
         with open(skill_file, "w", encoding="utf-8") as f:
             f.write(content)
 
-        print(f"Success! Injected agent skill into {skill_file}")
+        print(f"Added the project skill {Path(skill_file).as_posix()}")
 
 
 def _inject_platform_rules(platforms_str):
@@ -178,7 +187,7 @@ def init_cmd(args):
     migration = migrate_legacy_workspace(".")
     if migration["changed"]:
         print("Migrated legacy framework paths into .aio-agentic-sdlc/.")
-    print("\n--- Agentic-Backlog Initialization ---")
+    print("\n--- AIO Agentic SDLC project setup ---")
     requested_hierarchy = getattr(args, "hierarchy", None)
     requested_validation = getattr(args, "validation", None)
     interactive = not getattr(args, "yes", False) and sys.stdin.isatty()
@@ -286,10 +295,19 @@ def init_cmd(args):
     else:
         print(f"File {BACKLOG_FILE} already exists. Schema updated.")
 
-    _inject_agent_skills()
+    if not getattr(args, "has_plugin", False):
+        _inject_agent_skills()
     platforms_arg = getattr(args, "platforms", None)
     if platforms_arg:
         _inject_platform_rules(platforms_arg)
+
+
+def _has_plugin_skill(plugin_root):
+    """Whether the agent already has the full skill from the plugin."""
+
+    return bool(plugin_root) and (
+        Path(plugin_root, "skills", "manage-sdlc", "SKILL.md").is_file()
+    )
 
 
 def setup_cmd(args):
@@ -303,6 +321,7 @@ def setup_cmd(args):
                 empty=True,
                 validation=config.get("core", {}).get("validation_mode"),
                 delivered_when=args.delivered_when,
+                has_plugin=_has_plugin_skill(args.plugin_root),
             )
         )
     config = load_config()
