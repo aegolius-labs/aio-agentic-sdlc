@@ -38,7 +38,8 @@ architecture, implementation, review, and coordination.
 
 6. If the project has no `.aio-agentic-sdlc/` yet, or the person asks to set it up or to add a kit,
    follow [references/setup.md](references/setup.md).
-7. After a first setup, ask once whether agents may report defects in this framework. The
+7. When the person asks where things stand or what comes next, run `aio-sdlc status`.
+8. After a first setup, ask once whether agents may report defects in this framework. The
    `$report-aegolius-bug` skill has the question. Skip it if it is already answered.
 
 ## Before any code

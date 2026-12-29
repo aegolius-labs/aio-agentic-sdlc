@@ -11,6 +11,11 @@ from aio_agentic_sdlc.reconciliation import ReconciliationEngine
 # Marks a backlog edge that came from the diff, so the next diff can replace it.
 DIFF_EDGE = "diff"
 
+# How a task for a requirement without code starts, before and after a person
+# confirms that the implementation is missing.
+TO_INVESTIGATE = "Investigate implementation for"
+TO_BUILD = "Build"
+
 
 @dataclass(frozen=True)
 class DiffPolicy:
@@ -60,7 +65,7 @@ class DiffPolicy:
         return cls(mode="legacy_structural")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","evidence_digest":"49c7ce1f1cf9501958cbb0a20b0919911d5d9270f20b46b52b7a35535a7eaaf8","intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","rationale":"Approved the DiffingEngine source identity; DAG diff responsibility, documentation, public API, and related-test references match.","schema_version":1,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"813cc0a840b1c380e98ab6b1fa0b64a060bfc3bba05682b2165cf954f54cee94","symbol_kind":"class","symbol_name":"DiffingEngine"},"intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","maintenance_approval":{"approved_at":"2026-12-24T23:11:47.126247+00:00","approved_by":"Felix","evidence_digest":"ae7c40329106b75f037d605051d25839890848084c62e11324bb685c476f8955","rationale":"The diff now also returns the build order that depends_on imposes; DiffingEngine still computes the diff. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"e40ce2b0bd8d26cb14ab99e41d2eaca929f1875e1ca94c67bf2fa5dca9f9e0b3"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"39cffbc72c031ae180c7a871a4e9ff7c77617b7c0ac7c8e18ccbedab76631b7b","symbol_kind":"class","symbol_name":"DiffingEngine","symbol_sha256":"1b01e6d5b8c3d2b6aa7a002029cb050bff59931bf77474d9da96fcb50622538e"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","identity_approval":{"approved_at":"2026-08-13T19:29:14.286017-04:00","approved_by":"Felix","candidate_reality_id":"6199cd62-9332-5ad1-b458-18bd2e865da1","evidence_digest":"49c7ce1f1cf9501958cbb0a20b0919911d5d9270f20b46b52b7a35535a7eaaf8","intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","rationale":"Approved the DiffingEngine source identity; DAG diff responsibility, documentation, public API, and related-test references match.","schema_version":1,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"813cc0a840b1c380e98ab6b1fa0b64a060bfc3bba05682b2165cf954f54cee94","symbol_kind":"class","symbol_name":"DiffingEngine"},"intent_id":"fa35fa8a-b6b5-40ca-9080-b31421117e37","maintenance_approval":{"approved_at":"2026-12-29T06:03:17.808151+00:00","approved_by":"Felix","evidence_digest":"c6f4c5e7cc1df155bd30726a38955f5ad6a3038ed81a63be316b4e354b9564b4","rationale":"Only the wording of one task name moved into a constant; DiffingEngine still computes the diff. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"9717d422eada487e2d7ae5a618732ac714c14d1cb3675e5163f19e2f3cb9c2c2"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/diffing_engine.py","source_sha256":"c6a1b830724f282910afa151d580b7c37f83cfea9cf411271a0fa674719038ff","symbol_kind":"class","symbol_name":"DiffingEngine","symbol_sha256":"070ef0bbb6af22582b58a8daaf61a04f2dc8db0cd58c56b3c4afe4171837e71a"}
 # aio-sdlc-node: fa35fa8a-b6b5-40ca-9080-b31421117e37
 class DiffingEngine:
     """
@@ -205,7 +210,7 @@ class DiffingEngine:
                 "Select no mapping or exactly one mapping using additional evidence."
             )
         else:
-            name = f"Investigate implementation for {node_label} [{canonical_id}]"
+            name = f"{TO_INVESTIGATE} {node_label} [{canonical_id}]"
             action = "investigate_intent"
             description = (
                 f"Canonical intent {intent['id']} has no deterministic structural "

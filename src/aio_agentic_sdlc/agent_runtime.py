@@ -59,6 +59,10 @@ CLAUDE_CODE = "claude-code"
 CODEX = "codex"
 COMMAND = "command"
 RUNTIMES = (ANTIGRAVITY, CLAUDE_CODE, CODEX, COMMAND)
+ANTIGRAVITY_NEEDS_SDK = (
+    "The antigravity runtime needs the optional SDK: "
+    "pip install 'aio-agentic-sdlc[antigravity]'."
+)
 CLAUDE_CODE_COMMAND = ("claude", "-p", "--permission-mode", "acceptEdits")
 CODEX_COMMAND = ("codex", "exec", "--sandbox", "workspace-write", "-")
 
@@ -89,10 +93,7 @@ class AntigravityRuntime:
 
             from aio_agentic_sdlc.antigravity_compat import local_agent_config
         except ImportError as exc:
-            raise AgentRuntimeError(
-                "The antigravity runtime needs the optional SDK: "
-                "pip install 'aio-agentic-sdlc[antigravity]'."
-            ) from exc
+            raise AgentRuntimeError(ANTIGRAVITY_NEEDS_SDK) from exc
         async with Agent(local_agent_config(system_instructions)) as agent:
             # chat() returns a lazy stream at once. Leaving this block stops the
             # agent, so read the stream to its end or no work gets done.
@@ -211,10 +212,13 @@ def _antigravity_installed() -> bool:
         return False
 
 
-def resolve_runtime(project_path: str = ".") -> AgentRuntime:
+def resolve_runtime(
+    project_path: str = ".", *, config: dict | None = None
+) -> AgentRuntime:
     """Return the configured runtime, or explain how to configure one."""
 
-    config = _config(project_path)
+    if config is None:
+        config = _config(project_path)
     name = os.environ.get(RUNTIME_ENV) or config.get("runtime")
     if not name:
         if not _antigravity_installed():
@@ -238,6 +242,20 @@ def resolve_runtime(project_path: str = ".") -> AgentRuntime:
     raise AgentRuntimeError(
         f"Unknown agent runtime {name!r}. Supported: {', '.join(RUNTIMES)}."
     )
+
+
+def missing_runtime(
+    project_path: str = ".", *, config: dict | None = None
+) -> str | None:
+    """Say why no agent can build work here, or None when one is configured."""
+
+    try:
+        runtime = resolve_runtime(project_path, config=config)
+    except AgentRuntimeError as error:
+        return str(error)
+    if runtime.name == ANTIGRAVITY and not _antigravity_installed():
+        return ANTIGRAVITY_NEEDS_SDK
+    return None
 
 
 async def run_agent(

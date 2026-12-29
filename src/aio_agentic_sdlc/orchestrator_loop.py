@@ -10,7 +10,13 @@ from aio_agentic_sdlc.agent_runtime import run_agent
 from aio_agentic_sdlc.approval_gate import GATED, approval_mode, hold_for_approval
 from aio_agentic_sdlc.core import AWAITING_APPROVAL
 from aio_agentic_sdlc.dag_manager import DAGManager
-from aio_agentic_sdlc.diffing_engine import DIFF_EDGE, DiffingEngine, DiffPolicy
+from aio_agentic_sdlc.diffing_engine import (
+    DIFF_EDGE,
+    TO_BUILD,
+    TO_INVESTIGATE,
+    DiffingEngine,
+    DiffPolicy,
+)
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine
 from aio_agentic_sdlc.evidence import (
     EVIDENCE_LEDGER_FILE,
@@ -137,11 +143,39 @@ def authorized_subjects(intention_dag, reality_dag, decisions=None, evidence=Non
     }
 
 
-def _follow_renames(items, tasks):
-    """Move a task's entry to its new name when its requirement was renamed.
+def name_authorized_work(diff, authorized):
+    """Mark authorized tasks, and name them after what the agent will do.
 
-    A task is named after its requirement, so the old name leaves the diff on a
-    rename. That is the same open work, not finished work.
+    The diff can only say that nothing matches a requirement. Once a person has
+    confirmed that it is missing, the task is to build it.
+    """
+
+    if not isinstance(diff.get("nodes"), dict):
+        return
+    renamed = {}
+    nodes = {}
+    for name, task in diff["nodes"].items():
+        if not isinstance(task, dict):
+            nodes[name] = task
+            continue
+        ready = triage_subject_key(task) in authorized
+        task["implementation_authorized"] = ready
+        if ready and task.get("action") == "investigate_intent":
+            renamed[name] = name.replace(TO_INVESTIGATE, TO_BUILD, 1)
+        nodes[renamed.get(name, name)] = task
+    diff["nodes"] = nodes
+    for edge in diff.get("edges") or []:
+        if isinstance(edge, dict) and edge.get("origin") == DIFF_EDGE:
+            edge["from"] = renamed.get(edge["from"], edge["from"])
+            edge["to"] = renamed.get(edge["to"], edge["to"])
+
+
+def _follow_renames(items, tasks, edges=()):
+    """Move a task's entry to its new name when the diff names it differently.
+
+    A task is named after its requirement and what it asks for, so the old name
+    leaves the diff when either changes. That is the same open work, not finished
+    work.
     """
 
     if not isinstance(tasks, dict):
@@ -158,6 +192,10 @@ def _follow_renames(items, tasks):
         new_name = renamed.pop((item["action"], triage_subject_key(item)), None)
         if new_name is not None:
             items[new_name] = items.pop(name)
+            for edge in edges:
+                for end in ("source", "target", "from", "to"):
+                    if edge.get(end) == name:
+                        edge[end] = new_name
 
 
 def ingest_diff(decisions=None):
@@ -185,21 +223,22 @@ def ingest_diff(decisions=None):
         evidence=evidence,
     )
     diff = diffing_engine.calculate_diff()
+    name_authorized_work(
+        diff, authorized_subjects(intention_dag, reality_dag, decisions, evidence)
+    )
     tasks = diff.get("nodes", {})
     edges = diff.get("edges", [])
-    authorized = authorized_subjects(intention_dag, reality_dag, decisions, evidence)
 
     gated = approval_mode() == GATED
     backlog = core.load_backlog() or {}
 
     existing_items = backlog.get("nodes", {})
-    _follow_renames(existing_items, tasks)
+    _follow_renames(existing_items, tasks, backlog.get("edges", []))
     current = set()
     for task_name, task in tasks.items() if isinstance(tasks, dict) else tasks:
         if isinstance(task, dict):
             task["id"] = task.get("id", task_name)
             task["name"] = task.get("name", task_name)
-            task["implementation_authorized"] = triage_subject_key(task) in authorized
             prior = existing_items.get(task["name"])
             if isinstance(prior, dict):
                 for field in EXECUTION_FIELDS:
@@ -566,7 +605,7 @@ async def main_loop(decisions=None):
     3. Sets task status to 'In Progress' via core.set_status().
     4. Awaits execute_task_with_agent(task), and has a separate agent check
        the build (see ``qa_step``), which may send it back to the builder.
-    5. Blocks the task as awaiting evidence (or 'Blocked' on failure). An
+    5. Blocks the task as awaiting evidence. A run that fails leaves it ready. An
        agent returning is not evidence; the next ingest completes the task
        only if it has left the diff. If no project file changed, the blocker
        says so instead. If the agent returned a variance report,
@@ -604,7 +643,8 @@ async def main_loop(decisions=None):
                 node = intent_node(DAGManager.load(INTENTION_DAG_FILE), task)
             hold_for_variance(task_name, report, node)
     except Exception as e:
-        core.set_status(task_name, "Blocked")
+        # Nothing holds the task, so the next apply takes it again.
+        core.set_status(task_name, "New")
         raise e
     return task_name
 

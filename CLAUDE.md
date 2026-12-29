@@ -120,16 +120,16 @@ When a conclusion implies the framework's own design is wrong, check the ADRs an
 change records under `.aio-agentic-sdlc/changes/` before asserting it. The design is
 usually deliberate and documented.
 
-## Corpus state as of 2026-12-25
+## Corpus state as of 2026-12-29
 
 Stale quickly — re-measure rather than trusting these numbers.
 
 | | |
 | --- | --- |
-| Intention nodes | 69 (97 edges), all carrying Intent IR |
-| Approval states | 53 `approved`, 16 `rejected` |
-| Reality nodes | 582 (tests excluded since #102) |
-| Confirmed nodes | 34; `dag-tool mapping receipt check` counts the receipts |
+| Intention nodes | 70 (97 edges), all carrying Intent IR |
+| Approval states | 54 `approved`, 16 `rejected` |
+| Reality nodes | 596 (tests excluded since #102) |
+| Confirmed nodes | 35; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
@@ -204,8 +204,8 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **972 passed,
-5 skipped** (measured 2026-12-25, without the Codex CLI). Windows counts differ because of the symlink tests
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **985 passed,
+5 skipped** (measured 2026-12-29, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 
 Seven symlink and TOCTOU tests fail on the current Windows machine with

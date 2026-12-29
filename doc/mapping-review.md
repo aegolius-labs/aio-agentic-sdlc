@@ -45,8 +45,8 @@ review under lock and rejects changed evidence.
 
 | Reality observes | Mapped to | The receipt goes stale when |
 | --- | --- | --- |
-| A Python or TypeScript class or function | That definition | The definition changes |
-| A Python or TypeScript module | The whole file | Anything in the file changes |
+| A Python, TypeScript or JavaScript class or function | That definition | The definition changes |
+| A Python, TypeScript or JavaScript module | The whole file | Anything in the file changes |
 | An agent definition under `.agents/agents/` | The whole file | Anything in the file changes |
 
 The Intention node must have the same type as the candidate. If the type is

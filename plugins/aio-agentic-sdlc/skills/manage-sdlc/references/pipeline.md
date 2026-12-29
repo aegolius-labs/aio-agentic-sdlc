@@ -30,6 +30,10 @@ candidates, and unmatched Reality observations are unclassified rather than dele
 - Intention drift: code exists without accepted intent; route to the architect for validation.
 - Tooling drift: the framework cannot represent or detect the state; record a framework blocker.
 
+When `generate_reality` says that a language is not read yet, search that code for each unmatched
+requirement before you ask the person anything. Tell them what you found. Code that already does the
+work is `framework_tooling_drift`, not `missing_implementation`.
+
 Run `triage_reconciliation_drift` before any implementation work. Show the person each item that
 needs a decision, with its subject key, and ask whether the implementation is really missing. After
 they answer, record it with `dag-tool triage-decide`. A decision goes stale when its node or that
@@ -50,7 +54,7 @@ approval.
 
 ## 4. Implementation
 
-Run `aio-sdlc apply --decisions <file>` with the file that `triage-decide` wrote. It puts the diff
+Run `aio-sdlc apply`. It uses the decisions that `triage-decide` recorded, puts the diff
 into the backlog, takes the highest-priority authorized task and gives it to the agent runtime in
 `.aio-agentic-sdlc/config.json`. The backlog holds no work from the diff until the first `apply`, so
 `get_next_task` finds nothing before it. The runtime can take minutes. If the agent returns a
@@ -87,7 +91,7 @@ After QA passes:
    `generate_reality` again. Pick the level that the evidence shows: `tested` for an automated test,
    `behaviorally_verified` for a run of the real software end to end, `structural` for a file that
    exists, and `approved` for a judgment that a named person made.
-3. Run `aio-sdlc apply --decisions <file>` again. Work whose mapping and evidence are complete
+3. Run `aio-sdlc apply` again. Work whose mapping and evidence are complete
    leaves the diff and waits for the person, unless `approval_mode` is `bypass`. This run also
    starts the next authorized task, if there is one.
 4. Run `aio-sdlc approve` to list what waits. Show the person the result and its evidence. After

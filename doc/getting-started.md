@@ -1,7 +1,7 @@
 # Your first requirement
 
-This takes one requirement through the whole loop in your own Python or
-TypeScript project. To watch it happen in a throwaway project first, run
+This takes one requirement through the whole loop in your own Python,
+TypeScript or JavaScript project. To watch it happen in a throwaway project first, run
 `dag-tool demo`.
 
 You make four decisions along the way: approve the intent, confirm that the work
@@ -13,22 +13,27 @@ can run every command, but it should record a decision only after you make it.
 ```bash
 uv tool install git+https://github.com/aegolius-labs/aio-agentic-sdlc
 cd your-project
-aio-sdlc init
+aio-sdlc setup --host claude-code --delivered-when merge
 dag-tool doctor
 ```
 
-`init` asks when finished work counts as delivered: when it is merged, for work
-that isn't published, or when it is released. It suggests an answer from whether
-the project already publishes releases.
+`--host` is the agent you use: `claude-code`, `codex` or `antigravity`. For the
+first two, `setup` also makes it the agent that builds the work, unless you chose
+another one before. Antigravity needs its optional SDK for that. `setup` also
+says which companion kits are installed and how to install a missing one.
 
-To add the companion kits as well, run `aio-sdlc setup --host <your agent>`. It
-says which kits are installed and how to install a missing one.
+`--delivered-when` says when finished work counts as delivered: at `merge`, for
+work that isn't published, or at `release`. To be asked instead, run
+`aio-sdlc init` first.
 
-`init` keeps local state out of Git with `.aio-agentic-sdlc/.gitignore`. Commit
+At any point, `aio-sdlc status` shows where the project stands and what comes
+next.
+
+`setup` keeps local state out of Git with `.aio-agentic-sdlc/.gitignore`. Commit
 everything else it creates.
 
-Choose the agent that does the work in `.aio-agentic-sdlc/config.json`, by adding
-`"runtime": "claude-code"` or `"runtime": "codex"`. See
+To have another agent build the work, change `"runtime"` in
+`.aio-agentic-sdlc/config.json`. See
 [Choosing an Agent Runtime](../README.md#choosing-an-agent-runtime), or
 [run it on a local model](local-models.md).
 
@@ -66,21 +71,26 @@ dag-tool triage --intention .aio-agentic-sdlc/intention-dag.yaml \
   --reality .aio-agentic-sdlc/reality-dag.yaml
 ```
 
+If `generate-reality` says that a language is not read yet, look for the
+requirement in that code yourself: whatever is written in it looks missing.
+
 **Decision 2: is it really missing?**
 
 ```bash
 dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \
   --reality .aio-agentic-sdlc/reality-dag.yaml \
-  --decisions .aio-agentic-sdlc/changes/decisions.json \
   --subject-key intent:<guid> --classification missing_implementation \
   --rationale "Nothing implements it yet." --evidence src/ \
   --decided-by "Your Name"
 ```
 
+Your decisions are kept in `.aio-agentic-sdlc/changes/decisions.json`, where the
+other commands find them. Commit that file.
+
 ## 3. Let the agent build it
 
 ```bash
-aio-sdlc apply --decisions .aio-agentic-sdlc/changes/decisions.json
+aio-sdlc apply
 ```
 
 A second agent then tries to break what the first one built. If it can, the task
@@ -125,14 +135,14 @@ dag-tool evidence record --project-path . --intent-id <guid> \
   --level tested --locator test/invoice-export.test.ts \
   --summary "Exports one row per invoice." \
   --recorded-by "Your Name"
-aio-sdlc apply --decisions .aio-agentic-sdlc/changes/decisions.json
+aio-sdlc apply
 ```
 
 **Decision 4: do you accept the result?**
 
 ```bash
 aio-sdlc approve
-aio-sdlc approve "<task name>" --approved-by "Your Name" --rationale "It works."
+aio-sdlc approve "Invoice Export" --approved-by "Your Name" --rationale "It works."
 dag-tool trace --intent-id <guid>
 ```
 
@@ -140,7 +150,7 @@ If the work misses a criterion, send it back. The next `apply` gives the agent
 your reason, and the evidence that missed the problem can't close it again:
 
 ```bash
-aio-sdlc refuse "<task name>" --criterion INVOICE-EXPORT-AC1 \
+aio-sdlc refuse "Invoice Export" --criterion INVOICE-EXPORT-AC1 \
   --refused-by "Your Name" --reason "It leaves out refunded invoices."
 ```
 
@@ -152,7 +162,7 @@ instead.
 Once the accepted work is merged, or released if you chose that:
 
 ```bash
-aio-sdlc deliver "<task name>" --commit <sha> --pull-request <link> \
+aio-sdlc deliver "Invoice Export" --commit <sha> --pull-request <link> \
   --release <version> --recorded-by "Your Name"
 ```
 

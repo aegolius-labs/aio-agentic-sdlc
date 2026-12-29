@@ -29,6 +29,7 @@ class Check:
     passed: bool
     detail: str
     data: dict[str, Any] = field(default_factory=dict)
+    warning: bool = False
 
 
 def _entry_point(name: str) -> str | None:
@@ -191,6 +192,28 @@ def check_project(project_root: Path) -> Check:
     return Check("project", True, detail, data)
 
 
+def check_builder(project_root: Path) -> Check | None:
+    """Say which agent `apply` hands the work to, once there is a project."""
+
+    from aio_agentic_sdlc.agent_runtime import missing_runtime, resolve_runtime
+    from aio_agentic_sdlc.config import ConfigError, parse_config
+    from aio_agentic_sdlc.workspace import CONFIG_FILE, WORKSPACE_DIR
+
+    if not (project_root / WORKSPACE_DIR).is_dir():
+        return None
+    # Read as it is: loading it through the state layer creates a lock file.
+    config = {}
+    if (path := project_root / CONFIG_FILE).is_file():
+        try:
+            config = parse_config(path.read_text(encoding="utf-8"))
+        except (ConfigError, OSError, UnicodeError):
+            return None  # the project check reports it
+    if missing := missing_runtime(config=config):
+        return Check("builder", True, missing, {"runtime": None}, warning=True)
+    name = resolve_runtime(config=config).name
+    return Check("builder", True, f"{name} builds the work", {"runtime": name})
+
+
 def run_doctor(
     project_root: str | Path = ".",
     *,
@@ -211,6 +234,8 @@ def run_doctor(
     if mcp:
         checks.append(check_mcp_server(root, timeout=timeout))
     checks.append(check_project(root))
+    if builder := check_builder(root):
+        checks.append(builder)
     return {
         "passed": all(check.passed for check in checks),
         "project_root": str(root),
@@ -221,8 +246,13 @@ def run_doctor(
 def render_doctor(report: dict[str, Any]) -> str:
     lines = []
     for check in report["checks"]:
-        mark = "ok  " if check["passed"] else "FAIL"
+        mark = "FAIL" if not check["passed"] else "warn" if check["warning"] else "ok  "
         lines.append(f"{mark} {check['name']}: {check['detail']}")
     lines.append("")
-    lines.append("All checks passed." if report["passed"] else "Some checks failed.")
+    if not report["passed"]:
+        lines.append("Some checks failed.")
+    elif any(check["warning"] for check in report["checks"]):
+        lines.append("The installation works. The project needs attention: see warn.")
+    else:
+        lines.append("All checks passed.")
     return "\n".join(lines)

@@ -6,6 +6,7 @@ import hashlib
 import json
 from datetime import datetime
 from enum import Enum
+from pathlib import Path
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -20,9 +21,11 @@ from pydantic import (
 
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import EdgeType, Node, NodeType
+from aio_agentic_sdlc.dag_store import guarded_file_path
 from aio_agentic_sdlc.diffing_engine import DiffingEngine, DiffPolicy
 from aio_agentic_sdlc.evidence import EvidenceEvaluator
 from aio_agentic_sdlc.intent_ir import ApprovalState
+from aio_agentic_sdlc.workspace import DECISIONS_FILE, WORKSPACE_DIR
 
 TRIAGE_SCHEMA_VERSION = 1
 # Decision files: version 1 binds the whole file to one plan digest; version 2
@@ -134,6 +137,28 @@ class TriageDecisionSet(BaseModel):
                 "triage decisions contain duplicate subject_key values"
             )
         return self
+
+
+def default_decisions_file(workspace: str | Path) -> Path:
+    """Return where a workspace keeps its decisions when nobody names a file."""
+
+    return Path(workspace) / Path(DECISIONS_FILE).relative_to(WORKSPACE_DIR)
+
+
+def read_decisions(
+    path: str | Path | None, workspace: str | Path = WORKSPACE_DIR
+) -> tuple[TriageDecisionSet | None, Path | None]:
+    """Return the decisions and the file they came from.
+
+    Without a ``path`` it is the workspace's default file, which may be absent.
+    """
+
+    if not path:
+        path = default_decisions_file(workspace)
+        if not path.exists():
+            return None, None
+    text = guarded_file_path(str(path)).read_text(encoding="utf-8")
+    return TriageDecisionSet.model_validate_json(text), Path(path)
 
 
 def _canonical_json(payload: Any) -> bytes:

@@ -194,7 +194,8 @@ async def test_main_loop_failure(mock_core, mock_agent):
                 await orchestrator_loop.main_loop()
 
             mock_ingest.assert_called_once()
-            mock_core.set_status.assert_any_call("t1", "Blocked")
+            # Nothing holds the task, so it must not read as blocked.
+            assert mock_core.set_status.call_args.args == ("t1", "New")
 
 
 @pytest.mark.asyncio

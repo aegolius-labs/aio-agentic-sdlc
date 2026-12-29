@@ -20,6 +20,8 @@ writes to GitHub.
 
    `--host` is the agent you run in; `aio-sdlc setup --help` lists the values. `--plugin-root` is the
    folder that holds the `skills/` folder of this skill. It finds the kits that came with it.
+   The command also names the agent that builds the work: this one, unless another was chosen before.
+   If it says that no agent can build the work yet, tell the person what is missing.
 3. Follow the `Next` line of each kit:
    - If it is missing, show the person the printed commands. They install it and start a new session.
    - If the backlog kit still needs its board, use its `backlog-init` skill. The person confirms its plan

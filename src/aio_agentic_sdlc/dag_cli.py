@@ -25,6 +25,8 @@ from aio_agentic_sdlc.drift_triage import (
     DriftTriageEngine,
     TriageDecision,
     TriageDecisionSet,
+    default_decisions_file,
+    read_decisions,
     render_drift_triage,
 )
 from aio_agentic_sdlc.evidence import (
@@ -67,7 +69,7 @@ from aio_agentic_sdlc.qa_findings import (
     record_disposition,
     render_proposals,
 )
-from aio_agentic_sdlc.reality_dag_generator import RealityDAGGenerator
+from aio_agentic_sdlc.reality_dag_generator import RealityDAGGenerator, unread_notice
 from aio_agentic_sdlc.reconciliation import (
     ReconciliationEngine,
     validate_reconciliation_report_output,
@@ -78,6 +80,12 @@ from aio_agentic_sdlc.workspace import (
     BACKLOG_FILE,
     INTENTION_DAG_FILE,
     REALITY_DAG_FILE,
+    WORKSPACE_DIR,
+)
+
+DECISIONS_HELP = (
+    "Digest-bound JSON triage decisions (default: changes/decisions.json beside "
+    "the Intention DAG, if it exists)."
 )
 
 
@@ -1343,7 +1351,7 @@ def visualize(
 @click.option(
     "--decisions",
     type=click.Path(exists=True, dir_okay=False),
-    help="Optional digest-bound JSON triage decisions.",
+    help=DECISIONS_HELP,
 )
 @click.option(
     "--max-items",
@@ -1380,12 +1388,7 @@ def triage(intention, reality, decisions, max_items, output_format, output, acce
     try:
         intent_manager = DAGManager.load(intention)
         reality_manager = DAGManager.load(reality)
-        decision_set = None
-        if decisions:
-            decision_path = guarded_file_path(decisions)
-            decision_set = TriageDecisionSet.model_validate_json(
-                decision_path.read_text(encoding="utf-8")
-            )
+        decision_set, decisions = _decisions(decisions, Path(intention).parent)
         report = DriftTriageEngine(
             intent_manager,
             reality_manager,
@@ -1432,10 +1435,10 @@ def triage(intention, reality, decisions, max_items, output_format, output, acce
 )
 @click.option(
     "--decisions",
-    required=True,
     type=click.Path(dir_okay=False),
     help=(
-        "Decision file to create or add to. New files bind each decision to "
+        "Decision file to create or add to (default: changes/decisions.json "
+        "beside the Intention DAG, which every other command reads). New files bind each decision to "
         "its own subject; a version 1 file is added to only while its plan "
         "digest is current."
     ),
@@ -1488,6 +1491,7 @@ def triage_decide(
     re-derived.
     """
     try:
+        decisions = decisions or default_decisions_file(Path(intention).parent)
         intent_manager = DAGManager.load(intention)
         reality_manager = DAGManager.load(reality)
         engine = DriftTriageEngine(
@@ -1564,6 +1568,15 @@ def triage_decide(
         sys.exit(1)
 
 
+def _decisions(named, workspace):
+    """Read the named decisions or the workspace's own, and say when it is those."""
+
+    decision_set, path = read_decisions(named, workspace)
+    if path is not None and not named:
+        click.echo(f"Using the triage decisions in {path.as_posix()}.", err=True)
+    return decision_set, None if path is None else str(path)
+
+
 def _write_json_atomically(path, payload):
     import tempfile
 
@@ -1594,7 +1607,7 @@ def _write_json_atomically(path, payload):
 @click.option(
     "--decisions",
     type=click.Path(exists=True, dir_okay=False),
-    help="Digest-bound triage decisions, to show who authorized the work.",
+    help=DECISIONS_HELP,
 )
 @click.option(
     "--format",
@@ -1616,11 +1629,7 @@ def trace(project_path, intent_id, decisions, output_format, output):
     done.
     """
     try:
-        decision_set = None
-        if decisions:
-            decision_set = TriageDecisionSet.model_validate_json(
-                guarded_file_path(decisions).read_text(encoding="utf-8")
-            )
+        decision_set, _ = _decisions(decisions, Path(project_path) / WORKSPACE_DIR)
         result = build_trace(project_path, intent_id, decisions=decision_set)
         text = (
             json.dumps(result, indent=2) + "\n"
@@ -1836,7 +1845,7 @@ def benchmark_intent_run(agent_command, output, corpus, timeout):
 @click.option(
     "--decisions",
     type=click.Path(exists=True, dir_okay=False),
-    help="Optional digest-bound JSON triage decisions.",
+    help=DECISIONS_HELP,
 )
 def export_abk(intention, reality, base_manifest, output, observed_state, decisions):
     """Project authorized work into an Agentic Backlog Kit manifest (Seam A).
@@ -1846,11 +1855,7 @@ def export_abk(intention, reality, base_manifest, output, observed_state, decisi
     """
 
     try:
-        decision_set = None
-        if decisions:
-            decision_set = TriageDecisionSet.model_validate_json(
-                guarded_file_path(decisions).read_text(encoding="utf-8")
-            )
+        decision_set, decisions = _decisions(decisions, Path(intention).parent)
         observed = load_observed_state(observed_state) if observed_state else None
         base = json.loads(guarded_file_path(base_manifest).read_text(encoding="utf-8"))
         manifest = export_abk_manifest(
@@ -1915,6 +1920,8 @@ def generate_reality(dir, system, output):
             reality_dag = generator.generate()
             reality_dag.save(str(guarded_dag_path(guarded_output)))
         click.echo(f"Reality DAG generated and saved to {output}.")
+        if notice := unread_notice(dir):
+            click.secho(notice, err=True, fg="yellow")
     except Exception as e:
         click.secho(f"Error generating reality DAG: {str(e)}", err=True, fg="red")
         sys.exit(1)

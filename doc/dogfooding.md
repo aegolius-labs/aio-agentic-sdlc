@@ -18,7 +18,7 @@ what it has not shown. Every claim links to the committed record behind it.
 
 - **Work comes from the diff.** Every item is classified before anyone may
   build it, and a person's decision is recorded with its reason
-  ([decisions](../.aio-agentic-sdlc/changes/triage-rederive-2026-12-18/decisions.json)).
+  ([decisions](../.aio-agentic-sdlc/changes/decisions.json)).
 - **Done means evidence.** Each acceptance criterion names the evidence it
   needs, and the [ledger](../.aio-agentic-sdlc/evidence.json) says which test
   or artifact supplied it.

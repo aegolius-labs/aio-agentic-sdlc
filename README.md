@@ -136,7 +136,8 @@ agb setup --host claude-code --use agentic-backlog-kit --decline agentic-qa-kit
 
 `aio-sdlc apply` and the PRD step of `aio-sdlc plan` hand work to an agent.
 Which agent runs it is configuration, so you install only what your host needs.
-Set it in `.aio-agentic-sdlc/config.json`:
+`aio-sdlc setup --host claude-code` or `--host codex` sets it when nothing is set.
+To change it, edit `.aio-agentic-sdlc/config.json`:
 
 ```json
 { "runtime": "claude-code" }
@@ -219,7 +220,7 @@ dag-tool guids
 
 `guids` lists every Intention GUID the project's files claim: the
 `# aio-sdlc-node:` comments in Python and `// aio-sdlc-node:` comments in
-TypeScript, read with Tree-Sitter so a marker
+TypeScript and JavaScript, read with Tree-Sitter so a marker
 inside a string never counts, and `metadata.node_id` or `aio-sdlc-node` in the
 frontmatter of agent definitions under `.agents/agents/`. It exits 1 when a
 marker is not a UUID, a GUID is claimed twice, or a GUID is not an Intention
@@ -253,7 +254,7 @@ uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node
   --state approved --decided-by "Your Name" \
   --rationale "Says what we want." --expected-revision 1
 uv run dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \
-  --reality .aio-agentic-sdlc/reality-dag.yaml --decisions decisions.json \
+  --reality .aio-agentic-sdlc/reality-dag.yaml \
   --subject-key intent:<guid> --classification missing_implementation \
   --rationale "Nothing implements it yet." --evidence src/ \
   --decided-by "Your Name"
@@ -341,12 +342,13 @@ Instead of relying on token-heavy LLM context windows or external integrations, 
 
 - **Intention DAG (I-DAG)**: A graph-based structural representation of planned features and dependencies.
 - **Reality DAG (R-DAG)**: A deterministic reflection of the actual codebase logic.
-  Python and TypeScript (`.ts`, `.tsx`) are observed in one shared ontology:
+  Python, TypeScript and JavaScript are observed in one shared ontology:
   modules, classes, functions and methods, with `contains` and `depends_on`
   edges. TypeScript-only concepts such as interfaces, type aliases, enums and
   `.d.ts` files are not observed, and a `// aio-sdlc-node: <uuid>` comment marks
   identity the way `# aio-sdlc-node:` does in Python. `dag-tool mapping`
-  reviews and approves symbols in both languages.
+  reviews and approves symbols in all three. `dag-tool generate-reality` names the
+  source files in other languages, because their code looks missing to the framework.
 - **Canonical Traceability**: PRDs in `.aio-agentic-sdlc/specs/` are anchored to both DAGs using `aio-sdlc-node` GUID tags, allowing subagents to detect architectural drift and execute Just-In-Time (JIT) TDD loops from explicit evidence.
 
 Intent IR can be validated strictly or reviewed without reading raw YAML:
