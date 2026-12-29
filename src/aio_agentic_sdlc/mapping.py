@@ -53,6 +53,7 @@ from aio_agentic_sdlc.source_markers import (
     source_language,
     split_byte_order_mark,
     symbol_source_sha256,
+    uses_tsx_grammar,
 )
 from aio_agentic_sdlc.workspace import (
     MAPPING_LOCK_FILE,
@@ -693,7 +694,7 @@ class MappingEngine:
                 current = guarded_directory_path(root)
                 safe_directories = []
                 for directory in sorted(directories):
-                    if is_ignored_directory(directory):
+                    if is_ignored_directory(directory, root):
                         continue
                     guarded_directory_path(current / directory)
                     safe_directories.append(directory)
@@ -761,7 +762,7 @@ class MappingEngine:
                 first_line += 1
             described = definition_summary(
                 content,
-                tsx=source["path"].endswith(".tsx"),
+                tsx=uses_tsx_grammar(source["path"]),
                 kind=source["symbol_kind"],
                 name=source["symbol_name"],
                 first_line=first_line,
@@ -832,7 +833,7 @@ class MappingEngine:
                         "docstring": None,
                     }
                     for kind, name, first, _last in definition_spans(
-                        content.encode("utf-8"), tsx=source["path"].endswith(".tsx")
+                        content.encode("utf-8"), tsx=uses_tsx_grammar(source["path"])
                     )
                 ]
             else:
@@ -1608,7 +1609,7 @@ class MappingEngine:
         for root, dirs, files in os.walk(self.project_root):
             safe_directories = []
             for directory in sorted(dirs):
-                if is_ignored_directory(directory):
+                if is_ignored_directory(directory, root):
                     continue
                 candidate = Path(root) / directory
                 try:

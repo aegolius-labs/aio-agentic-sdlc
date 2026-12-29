@@ -14,7 +14,7 @@ goes one way, and building never waits for it.
 
    ```bash
    uv run dag-tool export-abk --intention .aio-agentic-sdlc/intention-dag.yaml \
-     --reality .aio-agentic-sdlc/reality-dag.yaml --decisions <file> \
+     --reality .aio-agentic-sdlc/reality-dag.yaml \
      --base-manifest .agentic-backlog/manifest.json --output .agentic-backlog/manifest.json
    ```
 

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcTxijnr8b54Ge2v9QXJgGuj",
+      "statement": "\"If there are any improvements you can make to any of the products, do it.\""
+    },
+    {
+      "source_type": "document",
+      "reference": "first-use-walk:2026-12-29",
+      "statement": "A person who follows the first requirement guide has no command that says where the project stands or what to do next. `aio-sdlc status` without arguments was an error."
+    }
+  ],
+  "assumptions": [
+    "A person returns to a project after a break and doesn't remember its state.",
+    "The answer comes from the project's own files, without a model."
+  ],
+  "ambiguities": [
+    {
+      "question": "Should this be a new command or `status`? Recommended: `status`, because that is the word a person tries first.",
+      "status": "resolved",
+      "resolution": "`status` without arguments. With a name and a status it still sets one item's status."
+    }
+  ],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "STATUS-AC1",
+      "statement": "From an empty folder to authorized work, the first listed step is the one the person or agent must take next, with its command.",
+      "required_evidence": ["test:status-leads-to-first-apply"]
+    },
+    {
+      "id": "STATUS-AC2",
+      "statement": "Work that is on hold is listed with the reason, and is not offered as work to start.",
+      "required_evidence": ["test:status-names-held-work"]
+    },
+    {
+      "id": "STATUS-AC3",
+      "statement": "A project in which no agent can build the work says so before the first apply.",
+      "required_evidence": ["test:status-names-missing-builder"]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-29T07:00:00Z",
+      "actor": "sdlc_architect",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from a first-use walk of 0.67.6."
+    }
+  ],
+  "responsible_agent": "sdlc_architect",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

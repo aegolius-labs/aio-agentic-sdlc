@@ -43,7 +43,9 @@ LINE_COMMENT_MAPPING_APPROVAL_CANDIDATE_PATTERN = re.compile(
 PYTHON = "python"
 TYPESCRIPT = "typescript"
 MARKDOWN = "markdown"
-TYPESCRIPT_SUFFIXES = (".ts", ".tsx")
+# JavaScript is read with the same parser and has the same comments.
+JAVASCRIPT_SUFFIXES = (".js", ".jsx", ".mjs", ".cjs")
+TYPESCRIPT_SUFFIXES = (".ts", ".tsx", ".mts", ".cts", *JAVASCRIPT_SUFFIXES)
 MAPPABLE_SUFFIXES = (".py", *TYPESCRIPT_SUFFIXES)
 AGENT_DIRECTORY = ".agents/agents/"
 # A definition is part of a file; a module or an agent is the whole file.
@@ -101,6 +103,16 @@ class MappingReceiptAnnotation:
     receipt_line: int
     marker_line: int
     language: str = PYTHON
+
+
+def uses_tsx_grammar(source_path: str) -> bool:
+    """Whether a file is read with the TSX grammar.
+
+    Any JavaScript file may hold JSX, and none holds the angle-bracket casts
+    that the TSX grammar can't read.
+    """
+
+    return str(source_path).endswith((".tsx", *JAVASCRIPT_SUFFIXES))
 
 
 def source_language(source_path: str) -> str:
@@ -393,7 +405,7 @@ def parse_mapping_receipt_annotation(
     bom, text = split_byte_order_mark(content)
     lines = text.splitlines(keepends=True)
     receipt_lines = _receipt_comment_line_indexes(
-        content, language, tsx=str(source_path).endswith(".tsx")
+        content, language, tsx=uses_tsx_grammar(source_path)
     )
     if len(receipt_lines) != 1:
         qualifier = "duplicate" if len(receipt_lines) > 1 else "missing"
@@ -513,8 +525,8 @@ def canonical_line_comment_marker(line: str) -> str | None:
 def iter_canonical_node_markers(content: str, source_path: str = ""):
     """Return canonical UUIDs from actual comments only, never strings.
 
-    Python comments are read by default; a ``.ts`` or ``.tsx`` source path
-    reads TypeScript ``//`` comments instead, and a ``.md`` path reads an agent
+    Python comments are read by default; a TypeScript or JavaScript source path
+    reads ``//`` comments instead, and a ``.md`` path reads an agent
     definition's leading frontmatter comments and its ``metadata.node_id``.
     """
 
@@ -523,7 +535,7 @@ def iter_canonical_node_markers(content: str, source_path: str = ""):
 
     if source_language(source_path) == TYPESCRIPT:
         comments = _typescript_comments(
-            content.encode("utf-8"), tsx=str(source_path).endswith(".tsx")
+            content.encode("utf-8"), tsx=uses_tsx_grammar(source_path)
         )
         return iter(
             marker
@@ -621,7 +633,7 @@ def symbol_source_sha256(
     rest of the file leaves the digest unchanged, while any edit inside it,
     including a rename, changes or invalidates it. Line endings do not count.
 
-    A ``.ts`` or ``.tsx`` source path reads TypeScript, where a definition
+    In a TypeScript or JavaScript source path a definition
     starts at its decorators or its ``export``. A module or an agent is the
     whole file.
     """
@@ -639,9 +651,7 @@ def symbol_source_sha256(
         from aio_agentic_sdlc.parsers.typescript_parser import definition_spans
 
         try:
-            spans = definition_spans(
-                neutral_content, tsx=str(source_path).endswith(".tsx")
-            )
+            spans = definition_spans(neutral_content, tsx=uses_tsx_grammar(source_path))
         except (ValueError, UnicodeDecodeError) as error:
             raise SourceMarkerError("mapping source cannot be parsed") from error
         matches = [
@@ -733,7 +743,7 @@ def mapping_receipt_freshness(
     language = source_language(source_path)
     try:
         indexes = _receipt_comment_line_indexes(
-            content, language, tsx=str(source_path).endswith(".tsx")
+            content, language, tsx=uses_tsx_grammar(source_path)
         )
         if not indexes:
             return None

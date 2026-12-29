@@ -1,4 +1,4 @@
-"""Observe TypeScript source in the same ontology as Python (ONTOLOGY-AC1/AC2).
+"""Observe TypeScript and JavaScript in the same ontology as Python (ONTOLOGY-AC1/AC2).
 
 The TypeScript parser emits only the core concepts the Python parser emits:
 a `module` node per file, `component` (or `entity`) nodes for classes,
@@ -12,6 +12,11 @@ core schema. Identity works the same way: a `// aio-sdlc-node: <uuid>` comment
 on the line directly above a definition, or above its decorators and `export`,
 gives that definition the Intention node's GUID. A marker anywhere else at the
 top of the file names the module.
+
+JavaScript is read the same way, with the TSX grammar because any JavaScript file
+may hold JSX. CommonJS counts too: `require` is an import, and a class or function
+assigned to `module.exports` or `exports.name` is a definition. A JavaScript file
+beside a TypeScript file of the same name is its compiled output and is left out.
 
 Endpoint detection is Python-only for now: TypeScript routes are framework
 specific, so TypeScript functions are always components.
@@ -30,23 +35,26 @@ from tree_sitter import Language, Node, Parser
 from aio_agentic_sdlc.dag_models import EdgeType, NodeType
 from aio_agentic_sdlc.source_locations import SourceLocation
 from aio_agentic_sdlc.source_markers import (
+    JAVASCRIPT_SUFFIXES,
+    TYPESCRIPT_SUFFIXES,
     canonical_line_comment_marker,
     module_annotation_line,
+    uses_tsx_grammar,
 )
 
 from .base import BaseFileParser
 
 TYPESCRIPT_LANGUAGE = Language(tstypescript.language_typescript())
 TSX_LANGUAGE = Language(tstypescript.language_tsx())
-TYPESCRIPT_EXTENSIONS = (".ts", ".tsx")
-_RESOLVABLE_EXTENSIONS = (".ts", ".tsx")
 _CLASS_TYPES = {"class_declaration", "abstract_class_declaration"}
 _FUNCTION_TYPES = {"function_declaration", "generator_function_declaration"}
 _FUNCTION_VALUES = {"arrow_function", "function_expression", "generator_function"}
+_CLASS_VALUES = {"class"}
+_VARIABLE_TYPES = {"lexical_declaration", "variable_declaration"}
 _ENTITY_BASES = {"BaseModel", "Model", "Entity"}
 _DEFINITION_TYPES = {
     "export_statement",
-    "lexical_declaration",
+    *_VARIABLE_TYPES,
     *_CLASS_TYPES,
     *_FUNCTION_TYPES,
 }
@@ -74,22 +82,63 @@ def _jsdoc_text(comment: str) -> str | None:
 
 
 def is_declaration_file(file_path: str) -> bool:
-    return file_path.casefold().endswith((".d.ts", ".d.tsx"))
+    return file_path.casefold().endswith((".d.ts", ".d.tsx", ".d.mts", ".d.cts"))
 
 
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-25T05:03:32.825046+00:00","approved_by":"Felix","candidate_reality_id":"b0475f18-b4db-52d6-a4b0-fb04296e17cf","evidence_digest":"ffc424d3f470f1653807bf1e7d9d4c0152e1e68bbda6b1212e3346e856565ad2","intent_id":"15302505-8828-525a-bebb-f72621f467a1","rationale":"TypeScriptParser emits the shared core ontology for the second language, which is what this node added. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/typescript_parser.py","source_sha256":"2f300eb9aea82542a72504c4df9a043d1efd03b0c10310a9f5e25514c800c4c2","symbol_kind":"class","symbol_name":"TypeScriptParser","symbol_sha256":"b572b47c54084b3aa0948b813766d37cfc4a8e5c152bfbdc3ebfd4f4c09be8f3"}
+def is_generated_file(file_path: str) -> bool:
+    """Whether a JavaScript file is output: minified, or compiled from TypeScript."""
+
+    stem, extension = os.path.splitext(file_path)
+    if extension not in JAVASCRIPT_SUFFIXES:
+        return False
+    return stem.endswith(".min") or any(
+        os.path.isfile(stem + suffix) for suffix in (".ts", ".tsx", ".mts", ".cts")
+    )
+
+
+def _exported_value(node: Node) -> tuple[str, Node] | None:
+    """Return the name and value of `exports.name = value`.
+
+    `module.exports = value` counts when the class or function has a name.
+    """
+
+    if node.type != "expression_statement" or not node.named_children:
+        return None
+    assignment = node.named_children[0]
+    if assignment.type != "assignment_expression":
+        return None
+    value = assignment.child_by_field_name("right")
+    if value.type not in _FUNCTION_VALUES | _CLASS_VALUES:
+        return None
+    target = _text(assignment.child_by_field_name("left"))
+    match = re.fullmatch(r"(?:module\.)?exports\.([A-Za-z_$][\w$]*)", target)
+    if match:
+        return match[1], value
+    name = value.child_by_field_name("name")
+    if target == "module.exports" and name is not None:
+        return _text(name), value
+    return None
+
+
+def _is_definition(node: Node) -> bool:
+    return node.type in _DEFINITION_TYPES or _exported_value(node) is not None
+
+
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"b0475f18-b4db-52d6-a4b0-fb04296e17cf","identity_approval":{"approved_at":"2026-12-25T05:03:32.825046+00:00","approved_by":"Felix","candidate_reality_id":"b0475f18-b4db-52d6-a4b0-fb04296e17cf","evidence_digest":"ffc424d3f470f1653807bf1e7d9d4c0152e1e68bbda6b1212e3346e856565ad2","intent_id":"15302505-8828-525a-bebb-f72621f467a1","rationale":"TypeScriptParser emits the shared core ontology for the second language, which is what this node added. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/parsers/typescript_parser.py","source_sha256":"2f300eb9aea82542a72504c4df9a043d1efd03b0c10310a9f5e25514c800c4c2","symbol_kind":"class","symbol_name":"TypeScriptParser","symbol_sha256":"b572b47c54084b3aa0948b813766d37cfc4a8e5c152bfbdc3ebfd4f4c09be8f3"},"intent_id":"15302505-8828-525a-bebb-f72621f467a1","maintenance_approval":{"approved_at":"2026-12-29T06:03:27.347746+00:00","approved_by":"Felix","evidence_digest":"ee96ba131278ab58d68d209b51b071cb22273f0ebe2b7ded59775c48b056043c","rationale":"The same parser now also reads JavaScript, CommonJS exports included. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"8a813ec1834d4b6905b572e935e77864beb9db610f817232c619894a54750b2b"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/parsers/typescript_parser.py","source_sha256":"93c133bfd65da5fb4f716f0d0a5479d4fd554b277ef4cf8772247b62bfb76df9","symbol_kind":"class","symbol_name":"TypeScriptParser","symbol_sha256":"9ff7ae840ea7cadc17daf1d5b43f3994c92f71de82897039f85145ca50bf196d"}
 # aio-sdlc-node: 15302505-8828-525a-bebb-f72621f467a1
 class TypeScriptParser(BaseFileParser):
-    """Parse one `.ts` or `.tsx` file into Reality nodes and edges."""
+    """Parse one TypeScript or JavaScript file into Reality nodes and edges."""
 
     def __init__(self):
         self.parsers = {
-            ".ts": Parser(TYPESCRIPT_LANGUAGE),
-            ".tsx": Parser(TSX_LANGUAGE),
+            suffix: Parser(
+                TSX_LANGUAGE if uses_tsx_grammar(suffix) else TYPESCRIPT_LANGUAGE
+            )
+            for suffix in TYPESCRIPT_SUFFIXES
         }
 
     def parse(self, generator, file_path: str):
-        if is_declaration_file(file_path):
+        if is_declaration_file(file_path) or is_generated_file(file_path):
             return
         extension = os.path.splitext(file_path)[1].casefold()
         parser = self.parsers.get(extension)
@@ -117,7 +166,7 @@ class TypeScriptParser(BaseFileParser):
             following = child.next_named_sibling
             adjacent = (
                 following is not None
-                and following.type in _DEFINITION_TYPES
+                and _is_definition(following)
                 and following.start_point.row == child.end_point.row + 1
             )
             if not adjacent:
@@ -228,19 +277,32 @@ class TypeScriptVisitor:
             self._class(node, outer)
         elif node.type in _FUNCTION_TYPES:
             self._function(node, outer)
-        elif node.type == "lexical_declaration":
+        elif node.type in _VARIABLE_TYPES:
+            self._required(node)
             self._function_constants(node, outer)
+        elif node.type == "expression_statement":
+            self._assigned_export(node)
         elif node.type == "import_statement":
             self._import(node)
         elif node.type in _STRUCTURAL_CONTAINERS:
             for child in node.named_children:
                 self.visit(child)
 
-    def _class(self, node: Node, outer: Node):
-        name_node = node.child_by_field_name("name")
-        if name_node is None:
+    def _assigned_export(self, node: Node):
+        exported = _exported_value(node)
+        if exported is None:
             return
-        name = _text(name_node)
+        name, value = exported
+        if value.type in _CLASS_VALUES:
+            self._class(value, node, name)
+        else:
+            self._named_function(name, node, node)
+
+    def _class(self, node: Node, outer: Node, name: str | None = None):
+        name_node = node.child_by_field_name("name")
+        if name is None and name_node is None:
+            return
+        name = name or _text(name_node)
         node_type = (
             NodeType.ENTITY if self._extends_entity(node) else NodeType.COMPONENT
         )
@@ -301,9 +363,10 @@ class TypeScriptVisitor:
 
     def _function(self, node: Node, outer: Node):
         name_node = node.child_by_field_name("name")
-        if name_node is None:
-            return
-        name = _text(name_node)
+        if name_node is not None:
+            self._named_function(_text(name_node), node, outer)
+
+    def _named_function(self, name: str, node: Node, outer: Node):
         if name.startswith("_"):
             return
         self._add_symbol(
@@ -328,24 +391,34 @@ class TypeScriptVisitor:
             return
         if value is None or value.type not in _FUNCTION_VALUES:
             return
-        name = _text(name_node)
-        if name.startswith("_"):
-            return
-        self._add_symbol(
-            outer,
-            node,
-            kind="function",
-            name=name,
-            node_type=NodeType.COMPONENT,
-            fallback=f"Function {name}",
-        )
+        self._named_function(_text(name_node), node, outer)
 
     # Imports ----------------------------------------------------------------
 
     def _import(self, node: Node):
         source = node.child_by_field_name("source")
-        if source is None:
-            return
+        if source is not None:
+            self._import_from(source)
+
+    def _required(self, node: Node):
+        """Read `const x = require("./x")`, also with a property taken from it."""
+
+        for declarator in node.named_children:
+            value = declarator.child_by_field_name("value")
+            while value is not None and value.type == "member_expression":
+                value = value.child_by_field_name("object")
+            if value is None or value.type != "call_expression":
+                continue
+            function = value.child_by_field_name("function")
+            arguments = value.child_by_field_name("arguments")
+            if _text(function) != "require" or arguments is None:
+                continue
+            if arguments.named_children and arguments.named_children[0].type == (
+                "string"
+            ):
+                self._import_from(arguments.named_children[0])
+
+    def _import_from(self, source: Node):
         fragment = next(
             (c for c in source.named_children if c.type == "string_fragment"), None
         )
@@ -364,12 +437,10 @@ class TypeScriptVisitor:
         )
         stem, extension = os.path.splitext(base)
         candidates = []
-        if extension in (".js", ".jsx", ".ts", ".tsx"):
-            candidates += [stem + ext for ext in _RESOLVABLE_EXTENSIONS]
-        candidates += [base + ext for ext in _RESOLVABLE_EXTENSIONS]
-        candidates += [
-            os.path.join(base, "index" + ext) for ext in _RESOLVABLE_EXTENSIONS
-        ]
+        if extension in TYPESCRIPT_SUFFIXES:
+            candidates += [stem + ext for ext in TYPESCRIPT_SUFFIXES]
+        candidates += [base + ext for ext in TYPESCRIPT_SUFFIXES]
+        candidates += [os.path.join(base, "index" + ext) for ext in TYPESCRIPT_SUFFIXES]
         for candidate in candidates:
             if os.path.isfile(candidate):
                 return self.generator._resolve_module_id(candidate)
@@ -402,7 +473,7 @@ class _SpanRecorder(TypeScriptVisitor):
         )
         return f"{self.current_scope}.{name}"
 
-    def _import(self, node):
+    def _import_from(self, source):
         return None
 
 
@@ -423,9 +494,11 @@ def _signature(node: Node) -> str:
     """The definition's header: its source up to the body, on one line."""
 
     body = node.child_by_field_name("body")
-    if node.type == "lexical_declaration":
-        declarator = node.named_children[0]
-        value = declarator.child_by_field_name("value")
+    if node.type in _VARIABLE_TYPES or node.type == "expression_statement":
+        if node.type == "expression_statement":
+            _, value = _exported_value(node)
+        else:
+            value = node.named_children[0].child_by_field_name("value")
         body = value.child_by_field_name("body") if value is not None else None
     end = body.start_byte if body is not None else node.end_byte
     header = node.text[: end - node.start_byte].decode("utf-8")

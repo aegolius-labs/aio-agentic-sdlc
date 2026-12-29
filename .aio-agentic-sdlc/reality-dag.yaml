@@ -6,6 +6,10 @@ nodes:
   type: system
   name: AIO Agentic SDLC
   description: Root project system
+- id: 0a5ce163-3974-59b5-86ff-aa96eb335f21
+  type: module
+  name: commitlint.config.js
+  description: Module commitlint.config.js
 - id: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   type: agent
   name: sdlc_architect
@@ -95,6 +99,11 @@ nodes:
   type: component
   name: privacy_problems
   description: Function privacy_problems
+- id: b63129b9-0568-57cb-9eef-188590944573
+  type: component
+  name: is_install_folder
+  description: Tell whether this is the installed plugin, not a project someone works
+    in.
 - id: e97082e4-61ed-53cc-a325-088f97ddabb1
   type: component
   name: installed_version
@@ -236,6 +245,10 @@ nodes:
   type: component
   name: resolve_runtime
   description: Return the configured runtime, or explain how to configure one.
+- id: a625cc65-7f22-57c3-bf44-9f8b7084f1e5
+  type: component
+  name: missing_runtime
+  description: Say why no agent can build work here, or None when one is configured.
 - id: 8cfea047-cf9e-5796-9de3-764bd93d26ff
   type: component
   name: run_agent
@@ -1071,6 +1084,15 @@ nodes:
   type: component
   name: reject_duplicate_subjects
   description: Function reject_duplicate_subjects
+- id: 4b2d82e8-7c32-51cc-9b68-f94ec25d7e9a
+  type: component
+  name: default_decisions_file
+  description: Return where a workspace keeps its decisions when nobody names a file.
+- id: 41fc4e5c-1a5f-56fb-bcb1-e6359bad571a
+  type: component
+  name: read_decisions
+  description: "Return the decisions and the file they came from.\n\n    Without a\
+    \ ``path`` it is the workspace's default file, which may be absent.\n    "
 - id: 6b59aab2-6bbf-56ca-bbe1-6d9708794bd1
   type: component
   name: DriftTriageEngine
@@ -1332,6 +1354,10 @@ nodes:
   name: check_project
   description: Load whatever project state exists. A directory with none is not a
     failure.
+- id: e8c8fb50-d14c-5e97-8ea3-8e149df6381f
+  type: component
+  name: check_builder
+  description: Say which agent `apply` hands the work to, once there is a project.
 - id: efa88f0c-a721-54f0-83f9-d17457a74d99
   type: component
   name: run_doctor
@@ -1794,6 +1820,12 @@ nodes:
     \n    Only approved intent that triage classifies as ``missing_implementation``\n\
     \    or ``acceptance_evidence_required`` is authorized, so unapproved intent\n\
     \    never reaches an implementing agent.\n    "
+- id: 03035354-84cd-5af0-9efc-658c5625bf10
+  type: component
+  name: name_authorized_work
+  description: "Mark authorized tasks, and name them after what the agent will do.\n\
+    \n    The diff can only say that nothing matches a requirement. Once a person\
+    \ has\n    confirmed that it is missing, the task is to build it.\n    "
 - id: 2ebf00ef-c11d-501f-add4-f86a1df8be8a
   type: component
   name: ingest_diff
@@ -1849,12 +1881,12 @@ nodes:
     \    3. Sets task status to 'In Progress' via core.set_status().\n    4. Awaits\
     \ execute_task_with_agent(task), and has a separate agent check\n       the build\
     \ (see ``qa_step``), which may send it back to the builder.\n    5. Blocks the\
-    \ task as awaiting evidence (or 'Blocked' on failure). An\n       agent returning\
-    \ is not evidence; the next ingest completes the task\n       only if it has left\
-    \ the diff. If no project file changed, the blocker\n       says so instead. If\
-    \ the agent returned a variance report,\n       the task is held with that report\
-    \ instead (see ``variance``).\n\n    Returns the executed task's name, or None\
-    \ when nothing is authorized.\n    "
+    \ task as awaiting evidence. A run that fails leaves it ready. An\n       agent\
+    \ returning is not evidence; the next ingest completes the task\n       only if\
+    \ it has left the diff. If no project file changed, the blocker\n       says so\
+    \ instead. If the agent returned a variance report,\n       the task is held with\
+    \ that report instead (see ``variance``).\n\n    Returns the executed task's name,\
+    \ or None when nothing is authorized.\n    "
 - id: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   type: module
   name: outside_findings.py
@@ -1912,6 +1944,18 @@ nodes:
 - id: 59f93158-f2d5-5b47-86c1-29ef4770af52
   type: component
   name: render_products
+  description: Render the report for a person.
+- id: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  type: module
+  name: project_status.py
+  description: Module src.aio_agentic_sdlc.project_status
+- id: 7f166a7d-a34b-5c03-b6e6-30eeb6b5d424
+  type: component
+  name: project_status
+  description: Return the project's requirements by state and the open steps, in order.
+- id: 19e704f3-b22a-5097-912d-cc3ea1fc4d44
+  type: component
+  name: render_project_status
   description: Render the report for a person.
 - id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
@@ -2029,8 +2073,9 @@ nodes:
 - id: d909df16-a708-59e7-ae7a-0c3ce6596233
   type: component
   name: is_ignored_directory
-  description: Return whether one directory name is outside deterministic Reality
-    evidence.
+  description: "Return whether one directory is outside deterministic Reality evidence.\n\
+    \n    With its ``parent``, a Python virtual environment is recognized under any\
+    \ name.\n    "
 - id: 5e70f5b6-ec87-5589-bd38-e42abaa17e3a
   type: component
   name: is_test_directory
@@ -2040,6 +2085,14 @@ nodes:
   type: component
   name: is_test_file
   description: Return whether one file name holds tests rather than the system itself.
+- id: 623edf40-e280-5d35-be77-9e1fed8898f4
+  type: component
+  name: unread_languages
+  description: Count the project's source files in languages Reality can't read.
+- id: f57cddc9-59fd-56f3-b606-fe5ec82f7f37
+  type: component
+  name: unread_notice
+  description: Say which languages are left out and what that means, or None.
 - id: 0fea8fea-9a23-404b-a16b-a9c9c3990e1b
   type: component
   name: RealityDAGGenerator
@@ -2147,6 +2200,12 @@ nodes:
   type: component
   name: MappingReceiptAnnotation
   description: One validated adjacent receipt-marker pair and its neutral source bytes.
+- id: 9e99e849-4530-5d09-a6be-43140061dfd4
+  type: component
+  name: uses_tsx_grammar
+  description: "Whether a file is read with the TSX grammar.\n\n    Any JavaScript\
+    \ file may hold JSX, and none holds the angle-bracket casts\n    that the TSX\
+    \ grammar can't read.\n    "
 - id: c7a64fc3-22ae-53d0-b3de-25afbcf3bb83
   type: component
   name: source_language
@@ -2197,10 +2256,9 @@ nodes:
   type: component
   name: iter_canonical_node_markers
   description: "Return canonical UUIDs from actual comments only, never strings.\n\
-    \n    Python comments are read by default; a ``.ts`` or ``.tsx`` source path\n\
-    \    reads TypeScript ``//`` comments instead, and a ``.md`` path reads an agent\n\
-    \    definition's leading frontmatter comments and its ``metadata.node_id``.\n\
-    \    "
+    \n    Python comments are read by default; a TypeScript or JavaScript source path\n\
+    \    reads ``//`` comments instead, and a ``.md`` path reads an agent\n    definition's\
+    \ leading frontmatter comments and its ``metadata.node_id``.\n    "
 - id: b1675342-96b4-5412-b42e-8a13123dd422
   type: component
   name: agent_frontmatter
@@ -2214,9 +2272,9 @@ nodes:
     \    The digest covers only that definition's lines: moving it or editing the\n\
     \    rest of the file leaves the digest unchanged, while any edit inside it,\n\
     \    including a rename, changes or invalidates it. Line endings do not count.\n\
-    \n    A ``.ts`` or ``.tsx`` source path reads TypeScript, where a definition\n\
-    \    starts at its decorators or its ``export``. A module or an agent is the\n\
-    \    whole file.\n    "
+    \n    In a TypeScript or JavaScript source path a definition\n    starts at its\
+    \ decorators or its ``export``. A module or an agent is the\n    whole file.\n\
+    \    "
 - id: df736232-96a5-5ac3-9962-e026eda094da
   type: component
   name: annotation_symbol_sha256
@@ -2488,10 +2546,14 @@ nodes:
   type: component
   name: is_declaration_file
   description: Function is_declaration_file
+- id: 3e8cb668-4ec7-5f4b-b169-7d47677f5e64
+  type: component
+  name: is_generated_file
+  description: 'Whether a JavaScript file is output: minified, or compiled from TypeScript.'
 - id: 15302505-8828-525a-bebb-f72621f467a1
   type: component
   name: TypeScriptParser
-  description: Parse one `.ts` or `.tsx` file into Reality nodes and edges.
+  description: Parse one TypeScript or JavaScript file into Reality nodes and edges.
 - id: e3eaae24-0236-5099-8fca-e83eb7043887
   type: component
   name: __init__
@@ -2587,6 +2649,9 @@ nodes:
     \ all H2 headers (lines starting with '## ').\n    "
 edges:
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 0a5ce163-3974-59b5-86ff-aa96eb335f21
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 07e7e16c-c4d7-4f59-ac98-5d33599f0270
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
@@ -2645,6 +2710,9 @@ edges:
   type: contains
 - source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
   target: 0be947a3-edf5-5359-a669-ef155cb0fbdc
+  type: contains
+- source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
+  target: b63129b9-0568-57cb-9eef-188590944573
   type: contains
 - source: a5c5a3c8-69f6-5026-a919-9f63c0c363bc
   target: e97082e4-61ed-53cc-a325-088f97ddabb1
@@ -2750,6 +2818,9 @@ edges:
   type: contains
 - source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
   target: b9c84b59-15af-5c77-959e-ab2cbc5480fa
+  type: contains
+- source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  target: a625cc65-7f22-57c3-bf44-9f8b7084f1e5
   type: contains
 - source: d1f05a2f-9120-599e-8dc1-fac029b2ed15
   target: 8cfea047-cf9e-5796-9de3-764bd93d26ff
@@ -3325,6 +3396,12 @@ edges:
   target: ae27108b-dcad-5db0-9b57-87f79cd1a654
   type: contains
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  target: 4b2d82e8-7c32-51cc-9b68-f94ec25d7e9a
+  type: contains
+- source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  target: 41fc4e5c-1a5f-56fb-bcb1-e6359bad571a
+  type: contains
+- source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
   target: 6b59aab2-6bbf-56ca-bbe1-6d9708794bd1
   type: contains
 - source: 6b59aab2-6bbf-56ca-bbe1-6d9708794bd1
@@ -3491,6 +3568,9 @@ edges:
   type: contains
 - source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   target: febde772-30b8-5de9-a8d7-49556b07ab88
+  type: contains
+- source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
+  target: e8c8fb50-d14c-5e97-8ea3-8e149df6381f
   type: contains
 - source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   target: efa88f0c-a721-54f0-83f9-d17457a74d99
@@ -3820,6 +3900,9 @@ edges:
   target: 54c1a005-787a-5953-a28a-212cac729c7d
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: 03035354-84cd-5af0-9efc-658c5625bf10
+  type: contains
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 2ebf00ef-c11d-501f-add4-f86a1df8be8a
   type: contains
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
@@ -3878,6 +3961,15 @@ edges:
   type: contains
 - source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
   target: 59f93158-f2d5-5b47-86c1-29ef4770af52
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  type: contains
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 7f166a7d-a34b-5c03-b6e6-30eeb6b5d424
+  type: contains
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 19e704f3-b22a-5097-912d-cc3ea1fc4d44
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
@@ -3967,6 +4059,12 @@ edges:
   target: 09cb7a12-4d67-5938-94ac-f61ccceb7e3a
   type: contains
 - source: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
+  target: 623edf40-e280-5d35-be77-9e1fed8898f4
+  type: contains
+- source: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
+  target: f57cddc9-59fd-56f3-b606-fe5ec82f7f37
+  type: contains
+- source: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   target: 0fea8fea-9a23-404b-a16b-a9c9c3990e1b
   type: contains
 - source: 0fea8fea-9a23-404b-a16b-a9c9c3990e1b
@@ -4037,6 +4135,9 @@ edges:
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: 644e3c3e-dcb1-5faa-bc1a-f845d15b681d
+  type: contains
+- source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
+  target: 9e99e849-4530-5d09-a6be-43140061dfd4
   type: contains
 - source: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   target: c7a64fc3-22ae-53d0-b3de-25afbcf3bb83
@@ -4261,6 +4362,9 @@ edges:
   target: 11819b36-95ad-5906-8e16-8dce5a0d9b7c
   type: contains
 - source: 1aff7c5f-a080-5009-a02b-f07a256aad13
+  target: 3e8cb668-4ec7-5f4b-b169-7d47677f5e64
+  type: contains
+- source: 1aff7c5f-a080-5009-a02b-f07a256aad13
   target: 15302505-8828-525a-bebb-f72621f467a1
   type: contains
 - source: 15302505-8828-525a-bebb-f72621f467a1
@@ -4367,6 +4471,9 @@ edges:
   type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 391a970e-235c-5c2e-9563-704be8eea2dc
+  type: depends_on
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
   type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 1b601f4c-40b3-5895-a9cb-445be5577970
@@ -4531,6 +4638,9 @@ edges:
   target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
   type: depends_on
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  target: 2f396232-c75e-5a6d-b04b-0fa5f940313b
+  type: depends_on
+- source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
   target: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   type: depends_on
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
@@ -4538,6 +4648,9 @@ edges:
   type: depends_on
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
   target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
@@ -4758,6 +4871,30 @@ edges:
 - source: aa9ba056-1b85-5c27-963c-c71a4a1d1088
   target: dda24752-8c90-5617-8ee2-4727bb22232f
   type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
   type: depends_on
@@ -4790,6 +4927,9 @@ edges:
   type: depends_on
 - source: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   target: bc9340ac-838c-5761-bd32-d04ca334c376
+  type: depends_on
+- source: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
+  target: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   type: depends_on
 - source: 9015c8a3-fd14-5598-916d-d03fcf41e415
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9

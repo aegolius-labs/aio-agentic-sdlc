@@ -257,6 +257,8 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   receipts in TypeScript source with `//` comments, bound to the symbol like
   Python ones (2026-12-21). The owner accepted the seven node types and eight
   edge types as language-neutral on 2026-12-25, which completes the node.
+  JavaScript is read by the same parser since 0.68.0, and `generate-reality`
+  names the files in languages that no parser reads yet.
 - [x] A clean environment installs and validates the CLI, MCP server and all
   three host plugins through documented contracts. On Linux, Windows and macOS, CI
   installs the wheel alone and runs `dag-tool doctor`, which performs a real

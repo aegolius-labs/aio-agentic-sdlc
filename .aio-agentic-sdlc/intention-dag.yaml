@@ -5177,6 +5177,73 @@ nodes:
       rationale: Felix answered "Yes but private for now" on 2026-12-25 (cmsg_01H6h6R14w6V5U5ujGndShfcRctJiHNEYFcGtpsEDgXMKp)
         to one plugin and one shared setup. Claude read it as the recommended option.
         He did not review the wording of the draft individually.
+- id: 7f166a7d-a34b-5c03-b6e6-30eeb6b5d424
+  type: component
+  name: Project Status
+  description: Tells a person where a project stands, what waits for them and what
+    comes next.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcTxijnr8b54Ge2v9QXJgGuj
+      statement: '"If there are any improvements you can make to any of the products,
+        do it."'
+    - source_type: document
+      reference: first-use-walk:2026-12-29
+      statement: A person who follows the first requirement guide has no command that
+        says where the project stands or what to do next. `aio-sdlc status` without
+        arguments was an error.
+    assumptions:
+    - A person returns to a project after a break and doesn't remember its state.
+    - The answer comes from the project's own files, without a model.
+    ambiguities:
+    - question: 'Should this be a new command or `status`? Recommended: `status`,
+        because that is the word a person tries first.'
+      status: resolved
+      resolution: '`status` without arguments. With a name and a status it still sets
+        one item''s status.'
+    confidence: 0.8
+    acceptance_criteria:
+    - id: STATUS-AC1
+      statement: From an empty folder to authorized work, the first listed step is
+        the one the person or agent must take next, with its command.
+      required_evidence:
+      - test:status-leads-to-first-apply
+    - id: STATUS-AC2
+      statement: Work that is on hold is listed with the reason, and is not offered
+        as work to start.
+      required_evidence:
+      - test:status-names-held-work
+    - id: STATUS-AC3
+      statement: A project in which no agent can build the work says so before the
+        first apply.
+      required_evidence:
+      - test:status-names-missing-builder
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-29T07:00:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from a first-use walk of 0.67.6.
+    - revision: 2
+      recorded_at: '2026-12-29T06:03:13.015329Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: Part of the improvements he asked for on 2026-12-29.
+        Recommended by Claude and recorded under Felix''s 2026-12-22 instruction to
+        go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-29T06:03:13.015329Z'
+      rationale: Part of the improvements he asked for on 2026-12-29. Recommended
+        by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

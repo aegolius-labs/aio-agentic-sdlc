@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-22T07:17:18+00:00","approved_by":"Felix","candidate_reality_id":"adced954-4f7c-59a4-ac03-2b7dbb0a2167","evidence_digest":"a98c02445c1c5084a6ea37bf10608f8071667d9abfc7291ad2985383c13303d1","intent_id":"2e8a1562-7e77-4402-992f-f461e8c7161f","rationale":"This module is the extractor: it reads both kinds of marker and reports the problems. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/guid_extractor.py","source_sha256":"b13b919074277dbc1a43336efda60f500c608202ea1e3b79ff909ee048e4e87b","symbol_kind":"module","symbol_name":"guid_extractor.py","symbol_sha256":"b13b919074277dbc1a43336efda60f500c608202ea1e3b79ff909ee048e4e87b"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"adced954-4f7c-59a4-ac03-2b7dbb0a2167","identity_approval":{"approved_at":"2026-12-22T07:17:18+00:00","approved_by":"Felix","candidate_reality_id":"adced954-4f7c-59a4-ac03-2b7dbb0a2167","evidence_digest":"a98c02445c1c5084a6ea37bf10608f8071667d9abfc7291ad2985383c13303d1","intent_id":"2e8a1562-7e77-4402-992f-f461e8c7161f","rationale":"This module is the extractor: it reads both kinds of marker and reports the problems. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/guid_extractor.py","source_sha256":"b13b919074277dbc1a43336efda60f500c608202ea1e3b79ff909ee048e4e87b","symbol_kind":"module","symbol_name":"guid_extractor.py","symbol_sha256":"b13b919074277dbc1a43336efda60f500c608202ea1e3b79ff909ee048e4e87b"},"intent_id":"2e8a1562-7e77-4402-992f-f461e8c7161f","maintenance_approval":{"approved_at":"2026-12-29T06:03:20.247391+00:00","approved_by":"Felix","evidence_digest":"f24b8346148cd562d52fed45c25420bcec270047cb76277ee40994b448eff45d","rationale":"The same extractor now also reads markers in JavaScript and skips virtual environments and generated files. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"382c6c43874a5078eef10702e06de3be80d88e45d064bf29db3f9e7ed9b91819"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/guid_extractor.py","source_sha256":"51eb87604bfc1362146a7373d782a85de12c08da47653794b98bac21616b1ed4","symbol_kind":"module","symbol_name":"guid_extractor.py","symbol_sha256":"51eb87604bfc1362146a7373d782a85de12c08da47653794b98bac21616b1ed4"}
 # aio-sdlc-node: 2e8a1562-7e77-4402-992f-f461e8c7161f
 """The Canonical GUID Extractor: find every Intention GUID the project claims.
 
@@ -37,6 +37,7 @@ from aio_agentic_sdlc.parsers.typescript_parser import (
     TSX_LANGUAGE,
     TYPESCRIPT_LANGUAGE,
     is_declaration_file,
+    is_generated_file,
 )
 from aio_agentic_sdlc.reality_dag_generator import (
     is_ignored_directory,
@@ -46,9 +47,11 @@ from aio_agentic_sdlc.reality_dag_generator import (
 from aio_agentic_sdlc.source_markers import (
     AGENT_DIRECTORY,
     NODE_MARKER_PREFIX,
+    TYPESCRIPT_SUFFIXES,
     canonical_line_comment_marker,
     canonical_node_marker,
     frontmatter_leading_comments,
+    uses_tsx_grammar,
 )
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 
@@ -89,8 +92,13 @@ def _canonical(value: Any) -> str | None:
 
 _LANGUAGES = {
     ".py": (PYTHON_LANGUAGE, canonical_node_marker),
-    ".ts": (TYPESCRIPT_LANGUAGE, canonical_line_comment_marker),
-    ".tsx": (TSX_LANGUAGE, canonical_line_comment_marker),
+    **{
+        suffix: (
+            TSX_LANGUAGE if uses_tsx_grammar(suffix) else TYPESCRIPT_LANGUAGE,
+            canonical_line_comment_marker,
+        )
+        for suffix in TYPESCRIPT_SUFFIXES
+    },
 }
 _COMMENT_READERS = {
     extension: (Parser(language), Query(language, f"({COMMENT}) @{COMMENT}"), read)
@@ -195,7 +203,7 @@ def _iter_files(root: Path):
         dirs[:] = sorted(
             name
             for name in dirs
-            if not is_ignored_directory(name) and not is_test_directory(name)
+            if not is_ignored_directory(name, directory) and not is_test_directory(name)
         )
         for name in sorted(files):
             path = Path(directory) / name
@@ -205,6 +213,7 @@ def _iter_files(root: Path):
                 name.casefold().endswith(SOURCE_EXTENSIONS)
                 and not is_test_file(name)
                 and not is_declaration_file(name)
+                and not is_generated_file(str(path))
             )
             if (is_source or is_agent) and not path.is_symlink():
                 if path.is_file():

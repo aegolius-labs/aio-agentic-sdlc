@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+## [0.68.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.68.0) (2026-12-29)
+
+### Added
+
+- JavaScript projects are read like TypeScript ones, CommonJS exports included.
+  Before, the framework skipped them without a word and reported their code as
+  missing.
+- `dag-tool generate-reality` and the MCP tool name the source files that are in a
+  language the framework can't read yet, and say what to do about them.
+- `aio-sdlc status` without arguments shows where the project stands, what waits
+  for you and what an agent can do next.
+- `dag-tool doctor` says which agent builds the work, and warns when there is none.
+
+### Changed
+
+- `aio-sdlc setup --host claude-code` or `--host codex` makes that agent the one
+  that builds the work, unless one was already chosen. Before, the first `apply`
+  failed.
+- Triage decisions are kept in `.aio-agentic-sdlc/changes/decisions.json` unless
+  you name another file, and every command that needs them reads them there.
+- Work that a person confirmed as missing is now called "Build ..." instead of
+  "Investigate implementation for ...". `approve`, `refuse`, `deliver`, `block`,
+  `unblock` and `status` also accept the requirement's name alone.
+
+### Fixed
+
+- A task whose agent run failed no longer reads as blocked without a reason. The
+  next `apply` takes it again, as before.
+- Virtual environments, minified files and compiled copies beside their
+  TypeScript source are no longer read as the project's own code.
+
 ## [0.67.6](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.67.6) (2026-12-27)
 
 ### Fixed

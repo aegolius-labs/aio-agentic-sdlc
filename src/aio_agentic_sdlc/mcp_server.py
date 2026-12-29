@@ -42,7 +42,12 @@ from .dag_visualization import (
     DAGVisualizationError,
     render_dag,
 )
-from .drift_triage import DriftTriageEngine, DriftTriageError, TriageDecisionSet
+from .drift_triage import (
+    DriftTriageEngine,
+    DriftTriageError,
+    TriageDecisionSet,
+    read_decisions,
+)
 from .evidence import (
     EVIDENCE_LEDGER_FILE,
     EvidenceError,
@@ -58,7 +63,7 @@ from .intent_store import (
     update_intent_file,
 )
 from .mapping import MappingApproval, MappingEngine, MappingError
-from .reality_dag_generator import RealityDAGGenerator
+from .reality_dag_generator import RealityDAGGenerator, unread_notice
 from .reconciliation import ReconciliationEngine, ReconciliationError
 from .state import BacklogStateError
 from .templating_engine import (
@@ -948,8 +953,9 @@ def triage_reconciliation_drift(
         str,
         Field(
             description=(
-                "Optional digest-bound TriageDecisionSet JSON; leave empty for "
-                "deterministic approval and observation routing"
+                "Optional digest-bound TriageDecisionSet JSON; leave empty to "
+                "use the decisions recorded in the project's "
+                ".aio-agentic-sdlc/changes/decisions.json"
             )
         ),
     ] = "",
@@ -979,7 +985,7 @@ def triage_reconciliation_drift(
         decisions = (
             TriageDecisionSet.model_validate_json(decisions_json)
             if decisions_json.strip()
-            else None
+            else read_decisions(None, os.path.join(project_root, WORKSPACE_DIR))[0]
         )
         evaluator = (
             EvidenceEvaluator(
@@ -1596,7 +1602,10 @@ def generate_reality(
                 system,
             ).generate()
             reality.save(str(guarded_file_path(locked_output)))
-        return f"Reality DAG successfully generated at {output}."
+        notice = unread_notice(project_root)
+        return f"Reality DAG successfully generated at {output}." + (
+            f" {notice}" if notice else ""
+        )
     except (
         DAGValidationError,
         GuardedPathError,

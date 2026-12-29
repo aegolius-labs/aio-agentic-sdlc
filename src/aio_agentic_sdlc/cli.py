@@ -3,9 +3,11 @@ import argparse
 import importlib.resources
 import json
 import os
+import re
 import sys
 
 from . import __version__
+from .agent_runtime import CLAUDE_CODE, CODEX, missing_runtime, resolve_runtime
 from .config import load_config, save_config
 from .core import (
     VALID_STATUSES,
@@ -41,6 +43,9 @@ from .workspace import (
     ignore_local_state,
     migrate_legacy_workspace,
 )
+
+# The end of a name that the diff gives to a task: its requirement and GUID.
+REQUIREMENT_IN_NAME = re.compile(r"'(.+)' \[[0-9a-f-]{36}\]$")
 
 STATUS_BADGES = {
     "New": "🆕",
@@ -304,6 +309,8 @@ def setup_cmd(args):
     changed = record_choices(config, args.use, args.decline)
     if args.delivered_when:
         changed = {**changed, "delivered_when": args.delivered_when}
+    if "runtime" not in changed and args.host in (CLAUDE_CODE, CODEX):
+        changed = {**changed, "runtime": args.host}
     if changed != config:
         save_config(changed)
     print("\nThis project is set up for the framework.")
@@ -312,6 +319,10 @@ def setup_cmd(args):
             "Ask the person when finished work counts as delivered, then run this "
             "again with --delivered-when merge or release."
         )
+    if missing := missing_runtime("."):
+        print(f"No agent can build the work yet. {missing}")
+    else:
+        print(f"The agent that builds the work: {resolve_runtime('.').name}.")
     print("\nThe kits:\n")
     print(render_products(report_products(".", changed, args.host, args.plugin_root)))
 
@@ -410,8 +421,52 @@ def export_cmd(args):
     print(f"Success! Exported human-readable backlog to {out_file}")
 
 
+def _item_name(given):
+    """Return the backlog item a person means by its requirement's name.
+
+    An item's full name ends with its requirement's GUID. The requirement's name
+    alone is enough when only one item has it.
+    """
+
+    items = (load_backlog() or {}).get("nodes") or {}
+    if given in items:
+        return given
+    matches = [
+        name
+        for name in items
+        if (found := REQUIREMENT_IN_NAME.search(name)) and found[1] == given
+    ]
+    if len(matches) > 1:
+        raise ValueError(
+            f"More than one item is about '{given}'. Give the full name: "
+            + "; ".join(matches)
+        )
+    return matches[0] if matches else given
+
+
 def status_cmd(args):
+    if args.name is None:
+        from .project_status import project_status, render_project_status
+
+        try:
+            report = project_status(".")
+        except ValueError as e:
+            print(f"Error reading the project: {e}", file=sys.stderr)
+            sys.exit(1)
+        if args.format == "json":
+            print(json.dumps(report, indent=2))
+        else:
+            print(render_project_status(report))
+        return
+    if args.new_status is None:
+        print(
+            "Give the item's new status too, or no name to see where the project "
+            "stands.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
     try:
+        args.name = _item_name(args.name)
         set_status(args.name, args.new_status)
         print(f"Success! '{args.name}' status set to '{args.new_status}'.")
     except ValueError as e:
@@ -421,6 +476,7 @@ def status_cmd(args):
 
 def block_cmd(args):
     try:
+        args.name = _item_name(args.name)
         add_blocker(args.name, args.reason)
         print(f"Success! Added blocker to '{args.name}': {args.reason}")
     except ValueError as e:
@@ -430,6 +486,7 @@ def block_cmd(args):
 
 def unblock_cmd(args):
     try:
+        args.name = _item_name(args.name)
         remove_blocker(args.name, args.reason)
         print(f"Success! Removed blocker from '{args.name}': {args.reason}")
     except ValueError as e:
@@ -517,16 +574,18 @@ def _require_dags():
 
 
 def _read_decisions(args):
-    """Return the triage decisions named on the command line, or None."""
+    """Return the triage decisions to use, or None.
 
-    from .dag_store import guarded_file_path
-    from .drift_triage import TriageDecisionSet
+    Without --decisions they come from the project's own decisions file.
+    """
 
-    if not getattr(args, "decisions", None):
-        return None
-    return TriageDecisionSet.model_validate_json(
-        guarded_file_path(args.decisions).read_text(encoding="utf-8")
-    )
+    from .drift_triage import read_decisions
+
+    named = getattr(args, "decisions", None)
+    decisions, path = read_decisions(named)
+    if path is not None and not named:
+        print(f"Using the triage decisions in {path.as_posix()}.", file=sys.stderr)
+    return decisions
 
 
 def plan_cmd(args):
@@ -540,7 +599,7 @@ def plan_cmd(args):
     from .diffing_engine import DiffingEngine, DiffPolicy
     from .orchestrator_loop import (
         authorized_subjects,
-        triage_subject_key,
+        name_authorized_work,
         workspace_evidence,
     )
 
@@ -606,19 +665,17 @@ def plan_cmd(args):
             evidence=evidence,
         )
         diff = engine.calculate_diff()
-        authorized = authorized_subjects(
-            intention_dag, reality_dag, decisions, evidence
+        name_authorized_work(
+            diff, authorized_subjects(intention_dag, reality_dag, decisions, evidence)
         )
         tasks = diff.get("nodes", {}).values()
-        for task in tasks:
-            task["implementation_authorized"] = triage_subject_key(task) in authorized
         print(json.dumps(diff, indent=2))
         ready = sum(task["implementation_authorized"] for task in tasks)
         if ready < len(tasks):
             print(
                 f"`aio-sdlc apply` would take {ready} of these {len(tasks)} task(s). "
                 "The others wait for a person: approve the intent or record a triage "
-                "decision, and pass the file with --decisions.",
+                "decision with `dag-tool triage-decide`.",
                 file=sys.stderr,
             )
     except Exception as e:
@@ -735,6 +792,7 @@ def approve_cmd(args):
             return
         if not args.approved_by or not args.rationale:
             raise ValueError("approve needs --approved-by and --rationale")
+        args.name = _item_name(args.name)
         item = approve_task(
             args.name,
             approved_by=args.approved_by,
@@ -755,6 +813,7 @@ def refuse_cmd(args):
     from .orchestrator_loop import intent_node
 
     try:
+        args.name = _item_name(args.name)
         intention = DAGManager.load(INTENTION_DAG_FILE)
         task = ((load_backlog() or {}).get("nodes") or {}).get(args.name)
         item = refuse_task(
@@ -806,6 +865,7 @@ def deliver_cmd(args):
             return
         if not args.commit or not args.recorded_by:
             raise ValueError("deliver needs --commit and --recorded-by")
+        args.name = _item_name(args.name)
         delivery, choice = deliver(
             args.name,
             commit=args.commit,
@@ -992,7 +1052,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-25T23:26:00.042434+00:00","approved_by":"Felix","evidence_digest":"69078068949202d820dbfda56a45372e1666c1b0b73dd116f182781a7b755cb6","rationale":"main is still the backlog CLI's entry point; it gained the setup command. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"b499c7b539481dc04253788949c01c4ac55e923fbdc04c41a61a676d35855cd6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"21cb2ac9c61ba63a959b4b587332f2f7b992551ae8d8e6abf14b6d671c6df39a","symbol_kind":"function","symbol_name":"main","symbol_sha256":"bb90a8ac28ff2cbddb2f7e2df28830096d58c9f3b36e976661bbd4a53cd4fb3d"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-29T06:03:15.316996+00:00","approved_by":"Felix","evidence_digest":"9f622d95601863c24746129a262973d06a989e426aedc16948b4dc485c3fa685","rationale":"main still dispatches the command line; status now also works without arguments. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"28dfea45ec7740f069ba500f7c659bdcb5327a2674fc1eae0a7398c00ee01943"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"4cba786171c5b3278bce359cd5bc35fe483cfb2bea15c681a5bb1887dd726b56","symbol_kind":"function","symbol_name":"main","symbol_sha256":"88748f079bf631c664e7ff6167085a42ac6ac4486b4bfaf982f32a7d038d8a5e"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1108,13 +1168,23 @@ def main():
         "--blockers", help="Comma-separated blockers (replaces existing)"
     )
 
-    p_status = subparsers.add_parser("status", help="Set item status")
-    p_status.add_argument("name")
+    p_status = subparsers.add_parser(
+        "status",
+        help="Show where the project stands, or set an item's status",
+    )
+    p_status.add_argument("name", nargs="?")
     p_status.add_argument(
         "new_status",
+        nargs="?",
         choices=VALID_STATUSES,
         metavar="STATUS",
         help=f"One of: {', '.join(VALID_STATUSES)}",
+    )
+    p_status.add_argument(
+        "--format",
+        choices=["human", "json"],
+        default="human",
+        help="Output format of the project's status (default: human)",
     )
 
     p_block = subparsers.add_parser("block", help="Add a blocker to an item")
@@ -1150,7 +1220,7 @@ def main():
     )
     p_plan.add_argument(
         "--decisions",
-        help="The triage decisions you give to apply, to see which work it would take",
+        help="Triage decisions (default: .aio-agentic-sdlc/changes/decisions.json)",
     )
 
     p_apply = subparsers.add_parser(

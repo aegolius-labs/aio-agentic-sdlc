@@ -20,8 +20,9 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Record acceptance evidence | CLI only | `uv run dag-tool evidence record --project-path ... --intent-id ... --criterion-id ... --reference ... --level ...` |
 | Visualize or compare canonical DAGs | `visualize_dag` | `uv run dag-tool visualize --project-path ... --view ...` |
 | Triage reconciliation drift | `triage_reconciliation_drift` | `uv run dag-tool triage ...` |
-| Record a person's triage decision | CLI only | `uv run dag-tool triage-decide --subject-key intent:<guid> --classification ... --decisions ...` |
-| Run the next authorized task | CLI only | `uv run aio-sdlc apply --decisions ...` |
+| Record a person's triage decision | CLI only | `uv run dag-tool triage-decide --subject-key intent:<guid> --classification ...` |
+| Show where the project stands and what comes next | CLI only | `uv run aio-sdlc status` |
+| Run the next authorized task | CLI only | `uv run aio-sdlc apply` |
 | List or accept finished work | CLI only | `uv run aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
 | Send finished work back | CLI only | `uv run aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
 | List accepted work, or record where it went | CLI only | `uv run aio-sdlc deliver ["<task name>" --commit ... --recorded-by ...]` |
@@ -69,7 +70,7 @@ for complete limits, totals, truncation, and evidence. Keep `max_items`, `max_ed
 generation exactly matches the loaded canonical Reality DAG; visualization does not establish
 behavioral verification.
 
-Mapping is a review-first approval gate for observed Python and TypeScript classes, functions and modules, and agent definitions. Before
+Mapping is a review-first approval gate for observed Python, TypeScript and JavaScript classes, functions and modules, and agent definitions. Before
 asking for identity approval, present a human or Mermaid `comparison` from `visualize_dag`, then run
 `review_mapping` immediately before presenting the decision. The decision brief must show intended
 responsibility and acceptance criteria, actual symbol documentation and public API, related tests,

@@ -1808,6 +1808,39 @@
       "recorded_by": "Claude",
       "recorded_at": "2026-12-25T23:26:04.618718Z",
       "statement_sha256": "a2e9531b687d092571edcbf351480922ee382713c6e49336d29326945ccf5609"
+    },
+    {
+      "intent_id": "7f166a7d-a34b-5c03-b6e6-30eeb6b5d424",
+      "criterion_id": "STATUS-AC1",
+      "reference": "test:status-leads-to-first-apply",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_project_status.py::test_status_leads_from_an_empty_folder_to_the_first_apply",
+      "summary": "With the real commands, each step from setup to the first apply is listed first when it is due.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-29T06:03:47.399418Z",
+      "statement_sha256": "d677a6ed78e7e7f6366b9bd1405e79b81288000e829e1b179c67b7aff80798b4"
+    },
+    {
+      "intent_id": "7f166a7d-a34b-5c03-b6e6-30eeb6b5d424",
+      "criterion_id": "STATUS-AC2",
+      "reference": "test:status-names-held-work",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_project_status.py::test_a_failed_run_leaves_the_task_ready",
+      "summary": "A blocked task is listed as on hold with its reason; the same test shows it as ready before and after.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-29T06:03:47.896564Z",
+      "statement_sha256": "ab1b55dfbe6d141982a79c779dba9636393073fdc03c46cfc49dd6cc9828c0ce"
+    },
+    {
+      "intent_id": "7f166a7d-a34b-5c03-b6e6-30eeb6b5d424",
+      "criterion_id": "STATUS-AC3",
+      "reference": "test:status-names-missing-builder",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_project_status.py::test_a_missing_builder_is_said_before_the_first_apply",
+      "summary": "A project without a configured agent says so in the status and in doctor, until setup configures one.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-29T06:03:48.394865Z",
+      "statement_sha256": "869706523dd732ace01e3a402258aff81b689b60e9cdd3bc5e1b77fc2222fbf9"
     }
   ]
 }
