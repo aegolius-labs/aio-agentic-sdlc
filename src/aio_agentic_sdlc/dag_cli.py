@@ -63,6 +63,12 @@ from aio_agentic_sdlc.outside_findings import (
     answer_finding,
     ask_about_outside_findings,
 )
+from aio_agentic_sdlc.playbook_brief import (
+    BRIEF_FILE,
+    load_brief,
+    propose_from_brief,
+    render_brief_report,
+)
 from aio_agentic_sdlc.qa_findings import (
     load_findings,
     propose_dispositions,
@@ -1090,6 +1096,52 @@ _FINDINGS = click.option(
     type=click.Path(exists=True, dir_okay=False),
     help="An `aqk-findings` document exported by agentic-qa-kit.",
 )
+
+
+@cli.command("propose-brief")
+@_PROJECT_PATH
+@click.option(
+    "--brief",
+    type=click.Path(exists=True, dir_okay=False),
+    help=f"The product brief (default: {BRIEF_FILE} in the project).",
+)
+@click.option(
+    "--decision",
+    "decisions",
+    multiple=True,
+    help="Propose only this decision id. Repeatable (default: every decision).",
+)
+@click.option("--write", is_flag=True, help="Record the proposals. Approves nothing.")
+@click.option(
+    "--format",
+    "output_format",
+    type=click.Choice(["human", "json"]),
+    default="human",
+    show_default=True,
+)
+def propose_brief(project_path, brief, decisions, write, output_format):
+    """Propose requirements from an agentic-product-playbook brief (Seam C).
+
+    Shows what would change unless --write is given. Each decision becomes one
+    requirement that waits for a person's approval.
+    """
+
+    try:
+        root = Path(os.path.abspath(project_path))
+        report = propose_from_brief(
+            root,
+            load_brief(brief or root / BRIEF_FILE),
+            decision_ids=list(decisions),
+            write=write,
+            at=audit_time(None, "--recorded-at"),
+        )
+        if output_format == "json":
+            click.echo(json.dumps(report, indent=2))
+        else:
+            click.echo(render_brief_report(report))
+    except Exception as e:
+        click.secho(f"Error proposing from the brief: {str(e)}", err=True, fg="red")
+        sys.exit(1)
 
 
 @qa.command("propose")

@@ -1,0 +1,2 @@
+# The seam fixtures are byte-identical copies held in two repositories.
+tests/fixtures/seam-*/** -text
