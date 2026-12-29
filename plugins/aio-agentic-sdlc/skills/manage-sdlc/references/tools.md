@@ -21,6 +21,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Visualize or compare canonical DAGs | `visualize_dag` | `uv run dag-tool visualize --project-path ... --view ...` |
 | Triage reconciliation drift | `triage_reconciliation_drift` | `uv run dag-tool triage ...` |
 | Record a person's triage decision | CLI only | `uv run dag-tool triage-decide --subject-key intent:<guid> --classification ...` |
+| Propose requirements from a product brief | CLI only | `uv run dag-tool propose-brief --project-path . [--decision <id> --write]` |
 | Show where the project stands and what comes next | CLI only | `uv run aio-sdlc status` |
 | Run the next authorized task | CLI only | `uv run aio-sdlc apply` |
 | List or accept finished work | CLI only | `uv run aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |

@@ -64,7 +64,7 @@ of it. Version 1.0 is released when:
    rules require.
 
 These are not part of 1.0, and stay proposals until Intake records them:
-scoring inputs on intent (M4), the playbook's Intake guidance (M4), usage
+scoring inputs on intent (M4), usage
 evidence (M6), the UI layer and consolidating the kits (Later).
 
 Most of what is left is a human decision: approving or retiring intent,
@@ -186,13 +186,11 @@ Reference Demo (`cb02a996`).
   2026-12-24. On 2026-12-25 a signed-in Claude as the QA agent caught the planted
   bugs and passed the correct builds. The builder was scripted, so a whole loop
   with a real builder is still to be run.
-- [ ] Proposal, no Intention node yet: Intake uses the stage and decision
-  guidance from `agentic-product-playbook` when it scaffolds a project and
-  creates its DAG. The playbook proposes intent at `review_required` and
-  never approves it. Whether it stays a separate repository with a data
-  contract ("Seam C") or becomes part of this framework's Intake path is
-  undecided (owner, 2026-11-11); see
-  [doc/authority-model.md](doc/authority-model.md#the-product-playbook).
+- [x] Intake reads the decisions of `agentic-product-playbook` (Seam C).
+  `dag-tool propose-brief` proposes a requirement for each decision a person
+  picks, at `review_required`, and never approves one. The playbook stays a
+  separate repository; see
+  [doc/authority-model.md](doc/authority-model.md#seam-c-the-product-brief).
 - [x] A versioned golden corpus measures intent translation.
   `dag-tool benchmark-intent` and corpus v2 (14 requests) exist, and two
   models were measured on it on 2026-12-25. Both pass, so it guards against a

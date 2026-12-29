@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.69.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.69.0) (2026-12-29)
+
+### Added
+
+- `dag-tool propose-brief` reads the product brief that `agentic-product-playbook`
+  writes. It proposes a requirement for each decision you pick, keeps the order
+  between them, and updates the ones that still wait when the brief changes. It
+  never approves one.
+
 ## [0.68.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.68.0) (2026-12-29)
 
 ### Added

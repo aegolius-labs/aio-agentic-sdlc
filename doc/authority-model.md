@@ -279,10 +279,30 @@ must be decided first. It is an experiment at its own proof-of-concept stage.
   this framework's tooling.
 - The order it prescribes becomes dependency edges between Intention nodes,
   not scores.
-- How it connects is undecided (owner, 2026-11-11). It may stay a separate
-  repository joined by a data contract, which its own documents call "Seam C",
-  or become part of this framework's Intake path. No Seam C contract exists,
-  and this document defines none until that is decided.
+- It stays a separate repository joined by a data contract, Seam C. The owner had
+  left this open on 2026-11-11. It follows the recommendation of both
+  repositories, under the owner's 2026-12-22 instruction to take recommendations.
+  The contract also fits one product built from several repositories.
+
+### Seam C: the product brief
+
+The playbook writes `.product-playbook/brief.md`. Its YAML front matter follows
+`product-playbook-brief/v1`: where the project stands, and each current decision
+with its `source`, `status`, `statement` and `depends_on`.
+
+`dag-tool propose-brief` reads it. The fixture `tests/fixtures/seam-c/brief.md` is
+held byte-identical in both repositories.
+
+- An unknown schema, field or value, an unknown dependency or a cycle is refused.
+  Additive fields need a change on both sides.
+- Nothing is written without `--write`, and a person picks the decisions that ask
+  for software. "Run an experiment" is a decision, not a requirement.
+- Each picked decision becomes one Intention node at `review_required`, with an
+  open question about how the software shows it. `accepted` is the playbook's
+  status. It makes the provenance a `human_statement`, and it approves nothing.
+- `depends_on` becomes dependency edges.
+- The node's GUID follows from `source`. A later brief revises a node that still
+  waits. It never changes an approved or rejected one, and says so instead.
 
 ## Standalone use
 

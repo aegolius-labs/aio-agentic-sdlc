@@ -14,9 +14,8 @@ are not part of it. See `doc/authority-model.md`.
 
 `agentic-product-playbook` is an experiment that guides the Intake side: what a project
 must decide first when it is scaffolded and its DAG is created. It proposes intent and
-never approves it. Whether it stays a separate repository or becomes part of Intake is
-undecided. A UI layer over the suite is wanted and its form is not chosen
-(`doc/VISION.md`).
+never approves it. It stays a separate repository joined by a data contract, Seam C.
+A UI layer over the suite is wanted and its form is not chosen (`doc/VISION.md`).
 
 ## The North Star
 
@@ -126,10 +125,10 @@ Stale quickly — re-measure rather than trusting these numbers.
 
 | | |
 | --- | --- |
-| Intention nodes | 70 (97 edges), all carrying Intent IR |
-| Approval states | 54 `approved`, 16 `rejected` |
-| Reality nodes | 596 (tests excluded since #102) |
-| Confirmed nodes | 35; `dag-tool mapping receipt check` counts the receipts |
+| Intention nodes | 71 (97 edges), all carrying Intent IR |
+| Approval states | 55 `approved`, 16 `rejected` |
+| Reality nodes | 610 (tests excluded since #102) |
+| Confirmed nodes | 36; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
@@ -204,7 +203,7 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **985 passed,
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1007 passed,
 5 skipped** (measured 2026-12-29, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 

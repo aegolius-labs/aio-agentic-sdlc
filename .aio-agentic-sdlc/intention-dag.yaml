@@ -5244,6 +5244,71 @@ nodes:
         by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
         recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: 4ebca43a-6a07-5863-ae2a-64cfe5a8c652
+  type: component
+  name: Product Brief Intake
+  description: Proposes requirements from the product playbook's brief, for a person
+    to approve.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcTxijnr8b54Ge2v9QXJgGuj
+      statement: '"If there are any improvements you can make to any of the products,
+        do it."'
+    - source_type: document
+      reference: https://github.com/aegolius-labs/aio-agentic-sdlc/issues/224
+      statement: The playbook writes a product brief that follows product-playbook-brief/v1,
+        and the framework has no reader for it.
+    assumptions:
+    - The playbook stays a separate repository joined by a data contract.
+    - Many decisions ask for no software, so a person picks the ones that do.
+    ambiguities:
+    - question: 'Does every decision become a requirement, as issue 224 proposes?
+        Recommended: a person picks, because some decisions are experiments or limits.'
+      status: resolved
+      resolution: All are shown, and only the picked ones are written.
+    confidence: 0.8
+    acceptance_criteria:
+    - id: BRIEF-AC1
+      statement: A brief that breaks the contract is refused as a whole, and the shared
+        fixture is read.
+      required_evidence:
+      - test:brief-contract
+    - id: BRIEF-AC2
+      statement: Each picked decision becomes one requirement at review_required,
+        with its provenance and its order. Nothing is approved.
+      required_evidence:
+      - test:brief-proposes-requirements
+    - id: BRIEF-AC3
+      statement: A later brief revises a waiting requirement instead of adding a second
+        one, and never changes an approved or rejected one.
+      required_evidence:
+      - test:brief-updates-in-place
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-29T07:00:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from issue 224.
+    - revision: 2
+      recorded_at: '2026-12-29T06:10:00.566718Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: Part of the improvements he asked for on 2026-12-29.
+        Recommended by Claude and recorded under Felix''s 2026-12-22 instruction to
+        go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-29T06:10:00.566718Z'
+      rationale: Part of the improvements he asked for on 2026-12-29. Recommended
+        by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

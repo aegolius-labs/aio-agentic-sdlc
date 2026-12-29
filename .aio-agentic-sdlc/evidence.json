@@ -1841,6 +1841,39 @@
       "recorded_by": "Claude",
       "recorded_at": "2026-12-29T06:03:48.394865Z",
       "statement_sha256": "869706523dd732ace01e3a402258aff81b689b60e9cdd3bc5e1b77fc2222fbf9"
+    },
+    {
+      "intent_id": "4ebca43a-6a07-5863-ae2a-64cfe5a8c652",
+      "criterion_id": "BRIEF-AC1",
+      "reference": "test:brief-contract",
+      "level": "tested",
+      "locator": "tests/test_seam_c_brief.py::test_a_malformed_brief_is_refused",
+      "summary": "Fourteen ways to break the contract are each refused. The shared fixture matches the playbook's digest and is read.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-29T06:10:04.856997Z",
+      "statement_sha256": "9c0427fed491763fb432abec86ec23472e6c30c58c96d6180b98a6eef0bec5df"
+    },
+    {
+      "intent_id": "4ebca43a-6a07-5863-ae2a-64cfe5a8c652",
+      "criterion_id": "BRIEF-AC2",
+      "reference": "test:brief-proposes-requirements",
+      "level": "tested",
+      "locator": "tests/test_seam_c_brief.py::test_each_decision_becomes_one_requirement_that_waits_for_approval",
+      "summary": "Six decisions become six requirements at review_required, with four dependency edges.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-29T06:10:05.364191Z",
+      "statement_sha256": "a6301073f6ddeeac59adafe6ee6e02caae0efb808e34273ea8c19b8a4d0d1456"
+    },
+    {
+      "intent_id": "4ebca43a-6a07-5863-ae2a-64cfe5a8c652",
+      "criterion_id": "BRIEF-AC3",
+      "reference": "test:brief-updates-in-place",
+      "level": "tested",
+      "locator": "tests/test_seam_c_brief.py::test_a_later_brief_revises_what_waits_and_repeats_nothing",
+      "summary": "A changed decision revises its waiting requirement. A companion test shows that decided ones stay as they are.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-29T06:10:05.873639Z",
+      "statement_sha256": "40eb38934974de437ae5b3472df9473f391a4b6bd9ea09425199db8c5247cd7f"
     }
   ]
 }
