@@ -90,3 +90,9 @@ in the person's own software is, and goes through the pipeline instead.
 State the outcome first. Include changed artifact paths, DAG/backlog transitions, validation
 commands and results, and any unresolved blocker. Name every pipeline step you skipped and why,
 linting and QA included. Avoid dumping subagent transcripts.
+
+If `.aegolius-usage/config.json` says `"enabled": true`, the person opted in to usage evidence. Then
+record one note at the end of the workflow with `aio-sdlc usage feedback --verdict
+<helped|neutral|got_in_the_way> --source agent-judgment`, with up to five short `--friction` phrases
+about the framework and nothing from the project. Otherwise record nothing, and never enable it
+yourself.

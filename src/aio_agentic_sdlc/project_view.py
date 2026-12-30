@@ -280,6 +280,40 @@ def _checks(
     ]
 
 
+def _reported(
+    intent_id: str, checks: list[dict[str, Any]], ledger: EvidenceLedger
+) -> list[dict[str, Any]]:
+    """Return the problems that reopened a check and that nothing has closed yet."""
+
+    reported = []
+    for check in checks:
+        problems = ledger.reopenings(intent_id, check["id"])
+        if check["satisfied"] or not problems:
+            continue
+        latest = max(p.recorded_at for p in problems)
+        # A problem that new evidence closed before the latest one isn't open.
+        closed = [
+            r.recorded_at
+            for r in ledger.records
+            if (r.intent_id, r.criterion_id) == (intent_id, check["id"])
+            and r.recorded_at < latest
+        ]
+        for problem in sorted(problems, key=lambda p: p.recorded_at):
+            if closed and problem.recorded_at <= max(closed):
+                continue
+            person = getattr(problem, "refused_by", None)
+            reported.append(
+                {
+                    "check": check["id"],
+                    "problem": problem.title,
+                    "from": "person" if person else "testing",
+                    "by": person,
+                    "at": problem.recorded_at.astimezone(timezone.utc).isoformat(),
+                }
+            )
+    return reported
+
+
 def _requirement(
     node: Any,
     name: str | None,
@@ -305,6 +339,7 @@ def _requirement(
         "questions": _open_questions(node),
         "answered": [],
         "checks": [],
+        "reported": [],
         "approval": {"state": _state(node), "by": None, "at": None},
         "actions": _actions(node, state, name, blockers),
     }
@@ -324,6 +359,7 @@ def _requirement(
             ],
             "checks": _checks(node, evidence, intent_id in (confirmed or ())),
         }
+        view["reported"] = _reported(intent_id, view["checks"], evidence.ledger)
         view["approval"]["by"] = approval.approved_by
         if approval.approved_at:
             view["approval"]["at"] = approval.approved_at.isoformat()

@@ -83,6 +83,7 @@ from aio_agentic_sdlc.reconciliation import (
     write_reconciliation_report,
 )
 from aio_agentic_sdlc.traceability import build_trace, render_trace_markdown
+from aio_agentic_sdlc.usage_evidence import recorded
 from aio_agentic_sdlc.workspace import (
     BACKLOG_FILE,
     INTENTION_DAG_FILE,
@@ -96,7 +97,33 @@ DECISIONS_HELP = (
 )
 
 
-@click.group()
+class _RecordedGroup(click.Group):
+    """The command line, which records its own use in a project that opted in."""
+
+    def main(self, args=None, **kwargs):
+        args = list(sys.argv[1:] if args is None else args)
+        command, names = self, []
+        for word in args:
+            if not isinstance(command, click.Group) or word not in command.commands:
+                break
+            command = command.commands[word]
+            names.append(word)
+        known = names and not isinstance(command, click.Group)
+        with recorded("-".join(names) if known else None, _project_root(args)):
+            return super().main(args, **kwargs)
+
+
+def _project_root(args):
+    """The project a command names, or the current folder."""
+
+    for word, following in zip(args, [*args[1:], ""]):
+        name, _, value = word.partition("=")
+        if name == "--project-path":
+            return value or following or "."
+    return "."
+
+
+@click.group(cls=_RecordedGroup)
 @click.version_option(__version__, prog_name="dag-tool")
 def cli():
     """CLI tool for managing DAG state files safely."""

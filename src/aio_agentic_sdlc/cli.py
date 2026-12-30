@@ -33,6 +33,7 @@ from .product_setup import (
     render_products,
     report_products,
 )
+from .usage_evidence import SOURCES, VERDICTS, recorded
 from .workspace import (
     ARCHIVE_DIR,
     BACKLOG_FILE,
@@ -887,6 +888,35 @@ def reopen_cmd(args):
         sys.exit(1)
 
 
+def usage_cmd(args):
+    from . import usage_evidence as usage
+
+    if args.usage_command == "enable":
+        usage.enable()
+        print(
+            f"This project now records usage in {usage.USAGE_DIR}/: command names, "
+            "outcomes and versions, and nothing from the project. It stays on this "
+            "machine. Stop with `aio-sdlc usage disable`."
+        )
+    elif args.usage_command == "disable":
+        usage.disable()
+        print("Nothing more is recorded. `aio-sdlc usage purge` deletes the record.")
+    elif args.usage_command == "purge":
+        print("Deleted the record." if usage.purge() else "There was no record.")
+    elif args.usage_command == "feedback":
+        usage.add_feedback(args.verdict, source=args.source, friction=args.friction)
+        print("Recorded.")
+    elif args.usage_command == "report":
+        report = usage.build_usage_report(args.root or ["."])
+        print(
+            usage.render_usage_report(report)
+            if args.share
+            else json.dumps(report, indent=2)
+        )
+    elif args.usage_command == "publish":
+        print(f"Posted: {usage.publish()['url']}")
+
+
 def deliver_cmd(args):
     from .audit_time import audit_time
     from .delivery import (
@@ -1104,7 +1134,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-30T14:46:09.832569+00:00","approved_by":"Felix","evidence_digest":"4a101feabec88a43a51860e04bca4ade86e551b4a0395f3d4da5b741ffc17258","rationale":"The symbol keeps its responsibility; this change adds reporting a problem with accepted work. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"7346fc34936f3efe6361fcf81f6f53885f42e74e3d179c472c19280ac199511d"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"82cf72be15af96648b3dfbc3ef483148655856711482109315cbef2ef4a07263","symbol_kind":"function","symbol_name":"main","symbol_sha256":"1574ec86929a4f4e47800e481f574470ccff59af1a2140924949d0288d6f59ed"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-30T15:16:35.207476+00:00","approved_by":"Felix","evidence_digest":"4295de540b5e154c22f80ad0687dad09ae4ac6fcc3a41df7995330aba7a61f1f","rationale":"The symbol keeps its responsibility; it now also records its own use in a project that opted in, or shows a reported problem. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"ecfc86bf6f25247b605a284a7f1179633a08fe17f58a4849559eb437d2c2ff4c"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"d1122317ef57e2c4d2ec2922bc7d176bd75f6a2f21ecbffbfc00d15f1cb282e2","symbol_kind":"function","symbol_name":"main","symbol_sha256":"1b4cb70ac1e1013bfde9fca180226254b91a500de9d43cfc963da246562af077"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1346,6 +1376,40 @@ def main():
         "--recorded-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
 
+    p_usage = subparsers.add_parser(
+        "usage", help="Record how the framework is used here (off unless enabled)"
+    )
+    usage_commands = p_usage.add_subparsers(dest="usage_command", required=True)
+    usage_commands.add_parser("enable", help="Opt this project in")
+    usage_commands.add_parser("disable", help="Stop recording and keep the record")
+    usage_commands.add_parser("purge", help="Delete the record")
+    p_feedback = usage_commands.add_parser(
+        "feedback", help="Note whether the framework helped"
+    )
+    p_feedback.add_argument("--verdict", choices=VERDICTS, required=True)
+    p_feedback.add_argument(
+        "--source",
+        choices=SOURCES,
+        required=True,
+        help="Whose opinion it is; use `person` only for a person's own words",
+    )
+    p_feedback.add_argument(
+        "--friction",
+        action="append",
+        default=[],
+        help="A short phrase without project data (up to 5)",
+    )
+    p_usage_report = usage_commands.add_parser("report", help="Summarize the record")
+    p_usage_report.add_argument(
+        "--root", action="append", help="Project folder (repeatable; default: here)"
+    )
+    p_usage_report.add_argument(
+        "--share", action="store_true", help="Print Markdown for a person to post"
+    )
+    usage_commands.add_parser(
+        "publish", help="Post the summary where the owner authorized it"
+    )
+
     p_migrate_state = subparsers.add_parser(
         "migrate-state",
         help="Migrate the local execution backlog to the current schema",
@@ -1361,49 +1425,54 @@ def main():
         help="Migrate existing DAG schemas to enforce strict GUID node IDs",
     )
 
-    args = parser.parse_args()
-
+    # Managing the record is not use of the framework.
+    named = sys.argv[1] if len(sys.argv) > 1 else None
+    known = named in subparsers.choices and named != "usage"
     try:
-        if args.command == "init":
-            init_cmd(args)
-        elif args.command == "setup":
-            setup_cmd(args)
-        elif args.command == "add":
-            add_cmd(args)
-        elif args.command == "update":
-            update_cmd(args)
-        elif args.command == "status":
-            status_cmd(args)
-        elif args.command == "view":
-            view_cmd(args)
-        elif args.command == "block":
-            block_cmd(args)
-        elif args.command == "unblock":
-            unblock_cmd(args)
-        elif args.command == "remove":
-            remove_cmd(args)
-        elif args.command == "prioritize":
-            prioritize_cmd(args)
-        elif args.command == "next":
-            next_cmd(args)
-        elif args.command == "export":
-            export_cmd(args)
-        elif args.command == "plan":
-            plan_cmd(args)
-        elif args.command == "apply":
-            apply_cmd(args)
-        elif args.command == "approve":
-            approve_cmd(args)
-        elif args.command == "refuse":
-            refuse_cmd(args)
-        elif args.command == "reopen":
-            reopen_cmd(args)
-        elif args.command == "deliver":
-            deliver_cmd(args)
-        elif args.command == "migrate-state":
-            migrate_state_cmd(args)
-        elif args.command == "migrate-ids":
-            migrate_ids_cmd(args)
+        with recorded(named if known else None):
+            args = parser.parse_args()
+            if args.command == "init":
+                init_cmd(args)
+            elif args.command == "setup":
+                setup_cmd(args)
+            elif args.command == "add":
+                add_cmd(args)
+            elif args.command == "update":
+                update_cmd(args)
+            elif args.command == "status":
+                status_cmd(args)
+            elif args.command == "view":
+                view_cmd(args)
+            elif args.command == "block":
+                block_cmd(args)
+            elif args.command == "unblock":
+                unblock_cmd(args)
+            elif args.command == "remove":
+                remove_cmd(args)
+            elif args.command == "prioritize":
+                prioritize_cmd(args)
+            elif args.command == "next":
+                next_cmd(args)
+            elif args.command == "export":
+                export_cmd(args)
+            elif args.command == "plan":
+                plan_cmd(args)
+            elif args.command == "apply":
+                apply_cmd(args)
+            elif args.command == "approve":
+                approve_cmd(args)
+            elif args.command == "refuse":
+                refuse_cmd(args)
+            elif args.command == "reopen":
+                reopen_cmd(args)
+            elif args.command == "deliver":
+                deliver_cmd(args)
+            elif args.command == "migrate-state":
+                migrate_state_cmd(args)
+            elif args.command == "migrate-ids":
+                migrate_ids_cmd(args)
+            elif args.command == "usage":
+                usage_cmd(args)
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)

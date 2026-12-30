@@ -1918,6 +1918,50 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-30T14:46:16.914302Z",
       "statement_sha256": "9ea7e8215ce8181f8a702fc09d3566eb627b447e64a3090abb50a657b1214943"
+    },
+    {
+      "intent_id": "2ad66d30-77c4-4fec-bcb6-8134ff314efe",
+      "criterion_id": "USAGE-AC1",
+      "reference": "test:usage-off-by-default",
+      "level": "tested",
+      "locator": "tests/test_usage_evidence.py::test_a_project_that_did_not_opt_in_gets_no_file",
+      "summary": "Commands and a tool call in a project without the opt-in leave no usage file and no .gitignore.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T15:16:41.111711Z",
+      "statement_sha256": "5ffe4276eaeb014e1e3f0d682336bd00a011965da2b3a078aeb53bd5b950e9e0"
+    },
+    {
+      "intent_id": "2ad66d30-77c4-4fec-bcb6-8134ff314efe",
+      "criterion_id": "USAGE-AC2",
+      "reference": "test:usage-event-per-command",
+      "level": "tested",
+      "locator": "tests/test_usage_evidence.py::test_each_command_leaves_one_event_and_nothing_from_the_project",
+      "summary": "Both command lines and the MCP server leave one valid event each, and the project's names appear in none.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T15:16:41.569964Z",
+      "statement_sha256": "597e7435d0a8ee726a3ce838b4e7b3ae7e347a3ed09391453c418dea5a835417"
+    },
+    {
+      "intent_id": "2ad66d30-77c4-4fec-bcb6-8134ff314efe",
+      "criterion_id": "USAGE-AC3",
+      "reference": "test:usage-publish-needs-owner",
+      "level": "tested",
+      "locator": "tests/test_usage_evidence.py::test_publish_needs_the_owners_authorization_and_keeps_one_issue",
+      "summary": "Posting refuses, without a call, until the owner's authorization is in the config.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T15:16:42.011943Z",
+      "statement_sha256": "f14c33b4a433ec6d41394c0dbadc9fdade37290f544cfb7534c46567cca03715"
+    },
+    {
+      "intent_id": "2ad66d30-77c4-4fec-bcb6-8134ff314efe",
+      "criterion_id": "USAGE-AC3",
+      "reference": "test:usage-never-fails-a-command",
+      "level": "tested",
+      "locator": "tests/test_usage_evidence.py::test_a_crash_is_an_error_and_a_broken_record_never_fails_a_command",
+      "summary": "A damaged config leaves the command's own result unchanged.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T15:16:42.519440Z",
+      "statement_sha256": "f14c33b4a433ec6d41394c0dbadc9fdade37290f544cfb7534c46567cca03715"
     }
   ]
 }

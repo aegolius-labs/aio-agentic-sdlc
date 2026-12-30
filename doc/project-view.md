@@ -44,6 +44,7 @@ It holds one requirement in each state except `not_compared`.
 | `questions` | Open questions, as text. No answer options are recorded |
 | `answered` | `question` and `answer` for each question that is settled |
 | `checks` | `id`, `statement`, and `satisfied`: whether the evidence it requires is there |
+| `reported` | Problems that sent finished work back and aren't fixed yet: `check`, `problem` in the reporter's words, `from` (`person` or `testing`), `by` (a person's typed name, or null) and `at` |
 | `approval` | `state`, `by` and `at`. `by` is a typed name, not a verified identity |
 | `changed_at` | When its text, approval, evidence, acceptance or delivery last changed |
 | `depends_on` | GUIDs of the requirements it depends on |

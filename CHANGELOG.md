@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.72.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.72.0) (2026-12-30)
+
+### Added
+
+- `aio-sdlc usage` records how the framework is used in a project that opts in, under
+  the organization's usage evidence contract. It is off by default, stays on your
+  machine, and holds command names and outcomes but nothing from the project
+  ([usage evidence](doc/usage-evidence.md)).
+- `aio-sdlc view` says what was wrong with work that was sent back, in the words of
+  the person or the test that reported it (`reported`).
+
 ## [0.71.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.71.0) (2026-12-30)
 
 ### Added

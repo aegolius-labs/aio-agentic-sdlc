@@ -212,6 +212,10 @@ refusal the tooling can give and how to recover. [What using the framework
 on itself has shown](doc/dogfooding.md) covers what it caught and what is still
 unproven.
 
+To help the maintainers see how the framework is used, a project can opt in to a
+local record of command names and outcomes ([usage evidence](doc/usage-evidence.md)).
+It is off by default.
+
 ### Check the node markers
 
 ```bash

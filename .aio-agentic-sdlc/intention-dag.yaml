@@ -5402,6 +5402,74 @@ nodes:
         by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
         recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: 2ad66d30-77c4-4fec-bcb6-8134ff314efe
+  type: component
+  name: Usage Evidence
+  description: Records how the framework is used in a project that opted in, and nothing
+    from the project itself.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: document
+      reference: ROADMAP.md#m6-portability-and-hardening
+      statement: Record opt-in usage evidence under the organization's usage evidence
+        contract. The owner approved the route on 2026-11-07.
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcYFgmePCKxfuBLEYh94GRKw
+      statement: '"Keep improving the whole product line, use decision cards when
+        my input is needed."'
+    assumptions:
+    - The organization's contract defines the files, fields and commands. This requirement
+      does not repeat them.
+    - Agents mostly use the MCP tools, so a record of the commands alone would hide
+      most use.
+    ambiguities:
+    - question: 'Should setup ask whether to turn it on? Recommended: no, because
+        setup already asks enough.'
+      status: resolved
+      resolution: Setup doesn't ask. A person turns it on with one command.
+    confidence: 0.9
+    acceptance_criteria:
+    - id: USAGE-AC1
+      statement: A project that did not opt in gets no usage file and no other change.
+      required_evidence:
+      - test:usage-off-by-default
+    - id: USAGE-AC2
+      statement: In a project that opted in, each command and each MCP tool call adds
+        one event that the shared contract accepts and that holds nothing from the
+        project.
+      required_evidence:
+      - test:usage-event-per-command
+    - id: USAGE-AC3
+      statement: Nothing is posted unless the project's owner recorded where, and
+        recording never fails a command.
+      required_evidence:
+      - test:usage-publish-needs-owner
+      - test:usage-never-fails-a-command
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-30T15:30:00Z'
+      actor: sdlc_intake
+      generator_version: manage-sdlc
+      summary: Recorded the roadmap proposal as a requirement.
+    - revision: 2
+      recorded_at: '2026-12-30T15:16:26.506426Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: It carries out the route he approved on 2026-11-07.
+        Recommended by Claude and recorded under Felix''s 2026-12-22 instruction to
+        go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-30T15:16:26.506426Z'
+      rationale: It carries out the route he approved on 2026-11-07. Recommended by
+        Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

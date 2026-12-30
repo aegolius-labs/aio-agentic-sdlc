@@ -395,6 +395,10 @@ nodes:
   type: component
   name: reopen_cmd
   description: Function reopen_cmd
+- id: c3d27789-ba4e-585b-9571-823abf381150
+  type: component
+  name: usage_cmd
+  description: Function usage_cmd
 - id: 96b26627-5c30-5966-85c4-3706487c5d6f
   type: component
   name: deliver_cmd
@@ -558,6 +562,15 @@ nodes:
   type: module
   name: dag_cli.py
   description: Module src.aio_agentic_sdlc.dag_cli
+- id: c2803ee5-f7b2-5734-a97e-4ecec90d06c6
+  type: component
+  name: _RecordedGroup
+  description: The command line, which records its own use in a project that opted
+    in.
+- id: 4eb4ea3e-1f64-57b6-9db8-8afd9d487734
+  type: component
+  name: main
+  description: Function main
 - id: a15e2b3b-0a4e-5d04-9c5a-e8cb9092f6f3
   type: component
   name: cli
@@ -2510,6 +2523,74 @@ nodes:
   type: component
   name: render_trace_markdown
   description: Render a trace for a reader who does not know the framework.
+- id: fee102e9-402a-5f60-b755-52181ee23ab6
+  type: module
+  name: usage_evidence.py
+  description: Module src.aio_agentic_sdlc.usage_evidence
+- id: f4a23870-4d29-50c5-8e4f-bd155ea6f122
+  type: component
+  name: UsageError
+  description: A usage command or record breaks the contract.
+- id: 8f0bf880-569f-565a-890f-dd22bca8d3e4
+  type: entity
+  name: _Record
+  description: Class _Record
+- id: 30024085-621a-55da-8a3f-f0303e620826
+  type: component
+  name: Publish
+  description: Class Publish
+- id: 89e4f37a-9521-5deb-b8ec-730694944aaa
+  type: component
+  name: UsageConfig
+  description: Class UsageConfig
+- id: edbd718a-e8cb-51a3-ae5e-65d1f9b600e8
+  type: component
+  name: UsageEvent
+  description: Class UsageEvent
+- id: c683edd0-1dba-5c0f-b250-530075bea7e1
+  type: component
+  name: UsageFeedback
+  description: Class UsageFeedback
+- id: 48790392-f6be-565b-a557-3eb15e1e8c7b
+  type: component
+  name: load_usage_config
+  description: Function load_usage_config
+- id: 99a23c79-23ea-5e3a-ba00-553e73e83cc7
+  type: component
+  name: enable
+  description: Opt one project in. Running it again changes nothing.
+- id: 1362ba72-d9d3-576d-979e-7999a11d7576
+  type: component
+  name: disable
+  description: Stop recording, and keep what exists.
+- id: ba32a3dc-0ff8-5d6b-89f3-77bd4f092087
+  type: component
+  name: purge
+  description: Delete the usage folder. Returns whether there was one.
+- id: 2ad66d30-77c4-4fec-bcb6-8134ff314efe
+  type: component
+  name: record_event
+  description: Append one event if the project opted in. It never fails a command.
+- id: 5ad27873-0bd6-5267-9b51-241175a877d6
+  type: component
+  name: recorded
+  description: Record how the command inside ends. `None` is not a known command.
+- id: 8d3f5773-6c5f-5d0e-891b-5c3a3fe63647
+  type: component
+  name: add_feedback
+  description: Append one note on whether the framework helped.
+- id: ba95870a-c031-5b6d-ac64-ae8d3166f199
+  type: component
+  name: build_usage_report
+  description: Summarize the usage of every kit in one or more projects.
+- id: 02d5dd83-b9f4-503d-880a-724ec7028412
+  type: component
+  name: render_usage_report
+  description: Render the summary as Markdown that a person can post.
+- id: 20732167-1ecf-55e4-9c2f-5ed440e4ab14
+  type: component
+  name: publish
+  description: Post this project's summary where its owner authorized it.
 - id: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
   type: module
   name: variance.py
@@ -3030,6 +3111,9 @@ edges:
   target: af4dbfae-0f49-5533-87a7-137530b87204
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: c3d27789-ba4e-585b-9571-823abf381150
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 96b26627-5c30-5966-85c4-3706487c5d6f
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -3145,6 +3229,12 @@ edges:
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 51038e11-df2c-549d-b731-bd99dd919ed5
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: c2803ee5-f7b2-5734-a97e-4ecec90d06c6
+  type: contains
+- source: c2803ee5-f7b2-5734-a97e-4ecec90d06c6
+  target: 4eb4ea3e-1f64-57b6-9db8-8afd9d487734
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: a15e2b3b-0a4e-5d04-9c5a-e8cb9092f6f3
@@ -4431,6 +4521,57 @@ edges:
   target: ff1366e5-7159-51ff-b13d-9a97251b4c51
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: fee102e9-402a-5f60-b755-52181ee23ab6
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: f4a23870-4d29-50c5-8e4f-bd155ea6f122
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 8f0bf880-569f-565a-890f-dd22bca8d3e4
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 30024085-621a-55da-8a3f-f0303e620826
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 89e4f37a-9521-5deb-b8ec-730694944aaa
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: edbd718a-e8cb-51a3-ae5e-65d1f9b600e8
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: c683edd0-1dba-5c0f-b250-530075bea7e1
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 48790392-f6be-565b-a557-3eb15e1e8c7b
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 99a23c79-23ea-5e3a-ba00-553e73e83cc7
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 1362ba72-d9d3-576d-979e-7999a11d7576
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: ba32a3dc-0ff8-5d6b-89f3-77bd4f092087
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 2ad66d30-77c4-4fec-bcb6-8134ff314efe
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 5ad27873-0bd6-5267-9b51-241175a877d6
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 8d3f5773-6c5f-5d0e-891b-5c3a3fe63647
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: ba95870a-c031-5b6d-ac64-ae8d3166f199
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 02d5dd83-b9f4-503d-880a-724ec7028412
+  type: contains
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 20732167-1ecf-55e4-9c2f-5ed440e4ab14
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
   type: contains
 - source: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
@@ -4656,6 +4797,9 @@ edges:
   target: aa9ba056-1b85-5c27-963c-c71a4a1d1088
   type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: fee102e9-402a-5f60-b755-52181ee23ab6
+  type: depends_on
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: ba789bdf-cf76-51a0-b81b-846b151e4289
@@ -4738,6 +4882,9 @@ edges:
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: fee102e9-402a-5f60-b755-52181ee23ab6
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
@@ -4972,6 +5119,9 @@ edges:
   type: depends_on
 - source: 905cfe1d-7c37-50cf-b768-9132c88169e7
   target: bcf289fc-073a-5a5c-9e95-c8da5d4d1f1d
+  type: depends_on
+- source: 905cfe1d-7c37-50cf-b768-9132c88169e7
+  target: fee102e9-402a-5f60-b755-52181ee23ab6
   type: depends_on
 - source: 905cfe1d-7c37-50cf-b768-9132c88169e7
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
@@ -5248,6 +5398,9 @@ edges:
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: fee102e9-402a-5f60-b755-52181ee23ab6
+  target: 391a970e-235c-5c2e-9563-704be8eea2dc
   type: depends_on
 - source: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
   target: dda24752-8c90-5617-8ee2-4727bb22232f
