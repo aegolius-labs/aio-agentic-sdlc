@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.73.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.73.1) (2026-12-30)
+
+### Fixed
+
+- A bug report about the playbook no longer names version 0.1.0 when it is
+  installed from a copy of the repository. It says the version is unknown.
+
 ## [0.73.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.73.0) (2026-12-30)
 
 ### Added
