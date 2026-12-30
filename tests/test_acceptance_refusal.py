@@ -104,7 +104,7 @@ def test_refusing_accepted_work_says_what_to_do_instead(project):
     output = _refuse(project, "TOKEN-AC1", expect=1)
 
     assert "is already accepted" in output
-    assert "record a QA finding" in output
+    assert "aio-sdlc reopen" in output
     assert "revise the intent" in output
 
 

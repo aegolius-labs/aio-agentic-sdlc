@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.71.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.71.0) (2026-12-30)
+
+### Added
+
+- `aio-sdlc reopen` reports a problem with a requirement that you already accepted.
+  It names the acceptance criterion that the problem breaks, and the requirement
+  returns to the work with your words. Before, only a QA finding could do that.
+  `aio-sdlc view` offers it on every requirement that works.
+
 ## [0.70.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.70.0) (2026-12-30)
 
 ### Added

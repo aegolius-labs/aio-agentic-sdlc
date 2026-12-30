@@ -86,6 +86,7 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `build` | Runs the next authorized task, which may be another requirement's. It takes as long as the agent does |
 | `compare` | Reads the code again, so that it can be compared |
 | `accept`, `send_back` | Decides on finished work. `check` is the id of a check that fails |
+| `report_problem` | Reopens a requirement that works. `check` is the id of the check that the problem breaks |
 | `unblock` | Lifts one hold |
 
 Only a person's own answer may fill `person` and `reason`.

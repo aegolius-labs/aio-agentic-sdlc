@@ -239,6 +239,14 @@ def _actions(
         return [*mapping, missing]
     if state == QUEUED:
         return [_action("build", "aio-sdlc", "apply")]
+    if state == WORKING and node.intent is not None:
+        return [
+            _action(
+                "report_problem",
+                *("aio-sdlc", "reopen", intent_id, "--criterion", "{check}"),
+                *("--reported-by", "{person}", "--reason", "{reason}"),
+            )
+        ]
     if state == TO_ACCEPT:
         return [
             _action(
@@ -457,7 +465,7 @@ def _digest(view: dict[str, Any]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-30T14:31:30.469212+00:00","approved_by":"Felix","evidence_digest":"f937c84173fdd321f573bd49513b0c06df4ff7051ace16e6292b6ede9545c209","rationale":"project_view gained the dates of accepted work; it still builds the whole document. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"c441bfc9ba9ee906ba16e27aa37870f0e423b0857097aa135c71be57ca8090fa"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"432466dde20a9f6b91926875983b2144cbd8c114d82b0ba085f7d0da85d341e8","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"d1fd834f6100184328a7e6e259a72796d681dd6007d797eacbcf08738d675120"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-30T14:46:13.441987+00:00","approved_by":"Felix","evidence_digest":"dddeb13270442e2fd6837961e22bc58551c15561b91c402220d440dc801b11d2","rationale":"The symbol keeps its responsibility; this change adds reporting a problem with accepted work. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"8a1b41478d07592980951762704b859e037140078879dc733aa38087af09569d"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"cdd4d7783a39f8b54b845348c43b14bd7956e32932e697260a3a399d88ee3b15","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"d1fd834f6100184328a7e6e259a72796d681dd6007d797eacbcf08738d675120"}
 # aio-sdlc-node: 18e6b105-b69a-5ca7-a632-7fcd13e73461
 def project_view(project_path: str | Path = ".") -> dict[str, Any]:
     """Return everything a user interface shows about one project."""

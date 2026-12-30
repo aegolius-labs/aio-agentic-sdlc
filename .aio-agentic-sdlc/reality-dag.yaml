@@ -391,6 +391,10 @@ nodes:
   type: component
   name: refuse_cmd
   description: Function refuse_cmd
+- id: af4dbfae-0f49-5533-87a7-137530b87204
+  type: component
+  name: reopen_cmd
+  description: Function reopen_cmd
 - id: 96b26627-5c30-5966-85c4-3706487c5d6f
   type: component
   name: deliver_cmd
@@ -2240,6 +2244,14 @@ nodes:
   type: component
   name: analyze
   description: Return a bounded report while retaining complete classification totals.
+- id: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  type: module
+  name: reopen.py
+  description: Module src.aio_agentic_sdlc.reopen
+- id: 419d5360-9f47-5681-af5e-ad5ced30e4b3
+  type: component
+  name: reopen_requirement
+  description: Reopen the criteria a person says a working requirement breaks.
 - id: 5e164b78-a596-57a3-8ce3-c1cdd590ec67
   type: module
   name: semantic_dedup.py
@@ -3013,6 +3025,9 @@ edges:
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 9189a2ed-81f6-5227-b9d1-3674b2036bb3
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: af4dbfae-0f49-5533-87a7-137530b87204
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 96b26627-5c30-5966-85c4-3706487c5d6f
@@ -4251,6 +4266,12 @@ edges:
   target: 5016b6a2-c0bb-567f-976e-416e36de3356
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  type: contains
+- source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  target: 419d5360-9f47-5681-af5e-ad5ced30e4b3
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 5e164b78-a596-57a3-8ce3-c1cdd590ec67
   type: contains
 - source: 5e164b78-a596-57a3-8ce3-c1cdd590ec67
@@ -5161,6 +5182,21 @@ edges:
   type: depends_on
 - source: 9015c8a3-fd14-5598-916d-d03fcf41e415
   target: 5406acd4-3d11-5240-8675-a123aa874379
+  type: depends_on
+- source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  target: 6da36287-ca51-584e-9194-017b07a71b89
+  type: depends_on
+- source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: 5e164b78-a596-57a3-8ce3-c1cdd590ec67
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
