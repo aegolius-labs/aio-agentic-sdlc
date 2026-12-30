@@ -356,6 +356,14 @@ def test_a_problem_with_accepted_work_brings_it_back_with_the_persons_words(proj
     assert state == "queued"
     found = _by_name(project_view.project_view(project))["Save a recipe"]
     assert found["checks"][0]["satisfied"] is False
+    (problem,) = found["reported"]
+    assert problem.pop("at")
+    assert problem == {
+        "check": check["id"],
+        "problem": "It loses the photo.",
+        "from": "person",
+        "by": "Sam",
+    }
     order = orchestrator_loop.work_order(
         {
             "action": "verify_acceptance",

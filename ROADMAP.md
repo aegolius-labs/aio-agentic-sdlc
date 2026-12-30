@@ -64,8 +64,7 @@ of it. Version 1.0 is released when:
    rules require.
 
 These are not part of 1.0, and stay proposals until Intake records them:
-scoring inputs on intent (M4), usage
-evidence (M6), the UI layer and consolidating the kits (Later).
+scoring inputs on intent (M4), the UI layer and consolidating the kits (Later).
 
 Most of what is left is a human decision: approving or retiring intent,
 approving mappings and recording triage decisions. An agent prepares each
@@ -270,13 +269,13 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   [aegolius-labs/.github](https://github.com/aegolius-labs/.github/blob/main/docs/bug-reports.md)
   and changes no framework code. A report is evidence for a maintainer, never
   intent.
-- [ ] Proposal, no Intention node yet: record opt-in usage evidence under the
-  organization's
-  [usage evidence contract](https://github.com/aegolius-labs/.github/blob/main/docs/usage-evidence.md).
-  `dag-tool` and `aio-sdlc` append one event per command in a project that
+- [x] Opt-in usage evidence under the organization's
+  [usage evidence contract](https://github.com/aegolius-labs/.github/blob/main/docs/usage-evidence.md)
+  (Usage Evidence, [doc/usage-evidence.md](doc/usage-evidence.md)). `dag-tool`,
+  `aio-sdlc` and the MCP server append one event per command in a project that
   opted in, and nothing from the project itself. Usage is evidence about this
   framework as a product, never intent. The owner approved the route on
-  2026-11-07; it becomes work only once Intake records it as a node.
+  2026-11-07.
 
 ## Later, not sequenced
 

@@ -47,6 +47,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "review_required",
         "by": null,
@@ -119,6 +120,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "review_required",
         "by": null,
@@ -191,6 +193,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -277,6 +280,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -312,6 +316,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -341,6 +346,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -381,6 +387,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -428,6 +435,7 @@
           "satisfied": true
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -486,6 +494,7 @@
           "satisfied": true
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -531,6 +540,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -560,6 +570,7 @@
           "satisfied": false
         }
       ],
+      "reported": [],
       "approval": {
         "state": "rejected",
         "by": "Sam",
@@ -590,7 +601,7 @@
     }
   ],
   "notices": [],
-  "digest": "259d4ca4ce39b922a8413c3d82fdcaf5c0c88c034c8bf990b01d7380903dd715",
+  "digest": "b6d7c7896cc32f87b5a357a7e453cef6ddf4b61d118ae0a8c33550006c97d2b5",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

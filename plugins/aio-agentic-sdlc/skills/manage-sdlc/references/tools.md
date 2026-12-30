@@ -29,6 +29,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Send finished work back | CLI only | `aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
 | Report a problem with a requirement that works | CLI only | `aio-sdlc reopen "<requirement>" --criterion ... --reported-by ... --reason ...` |
 | List accepted work, or record where it went | CLI only | `aio-sdlc deliver ["<task name>" --commit ... --recorded-by ...]` |
+| Record how the framework is used, once a person opted in | CLI only | `aio-sdlc usage <enable\|disable\|purge\|feedback\|report\|publish>` |
 | Explain one requirement from want to evidence | CLI only | `dag-tool trace --intent-id ...` |
 | Export authorized work for GitHub | CLI only | `dag-tool export-abk ...` |
 | Read QA findings and record what happens to each | CLI only | `dag-tool qa propose ...`, `dag-tool qa ask ...`, `dag-tool qa record ...` |

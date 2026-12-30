@@ -73,6 +73,7 @@ from .templating_engine import (
 from .templating_engine import (
     generate_document as generate_document_from_template,
 )
+from .usage_evidence import record_event
 from .workspace import (
     AUDIT_FILE,
     BACKLOG_FILE,
@@ -439,12 +440,34 @@ def _move_spec_leaf_to_recovery(
     return recovery
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"55bef33d-15b7-588b-8712-a2ed3502be62","identity_approval":{"approved_at":"2026-08-21T23:03:05.512658-04:00","approved_by":"Felix","candidate_reality_id":"55bef33d-15b7-588b-8712-a2ed3502be62","evidence_digest":"e8f0cc340f146fc08809192ed143f0c36b0dc10c345ef05a382e5382ce295094","intent_id":"86367041-79ce-5415-b107-ef60cf721bf3","rationale":"Felix approved _SanitizingMCPServer as the source identity anchor for MCP SDK v2 Integration because it is the instantiated MCPServer subclass owning the public server adapter and sanitized protocol error boundary; behavioral acceptance remains governed separately by QA evidence.","schema_version":1,"source_path":"src/aio_agentic_sdlc/mcp_server.py","source_sha256":"992b2d5362ecf7d2b1f6a8b49eed1b08c1b2b1d1b0e560c4d3bd5bf690e53021","symbol_kind":"class","symbol_name":"_SanitizingMCPServer"},"intent_id":"86367041-79ce-5415-b107-ef60cf721bf3","maintenance_approval":{"approved_at":"2026-11-10T12:17:12+00:00","approved_by":"Felix","evidence_digest":"1d754a1b9e8e2583f9c30a22dbf690f00baf3fdeb992b1ac68bcccbd4e3b026c","rationale":"Felix approved the batch refresh of the 15 older mapping receipts on the 2026-11-10 decision card, at the review digests listed in .aio-agentic-sdlc/changes/symbol-receipts-2026-11-09/refresh-batch.json. Rebinds the receipt to its symbol; the approved identity is unchanged and no behavior or acceptance is claimed.","supersedes_receipt_sha256":"8bc91c887f8bdebe9f7fce0ac4234754ff9a64695fce317e2f2caf01aa0adb85"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/mcp_server.py","source_sha256":"7269a6f2ec64c26504de0617b3375bb0e4a5baa00ed6f68edd0875214b1fb95f","symbol_kind":"class","symbol_name":"_SanitizingMCPServer","symbol_sha256":"4a9adfc13d88e55e1c98ad644ab0d4ba2a9fd57d42de8e5345dafeb062fff4c0"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"55bef33d-15b7-588b-8712-a2ed3502be62","identity_approval":{"approved_at":"2026-08-21T23:03:05.512658-04:00","approved_by":"Felix","candidate_reality_id":"55bef33d-15b7-588b-8712-a2ed3502be62","evidence_digest":"e8f0cc340f146fc08809192ed143f0c36b0dc10c345ef05a382e5382ce295094","intent_id":"86367041-79ce-5415-b107-ef60cf721bf3","rationale":"Felix approved _SanitizingMCPServer as the source identity anchor for MCP SDK v2 Integration because it is the instantiated MCPServer subclass owning the public server adapter and sanitized protocol error boundary; behavioral acceptance remains governed separately by QA evidence.","schema_version":1,"source_path":"src/aio_agentic_sdlc/mcp_server.py","source_sha256":"992b2d5362ecf7d2b1f6a8b49eed1b08c1b2b1d1b0e560c4d3bd5bf690e53021","symbol_kind":"class","symbol_name":"_SanitizingMCPServer"},"intent_id":"86367041-79ce-5415-b107-ef60cf721bf3","maintenance_approval":{"approved_at":"2026-12-30T15:16:38.269817+00:00","approved_by":"Felix","evidence_digest":"8e9f3aff24ad7802f507e1209261db261aa789582fa550405b1c359b68321cf0","rationale":"The symbol keeps its responsibility; it now also records its own use in a project that opted in, or shows a reported problem. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"0e23196000315b5c99be1a5284c4fb14b91a4ea4195d213ad4da3b64b5e1ee68"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/mcp_server.py","source_sha256":"5a5beb5b3e58289aa44faa3aa9f9501430ba87e1afe1b96c634f5f04fc8c5c4d","symbol_kind":"class","symbol_name":"_SanitizingMCPServer","symbol_sha256":"203da546cb9227cc723784fc47e0de95b9c6132ece89a691718d02ac0eda18eb"}
 # aio-sdlc-node: 86367041-79ce-5415-b107-ef60cf721bf3
 class _SanitizingMCPServer(MCPServer):
     """Keep unexpected tool failures useful without exposing internal details."""
 
     async def call_tool(self, name, arguments, context=None):
+        try:
+            result = await self._call_tool(name, arguments, context)
+        except Exception as error:
+            await self._record(name, arguments, "error", type(error).__name__)
+            raise
+        refused = isinstance(result, CallToolResult) and result.is_error
+        await self._record(name, arguments, "refused" if refused else "ok")
+        return result
+
+    async def _record(self, name, arguments, outcome, error_class=None):
+        """Record the use of a real tool. Any other name could be project data."""
+
+        if name in {tool.name for tool in await self.list_tools()}:
+            root = (arguments or {}).get("project_path")
+            record_event(
+                name.replace("_", "-"),
+                outcome,
+                error_class,
+                root=root if isinstance(root, str) else ".",
+            )
+
+    async def _call_tool(self, name, arguments, context=None):
         marker = _ToolCallMarker()
         token = _TOOL_CALL_MARKER.set(marker)
         try:
