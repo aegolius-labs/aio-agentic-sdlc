@@ -347,6 +347,35 @@ def test_accepting_work_is_the_latest_change(project):
     assert newest["name"] == work["name"]
 
 
+def test_a_problem_with_accepted_work_brings_it_back_with_the_persons_words(project):
+    who = {"person": "Sam", "reason": "It loses the photo."}
+    check = _by_name(project_view.project_view(project))["Save a recipe"]["checks"][0]
+
+    state = _do(project, "Save a recipe", "report_problem", check=check["id"], **who)
+
+    assert state == "queued"
+    found = _by_name(project_view.project_view(project))["Save a recipe"]
+    assert found["checks"][0]["satisfied"] is False
+    order = orchestrator_loop.work_order(
+        {
+            "action": "verify_acceptance",
+            "canonical_intent_id": found["id"],
+            "evidence": {"unverified_criteria": [check["id"]]},
+        }
+    )
+    assert "sent back" in order and "It loses the photo." in order
+
+    def refused(name, criterion="AC9"):
+        problem = ("--criterion", criterion, "--reported-by", "Sam", "--reason", "x")
+        return run(project, "reopen", name, *problem, expect=1)
+
+    ledger = (WORKSPACE / "evidence.json").read_bytes()
+    assert "its state is queued" in refused("Save a recipe")
+    assert "aio-sdlc refuse" in refused("Search by ingredient", "AC8")
+    assert "There is no requirement" in refused("Nothing")
+    assert (WORKSPACE / "evidence.json").read_bytes() == ledger
+
+
 def test_code_that_was_never_compared_can_be(project):
     (WORKSPACE / "reality-dag.yaml").unlink()
 

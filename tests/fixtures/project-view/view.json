@@ -491,7 +491,23 @@
         "by": "Sam",
         "at": "2026-12-30T12:00:00+00:00"
       },
-      "actions": [],
+      "actions": [
+        {
+          "id": "report_problem",
+          "command": [
+            "aio-sdlc",
+            "reopen",
+            "00000009-0000-4000-8000-000000000000",
+            "--criterion",
+            "{check}",
+            "--reported-by",
+            "{person}",
+            "--reason",
+            "{reason}"
+          ],
+          "needs": ["check", "person", "reason"]
+        }
+      ],
       "depends_on": [],
       "changed_at": "2026-12-30T12:00:00+00:00"
     },
@@ -574,7 +590,7 @@
     }
   ],
   "notices": [],
-  "digest": "e773912ff2ad843a10b217763868340259a9f4fe8125e38e4f75058c1aea8600",
+  "digest": "259d4ca4ce39b922a8413c3d82fdcaf5c0c88c034c8bf990b01d7380903dd715",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

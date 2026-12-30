@@ -100,6 +100,9 @@ After QA passes:
    --criterion <id> --refused-by ... --reason "<their words>"` and return to step 4: the next `apply`
    gives an agent the reason. If it meets every criterion and they want something else, it is not a
    refusal. Revise the requirement, as [intent-node.md](intent-node.md) describes.
+   If they report a problem with work they accepted earlier, find the criterion it breaks, confirm it
+   with them, and record it with `aio-sdlc reopen "<requirement>" --criterion <id> --reported-by ...
+   --reason "<their words>"`. A problem that breaks no criterion is a new requirement.
 5. Run `dag-tool trace --intent-id <guid>` for the path from the stated want to its evidence.
 6. Have the cartographer promote the accepted spec with the MCP tool, if there is one.
 7. Follow [roles/scribe.md](roles/scribe.md) for user-facing documentation.

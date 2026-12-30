@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "imported_spec",
+      "reference": ".aio-agentic-sdlc/intention-dag.yaml#node:40566eb0-0911-40cc-a1df-9ff6697734c8",
+      "statement": "Pauses pipeline before merging for user review, bypassable via configuration."
+    },
+    {
+      "source_type": "human_statement",
+      "reference": "claude-project:aegolius-labs-products:2026-11-05:cmsg_01H6h6R14w6V5U5ujGndShfcV8z1WKgTzkTYPVkANQwFH5",
+      "statement": "Keep working on everything you can, consider my approval given for anything waiting on me, recommended values are good for whatever decision cards are outstanding"
+    },
+    {
+      "source_type": "human_statement",
+      "reference": "claude-project:aegolius-labs-products:2026-12-22:cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf",
+      "statement": "I'm gonna go with your recommendations on all decisions until we have a usable set of products across the board."
+    },
+    {
+      "source_type": "document",
+      "reference": "product-flow-map:2026-12-24",
+      "statement": "Step \"Accept the result\", loop J: You refuse it: reopen the work. Not built."
+    },
+    {
+      "source_type": "human_statement",
+      "reference": "claude-project:aegolius-labs-products:2026-12-24:cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F",
+      "statement": "Regarding the artifact with the 4 items I'm good with your recommendations, and for the last item, I would say this needs to be determined by the user during setup. So if it's something that's somewhat internal or that doesn't get published or anything or released, then I would say merge is what would constitute it being completed or marked as such or recorded as such. Otherwise, it would be the release, but that depends on the user."
+    },
+    {
+      "source_type": "human_statement",
+      "reference": "claude-project:aegolius-labs-products:2026-12-30:cmsg_01H6h6R14w6V5U5ujGndShfcYFgmePCKxfuBLEYh94GRKw",
+      "statement": "Keep improving the whole product line, use decision cards when my input is needed."
+    }
+  ],
+  "assumptions": [
+    "The copied criterion only repeated the description, so a source mapping alone counted as done. These criteria state what the component does today and name the test that shows it.",
+    "A refusal is about a criterion the work does not meet. A change of mind revises the intent instead.",
+    "A problem that breaks no acceptance criterion is a new requirement, and goes through Intake."
+  ],
+  "ambiguities": [
+    {
+      "question": "Does this mechanically compiled payload fully capture the original intent for Approval Gate?",
+      "status": "resolved",
+      "resolution": "The owner reviewed the compiled payload and accepted the packet's recommendation on 2026-11-05."
+    },
+    {
+      "question": "Can a person refuse work that meets every criterion? Recommended: no, they revise the intent, so that the reason ends up in the requirement.",
+      "status": "resolved",
+      "resolution": "Work that meets every criterion can't be refused. The person revises the intent instead, so that the reason ends up in the requirement. The owner accepted this recommendation on 2026-12-24."
+    }
+  ],
+  "confidence": 0.9,
+  "acceptance_criteria": [
+    {
+      "id": "GATE-AC1",
+      "statement": "Work that left the diff waits until a named person approves it, and nothing else completes it.",
+      "required_evidence": [
+        "test:gate-holds-finished-work"
+      ]
+    },
+    {
+      "id": "GATE-AC2",
+      "statement": "In bypass mode, work completes as soon as it leaves the diff.",
+      "required_evidence": [
+        "test:gate-bypass-completes"
+      ]
+    },
+    {
+      "id": "GATE-AC3",
+      "statement": "A named person can refuse finished work by naming at least one acceptance criterion it does not meet and the reason.",
+      "required_evidence": [
+        "test:gate-refusal-names-criterion"
+      ]
+    },
+    {
+      "id": "GATE-AC4",
+      "statement": "Refused work returns to the diff, the next work order carries the reason, and the evidence that backed the criterion cannot close it again unchanged.",
+      "required_evidence": [
+        "test:gate-refusal-reopens-work"
+      ]
+    },
+    {
+      "id": "GATE-AC5",
+      "statement": "A named person can report a problem with accepted work by naming the acceptance criterion it breaks and what happens. The requirement returns to the diff, and the next work order carries the report.",
+      "required_evidence": [
+        "test:gate-reopens-accepted-work"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-08-12T21:04:15.854802-04:00",
+      "actor": "Codex/sdlc_cartographer",
+      "generator_version": "aio-agentic-sdlc/legacy-intent-migration-v1",
+      "summary": "Mechanically migrated preserved legacy intent; human review remains required."
+    },
+    {
+      "revision": 2,
+      "recorded_at": "2026-11-05T18:30:00Z",
+      "actor": "sdlc_cartographer",
+      "generator_version": "claude-code-project-thread",
+      "summary": "Approved at owner review of the 2026-10-15 packet."
+    },
+    {
+      "revision": 3,
+      "recorded_at": "2026-12-22T07:16:33Z",
+      "actor": "sdlc_intake",
+      "generator_version": "claude-code-project-thread",
+      "summary": "Replaced the mechanically copied criterion with ones that name their evidence."
+    },
+    {
+      "revision": 4,
+      "recorded_at": "2026-12-22T07:16:36Z",
+      "actor": "Felix",
+      "generator_version": "aio-agentic-sdlc/0.56.1.dev5+g25e49f018",
+      "summary": "Approved by Felix: The criteria describe what the component does and name a test for it. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually."
+    },
+    {
+      "revision": 5,
+      "recorded_at": "2026-12-24T20:30:00Z",
+      "actor": "sdlc_architect",
+      "generator_version": "manage-sdlc",
+      "summary": "Propose refusing finished work with a reason."
+    },
+    {
+      "revision": 6,
+      "recorded_at": "2026-12-24T21:56:25.534938Z",
+      "actor": "Felix",
+      "generator_version": "aio-agentic-sdlc/0.1.dev50+g9480b4298",
+      "summary": "Approved by Felix: Felix accepted this proposal and its recommendations on 2026-12-24: \"I'm good with your recommendations\" (cmsg_01H6h6R14w6V5U5ujGndShfcNHjfNso3xpyXDN91G95j4F)."
+    },
+    {
+      "revision": 7,
+      "recorded_at": "2026-12-30T14:46:02+00:00",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Propose reporting a problem with accepted work."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

@@ -154,6 +154,9 @@ aio-sdlc refuse "Invoice Export" --criterion INVOICE-EXPORT-AC1 \
   --refused-by "Your Name" --reason "It leaves out refunded invoices."
 ```
 
+For a problem that you find after you accepted it, use `aio-sdlc reopen` with
+`--reported-by`.
+
 If it meets every criterion and you want something else, revise the requirement
 instead.
 

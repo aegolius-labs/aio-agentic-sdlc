@@ -287,6 +287,14 @@ uv run aio-sdlc refuse "<task name>" --criterion <id> --refused-by "Your Name" \
 The requirement returns to the diff, and the evidence that missed the problem
 can't close it again.
 
+A problem that shows up after you accepted the work is reported the same way, by the
+requirement's name:
+
+```bash
+uv run aio-sdlc reopen "<requirement>" --criterion <id> --reported-by "Your Name" \
+  --reason "Refunded invoices are missing since the new export."
+```
+
 ### The QA Step
 
 After an agent builds a task, `aio-sdlc apply` starts a second agent that tries
