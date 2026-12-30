@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.70.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.70.0) (2026-12-30)
+
+### Added
+
+- `aio-sdlc view` prints the whole project as one JSON document for a user
+  interface: each requirement with its state, its checks, what it asks of a person
+  and the command that records the answer. [doc/project-view.md](doc/project-view.md)
+  is the contract. It is read-only, and no user interface is included.
+
+### Changed
+
+- Large projects are read several times faster, in every command.
+
+### Fixed
+
+- The skill tells agents to look again for the MCP tools when the server is still
+  connecting.
+
 ## [0.69.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.69.1) (2026-12-29)
 
 ### Fixed

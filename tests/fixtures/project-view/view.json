@@ -1,0 +1,621 @@
+{
+  "contract": "sdlc-project-view",
+  "contract_version": 1,
+  "generator": "aio-agentic-sdlc/0.70.0",
+  "project": {
+    "name": "Recipe box",
+    "set_up": true
+  },
+  "summary": {
+    "needs_you": 7,
+    "working": 1,
+    "building": 1,
+    "states": {
+      "question": 1,
+      "to_approve": 1,
+      "to_decide": 1,
+      "not_compared": 0,
+      "queued": 1,
+      "building": 1,
+      "on_hold": 2,
+      "to_accept": 1,
+      "working": 1,
+      "set_aside": 1,
+      "rejected": 1
+    }
+  },
+  "requirements": [
+    {
+      "id": "00000001-0000-4000-8000-000000000000",
+      "name": "Double a recipe",
+      "description": "Double a recipe, as the person asked.",
+      "type": "component",
+      "state": "question",
+      "needs_you": true,
+      "ask": "Can you answer this before it is planned?",
+      "note": null,
+      "revision": 1,
+      "said": [
+        "Adjust it when more people come"
+      ],
+      "questions": [
+        "A recipe says a pinch of salt. What happens when you double it?"
+      ],
+      "checks": [
+        {
+          "id": "AC1",
+          "statement": "Double a recipe works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "review_required",
+        "by": null,
+        "at": null
+      },
+      "actions": [
+        {
+          "id": "answer",
+          "command": [
+            "dag-tool",
+            "intent",
+            "set",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000001-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--payload-file",
+            "{payload_file}"
+          ],
+          "needs": [
+            "payload_file"
+          ]
+        },
+        {
+          "id": "reject",
+          "command": [
+            "dag-tool",
+            "intent",
+            "decide",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000001-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--state",
+            "rejected",
+            "--decided-by",
+            "{person}",
+            "--rationale",
+            "{reason}"
+          ],
+          "needs": [
+            "person",
+            "reason"
+          ]
+        }
+      ],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000002-0000-4000-8000-000000000000",
+      "name": "Plan a week",
+      "description": "Plan a week, as the person asked.",
+      "type": "component",
+      "state": "to_approve",
+      "needs_you": true,
+      "ask": "Is this what you want?",
+      "note": null,
+      "revision": 1,
+      "said": [
+        "Plan a week of dinners"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC2",
+          "statement": "Plan a week works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "review_required",
+        "by": null,
+        "at": null
+      },
+      "actions": [
+        {
+          "id": "approve",
+          "command": [
+            "dag-tool",
+            "intent",
+            "decide",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000002-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--state",
+            "approved",
+            "--decided-by",
+            "{person}",
+            "--rationale",
+            "{reason}"
+          ],
+          "needs": [
+            "person",
+            "reason"
+          ]
+        },
+        {
+          "id": "reject",
+          "command": [
+            "dag-tool",
+            "intent",
+            "decide",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000002-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--state",
+            "rejected",
+            "--decided-by",
+            "{person}",
+            "--rationale",
+            "{reason}"
+          ],
+          "needs": [
+            "person",
+            "reason"
+          ]
+        }
+      ],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000003-0000-4000-8000-000000000000",
+      "name": "Print a recipe",
+      "description": "Print a recipe, as the person asked.",
+      "type": "component",
+      "state": "to_decide",
+      "needs_you": true,
+      "ask": "Is this already in the code?",
+      "note": "No matching code was found.",
+      "revision": 1,
+      "said": [
+        "I want it on paper"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC3",
+          "statement": "Print a recipe works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [
+        {
+          "id": "review_mapping",
+          "command": [
+            "dag-tool",
+            "mapping",
+            "review",
+            "--project-path",
+            ".",
+            "--intent-id",
+            "00000003-0000-4000-8000-000000000000"
+          ],
+          "needs": []
+        },
+        {
+          "id": "approve_mapping",
+          "command": [
+            "dag-tool",
+            "mapping",
+            "approve",
+            "--project-path",
+            ".",
+            "--intent-id",
+            "00000003-0000-4000-8000-000000000000",
+            "--candidate-reality-id",
+            "{candidate}",
+            "--evidence-digest",
+            "{digest}",
+            "--approved-by",
+            "{person}",
+            "--rationale",
+            "{reason}"
+          ],
+          "needs": [
+            "candidate",
+            "digest",
+            "person",
+            "reason"
+          ]
+        },
+        {
+          "id": "decide_missing",
+          "command": [
+            "dag-tool",
+            "triage-decide",
+            "--intention",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--reality",
+            ".aio-agentic-sdlc/reality-dag.yaml",
+            "--subject-key",
+            "intent:00000003-0000-4000-8000-000000000000",
+            "--classification",
+            "missing_implementation",
+            "--rationale",
+            "{reason}",
+            "--evidence",
+            "{evidence}",
+            "--decided-by",
+            "{person}"
+          ],
+          "needs": [
+            "reason",
+            "evidence",
+            "person"
+          ]
+        }
+      ],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000004-0000-4000-8000-000000000000",
+      "name": "Share a recipe",
+      "description": "Share a recipe, as the person asked.",
+      "type": "component",
+      "state": "queued",
+      "needs_you": false,
+      "ask": null,
+      "note": "It is not in the code.",
+      "revision": 1,
+      "said": [
+        "Send one to a friend"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC4",
+          "statement": "Share a recipe works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [
+        {
+          "id": "build",
+          "command": [
+            "aio-sdlc",
+            "apply"
+          ],
+          "needs": []
+        }
+      ],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000005-0000-4000-8000-000000000000",
+      "name": "Import from a photo",
+      "description": "Import from a photo, as the person asked.",
+      "type": "component",
+      "state": "building",
+      "needs_you": false,
+      "ask": null,
+      "note": null,
+      "revision": 1,
+      "said": [
+        "Read my grandmother's cards"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC5",
+          "statement": "Import from a photo works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000006-0000-4000-8000-000000000000",
+      "name": "Timers",
+      "description": "Timers, as the person asked.",
+      "type": "component",
+      "state": "on_hold",
+      "needs_you": true,
+      "ask": "This is on hold. How should it go on?",
+      "note": "Waiting for the sound files",
+      "revision": 1,
+      "said": [
+        "Start a timer from any step"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC6",
+          "statement": "Timers works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [
+        {
+          "id": "unblock",
+          "command": [
+            "aio-sdlc",
+            "unblock",
+            "Investigate implementation for Component 'Timers' [00000006-0000-4000-8000-000000000000]",
+            "Waiting for the sound files"
+          ],
+          "needs": []
+        }
+      ],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000007-0000-4000-8000-000000000000",
+      "name": "Offline mode",
+      "description": "Offline mode, as the person asked.",
+      "type": "component",
+      "state": "on_hold",
+      "needs_you": true,
+      "ask": "The agent could not build this as written. What should change?",
+      "note": "Shared recipes come from the network.",
+      "revision": 1,
+      "said": [
+        "It should work without a network"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC7",
+          "statement": "Offline mode works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [
+        {
+          "id": "answer",
+          "command": [
+            "dag-tool",
+            "intent",
+            "set",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000007-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--payload-file",
+            "{payload_file}"
+          ],
+          "needs": [
+            "payload_file"
+          ]
+        }
+      ],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000008-0000-4000-8000-000000000000",
+      "name": "Search by ingredient",
+      "description": "Search by ingredient, as the person asked.",
+      "type": "component",
+      "state": "to_accept",
+      "needs_you": true,
+      "ask": "This is built and checked. Do you accept it?",
+      "note": null,
+      "revision": 1,
+      "said": [
+        "What can I cook with this?"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC8",
+          "statement": "Search by ingredient works from start to finish.",
+          "satisfied": true
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [
+        {
+          "id": "accept",
+          "command": [
+            "aio-sdlc",
+            "approve",
+            "Verify acceptance of Component 'Search by ingredient' [00000008-0000-4000-8000-000000000000]",
+            "--approved-by",
+            "{person}",
+            "--rationale",
+            "{reason}"
+          ],
+          "needs": [
+            "person",
+            "reason"
+          ]
+        },
+        {
+          "id": "send_back",
+          "command": [
+            "aio-sdlc",
+            "refuse",
+            "Verify acceptance of Component 'Search by ingredient' [00000008-0000-4000-8000-000000000000]",
+            "--criterion",
+            "{check}",
+            "--refused-by",
+            "{person}",
+            "--reason",
+            "{reason}"
+          ],
+          "needs": [
+            "check",
+            "person",
+            "reason"
+          ]
+        }
+      ],
+      "depends_on": [
+        "00000009-0000-4000-8000-000000000000"
+      ],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000009-0000-4000-8000-000000000000",
+      "name": "Save a recipe",
+      "description": "Save a recipe, as the person asked.",
+      "type": "component",
+      "state": "working",
+      "needs_you": false,
+      "ask": null,
+      "note": null,
+      "revision": 1,
+      "said": [
+        "Keep my recipes"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC9",
+          "statement": "Save a recipe works from start to finish.",
+          "satisfied": true
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000010-0000-4000-8000-000000000000",
+      "name": "Backups",
+      "description": "Backups, as the person asked.",
+      "type": "component",
+      "state": "set_aside",
+      "needs_you": false,
+      "ask": null,
+      "note": "It is not in the code.",
+      "revision": 1,
+      "said": [
+        "Never lose one"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC10",
+          "statement": "Backups works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "approved",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    },
+    {
+      "id": "00000011-0000-4000-8000-000000000000",
+      "name": "Recipe chat",
+      "description": "Recipe chat, as the person asked.",
+      "type": "component",
+      "state": "rejected",
+      "needs_you": false,
+      "ask": null,
+      "note": "Agreed.",
+      "revision": 1,
+      "said": [
+        "Let me talk to it"
+      ],
+      "questions": [],
+      "checks": [
+        {
+          "id": "AC11",
+          "statement": "Recipe chat works from start to finish.",
+          "satisfied": false
+        }
+      ],
+      "approval": {
+        "state": "rejected",
+        "by": "Sam",
+        "at": "2026-12-30T12:00:00+00:00"
+      },
+      "actions": [],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00"
+    }
+  ],
+  "other_work": [
+    {
+      "name": "Search by ingredient to Save a recipe",
+      "state": "set_aside",
+      "needs_you": false,
+      "ask": null,
+      "note": "The current Reality parser does not emit depends_on relationships for component-to-component endpoints.",
+      "actions": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "aqk:S-1/F-1",
+      "title": "The app closes on an empty name",
+      "severity": "high",
+      "ask": "Testing found this, and no requirement covers it. Should it be fixed?",
+      "document": ".aio-agentic-sdlc/inbox/findings/crash.md"
+    }
+  ],
+  "notices": [],
+  "digest": "322c0aa2c4b85abd1fb8d378ddb5f06a40776a673c7d5bd233e3aa342294aede",
+  "code_read_at": "2026-12-30T11:55:00+00:00",
+  "generated_at": "2026-12-30T12:00:00+00:00"
+}

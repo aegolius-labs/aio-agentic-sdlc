@@ -1,0 +1,100 @@
+# The project view
+
+`aio-sdlc view` prints one JSON document about the project in the current folder. It
+is what a user interface reads, so that it never has to read the DAGs, the evidence
+ledger or the backlog itself. The command writes nothing and uses no model.
+
+The document is a view over the layers in [authority-model.md](authority-model.md).
+It is not a source of truth. Every change still goes through a command, and every
+approval is still a person's.
+
+The example is
+[`tests/fixtures/project-view/view.json`](../tests/fixtures/project-view/view.json).
+It holds one requirement in each state except `not_compared`.
+
+## Top level
+
+| Field | Meaning |
+| --- | --- |
+| `contract`, `contract_version` | `sdlc-project-view`, 1 |
+| `generator` | The framework version that wrote it |
+| `project` | `name`, and `set_up`: false when the folder doesn't use the framework |
+| `summary` | `needs_you`, `working`, `building`, and `states`: how many requirements are in each state |
+| `requirements` | See below |
+| `other_work` | Work that belongs to no single requirement, such as a missing link between two |
+| `findings` | Defects that testing found outside every requirement. A person decides on each |
+| `notices` | Things that limit what the view can say, such as code that isn't read |
+| `digest` | Changes only when something above changes. Redraw when it does |
+| `code_read_at` | When the file about the code was last written. The view never reads the code again. A fresh Git checkout also sets this time |
+| `generated_at` | When this document was made |
+
+`needs_you` counts requirements, other work and findings that wait for a person.
+
+## A requirement
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Its GUID, which never changes |
+| `name`, `description`, `type` | From the requirement |
+| `revision` | The revision a later change must name |
+| `state`, `needs_you` | See below |
+| `ask` | The question for the person, or null when the state doesn't wait for one |
+| `note` | Why it is in this state, or null |
+| `said` | What the person said, in their own words, where that was recorded |
+| `questions` | Open questions, as text. No answer options are recorded |
+| `checks` | `id`, `statement`, and `satisfied`: whether the evidence it requires is there |
+| `approval` | `state`, `by` and `at`. `by` is a typed name, not a verified identity |
+| `changed_at` | When its text, approval, evidence, acceptance or delivery last changed |
+| `depends_on` | GUIDs of the requirements it depends on |
+| `actions` | What a person can do now |
+
+## States
+
+A requirement is in exactly one state. The first one that fits wins:
+
+| State | It means | Waits for a person |
+| --- | --- | --- |
+| `rejected` | The person turned it down | |
+| `question` | It isn't approved, and a question is open | yes |
+| `to_approve` | It isn't approved yet | yes |
+| `to_accept` | The work is finished. The person accepts it or sends it back | yes |
+| `on_hold` | Something blocks it. `note` says what | yes |
+| `building` | An agent works on it now. No stage or percentage is known | |
+| `not_compared` | The code was never compared with the requirements | |
+| `to_decide` | It isn't known whether the code already does it | yes |
+| `queued` | An agent can work on it next | |
+| `set_aside` | A person decided not to have it built, or the framework can't observe it | |
+| `working` | It is in the code, and every check has its evidence | |
+
+A run that was killed can leave a requirement at `building`.
+
+## Actions
+
+An action has an `id`, a `command` as a list of arguments, and `needs`. Each name in
+`needs` appears in the command as `{name}` and is a value the person supplies.
+Replace it, then start the command without a shell. That way nothing has to be quoted.
+
+| `id` | What it does |
+| --- | --- |
+| `approve`, `reject` | Decides on a requirement |
+| `answer` | Records a revised requirement. `payload_file` is the complete Intent IR |
+| `review_mapping` | Shows the code that may already do it. It gives `candidate` and `digest` |
+| `approve_mapping` | Records that this code does it |
+| `decide_missing` | Records that the code doesn't do it, so that it is built |
+| `build` | Runs the next authorized task, which may be another requirement's. It takes as long as the agent does |
+| `compare` | Reads the code again, so that it can be compared |
+| `accept`, `send_back` | Decides on finished work. `check` is the id of a check that fails |
+| `unblock` | Lifts one hold |
+
+Only a person's own answer may fill `person` and `reason`.
+
+## Changes to the contract
+
+A new field, state or action keeps the version. Removing or renaming one, or changing
+what it means, raises it. A user interface ignores a field it doesn't know, and shows an
+unknown state as `on_hold`.
+
+## Not in version 1
+
+- Several projects: run it once in each.
+- Writing: use the commands in `actions`.

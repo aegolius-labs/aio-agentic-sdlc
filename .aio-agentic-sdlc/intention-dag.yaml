@@ -5309,6 +5309,72 @@ nodes:
         by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
         recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: 18e6b105-b69a-5ca7-a632-7fcd13e73461
+  type: component
+  name: Project View
+  description: Gives a user interface one project's requirements, their state and
+    what a person can do about each, as one read-only JSON document.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcYFgmePCKxfuBLEYh94GRKw
+      statement: '"Keep improving the whole product line, use decision cards when
+        my input is needed. You know the end goal/global vision for the project."'
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfc5VQcixZ44Fq2AYQrjyEuE4
+      statement: '"Version 3 is much better, not perfect but better. Let''s go with
+        that for now." (about the user interface mock-up)'
+    assumptions:
+    - A user interface needs the state of the project as data, whatever its form turns
+      out to be.
+    - The user interface runs the framework's commands to change anything.
+    ambiguities:
+    - question: 'Does this decide what the user interface is? Recommended: no.'
+      status: resolved
+      resolution: It is data that any form can read. No user interface is built or
+        chosen.
+    confidence: 0.8
+    acceptance_criteria:
+    - id: VIEW-AC1
+      statement: Each requirement appears once, in exactly one state, with its checks
+        and, where it waits for a person, the question for that person.
+      required_evidence:
+      - test:view-states
+    - id: VIEW-AC2
+      statement: Reading the project changes no file, and the digest changes only
+        when the content does.
+      required_evidence:
+      - test:view-is-read-only
+    - id: VIEW-AC3
+      statement: A person's answer can be recorded by running the command the view
+        gives, with only the listed values filled in.
+      required_evidence:
+      - test:view-actions-run
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-30T14:40:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the version 3 mock-up's needs.
+    - revision: 2
+      recorded_at: '2026-12-30T14:24:43.486344Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: Any user interface needs the project''s state as
+        data first. Recommended by Claude and recorded under Felix''s 2026-12-22 instruction
+        to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-30T14:24:43.486344Z'
+      rationale: Any user interface needs the project's state as data first. Recommended
+        by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

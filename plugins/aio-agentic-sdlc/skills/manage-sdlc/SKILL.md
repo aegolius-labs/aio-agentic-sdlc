@@ -31,9 +31,10 @@ architecture, implementation, review, and coordination.
 3. Inspect `.aio-agentic-sdlc/intention-dag.yaml`,
    `.aio-agentic-sdlc/reality-dag.yaml`, and runtime backlog state only as needed.
 4. Pass the absolute repository root as `project_path` to every MCP tool that accepts it.
-5. Prefer plugin MCP tools. Otherwise use `dag-tool` and `aio-sdlc`, which the examples call directly.
-   Installing the plugin does not put them on the PATH. If `dag-tool --version` is not found, prefix
-   every command with `uvx --from <source>`. `<source>` is the `--from` value of this framework's MCP
+5. Prefer plugin MCP tools. Right after a start the server may still be connecting: if you find none of
+   them, look once more before you go on without them. Otherwise use `dag-tool` and `aio-sdlc`, which
+   the examples call directly. Installing the plugin does not put them on the PATH. If
+   `dag-tool --version` is not found, prefix every command with `uvx --from <source>`. `<source>` is the `--from` value of this framework's MCP
    server in `.mcp.json` or `mcp_config.json`, in the folder that holds this skill's `skills/` folder.
    That way the commands and the MCP tools are the same version. Without that file, use
    `git+https://github.com/aegolius-labs/aio-agentic-sdlc`. Use `uv run` only inside a checkout of the
