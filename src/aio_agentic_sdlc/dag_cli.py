@@ -10,6 +10,7 @@ import click
 from aio_agentic_sdlc import __version__
 from aio_agentic_sdlc.abk_export import export_abk_manifest, newly_finished
 from aio_agentic_sdlc.audit_time import audit_time
+from aio_agentic_sdlc.built_code import approve_unbuilt, find_built_code
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Edge, EdgeType, Node, NodeType
 from aio_agentic_sdlc.dag_store import (
@@ -23,10 +24,9 @@ from aio_agentic_sdlc.diffing_engine import DiffingEngine, DiffPolicy
 from aio_agentic_sdlc.drift_triage import (
     DriftClassification,
     DriftTriageEngine,
-    TriageDecision,
-    TriageDecisionSet,
     default_decisions_file,
     read_decisions,
+    record_triage_decision,
     render_drift_triage,
 )
 from aio_agentic_sdlc.evidence import (
@@ -91,6 +91,7 @@ from aio_agentic_sdlc.workspace import (
     WORKSPACE_DIR,
 )
 
+MAX_CODE_NAMES = 5
 DECISIONS_HELP = (
     "Digest-bound JSON triage decisions (default: changes/decisions.json beside "
     "the Intention DAG, if it exists)."
@@ -360,15 +361,54 @@ def intent_set(file, node_id, payload_file, expected_revision):
     type=click.IntRange(min=1),
     help="The intent's current revision, from `dag-tool intent-summary`.",
 )
+@click.option(
+    "--not-built",
+    is_flag=True,
+    help="The person's yes also confirms that this isn't built yet, so it can be "
+    "built. Only after they were told that nothing in the code looks like it "
+    "(`intent find-code`). The code is read again, and if something does look like "
+    "it, only the approval is recorded.",
+)
 def intent_decide(
-    file, node_id, state, decided_by, decided_at, rationale, expected_revision
+    file,
+    node_id,
+    state,
+    decided_by,
+    decided_at,
+    rationale,
+    expected_revision,
+    not_built,
 ):
     """Record a person's approval or rejection of one node's intent.
 
     Appends exactly one revision and leaves the intent's content unchanged.
     The decision is the person's: record it only after they made it.
     """
+    if not_built and state != ApprovalState.APPROVED.value:
+        raise click.UsageError("--not-built goes with an approval.")
     try:
+        if not_built:
+            revision, found = approve_unbuilt(
+                file,
+                node_id,
+                decided_by=decided_by,
+                decided_at=audit_time(decided_at, "--decided-at"),
+                rationale=rationale,
+                expected_revision=expected_revision,
+                generator_version=f"aio-agentic-sdlc/{__version__}",
+            )
+            click.echo(
+                f"Intent for node '{node_id}' approved by {decided_by} at revision "
+                f"{revision}."
+            )
+            if found.absent:
+                click.echo("Recorded that it isn't built yet. It can be built now.")
+            else:
+                click.echo(
+                    f"{_describe(found)} Ask {decided_by} whether it is already "
+                    "built, and record the answer with `dag-tool triage-decide`."
+                )
+            return
         revision = decide_intent_file(
             file,
             node_id,
@@ -385,6 +425,39 @@ def intent_decide(
         )
     except Exception as e:
         click.secho(f"Error deciding intent: {str(e)}", err=True, fg="red")
+        sys.exit(1)
+
+
+def _describe(found):
+    if found.absent:
+        return "Nothing in the code looks like this requirement."
+    if found.names:
+        shown = ", ".join(found.names[:MAX_CODE_NAMES])
+        more = len(found.names) - MAX_CODE_NAMES
+        rest = f" and {more} more" if more > 0 else ""
+        return f"This code may already do it: {shown}{rest}."
+    return f"The code can't show whether it is built: {found.unknown}."
+
+
+@intent.command("find-code")
+@click.option(
+    "--file",
+    default=INTENTION_DAG_FILE,
+    show_default=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the Intention DAG yaml file.",
+)
+@click.option("--node-id", required=True, help="The requirement to look for.")
+def intent_find_code(file, node_id):
+    """Say whether any code looks like a requirement. Read-only.
+
+    Run it before you ask a person to approve, and tell them the result. If
+    nothing looks like it, one yes is enough: `intent decide --not-built`.
+    """
+    try:
+        click.echo(_describe(find_built_code(file, node_id)))
+    except Exception as e:
+        click.secho(f"Error looking for code: {str(e)}", err=True, fg="red")
         sys.exit(1)
 
 
@@ -1616,77 +1689,26 @@ def triage_decide(
     """
     try:
         decisions = decisions or default_decisions_file(Path(intention).parent)
-        intent_manager = DAGManager.load(intention)
-        reality_manager = DAGManager.load(reality)
         engine = DriftTriageEngine(
-            intent_manager,
-            reality_manager,
+            DAGManager.load(intention),
+            DAGManager.load(reality),
             evidence=_acceptance_evaluator(intention) if acceptance else None,
         )
-        digest = engine.source_identity()["plan_digest"]
-        max_items = max(1, len(intent_manager.nodes) + len(intent_manager.edges))
-        decision_path = guarded_file_path(decisions, create_parent=True)
-        existing = []
-        per_subject = True
-        if decision_path.exists():
-            current = TriageDecisionSet.model_validate_json(
-                decision_path.read_text(encoding="utf-8")
-            )
-            per_subject = current.per_subject
-            if not per_subject and current.plan_digest != digest:
-                raise click.ClickException(
-                    "the decision file is bound to an older plan digest; its "
-                    "decisions must be re-derived against the current state, "
-                    "so write this decision to a new file"
-                )
-            existing = [d for d in current.decisions if d.subject_key != subject_key]
-        subject_digest = None
-        if per_subject:
-            subject_digest = next(
-                (
-                    i["audit"]["subject_digest"]
-                    for i in engine.analyze(max_items=max_items)["items"]
-                    if i["audit"].get("subject_key") == subject_key
-                ),
-                None,
-            )
-            if subject_digest is None:
-                raise click.ClickException(
-                    f"triage decisions reference unknown or inapplicable subjects: "
-                    f"{subject_key}"
-                )
-        decision = TriageDecision(
+        item = record_triage_decision(
+            engine,
+            decisions,
             subject_key=subject_key,
             classification=DriftClassification(classification),
             rationale=rationale,
             evidence=list(evidence_refs),
             decided_by=decided_by,
             decided_at=audit_time(decided_at, "--decided-at"),
-            subject_digest=subject_digest,
         )
-        decision_set = TriageDecisionSet(
-            schema_version=2 if per_subject else 1,
-            plan_digest=None if per_subject else digest,
-            decisions=sorted([*existing, decision], key=lambda d: d.subject_key),
-        )
-        report = engine.analyze(decisions=decision_set, max_items=max_items)
-        item = next(
-            i for i in report["items"] if i["audit"].get("subject_key") == subject_key
-        )
-        if item["decision_source"] != "explicit":
-            raise click.ClickException(
-                f"triage decisions reference unknown or inapplicable subjects: "
-                f"{subject_key}"
-            )
-        _write_json_atomically(decision_path, decision_set.to_json())
         authorized = "yes" if item["implementation_authorized"] else "no"
         click.echo(
             f"Recorded {classification} for {subject_key} by {decided_by} in "
             f"{decisions}. Implementation authorized: {authorized}."
         )
-    except click.ClickException as e:
-        click.secho(f"Error recording triage decision: {e.message}", err=True, fg="red")
-        sys.exit(1)
     except Exception as e:
         click.secho(f"Error recording triage decision: {str(e)}", err=True, fg="red")
         sys.exit(1)
@@ -1699,24 +1721,6 @@ def _decisions(named, workspace):
     if path is not None and not named:
         click.echo(f"Using the triage decisions in {path.as_posix()}.", err=True)
     return decision_set, None if path is None else str(path)
-
-
-def _write_json_atomically(path, payload):
-    import tempfile
-
-    target = Path(path)
-    fd, temporary = tempfile.mkstemp(
-        dir=target.parent, prefix=f".{target.name}.", suffix=".tmp"
-    )
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
-            json.dump(payload, handle, indent=2)
-            handle.write("\n")
-        os.replace(temporary, target)
-    except BaseException:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-        raise
 
 
 @cli.command("trace")

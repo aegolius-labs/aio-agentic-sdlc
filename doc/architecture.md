@@ -198,6 +198,8 @@ identity. Non-approved intent and relationships with non-approved endpoints are 
 implementation. Relationship shapes outside the Reality parser's observation contract are routed
 as framework-tooling drift. Approved gaps that remain uncertain require an explicit, timestamped
 decision with concrete evidence; only `missing_implementation` on approved intent is actionable.
+One yes can give both the approval and that decision (`dag-tool intent decide --not-built`), but only
+when a fresh reading of the code finds nothing with the words of the requirement's name.
 The report retains complete totals while bounding returned items and nested acceptance evidence.
 
 ```powershell

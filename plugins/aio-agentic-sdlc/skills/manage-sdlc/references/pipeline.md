@@ -34,6 +34,9 @@ When `generate_reality` says that a language is not read yet, search that code f
 requirement before you ask the person anything. Tell them what you found. Code that already does the
 work is `framework_tooling_drift`, not `missing_implementation`.
 
+When one yes already covered both the approval and that nothing is built (`intent decide --not-built`),
+the decision is recorded: don't ask again, and go to implementation.
+
 Run `triage_reconciliation_drift` before any implementation work. Show the person each item that
 needs a decision, with its subject key, and ask whether the implementation is really missing. After
 they answer, record it with `dag-tool triage-decide`. A decision goes stale when its node or that

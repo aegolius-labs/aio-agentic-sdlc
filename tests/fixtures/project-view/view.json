@@ -108,7 +108,7 @@
       "state": "to_approve",
       "needs_you": true,
       "ask": "Is this what you want?",
-      "note": null,
+      "note": "Nothing in the code looks like this. One yes approves it and confirms that it isn't built yet.",
       "revision": 1,
       "said": ["Plan a week of dinners"],
       "questions": [],
@@ -127,6 +127,28 @@
         "at": null
       },
       "actions": [
+        {
+          "id": "approve_and_queue",
+          "command": [
+            "dag-tool",
+            "intent",
+            "decide",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000002-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--state",
+            "approved",
+            "--decided-by",
+            "{person}",
+            "--rationale",
+            "{reason}",
+            "--not-built"
+          ],
+          "needs": ["person", "reason"]
+        },
         {
           "id": "approve",
           "command": [
@@ -601,7 +623,7 @@
     }
   ],
   "notices": [],
-  "digest": "b6d7c7896cc32f87b5a357a7e453cef6ddf4b61d118ae0a8c33550006c97d2b5",
+  "digest": "660c32a05adc26819dfd8eb37b5fa6f9478a6f728f4dcab2fca778ef70397dd9",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

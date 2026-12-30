@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcLj8ZgLAWLtJH4KEAKWDC5Q",
+      "statement": "Chose \"One yes is enough\": \"Your yes approves the plan and confirms that it isn't built yet. If any code looks like a match, you are still asked.\""
+    }
+  ],
+  "assumptions": [
+    "Code looks like a requirement when its name has every word of the requirement's name, whatever its type.",
+    "A false match costs one more question. A missed match is worse, so anything uncertain is asked."
+  ],
+  "ambiguities": [
+    {
+      "question": "What if part of the code is in a language that isn't read? Recommended: ask separately.",
+      "status": "resolved",
+      "resolution": "The person is asked, because the code can't show that it is missing."
+    }
+  ],
+  "confidence": 0.9,
+  "acceptance_criteria": [
+    {
+      "id": "ONEYES-AC1",
+      "statement": "When a fresh reading of the code finds nothing that looks like the requirement, one yes records the approval and the decision that it is missing, with the same person and time, and the decision says that one yes covered both.",
+      "required_evidence": [
+        "test:one-yes-covers-both"
+      ]
+    },
+    {
+      "id": "ONEYES-AC2",
+      "statement": "When any code looks like the requirement, or the code can't show it, only the approval is recorded and the person is still asked.",
+      "required_evidence": [
+        "test:one-yes-asks-on-a-match",
+        "test:one-yes-asks-when-unreadable"
+      ]
+    },
+    {
+      "id": "ONEYES-AC3",
+      "statement": "The person can be told before the yes whether any code looks like the requirement.",
+      "required_evidence": [
+        "test:one-yes-told-before"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-30T17:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Recorded the owner's decision."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

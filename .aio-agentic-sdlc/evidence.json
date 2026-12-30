@@ -1962,6 +1962,50 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-30T15:16:42.519440Z",
       "statement_sha256": "f14c33b4a433ec6d41394c0dbadc9fdade37290f544cfb7534c46567cca03715"
+    },
+    {
+      "intent_id": "d26af797-7b47-4aff-84a3-cf0bc631ad78",
+      "criterion_id": "ONEYES-AC1",
+      "reference": "test:one-yes-covers-both",
+      "level": "tested",
+      "locator": "tests/test_built_code.py::test_one_yes_approves_and_confirms_that_nothing_is_built",
+      "summary": "Both records carry the same person and time, and the requirement becomes queued.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T16:52:57.116510Z",
+      "statement_sha256": "d638ca74de7833e97aa5c8bbdb8bb0ad36870f3e31c771b32d9c29460907d632"
+    },
+    {
+      "intent_id": "d26af797-7b47-4aff-84a3-cf0bc631ad78",
+      "criterion_id": "ONEYES-AC2",
+      "reference": "test:one-yes-asks-on-a-match",
+      "level": "tested",
+      "locator": "tests/test_built_code.py::test_code_written_after_the_last_comparison_is_seen",
+      "summary": "Code added after the last comparison is found, and only the approval is recorded.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T16:52:57.548259Z",
+      "statement_sha256": "a27841af828fd6224114206e3475d4b4ea49b134609782c7371179520b4c89a4"
+    },
+    {
+      "intent_id": "d26af797-7b47-4aff-84a3-cf0bc631ad78",
+      "criterion_id": "ONEYES-AC2",
+      "reference": "test:one-yes-asks-when-unreadable",
+      "level": "tested",
+      "locator": "tests/test_built_code.py::test_code_that_cannot_be_read_leaves_the_question_open",
+      "summary": "With a Go file in the project, only the approval is recorded.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T16:52:57.977787Z",
+      "statement_sha256": "a27841af828fd6224114206e3475d4b4ea49b134609782c7371179520b4c89a4"
+    },
+    {
+      "intent_id": "d26af797-7b47-4aff-84a3-cf0bc631ad78",
+      "criterion_id": "ONEYES-AC3",
+      "reference": "test:one-yes-told-before",
+      "level": "tested",
+      "locator": "tests/test_built_code.py::test_one_yes_approves_and_confirms_that_nothing_is_built",
+      "summary": "find-code says that nothing looks like the requirement, and changes no file.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-30T16:52:58.441042Z",
+      "statement_sha256": "f26080d25d8e892575e7fe9d74adf0e3a8e82a1cd26f7cea3e27d883510f9322"
     }
   ]
 }

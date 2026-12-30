@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.73.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.73.0) (2026-12-30)
+
+### Added
+
+- One yes is enough when nothing matching is built. `dag-tool intent decide --not-built`
+  approves a requirement and records that it is missing, so it can be built at once.
+  The code is read again first. If anything looks like the requirement, or can't be
+  read, only the approval is recorded and you are still asked.
+- `dag-tool intent find-code` says whether any code looks like a requirement.
+  `aio-sdlc view` says it too, and offers the one yes as `approve_and_queue`.
+
 ## [0.72.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.72.0) (2026-12-30)
 
 ### Added

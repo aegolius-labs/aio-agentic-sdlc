@@ -99,16 +99,34 @@ dag-tool intent answer --file .aio-agentic-sdlc/intention-dag.yaml --node-id <gu
   --answered-by "<the person>" --expected-revision <current revision>
 ```
 
+Before you ask, see whether any code already does it:
+
+```bash
+dag-tool intent find-code --node-id <guid>
+```
+
+Tell the person what it says, and ask once:
+
+- **Nothing looks like it:** tell them that their yes approves the requirement and confirms that it
+  isn't built yet. After a yes, record it with `--not-built`. The match goes by the words of the name,
+  so if you know of code that does the same under another name, tell them and leave the option out.
+- **Some code may already do it, or the code can't show it:** ask only for the approval, and leave out
+  `--not-built`. Whether it is already built is a separate question, at reality reconciliation.
+
 Record the decision only after they make it. It is theirs, so never infer it from silence or from an
 earlier approval of something else:
 
 ```bash
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --decided-by "<the person>" \
-  --rationale "<why, in their words>" --expected-revision <current revision>
+  --rationale "<why, in their words>" --expected-revision <current revision> [--not-built]
 ```
+
+With `--not-built`, the code is read again first. If something looks like the requirement by then,
+only the approval is recorded and the command says what to ask next.
 
 The tools stamp the current time. Pass a time only when the person gives you one.
 
-An approved node with no implementation appears in the diff. Continue at reality reconciliation in
+An approved node with no implementation appears in the diff. If the command said that it can be built
+now, continue at implementation in [pipeline.md](pipeline.md). Otherwise continue at reality reconciliation in
 [pipeline.md](pipeline.md).
