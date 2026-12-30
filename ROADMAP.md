@@ -1,6 +1,6 @@
 # AIO Agentic SDLC Roadmap
 
-Last updated: 2026-12-22
+Last updated: 2026-12-30
 
 ## Product goal
 
@@ -283,7 +283,9 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
 - Proposal, no Intention node yet: a UI layer that ties the suite together.
   The owner wants one (2026-11-11) and has deliberately not chosen its form:
   integrations into third-party tools, a terminal UI, a web app, or a mix. It
-  is revisited once more of M4 and M5 is complete. It is a view over the
+  is revisited once more of M4 and M5 is complete. What any form needs first
+  is built: `aio-sdlc view` gives one project's state as data (Project View,
+  [doc/project-view.md](doc/project-view.md)). It is a view over the
   layers in [doc/authority-model.md](doc/authority-model.md), so what it shows
   never becomes intent except through Intake. The `TUI Dashboard` node
   was rejected as premature, not as the answer: the chosen form comes back as

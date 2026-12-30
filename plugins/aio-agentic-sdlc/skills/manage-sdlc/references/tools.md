@@ -23,6 +23,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Record a person's triage decision | CLI only | `dag-tool triage-decide --subject-key intent:<guid> --classification ...` |
 | Propose requirements from a product brief | CLI only | `dag-tool propose-brief --project-path . [--decision <id> --write]` |
 | Show where the project stands and what comes next | CLI only | `aio-sdlc status` |
+| Give a user interface the whole project as JSON | CLI only | `aio-sdlc view` |
 | Run the next authorized task | CLI only | `aio-sdlc apply` |
 | List or accept finished work | CLI only | `aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
 | Send finished work back | CLI only | `aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
@@ -36,6 +37,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Refresh an exact reviewed receipt | `refresh_mapping_receipt` | `dag-tool mapping receipt refresh ...` |
 | Create intent node | `create_intent_node` | `dag-tool intent create-node ...` |
 | Revise Intent IR | `set_intent` | `dag-tool intent set ...` |
+| Record a person's answer to an open question | CLI only | `dag-tool intent answer ...` |
 | Record a person's approval or rejection of intent | CLI only | `dag-tool intent decide ...` |
 | Relate two intent nodes | CLI only | `dag-tool edge add ...` |
 | Inventory legacy intent | Not yet exposed | `dag-tool intent inventory ...` |

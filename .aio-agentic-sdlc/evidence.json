@@ -1874,6 +1874,39 @@
       "recorded_by": "Claude",
       "recorded_at": "2026-12-29T06:10:05.873639Z",
       "statement_sha256": "40eb38934974de437ae5b3472df9473f391a4b6bd9ea09425199db8c5247cd7f"
+    },
+    {
+      "intent_id": "18e6b105-b69a-5ca7-a632-7fcd13e73461",
+      "criterion_id": "VIEW-AC1",
+      "reference": "test:view-states",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_project_view.py::test_the_view_shows_each_requirement_in_its_one_state",
+      "summary": "The real command prints a project with one requirement in every state but not_compared, and the output equals the example file.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-30T14:25:22.468782Z",
+      "statement_sha256": "898da52f64112188e6dcafebe09b6bd51f18dc834ac9c0ac109079341b3e58bc"
+    },
+    {
+      "intent_id": "18e6b105-b69a-5ca7-a632-7fcd13e73461",
+      "criterion_id": "VIEW-AC2",
+      "reference": "test:view-is-read-only",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_project_view.py::test_reading_changes_nothing_and_the_digest_follows_the_content",
+      "summary": "Two reads leave every file as it was and give the same digest; starting a build changes it.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-30T14:25:22.926286Z",
+      "statement_sha256": "905013cd4b7433cc41ada8a18634ca59e60e0ba5d486b50e9820eb86ea89b9e5"
+    },
+    {
+      "intent_id": "18e6b105-b69a-5ca7-a632-7fcd13e73461",
+      "criterion_id": "VIEW-AC3",
+      "reference": "test:view-actions-run",
+      "level": "behaviorally_verified",
+      "locator": "tests/test_project_view.py::test_a_persons_answer_runs_as_the_view_gives_it",
+      "summary": "Approve, reject, decide_missing and unblock run as the view gives them and move the requirement on.",
+      "recorded_by": "Claude",
+      "recorded_at": "2026-12-30T14:25:23.384813Z",
+      "statement_sha256": "790201d28710dc20a9cb311115a0dbdb1b8b5be6a8106e9f40cc2d4e4d38bf3d"
     }
   ]
 }

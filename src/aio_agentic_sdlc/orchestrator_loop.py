@@ -439,6 +439,9 @@ def work_order(task, intention_dag=None, *, rules=True):
                 lines.append(f"Stated as: {source.statement}")
             for assumption in node.intent.assumptions:
                 lines.append(f"Assumption: {assumption}")
+            for asked in node.intent.ambiguities:
+                if asked.resolution:
+                    lines.append(f"Decided: {asked.question} {asked.resolution}")
             lines.append("Acceptance criteria:")
             for criterion in node.intent.acceptance_criteria:
                 evidence = ", ".join(criterion.required_evidence)

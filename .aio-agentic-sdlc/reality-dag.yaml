@@ -355,6 +355,10 @@ nodes:
   type: component
   name: status_cmd
   description: Function status_cmd
+- id: 6d8145c5-247c-5afe-ac4c-9cc1c0d23f2a
+  type: component
+  name: view_cmd
+  description: Function view_cmd
 - id: 78ed9163-987c-5da4-9a31-c7f37c938fed
   type: component
   name: block_cmd
@@ -589,6 +593,13 @@ nodes:
   description: "Record a person's approval or rejection of one node's intent.\n\n\
     \    Appends exactly one revision and leaves the intent's content unchanged.\n\
     \    The decision is the person's: record it only after they made it.\n    "
+- id: 00e7088a-bebb-50f5-9b90-7f6c23f3f0ef
+  type: component
+  name: intent_answer
+  description: "Record a person's answer to one open question of a requirement.\n\n\
+    \    Appends exactly one revision and approves nothing. If the answer changes\
+    \ what\n    \"done\" means, revise the acceptance criteria with `intent set` before\
+    \ the\n    person decides.\n    "
 - id: 3e311f99-16aa-5421-9b44-6b5694ca6437
   type: component
   name: intent_inventory
@@ -1579,6 +1590,12 @@ nodes:
   description: "Record a person's approval or rejection as one appended revision.\n\
     \n    The intent content is unchanged. Only the approval and the revision\n  \
     \  history move, under the same optimistic revision check as any edit.\n    "
+- id: e3cbbb36-426f-5c16-a522-87a3f67ad687
+  type: component
+  name: answer_question_file
+  description: "Record a person's answer to one open question as one appended revision.\n\
+    \n    Nothing else changes, and nothing is approved. A decided requirement is\n\
+    \    refused: its answer would change what the person decided on.\n    "
 - id: db87f8e5-dca8-5952-91f6-454eec0f1a34
   type: module
   name: mapping.py
@@ -2022,6 +2039,14 @@ nodes:
   type: component
   name: render_project_status
   description: Render the report for a person.
+- id: 6da36287-ca51-584e-9194-017b07a71b89
+  type: module
+  name: project_view.py
+  description: Module src.aio_agentic_sdlc.project_view
+- id: 18e6b105-b69a-5ca7-a632-7fcd13e73461
+  type: component
+  name: project_view
+  description: Return everything a user interface shows about one project.
 - id: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: module
   name: qa_findings.py
@@ -2963,6 +2988,9 @@ edges:
   target: 3fac676c-413a-5817-8427-49ce1beb6b44
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: 6d8145c5-247c-5afe-ac4c-9cc1c0d23f2a
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 78ed9163-987c-5da4-9a31-c7f37c938fed
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -3129,6 +3157,9 @@ edges:
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 3019e81d-1cab-5288-a5e4-d86b23d23992
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 00e7088a-bebb-50f5-9b90-7f6c23f3f0ef
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 3e311f99-16aa-5421-9b44-6b5694ca6437
@@ -3790,6 +3821,9 @@ edges:
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: d4a43414-8829-5557-8294-91579c883811
   type: contains
+- source: 214466a1-8303-573d-abd3-6c91afc5783e
+  target: e3cbbb36-426f-5c16-a522-87a3f67ad687
+  type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: db87f8e5-dca8-5952-91f6-454eec0f1a34
   type: contains
@@ -4080,6 +4114,12 @@ edges:
   type: contains
 - source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
   target: 19e704f3-b22a-5097-912d-cc3ea1fc4d44
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 6da36287-ca51-584e-9194-017b07a71b89
+  type: contains
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 18e6b105-b69a-5ca7-a632-7fcd13e73461
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
@@ -5027,6 +5067,48 @@ edges:
   target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   type: depends_on
 - source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 391a970e-235c-5c2e-9563-704be8eea2dc
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 654e7846-a5b4-5627-af8a-6045142b4851
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: f4d2f082-e822-4aa6-b74d-38b14bd84c87

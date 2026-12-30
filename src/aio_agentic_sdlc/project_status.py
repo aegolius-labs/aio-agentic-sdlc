@@ -48,14 +48,15 @@ def _step(text: str, names: list[str], command: str | None = None) -> dict[str, 
     return {"text": text, "names": names, "command": command}
 
 
-def _triage(root: Path, intention: DAGManager) -> list[dict[str, Any]]:
+def _triage(
+    root: Path, intention: DAGManager, reality: DAGManager | None = None
+) -> list[dict[str, Any]]:
     decisions, _ = read_decisions(None, root / WORKSPACE_DIR)
     evidence = EvidenceEvaluator(
         load_evidence_ledger(root / EVIDENCE_LEDGER_FILE), project_root=root
     )
-    engine = DriftTriageEngine(
-        intention, DAGManager.load(str(root / REALITY_DAG_FILE)), evidence=evidence
-    )
+    reality = reality or DAGManager.load(str(root / REALITY_DAG_FILE))
+    engine = DriftTriageEngine(intention, reality, evidence=evidence)
     total = max(1, len(intention.nodes) + len(intention.edges))
     return engine.analyze(decisions=decisions, max_items=total)["items"]
 

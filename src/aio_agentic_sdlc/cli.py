@@ -493,6 +493,18 @@ def status_cmd(args):
         sys.exit(1)
 
 
+def view_cmd(_args):
+    from .project_view import project_view
+
+    try:
+        view = project_view(".")
+    except ValueError as e:
+        print(f"Error reading the project: {e}", file=sys.stderr)
+        sys.exit(1)
+    # ASCII only, so that a Windows console's code page can't break it.
+    print(json.dumps(view, indent=2))
+
+
 def block_cmd(args):
     try:
         args.name = _item_name(args.name)
@@ -1071,7 +1083,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-29T06:03:15.316996+00:00","approved_by":"Felix","evidence_digest":"9f622d95601863c24746129a262973d06a989e426aedc16948b4dc485c3fa685","rationale":"main still dispatches the command line; status now also works without arguments. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"28dfea45ec7740f069ba500f7c659bdcb5327a2674fc1eae0a7398c00ee01943"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"4cba786171c5b3278bce359cd5bc35fe483cfb2bea15c681a5bb1887dd726b56","symbol_kind":"function","symbol_name":"main","symbol_sha256":"88748f079bf631c664e7ff6167085a42ac6ac4486b4bfaf982f32a7d038d8a5e"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-30T14:25:20.751723+00:00","approved_by":"Felix","evidence_digest":"5133a8318363e4d8286da47e192aa1835dae75eff04fdd5c9123c603fc3f9278","rationale":"main gained the read-only view command; it is still the CLI's entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"db8fd072253c66170d766d461d10cbc620d743656a838a400be44b505d620daf"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"bfc2abf782894ce9db6189ec8fa28b9058ff1fa7042e970639108baadf2330d3","symbol_kind":"function","symbol_name":"main","symbol_sha256":"b31097863b862f988f6608686a5291cfd4396d336ee06bb32fc8f3c756c3ddde"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1206,6 +1218,11 @@ def main():
         help="Output format of the project's status (default: human)",
     )
 
+    subparsers.add_parser(
+        "view",
+        help="Print the whole project as JSON, for a user interface",
+    )
+
     p_block = subparsers.add_parser("block", help="Add a blocker to an item")
     p_block.add_argument("name")
     p_block.add_argument("reason", help="Blocker description")
@@ -1320,6 +1337,8 @@ def main():
             update_cmd(args)
         elif args.command == "status":
             status_cmd(args)
+        elif args.command == "view":
+            view_cmd(args)
         elif args.command == "block":
             block_cmd(args)
         elif args.command == "unblock":

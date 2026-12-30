@@ -88,6 +88,8 @@ breaking any of them needs a major version (see
 - **MCP surface**: the 24 tool names listed in `CLAUDE.md`, the
   `backlog://current` and `backlog://hierarchy-rules` resources, and stdio
   transport. `tests/test_mcp_v2_contract.py` pins both sets.
+- **Project view**: the JSON of `aio-sdlc view`, contract `sdlc-project-view`
+  version 1 ([project-view.md](project-view.md)).
 - **State files**: the committed `intention-dag.yaml`, `reality-dag.yaml` and
   `evidence.json`, plus the gitignored `backlog.json`. Intent IR is
   `schema_version` 1 (ADR 0002). The backlog envelope carries its own

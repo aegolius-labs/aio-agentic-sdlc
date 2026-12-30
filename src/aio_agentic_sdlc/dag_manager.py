@@ -8,6 +8,17 @@ from aio_agentic_sdlc.dag_models import Edge, EdgeType, Metadata, Node
 from aio_agentic_sdlc.intent_ir import ApprovalState
 from aio_agentic_sdlc.intent_scoring import describe_scoring
 
+# libyaml reads a large DAG about eight times faster, where PyYAML has it.
+_SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _parse(text: str):
+    try:
+        return yaml.load(text, Loader=_SAFE_LOADER)  # noqa: S506 - both are safe
+    except yaml.YAMLError:
+        # PyYAML's own parser names the line where the damage is more exactly.
+        return yaml.safe_load(text)
+
 
 class DAGValidationError(ValueError):
     """Raised for an expected invalid DAG structure or operation."""
@@ -33,7 +44,7 @@ class DAGManager:
     def load(cls, filepath: str) -> "DAGManager":
         try:
             with open(filepath, "r", encoding="utf-8") as f:
-                data = yaml.safe_load(f)
+                data = _parse(f.read())
         except FileNotFoundError as error:
             raise DAGNotFoundError(f"DAG file does not exist: {filepath}") from error
         except (UnicodeDecodeError, yaml.YAMLError) as error:
