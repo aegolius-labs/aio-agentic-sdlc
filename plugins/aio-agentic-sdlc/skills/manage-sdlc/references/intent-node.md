@@ -90,6 +90,15 @@ Run `review_intent` and show the person the name, their own words, the criteria,
 the open questions. Answer their questions, and revise with `set_intent` if they change something. After any
 revision, show the new version and ask again: a yes covers only the version they saw.
 
+Record their answer to an open question in their words. If it changes what "done" means, revise the
+criteria too:
+
+```bash
+dag-tool intent answer --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+  --question "<the question, word for word>" --answer "<their words>" \
+  --answered-by "<the person>" --expected-revision <current revision>
+```
+
 Record the decision only after they make it. It is theirs, so never infer it from silence or from an
 earlier approval of something else:
 

@@ -42,6 +42,7 @@ It holds one requirement in each state except `not_compared`.
 | `note` | Why it is in this state, or null |
 | `said` | What the person said, in their own words, where that was recorded |
 | `questions` | Open questions, as text. No answer options are recorded |
+| `answered` | `question` and `answer` for each question that is settled |
 | `checks` | `id`, `statement`, and `satisfied`: whether the evidence it requires is there |
 | `approval` | `state`, `by` and `at`. `by` is a typed name, not a verified identity |
 | `changed_at` | When its text, approval, evidence, acceptance or delivery last changed |
@@ -77,7 +78,8 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `id` | What it does |
 | --- | --- |
 | `approve`, `reject` | Decides on a requirement |
-| `answer` | Records a revised requirement. `payload_file` is the complete Intent IR |
+| `answer` | Answers one open question. There is one action for each, in the order of `questions`. It approves nothing |
+| `revise` | Records a revised requirement. `payload_file` is the complete Intent IR |
 | `review_mapping` | Shows the code that may already do it. It gives `candidate` and `digest` |
 | `approve_mapping` | Records that this code does it |
 | `decide_missing` | Records that the code doesn't do it, so that it is built |

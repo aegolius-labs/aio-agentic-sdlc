@@ -6,7 +6,13 @@ from pathlib import Path
 
 from .dag_models import Metadata, Node
 from .dag_store import mutate_dag_file
-from .intent_ir import Approval, ApprovalState, IntentIR, IntentRevision
+from .intent_ir import (
+    AmbiguityStatus,
+    Approval,
+    ApprovalState,
+    IntentIR,
+    IntentRevision,
+)
 from .workspace import WORKSPACE_DIR
 
 # The only states a person records through ``decide_intent_file``. Moving
@@ -191,3 +197,84 @@ def decide_intent_file(
         return revision.revision
 
     return mutate_dag_file(filepath, decide)
+
+
+def answer_question_file(
+    filepath: str | Path,
+    node_id: str,
+    *,
+    question: str,
+    answer: str,
+    answered_by: str,
+    answered_at: datetime,
+    expected_revision: int,
+    generator_version: str,
+) -> int:
+    """Record a person's answer to one open question as one appended revision.
+
+    Nothing else changes, and nothing is approved. A decided requirement is
+    refused: its answer would change what the person decided on.
+    """
+
+    if not answer.strip() or not answered_by.strip():
+        raise IntentStoreError("an answer needs its words and the person who gave it")
+
+    def resolve(manager):
+        node = manager.get_node(node_id)
+        current = node.intent
+        if current is None:
+            raise IntentStoreError(f"node {node_id} has no Intent IR to answer")
+        found = current.revision_history[-1].revision
+        if found != expected_revision:
+            raise IntentStoreError(
+                f"stale Intent IR revision for node {node_id}: "
+                f"expected {expected_revision}, found {found}"
+            )
+        if current.approval.state in DECISION_STATES:
+            raise IntentStoreError(
+                f"intent for node {node_id} is already {current.approval.state.value}. "
+                "Set it back to review_required with `dag-tool intent set` first, "
+                "because an answer can change what was decided"
+            )
+        waiting = [
+            a.question for a in current.ambiguities if a.status == AmbiguityStatus.OPEN
+        ]
+        if question not in waiting:
+            listed = "".join(f"\n- {text}" for text in waiting) or " none"
+            raise IntentStoreError(
+                f"node {node_id} has no such open question. Open questions:{listed}"
+            )
+        # Two open questions with one text are one question.
+        ambiguities = [
+            (
+                a.model_copy(
+                    update={
+                        "status": AmbiguityStatus.RESOLVED,
+                        "resolution": answer.strip(),
+                    }
+                )
+                if a.question == question and a.status == AmbiguityStatus.OPEN
+                else a
+            )
+            for a in current.ambiguities
+        ]
+        revision = IntentRevision(
+            revision=found + 1,
+            recorded_at=answered_at,
+            actor=answered_by.strip(),
+            generator_version=generator_version,
+            summary=f"{answered_by.strip()} answered: {question} {answer.strip()}",
+        )
+        answered = current.model_copy(
+            update={
+                "ambiguities": ambiguities,
+                "revision_history": [*current.revision_history, revision],
+                "generator_version": generator_version,
+            }
+        )
+        manager.update_node(
+            node_id, intent=IntentIR.model_validate(answered.model_dump())
+        )
+        return revision.revision
+
+    return mutate_dag_file(filepath, resolve)

@@ -37,6 +37,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Refresh an exact reviewed receipt | `refresh_mapping_receipt` | `dag-tool mapping receipt refresh ...` |
 | Create intent node | `create_intent_node` | `dag-tool intent create-node ...` |
 | Revise Intent IR | `set_intent` | `dag-tool intent set ...` |
+| Record a person's answer to an open question | CLI only | `dag-tool intent answer ...` |
 | Record a person's approval or rejection of intent | CLI only | `dag-tool intent decide ...` |
 | Relate two intent nodes | CLI only | `dag-tool edge add ...` |
 | Inventory legacy intent | Not yet exposed | `dag-tool intent inventory ...` |

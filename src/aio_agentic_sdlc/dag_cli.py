@@ -47,6 +47,7 @@ from aio_agentic_sdlc.intent_consistency import (
 from aio_agentic_sdlc.intent_ir import ApprovalState, IntentIR
 from aio_agentic_sdlc.intent_migration import LegacyIntentMigrator
 from aio_agentic_sdlc.intent_store import (
+    answer_question_file,
     create_intent_node_file,
     decide_intent_file,
     initial_dag_metadata,
@@ -357,6 +358,50 @@ def intent_decide(
         )
     except Exception as e:
         click.secho(f"Error deciding intent: {str(e)}", err=True, fg="red")
+        sys.exit(1)
+
+
+@intent.command("answer")
+@click.option(
+    "--file",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the Intention DAG yaml file.",
+)
+@click.option("--node-id", required=True, help="Node whose question is answered.")
+@click.option("--question", required=True, help="The open question, word for word.")
+@click.option("--answer", required=True, help="The person's answer, in their words.")
+@click.option("--answered-by", required=True, help="The person answering.")
+@click.option("--answered-at", help="Timezone-aware ISO-8601 time (default: now).")
+@click.option(
+    "--expected-revision",
+    required=True,
+    type=click.IntRange(min=1),
+    help="The intent's current revision, from `dag-tool intent-summary`.",
+)
+def intent_answer(
+    file, node_id, question, answer, answered_by, answered_at, expected_revision
+):
+    """Record a person's answer to one open question of a requirement.
+
+    Appends exactly one revision and approves nothing. If the answer changes what
+    "done" means, revise the acceptance criteria with `intent set` before the
+    person decides.
+    """
+    try:
+        revision = answer_question_file(
+            file,
+            node_id,
+            question=question,
+            answer=answer,
+            answered_by=answered_by,
+            answered_at=audit_time(answered_at, "--answered-at"),
+            expected_revision=expected_revision,
+            generator_version=f"aio-agentic-sdlc/{__version__}",
+        )
+        click.echo(f"Answer recorded for node '{node_id}' at revision {revision}.")
+    except Exception as e:
+        click.secho(f"Error recording the answer: {str(e)}", err=True, fg="red")
         sys.exit(1)
 
 

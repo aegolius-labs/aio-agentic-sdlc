@@ -192,8 +192,17 @@ def _actions(
     revision = node.intent.revision_history[-1].revision if node.intent else None
     expected = ("--expected-revision", str(revision))
     this = ("--project-path", ".", "--intent-id", intent_id)
-    answer = _action(
-        "answer",
+    answers = [
+        _action(
+            "answer",
+            *("dag-tool", "intent", "answer", *file, *expected),
+            *("--question", question),
+            *("--answer", "{answer}", "--answered-by", "{person}"),
+        )
+        for question in _open_questions(node)
+    ]
+    revise = _action(
+        "revise",
         *("dag-tool", "intent", "set", *file, *expected),
         *("--payload-file", "{payload_file}"),
     )
@@ -217,7 +226,7 @@ def _actions(
             )
             for action, decision in (("approve", "approved"), ("reject", "rejected"))
         ]
-        return [answer, decisions[1]] if state == QUESTION else decisions
+        return [*answers, decisions[1]] if state == QUESTION else decisions
     if state == TO_DECIDE:
         missing = _action(
             "decide_missing",
@@ -244,7 +253,7 @@ def _actions(
             ),
         ]
     if state == ON_HOLD:
-        actions = [answer] if VARIANCE_BLOCKER in blockers else []
+        actions = [revise] if VARIANCE_BLOCKER in blockers else []
         if AWAITING_EVIDENCE in blockers:
             actions += mapping
         return actions + _unblock(name, blockers)
@@ -286,6 +295,7 @@ def _requirement(
         "revision": None,
         "said": [],
         "questions": _open_questions(node),
+        "answered": [],
         "checks": [],
         "approval": {"state": _state(node), "by": None, "at": None},
         "actions": _actions(node, state, name, blockers),
@@ -298,6 +308,11 @@ def _requirement(
                 p.statement
                 for p in node.intent.provenance
                 if p.source_type in _STATEMENTS
+            ],
+            "answered": [
+                {"question": a.question, "answer": a.resolution}
+                for a in node.intent.ambiguities
+                if a.resolution
             ],
             "checks": _checks(node, evidence, intent_id in (confirmed or ())),
         }

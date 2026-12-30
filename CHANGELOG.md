@@ -11,12 +11,17 @@
   and the command that records the answer. [doc/project-view.md](doc/project-view.md)
   is the contract. It is read-only, and no user interface is included.
 
+- `dag-tool intent answer` records a person's answer to one open question of a
+  requirement. Before, the whole requirement had to be written again.
+
 ### Changed
 
 - Large projects are read several times faster, in every command.
 
 ### Fixed
 
+- The agent that builds a requirement is told how its open questions were answered.
+  Before, it saw only the criteria.
 - The skill tells agents to look again for the MCP tools when the server is still
   connecting.
 

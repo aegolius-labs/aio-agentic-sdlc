@@ -2,7 +2,8 @@
 
 `tests/fixtures/project-view/view.json` is the example a user interface is built
 against. It holds one requirement in each state. After a deliberate change to the
-contract, write it again with `python -m tests.test_project_view`.
+contract, write it again with `python -m tests.test_project_view`, and format
+it with Prettier.
 """
 
 import json
@@ -281,6 +282,10 @@ def test_a_persons_answer_runs_as_the_view_gives_it(project):
     who = {"person": "Sam", "reason": "Yes."}
 
     assert _do(project, "Plan a week", "approve", **who) == "to_decide"
+    answered = _do(
+        project, "Double a recipe", "answer", person="Sam", answer="It stays a pinch."
+    )
+    assert answered == "to_approve"
     assert _do(project, "Double a recipe", "reject", **who) == "rejected"
     assert (
         _do(project, "Print a recipe", "decide_missing", evidence="src/", **who)
@@ -305,6 +310,33 @@ def test_accepted_work_is_working_and_refused_work_is_not(project):
     assert state not in ("to_accept", "working")
 
 
+def test_the_builder_is_told_the_answer_and_a_decided_requirement_keeps_its_text(
+    project,
+):
+    asked = _by_name(project_view.project_view(project))["Double a recipe"]
+    answer = asked["actions"][0]
+    values = {"person": "Sam", "answer": "It stays a pinch."}
+    command = _command(answer, **values)[1:]
+    other = [p if p != asked["questions"][0] else "Something else?" for p in command]
+    assert asked["questions"][0] in run(project, *other, module="dag_cli", expect=1)
+
+    run(project, *command, module="dag_cli")
+    told = _by_name(project_view.project_view(project))["Double a recipe"]
+    assert told["answered"] == [
+        {"question": asked["questions"][0], "answer": "It stays a pinch."}
+    ]
+    assert told["said"] == asked["said"] and told["approval"]["by"] is None
+    order = orchestrator_loop.work_order(
+        {"action": "investigate_intent", "canonical_intent_id": told["id"]}
+    )
+    assert f"Decided: {asked['questions'][0]} It stays a pinch." in order
+
+    _do(project, "Double a recipe", "approve", person="Sam", reason="Yes.")
+    again = [p if p != "1" else "3" for p in command]
+    refused = run(project, *again, module="dag_cli", expect=1)
+    assert "is already approved" in refused
+
+
 def test_accepting_work_is_the_latest_change(project):
     work = _by_name(project_view.project_view(project))["Search by ingredient"]
     who = {"person": "Sam", "reason": "It works."}
@@ -327,7 +359,7 @@ def test_a_requirement_the_agent_could_not_build_shows_the_report(project):
     assert held["note"] == "Shared recipes come from the network."
     assert held["ask"] == project_view.ASK_VARIANCE
     assert VARIANCE_BLOCKER not in json.dumps(held)
-    assert [a["id"] for a in held["actions"]] == ["answer"]
+    assert [a["id"] for a in held["actions"]] == ["revise"]
 
 
 def test_a_folder_that_is_not_set_up_gives_an_empty_view(tmp_path):

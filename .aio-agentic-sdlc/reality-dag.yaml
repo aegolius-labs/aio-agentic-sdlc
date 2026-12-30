@@ -593,6 +593,13 @@ nodes:
   description: "Record a person's approval or rejection of one node's intent.\n\n\
     \    Appends exactly one revision and leaves the intent's content unchanged.\n\
     \    The decision is the person's: record it only after they made it.\n    "
+- id: 00e7088a-bebb-50f5-9b90-7f6c23f3f0ef
+  type: component
+  name: intent_answer
+  description: "Record a person's answer to one open question of a requirement.\n\n\
+    \    Appends exactly one revision and approves nothing. If the answer changes\
+    \ what\n    \"done\" means, revise the acceptance criteria with `intent set` before\
+    \ the\n    person decides.\n    "
 - id: 3e311f99-16aa-5421-9b44-6b5694ca6437
   type: component
   name: intent_inventory
@@ -1583,6 +1590,12 @@ nodes:
   description: "Record a person's approval or rejection as one appended revision.\n\
     \n    The intent content is unchanged. Only the approval and the revision\n  \
     \  history move, under the same optimistic revision check as any edit.\n    "
+- id: e3cbbb36-426f-5c16-a522-87a3f67ad687
+  type: component
+  name: answer_question_file
+  description: "Record a person's answer to one open question as one appended revision.\n\
+    \n    Nothing else changes, and nothing is approved. A decided requirement is\n\
+    \    refused: its answer would change what the person decided on.\n    "
 - id: db87f8e5-dca8-5952-91f6-454eec0f1a34
   type: module
   name: mapping.py
@@ -3146,6 +3159,9 @@ edges:
   target: 3019e81d-1cab-5288-a5e4-d86b23d23992
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 00e7088a-bebb-50f5-9b90-7f6c23f3f0ef
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 3e311f99-16aa-5421-9b44-6b5694ca6437
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
@@ -3804,6 +3820,9 @@ edges:
   type: contains
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: d4a43414-8829-5557-8294-91579c883811
+  type: contains
+- source: 214466a1-8303-573d-abd3-6c91afc5783e
+  target: e3cbbb36-426f-5c16-a522-87a3f67ad687
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: db87f8e5-dca8-5952-91f6-454eec0f1a34
