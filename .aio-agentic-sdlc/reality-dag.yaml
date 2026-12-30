@@ -323,6 +323,37 @@ nodes:
   type: component
   name: audit_time
   description: Parse one ISO-8601 time, or return the current time when none is given.
+- id: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  type: module
+  name: built_code.py
+  description: Module src.aio_agentic_sdlc.built_code
+- id: b8005788-17c6-5df1-9622-53fce71582fa
+  type: component
+  name: BuiltCode
+  description: What the code shows about one requirement.
+- id: 7da489c9-b47d-5510-bea2-3a9aa88f6bed
+  type: component
+  name: absent
+  description: Whether nothing in the code looks like the requirement.
+- id: d26af797-7b47-4aff-84a3-cf0bc631ad78
+  type: component
+  name: built_code_check
+  description: Return the code that may already do what the requirement says.
+- id: 4b5f7d2a-1723-5cfd-889f-737e7e7c751c
+  type: component
+  name: read_code
+  description: Read the project's code as it is now, and keep that if asked to.
+- id: dc3732bb-8d28-5c29-b71b-967d3921cc26
+  type: component
+  name: find_built_code
+  description: Look for a requirement in the code as it is now. Writes nothing.
+- id: d3e19807-8885-5fb4-b312-1d0236034ad0
+  type: component
+  name: approve_unbuilt
+  description: "Record one yes: the approval, and that nothing implements it yet.\n\
+    \n    The code is read again first. The second record is made only if nothing\
+    \ in it\n    looks like the requirement. Otherwise the approval stands alone.\n\
+    \    "
 - id: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   type: module
   name: cli.py
@@ -610,6 +641,12 @@ nodes:
   description: "Record a person's approval or rejection of one node's intent.\n\n\
     \    Appends exactly one revision and leaves the intent's content unchanged.\n\
     \    The decision is the person's: record it only after they made it.\n    "
+- id: 955209fd-561a-5e40-a4d8-9ed984ee6d1d
+  type: component
+  name: intent_find_code
+  description: "Say whether any code looks like a requirement. Read-only.\n\n    Run\
+    \ it before you ask a person to approve, and tell them the result. If\n    nothing\
+    \ looks like it, one yes is enough: `intent decide --not-built`.\n    "
 - id: 00e7088a-bebb-50f5-9b90-7f6c23f3f0ef
   type: component
   name: intent_answer
@@ -1155,6 +1192,12 @@ nodes:
   type: component
   name: analyze
   description: Return a bounded triage report with complete classification totals.
+- id: 5d78d623-2b6c-5554-9114-f6bac0de4ac7
+  type: component
+  name: record_triage_decision
+  description: "Record one person's decision and return the subject as triaged with\
+    \ it.\n\n    A stale version 1 file is refused, because its decisions were made\
+    \ against a\n    different state.\n    "
 - id: e62dee61-dd2b-5342-af0e-1c48e3b1d93d
   type: component
   name: render_drift_triage
@@ -3057,6 +3100,27 @@ edges:
   target: b0b34e9f-9f78-5c66-9470-bdf604d4e9ec
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  type: contains
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: b8005788-17c6-5df1-9622-53fce71582fa
+  type: contains
+- source: b8005788-17c6-5df1-9622-53fce71582fa
+  target: 7da489c9-b47d-5510-bea2-3a9aa88f6bed
+  type: contains
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: d26af797-7b47-4aff-84a3-cf0bc631ad78
+  type: contains
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 4b5f7d2a-1723-5cfd-889f-737e7e7c751c
+  type: contains
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: dc3732bb-8d28-5c29-b71b-967d3921cc26
+  type: contains
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: d3e19807-8885-5fb4-b312-1d0236034ad0
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -3262,6 +3326,9 @@ edges:
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 3019e81d-1cab-5288-a5e4-d86b23d23992
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 955209fd-561a-5e40-a4d8-9ed984ee6d1d
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 00e7088a-bebb-50f5-9b90-7f6c23f3f0ef
@@ -3619,6 +3686,9 @@ edges:
   type: contains
 - source: 6b59aab2-6bbf-56ca-bbe1-6d9708794bd1
   target: d98476ca-bfb2-5aab-be2b-e61a1ca5de0a
+  type: contains
+- source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  target: 5d78d623-2b6c-5554-9114-f6bac0de4ac7
   type: contains
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
   target: e62dee61-dd2b-5342-af0e-1c48e3b1d93d
@@ -4781,6 +4851,36 @@ edges:
 - source: 7e96ebb9-baca-5acc-9c69-605df0a7d51f
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 2f396232-c75e-5a6d-b04b-0fa5f940313b
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 391a970e-235c-5c2e-9563-704be8eea2dc
   type: depends_on
@@ -4825,6 +4925,9 @@ edges:
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: a5fc7a51-261f-546f-8b63-bfe3a0c3f036
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 70b867a0-f5ce-5bec-9681-9915c893df0d
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
@@ -5245,6 +5348,9 @@ edges:
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 70b867a0-f5ce-5bec-9681-9915c893df0d
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: dda24752-8c90-5617-8ee2-4727bb22232f

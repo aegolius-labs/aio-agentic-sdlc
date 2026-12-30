@@ -281,7 +281,7 @@ def _do(project, requirement, action_id, **values):
 def test_a_persons_answer_runs_as_the_view_gives_it(project):
     who = {"person": "Sam", "reason": "Yes."}
 
-    assert _do(project, "Plan a week", "approve", **who) == "to_decide"
+    assert _do(project, "Plan a week", "approve_and_queue", **who) == "queued"
     answered = _do(
         project, "Double a recipe", "answer", person="Sam", answer="It stays a pinch."
     )

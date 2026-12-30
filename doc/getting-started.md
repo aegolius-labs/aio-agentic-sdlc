@@ -4,8 +4,9 @@ This takes one requirement through the whole loop in your own Python,
 TypeScript or JavaScript project. To watch it happen in a throwaway project first, run
 `dag-tool demo`.
 
-You make four decisions along the way: approve the intent, confirm that the work
-is missing, confirm which code implements it, and accept the result. An agent
+You make three decisions along the way: approve the intent, confirm which code
+implements it, and accept the result. When some code looks like it already does
+what you ask, you also say whether it does. An agent
 can run every command, but it should record a decision only after you make it.
 
 ## Set up
@@ -54,15 +55,30 @@ dag-tool intent create-node --file .aio-agentic-sdlc/intention-dag.yaml \
 dag-tool intent-summary --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid>
 ```
 
-**Decision 1: is this what you want?**
+Then see whether any code looks like it:
+
+```bash
+dag-tool intent find-code --node-id <guid>
+```
+
+**Decision 1: is this what you want?** If nothing looks like it, your yes also
+confirms that it isn't built yet:
 
 ```bash
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --decided-by "Your Name" \
-  --rationale "Says what we want." --expected-revision 1
+  --rationale "Says what we want." --expected-revision 1 --not-built
 ```
 
-## 2. Compare it with the code
+The command reads your code again before it records that. The match goes by the
+words of the requirement's name, so code that does the same under other words
+isn't noticed. If you know of such code, leave out `--not-built` and go through
+step 2.
+
+## 2. If some code looks like it
+
+Skip this step when the last command said that it can be built now. Otherwise
+only your approval was recorded. Compare the requirement with the code:
 
 ```bash
 dag-tool generate-reality --dir . --system "<your project folder's name>" \
@@ -74,7 +90,7 @@ dag-tool triage --intention .aio-agentic-sdlc/intention-dag.yaml \
 If `generate-reality` says that a language is not read yet, look for the
 requirement in that code yourself: whatever is written in it looks missing.
 
-**Decision 2: is it really missing?**
+Then say whether it is really missing:
 
 ```bash
 dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \

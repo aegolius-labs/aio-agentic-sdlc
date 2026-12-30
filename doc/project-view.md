@@ -78,7 +78,8 @@ Replace it, then start the command without a shell. That way nothing has to be q
 
 | `id` | What it does |
 | --- | --- |
-| `approve`, `reject` | Decides on a requirement |
+| `approve_and_queue` | Approves a requirement and records that it isn't built yet, with one yes. It is there only when nothing in the code looks like the requirement, and `note` says so: show that before the person answers. The command reads the code again. If something looks like it by then, only the approval is recorded and the state becomes `to_decide` |
+| `approve`, `reject` | Decides on a requirement. `approve` leaves open whether it is already built |
 | `answer` | Answers one open question. There is one action for each, in the order of `questions`. It approves nothing |
 | `revise` | Records a revised requirement. `payload_file` is the complete Intent IR |
 | `review_mapping` | Shows the code that may already do it. It gives `candidate` and `digest` |

@@ -196,6 +196,9 @@ Reference Demo (`cb02a996`).
   translator that gets worse but doesn't rank models. The owner
   approved the corpus and its thresholds on 2026-12-25 on Claude's
   recommendation (BENCHMARK-AC1).
+- [x] One yes is enough when nothing matching is built (Built Code Check,
+  `d26af797`; owner decision, 2026-12-30). If any code looks like the
+  requirement, or the code can't show it, the person is still asked.
 
 ## M5: Federation seams
 

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -754,6 +756,93 @@ def _subject_label(subject: dict[str, Any]) -> str:
         f"{source['type'].capitalize()} '{source['name']}' "
         f"{subject['relation']} {target['type'].capitalize()} '{target['name']}'"
     )
+
+
+def record_triage_decision(
+    engine: DriftTriageEngine,
+    path: str | Path,
+    *,
+    subject_key: str,
+    classification: DriftClassification,
+    rationale: str,
+    evidence: list[str],
+    decided_by: str,
+    decided_at: datetime,
+) -> dict[str, Any]:
+    """Record one person's decision and return the subject as triaged with it.
+
+    A stale version 1 file is refused, because its decisions were made against a
+    different state.
+    """
+
+    max_items = max(1, len(engine.intention.nodes) + len(engine.intention.edges))
+    digest = engine.source_identity()["plan_digest"]
+    target = guarded_file_path(path, create_parent=True)
+    existing: list[TriageDecision] = []
+    per_subject = True
+    if target.exists():
+        current = TriageDecisionSet.model_validate_json(
+            target.read_text(encoding="utf-8")
+        )
+        per_subject = current.per_subject
+        if not per_subject and current.plan_digest != digest:
+            raise DriftTriageError(
+                "the decision file is bound to an older plan digest; its decisions "
+                "must be re-derived against the current state, so write this "
+                "decision to a new file"
+            )
+        existing = [d for d in current.decisions if d.subject_key != subject_key]
+
+    def find(items: list[dict[str, Any]]) -> dict[str, Any]:
+        for item in items:
+            if item["audit"].get("subject_key") == subject_key:
+                return item
+        raise DriftTriageError(
+            "triage decisions reference unknown or inapplicable subjects: "
+            f"{subject_key}"
+        )
+
+    subject_digest = None
+    if per_subject:
+        subject = find(engine.analyze(max_items=max_items)["items"])
+        subject_digest = subject["audit"]["subject_digest"]
+    decision = TriageDecision(
+        subject_key=subject_key,
+        classification=classification,
+        rationale=rationale,
+        evidence=evidence,
+        decided_by=decided_by,
+        decided_at=decided_at,
+        subject_digest=subject_digest,
+    )
+    decisions = TriageDecisionSet(
+        schema_version=2 if per_subject else 1,
+        plan_digest=None if per_subject else digest,
+        decisions=sorted([*existing, decision], key=lambda d: d.subject_key),
+    )
+    item = find(engine.analyze(decisions=decisions, max_items=max_items)["items"])
+    if item["decision_source"] != "explicit":
+        raise DriftTriageError(
+            "triage decisions reference unknown or inapplicable subjects: "
+            f"{subject_key}"
+        )
+    _write_json_atomically(target, decisions.to_json())
+    return item
+
+
+def _write_json_atomically(target: Path, payload: dict[str, Any]) -> None:
+    descriptor, temporary = tempfile.mkstemp(
+        dir=target.parent, prefix=f".{target.name}.", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(payload, handle, indent=2)
+            handle.write("\n")
+        os.replace(temporary, target)
+    except BaseException:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+        raise
 
 
 def render_drift_triage(report: dict[str, Any]) -> str:

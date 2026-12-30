@@ -5470,6 +5470,74 @@ nodes:
         Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
         recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: d26af797-7b47-4aff-84a3-cf0bc631ad78
+  type: component
+  name: Built Code Check
+  description: Looks for code that may already do what a requirement says, so that
+    one yes can approve it and confirm that it isn't built yet.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcLj8ZgLAWLtJH4KEAKWDC5Q
+      statement: 'Chose "One yes is enough": "Your yes approves the plan and confirms
+        that it isn''t built yet. If any code looks like a match, you are still asked."'
+    assumptions:
+    - Code looks like a requirement when its name has every word of the requirement's
+      name, whatever its type.
+    - A false match costs one more question. A missed match is worse, so anything
+      uncertain is asked.
+    ambiguities:
+    - question: 'What if part of the code is in a language that isn''t read? Recommended:
+        ask separately.'
+      status: resolved
+      resolution: The person is asked, because the code can't show that it is missing.
+    confidence: 0.9
+    acceptance_criteria:
+    - id: ONEYES-AC1
+      statement: When a fresh reading of the code finds nothing that looks like the
+        requirement, one yes records the approval and the decision that it is missing,
+        with the same person and time, and the decision says that one yes covered
+        both.
+      required_evidence:
+      - test:one-yes-covers-both
+    - id: ONEYES-AC2
+      statement: When any code looks like the requirement, or the code can't show
+        it, only the approval is recorded and the person is still asked.
+      required_evidence:
+      - test:one-yes-asks-on-a-match
+      - test:one-yes-asks-when-unreadable
+    - id: ONEYES-AC3
+      statement: The person can be told before the yes whether any code looks like
+        the requirement.
+      required_evidence:
+      - test:one-yes-told-before
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-30T17:00:00Z'
+      actor: sdlc_intake
+      generator_version: manage-sdlc
+      summary: Recorded the owner's decision.
+    - revision: 2
+      recorded_at: '2026-12-30T16:52:29.888016Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: Felix chose ''One yes is enough'' on 2026-12-30
+        (cmsg_01H6h6R14w6V5U5ujGndShfcLj8ZgLAWLtJH4KEAKWDC5Q). The wording of the
+        criteria is Claude''s. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-30T16:52:29.888016Z'
+      rationale: Felix chose 'One yes is enough' on 2026-12-30 (cmsg_01H6h6R14w6V5U5ujGndShfcLj8ZgLAWLtJH4KEAKWDC5Q).
+        The wording of the criteria is Claude's. Recommended by Claude and recorded
+        under Felix's 2026-12-22 instruction to go with Claude's recommendations on
+        all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did
+        not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

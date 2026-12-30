@@ -22,6 +22,7 @@ from uuid import UUID
 
 from aio_agentic_sdlc import __version__
 from aio_agentic_sdlc.agent_runtime import missing_runtime
+from aio_agentic_sdlc.built_code import BuiltCode, built_code_check
 from aio_agentic_sdlc.core import AWAITING_APPROVAL, load_backlog
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import EdgeType, NodeType
@@ -39,7 +40,7 @@ from aio_agentic_sdlc.orchestrator_loop import (
 )
 from aio_agentic_sdlc.outside_findings import WAITING_FINDINGS_DIR
 from aio_agentic_sdlc.project_status import _state, _triage, _triaged_name
-from aio_agentic_sdlc.reality_dag_generator import unread_notice
+from aio_agentic_sdlc.reality_dag_generator import unread_languages, unread_notice
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER
 from aio_agentic_sdlc.workspace import (
@@ -94,6 +95,11 @@ _TRIAGED = {
     "obsolete_or_unapproved_intent": SET_ASIDE,
 }
 # What triage found, in words for a person. A decision has its own rationale.
+MAX_CODE_NAMES = 5
+NOTE_ONE_YES = (
+    "Nothing in the code looks like this. One yes approves it and confirms that it "
+    "isn't built yet."
+)
 NOTE_CHANGED = "This was decided before, but something has changed since."
 _NOTES = {
     "identity_review_required": "Code with a matching name exists.",
@@ -135,6 +141,17 @@ def _triage_state(item: dict[str, Any]) -> tuple[str, str | None]:
     if "stale_decision" in item:
         return state, NOTE_CHANGED
     return state, _NOTES.get(item["classification"])
+
+
+def _built_note(built: BuiltCode) -> str | None:
+    """Say what the code shows, before a person approves or decides."""
+
+    if built.names:
+        shown = ", ".join(built.names[:MAX_CODE_NAMES])
+        return f"Code that may already do this exists: {shown}."
+    if built.unknown:
+        return f"The code can't show whether this is built: {built.unknown}."
+    return None
 
 
 def _requirement_state(
@@ -183,7 +200,7 @@ def _unblock(name: str, blockers: list[str]) -> list[dict[str, Any]]:
 
 
 def _actions(
-    node: Any, state: str, name: str | None, blockers: list[str]
+    node: Any, state: str, name: str | None, blockers: list[str], unbuilt: bool
 ) -> list[dict[str, Any]]:
     """Return what a person can do about a requirement in this state."""
 
@@ -226,7 +243,12 @@ def _actions(
             )
             for action, decision in (("approve", "approved"), ("reject", "rejected"))
         ]
-        return [*answers, decisions[1]] if state == QUESTION else decisions
+        if state == QUESTION:
+            return [*answers, decisions[1]]
+        if unbuilt:
+            command = [*decisions[0]["command"], "--not-built"]
+            decisions.insert(0, _action("approve_and_queue", *command))
+        return decisions
     if state == TO_DECIDE:
         missing = _action(
             "decide_missing",
@@ -321,9 +343,16 @@ def _requirement(
     item: dict[str, Any] | None,
     evidence: EvidenceEvaluator,
     confirmed: set[str] | None,
+    built: BuiltCode | None,
 ) -> dict[str, Any]:
     intent_id = str(UUID(node.id))
     state, note = _requirement_state(node, task, item, confirmed is not None)
+    if built is not None:
+        if state == TO_APPROVE:
+            note = NOTE_ONE_YES if built.absent else _built_note(built)
+        elif state == TO_DECIDE and item["classification"] == "needs_classification":
+            if note == _NOTES["needs_classification"]:
+                note = _built_note(built) or note
     blockers = task.get("blockers") or []
     view = {
         "id": intent_id,
@@ -341,7 +370,9 @@ def _requirement(
         "checks": [],
         "reported": [],
         "approval": {"state": _state(node), "by": None, "at": None},
-        "actions": _actions(node, state, name, blockers),
+        "actions": _actions(
+            node, state, name, blockers, built is not None and built.absent
+        ),
     }
     if node.intent is not None:
         approval = node.intent.approval
@@ -482,11 +513,22 @@ def _requirements(
     for edge in intention.edges:
         if edge.type == EdgeType.DEPENDS_ON:
             depends_on[str(UUID(edge.source))].append(str(UUID(edge.target)))
+    unread = unread_languages(root)
     requirements = []
     for node in intention.nodes.values():
         key = f"intent:{UUID(node.id)}"
+        undecided = _state(node) not in ("rejected", "approved") or key in items
         view = _requirement(
-            node, *by_subject.get(key, (None, {})), items.get(key), evidence, confirmed
+            node,
+            *by_subject.get(key, (None, {})),
+            items.get(key),
+            evidence,
+            confirmed,
+            (
+                built_code_check(node, intention, reality, unread)
+                if reality and undecided
+                else None
+            ),
         )
         view["depends_on"] = sorted(depends_on[view["id"]])
         view["changed_at"] = _changed_at(node, evidence.ledger, accepted)
