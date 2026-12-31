@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.80.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.80.0) (2026-12-31)
+
+### Added
+
+- **Build it again** on the page puts a finished build back up next, when its tests fail
+  or the agent didn't name them. Before, the page had no way on from there. The next
+  agent is told what the last report left out, or how its tests failed. `aio-sdlc view`
+  offers it as `build_again`.
+
+### Changed
+
+- The page says what to do in a project that has no requirements yet, and it explains
+  code that isn't read yet without the framework's own terms.
+
 ## [0.79.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.79.2) (2026-12-31)
 
 ### Fixed

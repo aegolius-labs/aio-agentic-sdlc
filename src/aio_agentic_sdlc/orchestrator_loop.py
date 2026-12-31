@@ -8,7 +8,13 @@ from uuid import UUID
 from aio_agentic_sdlc import core, qa_step
 from aio_agentic_sdlc.agent_runtime import run_agent
 from aio_agentic_sdlc.approval_gate import GATED, approval_mode, hold_for_approval
-from aio_agentic_sdlc.built_work import built_report, built_rule, merged_report
+from aio_agentic_sdlc.built_work import (
+    built_report,
+    built_rule,
+    merged_report,
+    record_failure,
+    unnamed_in,
+)
 from aio_agentic_sdlc.core import AWAITING_APPROVAL
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.diffing_engine import (
@@ -38,7 +44,7 @@ from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, REALITY_DAG_FILE
 
 # Backlog-entry fields that belong to execution, not to the diff. Re-ingesting
 # the diff must not reset them, or in-flight work would lose its state.
-EXECUTION_FIELDS = ("status", "blockers", "variance", "qa", "built")
+EXECUTION_FIELDS = ("status", "blockers", "variance", "qa", "built", "unproven")
 
 # Actions the safe diff emits. A backlog item carrying one was cut from the
 # diff, so the diff alone decides whether it is still work (ROADMAP M4).
@@ -432,6 +438,22 @@ def work_order(task, intention_dag=None, *, rules=True):
                     "the code. The earlier tests passed with the problem in place, so "
                     "they do not show that it is fixed."
                 )
+        if rules and (lacking := unnamed_in(node, task.get("built"))):
+            lines += [
+                "",
+                "An earlier build of this is in the project, and its report did not "
+                f"name {', '.join(lacking)}. Look at what is there first. Add what is "
+                "missing, or name it if it exists, and give the whole report again.",
+            ]
+        if rules and task.get("unproven"):
+            lines += [
+                "",
+                "An earlier build of this is in the project, and a person could not "
+                "confirm it with the code and tests that its report named:",
+                task["unproven"],
+                "Find out why and fix it. If the report named the wrong code or test, "
+                "name the right one.",
+            ]
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
         if node.description:
             lines.append(f"Description: {node.description}")
@@ -528,6 +550,13 @@ def _outcome(result, returns):
     return blocker, qa_step.qa_record(result, returns)
 
 
+def _is_unchallenged(task):
+    """Return whether an earlier build is there that nothing has failed yet."""
+
+    built = isinstance(task, dict) and bool(task.get("built"))
+    return built and not task.get("unproven")
+
+
 async def _build_and_check(task):
     """Build one task and check it. Returns (variance report, blocker, QA record)."""
 
@@ -552,9 +581,15 @@ async def _build_and_check(task):
         report = variance_report(reply)
         if report is not None:
             return report, None, None
-        _record_built(task, reply)
+        renamed = _record_built(task, reply)
         built = project_fingerprint()
         if before is not None and before == built:
+            sound = not earlier or earlier["verdict"] == qa_step.PASSED
+            if result is None and sound and (renamed or _is_unchallenged(task)):
+                # The build was there already, and only its report was wrong.
+                if renamed:
+                    record_failure(task["name"], None)
+                return None, AWAITING_EVIDENCE, earlier
             if result is None:
                 # Nothing was built, so what QA said about the work still stands.
                 return None, NO_CHANGES, earlier
@@ -562,6 +597,8 @@ async def _build_and_check(task):
             disputed = f"{result.report}\n\nThe builder changed nothing and replied:\n"
             result = replace(result, report=disputed + str(reply or "").strip()[-2000:])
             break
+        if isinstance(task, dict) and task.get("unproven"):
+            record_failure(task["name"], None)
         if not check:
             return None, AWAITING_EVIDENCE, None
         result = await _check(task, base, reply)
@@ -590,20 +627,24 @@ def _record_qa(name, record):
 
 
 def _record_built(task, reply):
-    """Keep the code and tests that a building agent named, on its task."""
+    """Keep the code and tests that a building agent named, on its task.
+
+    Returns whether an earlier report on it changed.
+    """
 
     report = built_report(reply)
     if report is None:
-        return
+        return False
 
     def mutate(data):
         item = (data.get("nodes") or {}).get(task["name"])
         if item is None:
-            return None, False
-        item["built"] = merged_report(item.get("built"), report)
-        return None, True
+            return False, False
+        earlier = item.get("built")
+        item["built"] = merged_report(earlier, report)
+        return earlier is not None and earlier != item["built"], True
 
-    mutate_backlog(".", operation="backlog.built", mutator=mutate)
+    return mutate_backlog(".", operation="backlog.built", mutator=mutate)
 
 
 def unfinished_diff_tasks():

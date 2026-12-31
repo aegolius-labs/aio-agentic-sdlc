@@ -11,6 +11,7 @@ from aio_agentic_sdlc.built_work import built_report, built_rule, merged_report
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.evidence import EVIDENCE_LEDGER_FILE
 from aio_agentic_sdlc.mapping import MappingEngine
+from aio_agentic_sdlc.orchestrator_loop import NO_CHANGES
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 from tests.accepted_project import git, run
 from tests.seen import seen
@@ -203,6 +204,86 @@ def test_an_incomplete_report_offers_no_confirmation(project):
     assert found["ask"] == project_view.ASK_EVIDENCE
     yes = ("--confirmed-by", "Sam", "--reason", "Yes.")
     assert "did not name a test" in run(project, "confirm", DOUBLE, *yes, expect=1)
+
+
+def _only_reply(root, reply):
+    """Have the next agent change no file, and keep its work order."""
+
+    Path("agent.py").write_text(
+        "import pathlib, sys\n"
+        "order = pathlib.Path('.aio-agentic-sdlc/order.txt')\n"
+        "order.write_text(sys.stdin.read(), 'utf-8')\n"
+        f"print({reply!r})\n",
+        "utf-8",
+    )
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "the last round")
+
+
+def _order():
+    return Path(".aio-agentic-sdlc/order.txt").read_text("utf-8")
+
+
+def _blockers():
+    (task,) = core.load_backlog()["nodes"].values()
+    return task["blockers"]
+
+
+def _build_again(root):
+    action = next(a for a in _found()["actions"] if a["id"] == "build_again")
+    run(root, *action["command"][1:])
+    assert _found()["state"] == "queued"
+    run(root, "apply")
+
+
+def test_an_incomplete_report_can_be_completed_by_another_round(project):
+    Path("report.txt").write_text("BUILT\ncode -> recipes.py::NAME\n", "utf-8")
+    run(project, "apply")
+    _only_reply(project, "BUILT\ntest:double -> tests/test_recipes.py::test_double")
+
+    _build_again(project)
+
+    assert "did not name test:double." in _order()
+    assert _found()["built"]["missing"] == []
+    _confirm(project)
+    assert _found()["state"] == "to_accept"
+
+
+def test_a_failed_confirmation_is_told_to_the_next_agent(project):
+    run(project, "apply")
+    tests = Path("tests/test_recipes.py")
+    passes = tests.read_text("utf-8")
+    tests.write_text("def test_double():\n    assert 'soup' == 1\n", "utf-8")
+    _confirm(project, expect=1)
+    _only_reply(project, "It is fine as it is.")
+
+    _build_again(project)
+
+    assert "could not confirm it" in _order() and "assert 'soup' == 1" in _order()
+    # Nothing changed, so the failure stands.
+    assert _blockers() == [NO_CHANGES]
+
+    # The right test under another name settles it without a changed file.
+    Path("tests/test_other.py").write_text(passes, "utf-8")
+    _only_reply(project, "BUILT\ntest:double -> tests/test_other.py::test_double")
+    core.remove_blocker(next(iter(core.load_backlog()["nodes"])), NO_CHANGES)
+    run(project, "apply")
+    _confirm(project)
+    assert _found()["state"] == "to_accept"
+
+
+def test_a_build_whose_test_fails_can_be_built_again(project):
+    run(project, "apply")
+    tests = Path("tests/test_recipes.py")
+    tests.write_text("def test_double():\n    assert False\n", "utf-8")
+    _confirm(project, expect=1)
+    tests.unlink()
+
+    _build_again(project)
+
+    assert "unproven" not in next(iter(core.load_backlog()["nodes"].values()))
+    _confirm(project)
+    assert _found()["state"] == "to_accept"
 
 
 def test_code_that_is_not_there_is_not_linked(project):
