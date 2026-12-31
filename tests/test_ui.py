@@ -233,6 +233,7 @@ if "sdlc_intake" in order[:200]:
 elif "sdlc_qa" in order[:200]:
     print("I ran it.\\nCODE RUN: YES\\nQA PASSED")
 else:
+    Path("agent.pid").touch()
     while not Path("go").exists():
         time.sleep(0.05)
     with open("src/recipes.py", "a", encoding="utf-8") as code:
@@ -326,6 +327,29 @@ def test_a_build_runs_alone(sample, start, agent):
     assert _entry(view, "Share a recipe")["state"] == "on_hold"
     assert "ShareARecipe" in (sample / "src/recipes.py").read_text(encoding="utf-8")
     assert _act(server, "Timers", "unblock")[0] == 200
+
+
+def test_a_build_can_be_stopped_with_everything_it_started(sample, start, agent):
+    server = start(sample=str(sample), agent=agent)
+    job = _ask(server, "/api/build", {"project": 0})[1]["view"]["job"]
+    for _ in range(300):  # until the agent itself is at work
+        if (sample / "agent.pid").exists():
+            break
+        time.sleep(0.1)
+    assert _state(server, "Share a recipe") == "building"
+    assert _ask(server, "/api/stop", {"project": 0, "job": "another"})[0] == 409
+
+    status, body = _ask(server, "/api/stop", {"project": 0, "job": job["id"]})
+
+    assert status == 200 and body["view"]["job"]["state"] == "stopped", body
+    # It is up next again, and the agent isn't left behind.
+    assert _state(server, "Share a recipe") == "queued"
+    (sample / "go").touch()
+    time.sleep(1)
+    assert "ShareARecipe" not in (sample / "src/recipes.py").read_text(encoding="utf-8")
+    assert _ask(server, "/api/stop", {"project": 0, "job": job["id"]})[0] == 409
+    assert _ask(server, "/api/build", {"project": 0})[0] == 200
+    assert _finished(server)["job"]["state"] == "done"
 
 
 @pytest.mark.parametrize("honest", [True, False])

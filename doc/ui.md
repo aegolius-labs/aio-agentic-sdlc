@@ -45,7 +45,9 @@ pass, they are recorded as proof in your name, and you decide whether you accept
 If one fails, nothing is recorded and you see its output. This part uses no agent.
 
 One of these runs at a time in a project. While one builds, the page takes no other answers.
-You can close the page meanwhile, but the computer has to stay awake.
+You can close the page meanwhile, but the computer has to stay awake. **Stop** ends it, with
+the agent. A stopped build is up next again, and what the agent had already written stays in
+your files.
 
 The agent is the one that you are signed in to on that computer, and it uses your plan or
 your credits. `claude-code` and `codex` may change files in the project folder. Anyone who

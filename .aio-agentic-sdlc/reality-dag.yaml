@@ -2773,6 +2773,10 @@ nodes:
   description: "Put the values in the command, each joined to its option with `=`.\n\
     \n    Joined, a value that starts with a dash can't become another option.\n \
     \   "
+- id: e463662c-67ee-5882-9d43-8b291897d004
+  type: component
+  name: end_tree
+  description: End a command and everything it started, such as an agent.
 - id: ceb5c74e-a16e-5951-9339-cb0375d367a8
   type: component
   name: Project
@@ -2793,6 +2797,10 @@ nodes:
   type: component
   name: start
   description: Start an agent that drafts, builds or rewrites a requirement.
+- id: 0aeedb9b-7bac-5ee7-82ab-5817b0e48808
+  type: component
+  name: stop
+  description: Stop what is running now, if it is still what the person saw.
 - id: 68b1c091-5179-56cc-8c36-3345a8367bfb
   type: component
   name: act
@@ -4998,6 +5006,9 @@ edges:
   target: efaeb2d1-f980-5fe6-b967-8b0a6efce5d0
   type: contains
 - source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: e463662c-67ee-5882-9d43-8b291897d004
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
   target: ceb5c74e-a16e-5951-9339-cb0375d367a8
   type: contains
 - source: ceb5c74e-a16e-5951-9339-cb0375d367a8
@@ -5011,6 +5022,9 @@ edges:
   type: contains
 - source: ceb5c74e-a16e-5951-9339-cb0375d367a8
   target: 0e2fb4d4-538c-52ed-a67a-466711bb27f9
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: 0aeedb9b-7bac-5ee7-82ab-5817b0e48808
   type: contains
 - source: ceb5c74e-a16e-5951-9339-cb0375d367a8
   target: 68b1c091-5179-56cc-8c36-3345a8367bfb
@@ -6094,6 +6108,9 @@ edges:
   type: depends_on
 - source: 4020040c-0297-5da6-9966-3107d9ac83e4
   target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  type: depends_on
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
   type: depends_on
 - source: 4020040c-0297-5da6-9966-3107d9ac83e4
   target: 763b5c7a-d617-5c80-b036-8839d8e709fd

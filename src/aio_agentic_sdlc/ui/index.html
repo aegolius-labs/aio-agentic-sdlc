@@ -171,6 +171,7 @@ async function act(item, a, values, done) {
 /* An agent ended. Show what came of it, unless the person is busy with something else. */
 function finished(job) {
   if (job.state === "failed") return false;
+  if (job.state === "stopped") { S.toast = "Stopped."; return false; }
   const made = job.requirement;
   if (job.kind === "check") { S.toast = "Every test passed. Now you decide whether you accept it."; if (!S.sel) go(made.id); return false; }
   S.toast = job.kind === "revise" ? "The plan is rewritten. It needs your yes again." : !made ? job.said || "The agent is done." : made.created ? "The plan for “" + made.name + "” is ready." : "“" + made.name + "” covers that already.";
@@ -180,7 +181,7 @@ function finished(job) {
 async function start(path, body) {
   if (S.busy) return;
   S.busy = true; S.error = ""; draw();
-  try { S.view = (await call(path, { project: S.at, ...body })).view; delete S.drafts.idea; S.toast = ""; S.busy = false; if (S.sel) go(""); else draw(true); }
+  try { S.view = (await call(path, { project: S.at, ...body })).view; if (path === "/api/propose") delete S.drafts.idea; S.toast = path === "/api/stop" ? "Stopped." : ""; S.form = null; S.busy = false; if (S.sel) go(""); else draw(true); }
   catch (e) { S.busy = false; S.error = e.message; draw(true); }
 }
 const build = () => start("/api/build", {}), revise = () => start("/api/revise", {});
@@ -225,12 +226,21 @@ function lead(i) {
 }
 const row = (i) => h("button", { class: "row", onclick: () => go(i.key) }, h("span", {}, h("span", { class: "b small ask", style: "display:block" }, WORD[i.kind]), h("span", { class: "b", style: "display:block" }, i.t)), icon(GO));
 
+const DOING = { idea: "Working out what that means", revise: "Rewriting the plan", build: "Building", check: "Running the tests" };
+const STOPS = { idea: "You can send it again later.", revise: "The change you asked for stays noted.", build: "What the agent has written so far stays in the project’s files. It can start again later.", check: "Nothing is recorded." };
+function busy(j) {
+  const ask = S.form === "stop", set = (form) => () => { S.form = form; draw(); };
+  return h("div", { class: "card", role: "status" }, h("div", { style: "display:flex;align-items:center;gap:16px" }, h("span", { class: "dot think", "aria-hidden": "true" }), h("div", {}, h("div", { class: "b" }, DOING[j.kind]), h("div", { class: "mute small" }, (j.words ? "You said “" + j.words + "”. " : "") + "This can take a while, and you can close the page."))),
+    ask ? [h("p", { class: "small" }, STOPS[j.kind]), h("div", { style: "display:flex;gap:10px" }, press("Stop it", "mid", () => start("/api/stop", { job: j.id })), press("Keep going", "low", set(null)))] : h("button", { class: "link", style: "align-self:flex-start", onclick: set("stop") }, "Stop"));
+}
+
 function make() {
-  if (!S.view.agent && (S.view.job || {}).state !== "failed") return null;
-  const send = (e) => { e.preventDefault(); const words = (S.drafts.idea || "").trim(); if (words) start("/api/propose", { words }); }, j = S.view.job;
+  const j = S.view.job;
+  if (!S.view.agent && (!j || !["running", "failed"].includes(j.state))) return null;
+  const send = (e) => { e.preventDefault(); const words = (S.drafts.idea || "").trim(); if (words) start("/api/propose", { words }); };
   return h("section", { class: "idea stack", "aria-label": "Ask for something" },
-    !S.view.agent ? null : running("idea") ? h("div", { class: "card", role: "status", style: "flex-direction:row;align-items:center;gap:16px" }, h("span", { class: "dot think", "aria-hidden": "true" }), h("div", {}, h("div", { class: "b" }, "Working out what that means"), h("div", { class: "mute small" }, "You said “" + j.words + "”. This can take a few minutes, and you can close the page.")))
-      : [h("form", { class: "say ideabox", onsubmit: send }, typed("idea", { rows: 1, placeholder: "What should it do next?", "aria-label": "What should it do next?", enterkeyhint: "send", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e); } }), h("button", { class: "send", type: "submit", "aria-label": "Send your idea", disabled: S.busy || running() }, icon(UP))), h("p", { class: "mute small" }, running() ? "You can send it when the agent is done." : "You’ll see a plan before anything is built.")],
+    running() && busy(j), S.view.agent && !running("idea") &&
+      [h("form", { class: "say ideabox", onsubmit: send }, typed("idea", { rows: 1, placeholder: "What should it do next?", "aria-label": "What should it do next?", enterkeyhint: "send", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e); } }), h("button", { class: "send", type: "submit", "aria-label": "Send your idea", disabled: S.busy || running() }, icon(UP))), h("p", { class: "mute small" }, running() ? "You can send it when the agent is done." : "You’ll see a plan before anything is built.")],
     j && j.state === "failed" && S.hidden !== j.id && h("div", { class: "note bad", role: "alert" }, h("div", { class: "b" }, j.kind === "idea" ? "That didn’t become a plan" : j.kind === "revise" ? "The plan wasn’t changed" : j.kind === "check" ? "“" + j.requirement.name + "” isn’t proven" : "The build stopped"), h("div", { class: "small", style: "white-space:pre-wrap" }, j.said), h("button", { class: "link", onclick: () => { S.hidden = j.id; if (j.words && !S.drafts.idea) S.drafts.idea = j.words; draw(); } }, j.words ? "Try again" : "Close")));
 }
 
@@ -311,7 +321,7 @@ function choices(i) {
     case "unread": return a("compare") ? press("Compare it with the code", "big", () => act(i, a("compare"), {}, "Compared.")) : null;
     case "next": return S.view.agent ? h("div", { class: "stack" }, running() ? h("p", { class: "mute" }, "An agent is working. This one waits its turn.") : [press("Start building", "big", build), h("p", { class: "mute small" }, "The agent takes the most important thing that is up next, which may be a different one.")], alter) : h("div", { class: "stack" }, h("p", { class: "mute small" }, "An agent can build this next. Start one on your computer."), alter);
     case "change": return S.view.agent ? h("div", { class: "stack" }, running() ? h("p", { class: "mute" }, running("revise") ? "An agent is rewriting the plan. You’ll be asked again when it’s done." : "An agent is working on something else first.") : [h("p", {}, "An agent has to rewrite the plan before you can approve it."), press("Rewrite it now", "big", revise)]) : h("p", { class: "mute small" }, "An agent has to rewrite the plan. Ask yours to do that, and then you’ll be asked again.");
-    case "build": return h("p", { class: "mute small" }, "You’ll be asked to try it when it’s done.");
+    case "build": return running() || !S.view.agent ? h("p", { class: "mute small" }, "You’ll be asked to try it when it’s done.") : h("div", { class: "stack" }, h("p", { class: "mute" }, "This page isn’t building it now. If no other agent is, something stopped it halfway."), press("Start building", "big", build));
     default: return null;
   }
 }
