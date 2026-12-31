@@ -205,7 +205,7 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1140 passed,
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1141 passed,
 5 skipped** (measured 2026-12-31, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 

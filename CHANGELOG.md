@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.79.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.79.1) (2026-12-31)
+
+### Fixed
+
+- When the page's server refuses an answer, the reason now arrives on Windows too.
+  Before, the connection could drop and the page showed a connection error.
+
 ## [0.79.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.79.0) (2026-12-31)
 
 ### Changed

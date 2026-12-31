@@ -1,6 +1,7 @@
 """`aio-sdlc ui`: the project view as a page, and a person's answers from it."""
 
 import http.client
+import importlib.resources
 import json
 import os
 import shlex
@@ -480,12 +481,26 @@ def test_another_site_cannot_send_an_answer(sample, start):
     assert _ask(server, "/api/view/0", headers={"Host": "evil.example"})[0] == 403
 
 
+def test_a_refused_answer_still_says_why(sample, start):
+    server = start(sample=str(sample))
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=90)
+    sent = {**FROM_PAGE, "Origin": "https://evil.example"}
+    connection.request("POST", "/api/reset", b"x" * 60_000, sent)
+    # A body left unread makes the closing connection drop the answer.
+    time.sleep(0.5)
+
+    response = connection.getresponse()
+    assert response.status == 403
+    assert b"didn't come from the page" in response.read()
+    connection.close()
+
+
 def test_the_page_loads_nothing_from_elsewhere(sample, start):
     server = start(sample=str(sample))
-    status, page = _ask(server, "/")
-
-    assert status == 200
-    text = page.decode("utf-8")
+    assert _ask(server, "/")[0] == 200
+    # The packaged file, because an ad blocker can add its own script on the way.
+    folder = importlib.resources.files("aio_agentic_sdlc").joinpath("ui")
+    text = folder.joinpath("index.html").read_text(encoding="utf-8")
     assert "innerHTML" not in text
     assert "src=" not in text and "fonts.googleapis" not in text
     assert _ask(server, "/geist.woff2")[1][:4] == b"wOF2"

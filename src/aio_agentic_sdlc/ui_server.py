@@ -575,7 +575,12 @@ class _Handler(BaseHTTPRequestHandler):
         self._answer(self._get)
 
     def do_POST(self) -> None:
-        self._answer(self._post)
+        # Read before any refusal: Windows drops the answer when a connection closes
+        # with a part of the request unread.
+        length = self.headers.get("Content-Length") or ""
+        fits = re.fullmatch(r"[0-9]{1,9}", length) and int(length) <= MAX_BODY
+        body = self.rfile.read(int(length)) if fits else b""
+        self._answer(lambda person: self._post(person, body))
 
     def _get(self, person: str) -> Any:
         if self.path in _FILES:
@@ -604,7 +609,7 @@ class _Handler(BaseHTTPRequestHandler):
             return self.server.projects[number]
         raise Refused(404, "This project isn't shown here.")
 
-    def _post(self, person: str) -> Any:
+    def _post(self, person: str, body: bytes) -> Any:
         # Another site can't send this header or this type without being let in.
         origin = self.headers.get("Origin")
         host = self.headers.get("Host")
@@ -613,10 +618,7 @@ class _Handler(BaseHTTPRequestHandler):
         if not own or kind != "application/json" or not self.headers.get("X-Aio-Sdlc"):
             raise Refused(403, "This request didn't come from the page.")
         try:
-            length = int(self.headers.get("Content-Length") or "")
-            if not 0 <= length <= MAX_BODY:
-                raise ValueError
-            request = json.loads(self.rfile.read(length))
+            request = json.loads(body)
             if not isinstance(request, dict):
                 raise ValueError
         except ValueError:
