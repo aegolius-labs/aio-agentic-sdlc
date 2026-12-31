@@ -66,10 +66,11 @@ OFFERED = frozenset(
 MAX_BODY = 64 * 1024
 MAX_VALUE = 4_000
 COMMAND_SECONDS = 180
-IDEA, BUILD, REVISE = "idea", "build", "revise"
-JOBS = (IDEA, BUILD, REVISE)
-JOB_SECONDS = {IDEA: 15 * 60, BUILD: 2 * 60 * 60, REVISE: 60 * 60}
+IDEA, BUILD, REVISE, CHECK = "idea", "build", "revise", "check"
+JOBS = (IDEA, BUILD, REVISE, CHECK)
+JOB_SECONDS = {IDEA: 15 * 60, BUILD: 2 * 60 * 60, REVISE: 60 * 60, CHECK: 60 * 60}
 MAX_SAID = 1_500
+WAIT = "Something is still running. Wait until it is done."
 # The view also depends on the code, which this doesn't watch. So read again at times.
 KEEP_SECONDS = 30
 _PLACEHOLDER = re.compile(r"^\{(\w+)\}$")
@@ -209,9 +210,21 @@ class Project:
         command = ["revise" if kind == REVISE else "apply"]
         if kind == IDEA:
             command = ["propose", "--format", "json", "--", words]
+        self._begin(kind, command, words=words)
+
+    def _begin(
+        self,
+        kind: str,
+        command: list[str],
+        *,
+        words: str = "",
+        requirement: dict[str, Any] | None = None,
+    ) -> None:
+        """Run a command that takes long, beside the page and one at a time."""
+
         with self._lock:
             if self._busy(*JOBS):
-                raise Refused(409, "An agent is still working. Wait until it is done.")
+                raise Refused(409, WAIT)
             job = {
                 "id": secrets.token_hex(8),
                 "kind": kind,
@@ -219,20 +232,23 @@ class Project:
                 "words": words,
                 "started_at": datetime.now(timezone.utc).isoformat(),
                 "said": None,
-                "requirement": None,
+                "requirement": requirement,
             }
             self.job = job
         threading.Thread(target=self._work, args=(job, command), daemon=True).start()
 
     def _work(self, job: dict[str, Any], command: list[str]) -> None:
-        """Run the agent's command to its end, and keep what came of it."""
+        """Run the command to its end, and keep what came of it."""
 
-        state, said, requirement = "failed", None, None
+        state, said, requirement = "failed", None, job["requirement"]
+        env = dict(os.environ)
+        if self.agent:
+            env[RUNTIME_ENV] = self.agent
         try:
             done = subprocess.run(
                 [sys.executable, "-X", "utf8", "-m", "aio_agentic_sdlc.cli", *command],
                 cwd=self.root,
-                env={**os.environ, RUNTIME_ENV: self.agent},
+                env=env,
                 capture_output=True,
                 encoding="utf-8",
                 errors="replace",
@@ -252,7 +268,7 @@ class Project:
                     last = output.splitlines()[-1] if output else ""
                     said = last if last.startswith("Apply completed") else None
         except subprocess.TimeoutExpired:
-            said = "The agent took too long, so it was stopped."
+            said = "It took too long, so it was stopped."
         except Exception as error:  # a job that ends must never look like it runs
             state, said = "failed", f"{type(error).__name__}: {error}"
         self._kept = None
@@ -282,8 +298,8 @@ class Project:
             raise Refused(422, said or "The command failed without saying why.")
         return done.stdout
 
-    def _find(self, request: dict[str, Any]) -> dict[str, Any]:
-        """Return the action, if the person still sees the entry as it is now."""
+    def _find(self, request: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Return the entry and its action, if the person still sees the entry as it is now."""
 
         if self.read_only:
             raise Refused(
@@ -295,7 +311,7 @@ class Project:
                 continue
             for action in entry["actions"]:
                 if action["command"] == request.get("command"):
-                    return action
+                    return entry, action
         raise Refused(409, "This changed while you were looking. Check it again.")
 
     def act(self, request: dict[str, Any], person: str) -> dict[str, Any]:
@@ -305,11 +321,11 @@ class Project:
         if not isinstance(given, dict):
             raise Refused(400, "The values are not readable.")
         with self._lock:
-            if self._busy(BUILD, REVISE):
-                # A build is checked for approvals that change meanwhile, and a
-                # revision must not meet an answer to the version before it.
-                raise Refused(409, "An agent is working. Answer when it is done.")
-            action = self._find(request)
+            if self._busy(BUILD, REVISE, CHECK):
+                # A build is checked for approvals that change meanwhile. A revision
+                # or a check must not meet an answer to the version before it.
+                raise Refused(409, WAIT)
+            entry, action = self._find(request)
             values = {**given, "person": person}
             for name in action["needs"]:
                 value = values.get(name)
@@ -320,6 +336,11 @@ class Project:
             command = fill(action["command"], values)
             if action["id"] == "review_mapping":
                 return {"candidates": self._candidates(command)}
+            if action["id"] == "confirm_built":
+                # It runs the project's own tests, which can take minutes.
+                about = {"id": entry["id"], "name": entry["name"]}
+                self._begin(CHECK, command[1:], requirement=about)
+                return {"view": self.shown()}
             self._run(command)
             if action["id"] == "approve_mapping":
                 # The link is in the code now, so the code has to be read again.
@@ -356,7 +377,7 @@ class Project:
             raise Refused(403, "Only the sample can be started again.")
         with self._lock:
             if self._busy(*JOBS):
-                raise Refused(409, "An agent is still working. Wait until it is done.")
+                raise Refused(409, WAIT)
             self.job = None
             self.root.mkdir(parents=True, exist_ok=True)
             there = list(self.root.iterdir())

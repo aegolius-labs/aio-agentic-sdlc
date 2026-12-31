@@ -39,7 +39,12 @@ three more things, each only when you press the button:
 - **Start building.** `aio-sdlc apply` takes the most important requirement that you
   approved, and a second agent checks the result.
 
-One agent runs at a time in a project. While one builds, the page takes no other answers.
+When a build is done, the page shows what the agent made and what the second agent said.
+**Run its tests** runs the tests that the agent named (`aio-sdlc confirm`). If all of them
+pass, they are recorded as proof in your name, and you decide whether you accept the work.
+If one fails, nothing is recorded and you see its output. This part uses no agent.
+
+One of these runs at a time in a project. While one builds, the page takes no other answers.
 You can close the page meanwhile, but the computer has to stay awake.
 
 The agent is the one that you are signed in to on that computer, and it uses your plan or

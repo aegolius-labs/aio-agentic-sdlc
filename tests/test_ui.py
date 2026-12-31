@@ -230,12 +230,25 @@ if "sdlc_intake" in order[:200]:
             "impact": 4,
             "effort": 2,
         }))
+elif "sdlc_qa" in order[:200]:
+    print("I ran it.\\nCODE RUN: YES\\nQA PASSED")
 else:
     while not Path("go").exists():
         time.sleep(0.05)
     with open("src/recipes.py", "a", encoding="utf-8") as code:
         code.write("\\n\\nclass ShareARecipe:\\n    pass\\n")
+    name = "test_share" if Path("honest").exists() else "test_broken"
+    tests = Path("tests/test_recipes.py")
+    text = tests.read_text(encoding="utf-8")
+    check = f"    def {name}(self):\\n        assert {name!r} == 'test_share'\\n\\n"
+    tests.write_text(
+        text.replace("    def test_save", check + "    def test_save", 1),
+        encoding="utf-8",
+    )
     print("Built.")
+    print("BUILT")
+    print("code -> src/recipes.py::ShareARecipe")
+    print(f"test:share-1 -> tests/test_recipes.py::RecipesTest::{name}")
 """
 
 
@@ -313,6 +326,34 @@ def test_a_build_runs_alone(sample, start, agent):
     assert _entry(view, "Share a recipe")["state"] == "on_hold"
     assert "ShareARecipe" in (sample / "src/recipes.py").read_text(encoding="utf-8")
     assert _act(server, "Timers", "unblock")[0] == 200
+
+
+@pytest.mark.parametrize("honest", [True, False])
+def test_a_finished_build_is_proven_by_its_own_tests(sample, start, agent, honest):
+    server = start(sample=str(sample), agent=agent)
+    (sample / "go").touch()
+    if honest:
+        (sample / "honest").touch()
+    _ask(server, "/api/build", {"project": 0})
+    _finished(server)
+
+    status, body = _act(server, "Share a recipe", "confirm_built", reason="Go on.")
+    assert status == 200, body
+    assert body["view"]["job"]["kind"] == "check"
+    assert _act(server, "Timers", "unblock")[0] == 409
+    view = _finished(server)
+
+    built = _entry(view, "Share a recipe")
+    if honest:
+        assert view["job"]["state"] == "done", view["job"]
+        assert built["state"] == "to_accept"
+        assert built["checks"][0]["satisfied"] is True
+        assert _act(server, "Share a recipe", "accept", reason="Yes.")[0] == 200
+        assert _state(server, "Share a recipe") == "working"
+    else:
+        assert view["job"]["state"] == "failed"
+        assert "test_broken" in view["job"]["said"]
+        assert built["state"] == "on_hold" and not built["checks"][0]["satisfied"]
 
 
 def test_starting_over_replaces_the_sample_and_nothing_else(sample, tmp_path, start):
