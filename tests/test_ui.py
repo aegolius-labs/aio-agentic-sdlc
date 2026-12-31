@@ -492,7 +492,30 @@ def test_a_refused_answer_still_says_why(sample, start):
     response = connection.getresponse()
     assert response.status == 403
     assert b"didn't come from the page" in response.read()
+
+    # A close right after an answer can lose it, so the connection goes on.
+    used = connection.sock
+    connection.request("GET", "/api/view/9")
+    assert connection.getresponse().read() and connection.sock is used
     connection.close()
+
+
+@pytest.mark.parametrize(
+    "unread",
+    [{"Content-Length": "65537"}, {"Transfer-Encoding": "chunked"}],
+)
+def test_a_request_that_is_not_read_ends_the_connection(sample, start, unread):
+    server = start(sample=str(sample))
+    for method in ("GET", "POST"):
+        connection = http.client.HTTPConnection("127.0.0.1", server.server_port)
+        connection.putrequest(method, "/api/view/9")
+        for name, value in {**FROM_PAGE, **unread}.items():
+            connection.putheader(name, value)
+        connection.endheaders()
+        response = connection.getresponse()
+        assert response.status in (400, 404)
+        assert response.headers["Connection"] == "close"
+        connection.close()
 
 
 def test_the_page_loads_nothing_from_elsewhere(sample, start):
