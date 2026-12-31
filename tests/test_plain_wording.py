@@ -114,7 +114,7 @@ def test_a_broken_file_never_hides_a_requirement(project):
 
     view = project_view.project_view(".")
 
-    assert len(view["requirements"]) == 11
+    assert len(view["requirements"]) == 12
     assert view["requirements"][0]["plain"]["title"] is None
     assert any(WORDING_FILE in notice for notice in view["notices"])
     plan = _view("Plan a week")

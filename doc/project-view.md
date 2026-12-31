@@ -22,7 +22,7 @@ It holds one requirement in each state except `not_compared`.
 | `summary` | `needs_you`, `working`, `building`, and `states`: how many requirements are in each state |
 | `requirements` | See below |
 | `other_work` | Work that belongs to no single requirement, such as a missing link between two |
-| `findings` | Defects that testing found outside every requirement. A person decides on each |
+| `findings` | Defects that testing found outside every requirement. A person decides on each, with its `actions`. A finding asked about before 0.75.0 has none until `dag-tool qa ask` runs again |
 | `notices` | Things that limit what the view can say, such as code that isn't read |
 | `digest` | Changes only when something above changes. Redraw when it does |
 | `code_read_at` | When the file about the code was last written. The view never reads the code again. A fresh Git checkout also sets this time |
@@ -75,6 +75,7 @@ A requirement is in exactly one state. The first one that fits wins:
 | `rejected` | The person turned it down | |
 | `question` | It isn't approved, and a question is open | yes |
 | `to_approve` | It isn't approved yet | yes |
+| `revising` | The person asked for a change, and an agent has yet to rewrite it. `note` has their words | |
 | `to_accept` | The work is finished. The person accepts it or sends it back | yes |
 | `on_hold` | Something blocks it. `note` says what | yes |
 | `building` | An agent works on it now. No stage or percentage is known | |
@@ -97,6 +98,8 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `approve_and_queue` | Approves a requirement and records that it isn't built yet, with one yes. It is there only when nothing in the code looks like the requirement, and `note` says so: show that before the person answers. The command reads the code again. If something looks like it by then, only the approval is recorded and the state becomes `to_decide` |
 | `approve`, `reject` | Decides on a requirement. `approve` leaves open whether it is already built |
 | `answer` | Answers one open question. There is one action for each, in the order of `questions`. It approves nothing |
+| `request_change` | Sends the requirement back to be rewritten. `change` is what the person wants, in their own words. An earlier approval no longer holds, so tell them that they will be asked again |
+| `revise_requested` | Has an agent rewrite every requirement in `revising`, and handle the documents in the inbox. It takes as long as the agent does. Then the person decides again |
 | `revise` | Records a revised requirement. `payload_file` is the complete Intent IR |
 | `review_mapping` | Shows the code that may already do it. It gives `candidate` and `digest` |
 | `approve_mapping` | Records that this code does it |
@@ -106,6 +109,7 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `accept`, `send_back` | Decides on finished work. `check` is the id of a check that fails |
 | `report_problem` | Reopens a requirement that works. `check` is the id of the check that the problem breaks |
 | `unblock` | Lifts one hold |
+| `request_fix`, `leave` | Answers a finding. `request_fix` drafts a requirement from the person's words, which they still approve. `leave` records why the defect stays |
 
 Only a person's own answer may fill `person` and `reason`.
 

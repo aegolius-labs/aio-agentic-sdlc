@@ -51,6 +51,7 @@ from aio_agentic_sdlc.intent_store import (
     create_intent_node_file,
     decide_intent_file,
     initial_dag_metadata,
+    request_change_file,
     update_intent_file,
 )
 from aio_agentic_sdlc.mapping import (
@@ -676,6 +677,52 @@ def intent_apply_migration(project_path, plan_file, output):
         click.secho(
             f"Error applying legacy intent migration: {str(e)}", err=True, fg="red"
         )
+        sys.exit(1)
+
+
+@intent.command("request-change")
+@click.option(
+    "--file",
+    default=INTENTION_DAG_FILE,
+    show_default=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the Intention DAG yaml file.",
+)
+@click.option("--node-id", required=True, help="The requirement to change.")
+@click.option("--change", required=True, help="What should change, in their words.")
+@click.option("--requested-by", required=True, help="The person who wants it.")
+@click.option("--requested-at", help="Timezone-aware ISO-8601 time (default: now).")
+@click.option(
+    "--expected-revision",
+    required=True,
+    type=click.IntRange(min=1),
+    help="The intent's current revision, from `dag-tool intent-summary`.",
+)
+def intent_request_change(
+    file, node_id, change, requested_by, requested_at, expected_revision
+):
+    """Send a requirement back to be rewritten the way a person asked.
+
+    Their words are kept with it, and an earlier approval no longer holds. An
+    agent then revises it (`aio-sdlc plan`), and the person decides again.
+    """
+    try:
+        revision = request_change_file(
+            file,
+            node_id,
+            change=change,
+            requested_by=requested_by,
+            requested_at=audit_time(requested_at, "--requested-at"),
+            expected_revision=expected_revision,
+            generator_version=f"aio-agentic-sdlc/{__version__}",
+        )
+        click.echo(
+            f"Recorded what {requested_by} wants changed at revision {revision}. "
+            "The requirement is a draft again. `aio-sdlc plan` has an agent rewrite "
+            "it, and then it needs a new approval."
+        )
+    except Exception as e:
+        click.secho(f"Error recording the change: {str(e)}", err=True, fg="red")
         sys.exit(1)
 
 

@@ -112,6 +112,18 @@ dag-tool intent answer --file .aio-agentic-sdlc/intention-dag.yaml --node-id <gu
   --answered-by "<the person>" --expected-revision <current revision>
 ```
 
+When they want something changed but nobody can revise it right now, or `aio-sdlc status` says that an
+agent must rewrite a requirement, their words are kept with it:
+
+```bash
+dag-tool intent request-change --node-id <guid> --change "<their words>" \
+  --requested-by "<the person>" --expected-revision <current revision>
+```
+
+The requirement is a draft from then on, also if it was approved. Revise it so that it says what they
+asked for, keep the rest and all provenance, and set it back to `review_required`. `aio-sdlc plan` gives
+the same job to an agent.
+
 Before you ask, see whether any code already does it:
 
 ```bash

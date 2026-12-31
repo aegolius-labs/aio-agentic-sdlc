@@ -575,6 +575,8 @@ https://github.com/aegolius-labs/aio-agentic-sdlc/blob/main/plugins/aio-agentic-
 - Do not add backlog tasks. Tasks come from the difference between approved intent and the code.
 - A document titled "Variance report" says that an existing node could not be built as written. Do
   not create a node for it. Propose a new revision of that node with `dag-tool intent set`.
+- Then word each requirement for the person: `dag-tool wording missing --intent-id <guid>` prints a
+  form, and `dag-tool wording set --file <form>` stores it. Use everyday words and keep every condition.
 - Never edit files under {WORKSPACE_DIR}/ by hand.
 """
 
@@ -587,6 +589,57 @@ async def _run_architect_subagent(inbox_files):
         ARCHITECT_INSTRUCTIONS,
         f"Turn these requirements documents into Intention nodes: {files_str}.",
     )
+
+
+REVISION_TASK = f"""A person asked for changes to requirements that already exist. Revise each one with
+`dag-tool intent set --file {INTENTION_DAG_FILE}`. Do not create a new node for it.
+
+- Change the acceptance criteria, assumptions and open questions so that they say what the person asked
+  for. Keep everything they did not ask to change, all provenance and the whole revision history.
+- Where their words leave something open, add it as an open question. Do not decide it for them.
+- Set the approval to review_required.
+"""
+
+
+def _requested_changes():
+    """Return each requirement that a person wants changed, with their words."""
+
+    from .dag_manager import DAGManager
+    from .intent_store import requested_changes
+
+    if not os.path.exists(INTENTION_DAG_FILE):
+        return []
+    return [
+        (node.id, node.name, changes)
+        for node in DAGManager.load(INTENTION_DAG_FILE).nodes.values()
+        if (changes := requested_changes(node.intent))
+    ]
+
+
+async def _run_revision_subagent(requests):
+    from aio_agentic_sdlc.agent_runtime import run_agent
+
+    listed = [
+        f'- {name} ({node_id}): "{change}"'
+        for node_id, name, changes in requests
+        for change in changes
+    ]
+    await run_agent(ARCHITECT_INSTRUCTIONS, "\n".join([REVISION_TASK, *listed]))
+
+
+def _revise_requested():
+    """Have an agent rewrite the requirements that a person wants changed."""
+
+    import asyncio
+
+    if not (requests := _requested_changes()):
+        return
+    asyncio.run(_run_revision_subagent(requests))
+    for _, name, _ in _requested_changes():
+        print(
+            f"Warning: '{name}' still waits for the change a person asked for.",
+            file=sys.stderr,
+        )
 
 
 def _require_dags():
@@ -685,6 +738,7 @@ def plan_cmd(args):
                     except Exception as e:
                         print(f"Error archiving {file_path}: {e}", file=sys.stderr)
 
+        _revise_requested()
         _require_dags()
         intention_dag = DAGManager.load(INTENTION_DAG_FILE)
         reality_dag = DAGManager.load(REALITY_DAG_FILE)
