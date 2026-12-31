@@ -2050,6 +2050,39 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-31T01:32:19.045108Z",
       "statement_sha256": "62950c1e025ea0ed3617b012d48fc513c20265ab19958d07dc2ce4bca1667f99"
+    },
+    {
+      "intent_id": "42c15e4f-0378-42de-8833-95b8bab9101d",
+      "criterion_id": "CHANGE-AC1",
+      "reference": "test:change-in-own-words",
+      "level": "tested",
+      "locator": "tests/test_project_view.py::test_a_person_changes_a_requirement_in_their_own_words",
+      "summary": "Waiting, queued, held and working requirements go back with the person's words, and no task for them is authorized.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:40:49.165062Z",
+      "statement_sha256": "9f8fb07e2355c8382282fd8b55e680609bdfbd8c07d4ae77433041ac1dcf3d24"
+    },
+    {
+      "intent_id": "42c15e4f-0378-42de-8833-95b8bab9101d",
+      "criterion_id": "CHANGE-AC2",
+      "reference": "test:agent-rewrites-request",
+      "level": "tested",
+      "locator": "tests/test_project_view.py::test_an_agent_rewrites_the_requirement_and_the_person_decides_again",
+      "summary": "plan gives a scripted agent the requirement and the words, and the revised requirement waits for approval.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:40:49.416333Z",
+      "statement_sha256": "cee3747edc0c59631f8e076ea8210c4892d8e43810ffe8486d943503aa2d1346"
+    },
+    {
+      "intent_id": "42c15e4f-0378-42de-8833-95b8bab9101d",
+      "criterion_id": "CHANGE-AC2",
+      "reference": "test:warns-when-not-rewritten",
+      "level": "tested",
+      "locator": "tests/test_project_view.py::test_a_requirement_the_agent_did_not_rewrite_still_waits",
+      "summary": "When the agent revises nothing, plan warns and the requirement stays in revising.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:40:49.664743Z",
+      "statement_sha256": "cee3747edc0c59631f8e076ea8210c4892d8e43810ffe8486d943503aa2d1346"
     }
   ]
 }

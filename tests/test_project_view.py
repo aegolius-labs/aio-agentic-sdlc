@@ -7,21 +7,26 @@ it with Prettier.
 """
 
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
-from aio_agentic_sdlc import core, orchestrator_loop, project_view
+from aio_agentic_sdlc import agent_runtime, cli, core, orchestrator_loop, project_view
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Edge, Metadata, Node
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine
 from aio_agentic_sdlc.evidence import EvidenceEvaluator, load_evidence_ledger
-from aio_agentic_sdlc.outside_findings import WAITING_FINDINGS_DIR
+from aio_agentic_sdlc.intent_ir import IntentIR
+from aio_agentic_sdlc.intent_store import update_intent_file
+from aio_agentic_sdlc.qa_findings import findings_digest
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER, hold_for_variance
+from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 from tests.accepted_project import run
 
 FIXTURE = Path(__file__).parent / "fixtures" / "project-view" / "view.json"
+FINDINGS = Path(__file__).parent / "fixtures" / "seam-b" / "findings.json"
 WORKSPACE = Path(".aio-agentic-sdlc")
 AT = "2026-12-30T12:00:00Z"
 CHANGES_EACH_TIME = ("generated_at", "code_read_at", "generator", "digest")
@@ -44,6 +49,7 @@ WANTS = [
     ("Save a recipe", "approved", "Keep my recipes", "working"),
     ("Backups", "approved", "Never lose one", "set_aside"),
     ("Recipe chat", "rejected", "Let me talk to it", "rejected"),
+    ("Shopping list", "review_required", "Tell me what to buy", "revising"),
 ]
 STATE = {"variance": "on_hold"}
 
@@ -146,14 +152,16 @@ def _decide(intention, reality, classes):
     )
 
 
-def _finding():
-    folder = Path(WAITING_FINDINGS_DIR)
-    folder.mkdir(parents=True)
-    (folder / "crash.md").write_text(
-        "# The app closes on an empty name\n\n- Severity: high\n"
-        "- Finding: `aqk:S-1/F-1`\n",
-        encoding="utf-8",
-    )
+def _finding(root):
+    document = json.loads(FINDINGS.read_text(encoding="utf-8"))
+    finding = next(f for f in document["findings"] if not f["intent_guid"])
+    finding["title"] = "The app closes on an empty name"
+    finding["severity"] = "high"
+    document["findings"] = [finding]
+    document["digest"] = findings_digest(document)
+    Path("findings.json").write_text(json.dumps(document), encoding="utf-8")
+    ask = ("qa", "ask", "--project-path", ".", "--findings", "findings.json")
+    run(root, *ask, module="dag_cli")
 
 
 def build_recipe_project(root):
@@ -215,7 +223,14 @@ def build_recipe_project(root):
     form = json.dumps({timers.id: wording})
     Path("wording.json").write_text(form, encoding="utf-8")
     run(root, "wording", "set", "--file", "wording.json", module="dag_cli")
-    _finding()
+    _finding(root)
+    asked = ("--change", "Sort it by shop.", "--requested-by", "Sam")
+    run(
+        root,
+        *("intent", "request-change", "--node-id", nodes["revising"].id, *asked),
+        *("--expected-revision", "1", "--requested-at", AT),
+        module="dag_cli",
+    )
 
 
 @pytest.fixture
@@ -405,7 +420,7 @@ def test_a_requirement_the_agent_could_not_build_shows_the_report(project):
     assert held["note"] == "Shared recipes come from the network."
     assert held["ask"] == project_view.ASK_VARIANCE
     assert VARIANCE_BLOCKER not in json.dumps(held)
-    assert [a["id"] for a in held["actions"]] == ["revise"]
+    assert [a["id"] for a in held["actions"]] == ["request_change", "revise"]
 
 
 def test_a_folder_that_is_not_set_up_gives_an_empty_view(tmp_path):
@@ -414,6 +429,117 @@ def test_a_folder_that_is_not_set_up_gives_an_empty_view(tmp_path):
     assert view["project"]["set_up"] is False
     assert view["requirements"] == [] and view["code_read_at"] is None
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    "name", ["Plan a week", "Share a recipe", "Offline mode", "Save a recipe"]
+)
+def test_a_person_changes_a_requirement_in_their_own_words(project, name):
+    before = _by_name(project_view.project_view(project))[name]
+    words = "Also for eight people."
+
+    assert _do(project, name, "request_change", person="Sam", change=words) == (
+        "revising"
+    )
+
+    view = project_view.project_view(project)
+    found = _by_name(view)[name]
+    assert found["note"] == words and found["said"] == [*before["said"], words]
+    assert found["needs_you"] is False and found["approval"]["by"] is None
+    assert found["checks"][0]["statement"] == before["checks"][0]["statement"]
+    orchestrator_loop.ingest_diff()
+    assert not any(
+        task["implementation_authorized"]
+        for title, task in core.load_backlog()["nodes"].items()
+        if f"'{name}'" in title
+    )
+    assert "An agent must rewrite these" in run(project, "status")
+
+
+def test_an_agent_rewrites_the_requirement_and_the_person_decides_again(
+    project, monkeypatch, capsys
+):
+    told = []
+
+    async def agent(instructions, task):
+        if "Sort it by shop." not in task:
+            return  # the inbox, which has a variance report
+        told.append(task)
+        dag = DAGManager.load(INTENTION_DAG_FILE)
+        intent = next(n for n in dag.nodes.values() if n.id == wanted["id"]).intent
+        payload = intent.model_dump(mode="json")
+        payload["approval"] = {"state": "review_required"}
+        last = payload["revision_history"][-1]
+        payload["revision_history"].append(
+            last | {"revision": last["revision"] + 1, "summary": "Sorted by shop."}
+        )
+        revised = IntentIR.model_validate(payload)
+        update_intent_file(
+            INTENTION_DAG_FILE, wanted["id"], revised, expected_revision=2
+        )
+
+    wanted = _by_name(project_view.project_view(project))["Shopping list"]
+    assert [a["id"] for a in wanted["actions"]] == [
+        "revise_requested",
+        "request_change",
+    ]
+    monkeypatch.setattr(agent_runtime, "run_agent", agent)
+    monkeypatch.setattr(sys, "argv", ["aio-sdlc", *wanted["actions"][0]["command"][1:]])
+
+    cli.main()
+
+    (task,) = told
+    assert "Sort it by shop." in task and wanted["id"] in task
+    assert "still waits for the change" not in capsys.readouterr().err
+    found = _by_name(project_view.project_view(project))["Shopping list"]
+    assert found["state"] == "to_approve"
+    assert "Sort it by shop." in found["said"]
+
+
+@pytest.mark.parametrize("answer", ["request_fix", "leave"])
+def test_a_person_answers_a_finding(project, answer):
+    (finding,) = project_view.project_view(project)["findings"]
+    assert [a["id"] for a in finding["actions"]] == ["request_fix", "leave"]
+    action = next(a for a in finding["actions"] if a["id"] == answer)
+
+    command = _command(action, person="Sam", reason="It annoys me.")
+    run(project, *command[1:], module="dag_cli")
+
+    view = project_view.project_view(project)
+    assert view["findings"] == []
+    assert not list(Path(finding["document"]).parent.iterdir())
+    drafted = _by_name(view).get(finding["title"])
+    if answer == "leave":
+        assert drafted is None
+    else:
+        assert drafted["state"] == "to_approve"
+        assert drafted["said"] == ["It annoys me."]
+
+
+def test_a_finding_without_its_file_still_shows(project):
+    (finding,) = project_view.project_view(project)["findings"]
+    Path(finding["document"]).with_suffix(".json").unlink()
+
+    (shown,) = project_view.project_view(project)["findings"]
+
+    assert shown == finding | {"actions": []}
+
+
+def test_a_requirement_the_agent_did_not_rewrite_still_waits(
+    project, monkeypatch, capsys
+):
+    async def agent(_instructions, _task):
+        pass
+
+    monkeypatch.setattr(agent_runtime, "run_agent", agent)
+    monkeypatch.setattr(sys, "argv", ["aio-sdlc", "plan"])
+
+    cli.main()
+
+    warned = capsys.readouterr().err
+    assert "'Shopping list' still waits for the change a person asked for" in warned
+    found = _by_name(project_view.project_view(project))["Shopping list"]
+    assert found["state"] == "revising"
 
 
 if __name__ == "__main__":

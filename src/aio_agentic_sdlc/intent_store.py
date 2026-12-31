@@ -12,6 +12,8 @@ from .intent_ir import (
     ApprovalState,
     IntentIR,
     IntentRevision,
+    Provenance,
+    ProvenanceType,
 )
 from .workspace import WORKSPACE_DIR
 
@@ -278,3 +280,82 @@ def answer_question_file(
         return revision.revision
 
     return mutate_dag_file(filepath, resolve)
+
+
+_CHANGE_ASKED = " asked for a change: "
+
+
+def requested_changes(intent: IntentIR | None) -> list[str]:
+    """Return the changes a person asked for that no revision has worked in yet."""
+
+    if intent is None or intent.approval.state != ApprovalState.DRAFT:
+        return []
+    asked = []
+    for revision in reversed(intent.revision_history):
+        _, mark, words = revision.summary.partition(_CHANGE_ASKED)
+        if not mark:
+            break
+        asked.insert(0, words)
+    return asked
+
+
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-31T01:40:26.150830+00:00","approved_by":"Felix","candidate_reality_id":"1b323f67-7749-5451-ad25-bed01a393aed","evidence_digest":"f4227729eaca47cdbcdca602a85d7054343155766c815b24728e9ff1a8eee687","intent_id":"42c15e4f-0378-42de-8833-95b8bab9101d","rationale":"request_change_file records the person's words and takes the approval back; plan has the agent rewrite. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/intent_store.py","source_sha256":"b1fc68c51497500f0f284ad1c03c87f309cc51252892a4f3e6d7beb8be02088c","symbol_kind":"function","symbol_name":"request_change_file","symbol_sha256":"00fe7462444d0508f081803ab540ecbe88f49afdf378b4d63248aaa2823817b1"}
+# aio-sdlc-node: 42c15e4f-0378-42de-8833-95b8bab9101d
+def request_change_file(
+    filepath: str | Path,
+    node_id: str,
+    *,
+    change: str,
+    requested_by: str,
+    requested_at: datetime,
+    expected_revision: int,
+    generator_version: str,
+) -> int:
+    """Record in a person's words what a requirement should say instead.
+
+    The words become provenance, and the requirement goes back to draft until
+    someone revises it. An approval or rejection no longer holds: the person has
+    just said that they want something else. Nothing rewrites the criteria here.
+    """
+
+    change, requested_by = " ".join(change.split()), requested_by.strip()
+    if not change or not requested_by:
+        raise IntentStoreError("a change needs its words and the person who wants it")
+
+    def request(manager):
+        node = manager.get_node(node_id)
+        current = node.intent
+        if current is None:
+            raise IntentStoreError(f"node {node_id} has no Intent IR to change")
+        found = current.revision_history[-1].revision
+        if found != expected_revision:
+            raise IntentStoreError(
+                f"stale Intent IR revision for node {node_id}: "
+                f"expected {expected_revision}, found {found}"
+            )
+        said = Provenance(
+            source_type=ProvenanceType.HUMAN_STATEMENT,
+            reference=f"{requested_by}, {requested_at.isoformat()}",
+            statement=change,
+        )
+        revision = IntentRevision(
+            revision=found + 1,
+            recorded_at=requested_at,
+            actor=requested_by,
+            generator_version=generator_version,
+            summary=f"{requested_by}{_CHANGE_ASKED}{change}",
+        )
+        changed = current.model_copy(
+            update={
+                "provenance": [*current.provenance, said],
+                "revision_history": [*current.revision_history, revision],
+                "generator_version": generator_version,
+                "approval": Approval(state=ApprovalState.DRAFT),
+            }
+        )
+        manager.update_node(
+            node_id, intent=IntentIR.model_validate(changed.model_dump())
+        )
+        return revision.revision
+
+    return mutate_dag_file(filepath, request)

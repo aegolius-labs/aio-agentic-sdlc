@@ -40,6 +40,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Create intent node | `create_intent_node` | `dag-tool intent create-node ...` |
 | Revise Intent IR | `set_intent` | `dag-tool intent set ...` |
 | Record a person's answer to an open question | CLI only | `dag-tool intent answer ...` |
+| Record what a person wants changed | CLI only | `dag-tool intent request-change ...` |
 | Word a requirement for a person | CLI only | `dag-tool wording missing`, then `dag-tool wording set --file ...` |
 | See whether any code looks like a requirement | CLI only | `dag-tool intent find-code --node-id ...` |
 | Record a person's approval or rejection of intent | CLI only | `dag-tool intent decide ... [--not-built]` |
