@@ -67,8 +67,8 @@ state (`draft` / `review_required` / `approved` / `rejected`).
 Unknown fields fail validation. Revisions start at 1 and increase strictly. Approved
 intent requires both an approver and a timestamp.
 
-`set_intent` and `dag-tool intent set` are the only supported single-node mutation
-surfaces. They lock, require the caller's expected revision, preserve history, append
+Change a node's intent only with `set_intent` and the `dag-tool intent` commands: `revise`
+for some texts, `set` for a whole payload. They lock, require the caller's expected revision, preserve history, append
 exactly one revision, and atomically replace the file. Review and validation commands
 (`intent-summary`, `validate-intent`) never mutate.
 
