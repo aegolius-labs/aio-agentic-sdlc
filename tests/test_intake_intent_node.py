@@ -95,6 +95,16 @@ def test_a_new_node_cannot_arrive_already_decided(project, payload, state):
 
 def test_a_person_approves_the_recorded_node_as_the_guide_says(project, payload):
     _create(project, payload)
+    answered = CliRunner().invoke(
+        cli,
+        [
+            "intent", "answer", "--file", str(_dag(project)),
+            "--node-id", NODE_ID, "--question", payload["ambiguities"][0]["question"],
+            "--answer", "No limit.", "--answered-by", "Test Reviewer",
+            "--expected-revision", "1",
+        ],
+    )  # fmt: skip
+    assert answered.exit_code == 0, answered.output
 
     result = CliRunner().invoke(
         cli,
@@ -104,7 +114,7 @@ def test_a_person_approves_the_recorded_node_as_the_guide_says(project, payload)
             "--decided-by", "Test Reviewer",
             "--decided-at", "2026-01-15T15:00:00Z",
             "--rationale", "This is what I asked for.",
-            "--expected-revision", "1",
+            "--expected-revision", "2",
         ],
     )  # fmt: skip
 

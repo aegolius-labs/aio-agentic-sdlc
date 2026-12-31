@@ -138,6 +138,13 @@ Tell the person what it says, and ask once:
 - **Some code may already do it, or the code can't show it:** ask only for the approval, and leave out
   `--not-built`. Whether it is already built is a separate question, at reality reconciliation.
 
+A requirement with an open question can't be approved. Record their answers first. "You decide" is an
+answer too: tell them what you choose and record both.
+
+When they ask you to approve several at once, or before they saw them, show them all first and ask for
+one yes. Ask which name to record, unless they gave you one. Never take it from an email address or an
+account.
+
 Record the decision only after they make it. It is theirs, so never infer it from silence or from an
 earlier approval of something else:
 

@@ -18,6 +18,11 @@
 
 - One source file can now implement several requirements. Before, a second mapping in
   the same file was refused.
+- A requirement with an open question can no longer be approved. `dag-tool intent decide`
+  lists the questions instead. An agent told to "mark them approved" used to approve
+  requirements that the person had never seen.
+- Commands and MCP tools refuse an email address as the name of a person, because the
+  name is stored in files that Git tracks.
 
 ## [0.76.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.76.0) (2026-12-31)
 

@@ -10,7 +10,7 @@ from click.testing import CliRunner
 from aio_agentic_sdlc.dag_cli import cli
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.intent_ir import ApprovalState
-from aio_agentic_sdlc.intent_store import decide_intent_file
+from aio_agentic_sdlc.intent_store import answer_question_file, decide_intent_file
 from aio_agentic_sdlc.playbook_brief import (
     BRIEF_FILE,
     BriefError,
@@ -47,6 +47,17 @@ def _dag(root):
 
 
 def _decide(root, node_id, state):
+    (question,) = _dag(root).nodes[node_id].intent.ambiguities
+    answer_question_file(
+        root / INTENTION_DAG_FILE,
+        node_id,
+        question=question.question,
+        answer="It is tested.",
+        answered_by="T",
+        answered_at=NOW,
+        expected_revision=1,
+        generator_version="t",
+    )
     decide_intent_file(
         root / INTENTION_DAG_FILE,
         node_id,
@@ -54,7 +65,7 @@ def _decide(root, node_id, state):
         decided_by="T",
         decided_at=NOW,
         rationale="ok",
-        expected_revision=1,
+        expected_revision=2,
         generator_version="t",
     )
 

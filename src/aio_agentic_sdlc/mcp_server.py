@@ -63,6 +63,7 @@ from .intent_store import (
     update_intent_file,
 )
 from .mapping import MappingApproval, MappingEngine, MappingError
+from .person_name import PersonNameError, person_name
 from .reality_dag_generator import RealityDAGGenerator, unread_notice
 from .reconciliation import ReconciliationEngine, ReconciliationError
 from .state import BacklogStateError
@@ -1083,7 +1084,12 @@ def approve_mapping(
     evidence_digest: Annotated[
         str, Field(description="Evidence digest from the exact mapping review")
     ],
-    approved_by: Annotated[str, Field(description="Identity of the approver")],
+    approved_by: Annotated[
+        str,
+        Field(
+            description="The approver's name, as they want it recorded. Never an email address"
+        ),
+    ],
     rationale: Annotated[str, Field(description="Reason for approving this mapping")],
     approved_at: Annotated[
         str | None,
@@ -1108,7 +1114,7 @@ def approve_mapping(
         intention_path = os.path.join(os.path.abspath(project_path), INTENTION_DAG_FILE)
         approval = MappingApproval.model_validate(
             {
-                "approved_by": approved_by,
+                "approved_by": person_name(approved_by),
                 "approved_at": audit_time(approved_at, "approved_at"),
                 "rationale": rationale,
             }
@@ -1123,6 +1129,7 @@ def approve_mapping(
         return json.dumps(result, indent=2)
     except (
         AuditTimeError,
+        PersonNameError,
         DAGValidationError,
         DAGNotFoundError,
         GuardedPathError,
@@ -1173,7 +1180,12 @@ def refresh_mapping_receipt(
     evidence_digest: Annotated[
         str, Field(description="Evidence digest from the exact receipt review")
     ],
-    approved_by: Annotated[str, Field(description="Identity of the approver")],
+    approved_by: Annotated[
+        str,
+        Field(
+            description="The approver's name, as they want it recorded. Never an email address"
+        ),
+    ],
     rationale: Annotated[str, Field(description="Reason for refreshing this receipt")],
     approved_at: Annotated[
         str | None,
@@ -1189,7 +1201,7 @@ def refresh_mapping_receipt(
         intention_path = os.path.join(os.path.abspath(project_path), INTENTION_DAG_FILE)
         approval = MappingApproval.model_validate(
             {
-                "approved_by": approved_by,
+                "approved_by": person_name(approved_by),
                 "approved_at": audit_time(approved_at, "approved_at"),
                 "rationale": rationale,
             }
@@ -1202,6 +1214,7 @@ def refresh_mapping_receipt(
         return json.dumps(result, indent=2)
     except (
         AuditTimeError,
+        PersonNameError,
         DAGValidationError,
         DAGNotFoundError,
         GuardedPathError,
