@@ -64,12 +64,14 @@ from aio_agentic_sdlc.outside_findings import (
     answer_finding,
     ask_about_outside_findings,
 )
+from aio_agentic_sdlc.plain_wording import missing_wording, set_wording
 from aio_agentic_sdlc.playbook_brief import (
     BRIEF_FILE,
     load_brief,
     propose_from_brief,
     render_brief_report,
 )
+from aio_agentic_sdlc.project_view import project_view
 from aio_agentic_sdlc.qa_findings import (
     load_findings,
     propose_dispositions,
@@ -1147,6 +1149,48 @@ def _workspace_root(intention_path):
 
     parent = Path(os.path.abspath(intention_path)).parent
     return parent.parent if parent.name == ".aio-agentic-sdlc" else None
+
+
+@cli.group("wording")
+def wording():
+    """Plain wording that a user interface shows beside the technical text.
+
+    It has no authority: a person approves the requirement, not its wording.
+    """
+
+
+@wording.command("missing")
+@click.option("--project-path", default=".", show_default=True)
+@click.option("--intent-id", help="Only this requirement, also when it is rejected.")
+def wording_missing(project_path, intent_id):
+    """Print the texts without plain wording, as a form to fill in. Read-only.
+
+    Fill in the empty values and store them with `wording set`.
+    """
+    try:
+        form = missing_wording(project_view(project_path), project_path, intent_id)
+        click.echo(json.dumps(form, indent=2, ensure_ascii=False))
+    except Exception as e:
+        click.secho(f"Error reading the wording: {str(e)}", err=True, fg="red")
+        sys.exit(1)
+
+
+@wording.command("set")
+@click.option("--project-path", default=".", show_default=True)
+@click.option(
+    "--file",
+    required=True,
+    type=click.File("r", encoding="utf-8"),
+    help="The filled-in form from `wording missing`, or - for standard input.",
+)
+def wording_set(project_path, file):
+    """Store plain wording. Texts you left empty stay as they are."""
+    try:
+        count = set_wording(project_view(project_path), project_path, file.read())
+        click.echo(f"Stored the plain wording of {count} text(s).")
+    except Exception as e:
+        click.secho(f"Error storing the wording: {str(e)}", err=True, fg="red")
+        sys.exit(1)
 
 
 @cli.group("evidence")

@@ -5538,6 +5538,65 @@ nodes:
         under Felix's 2026-12-22 instruction to go with Claude's recommendations on
         all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did
         not review it individually.
+- id: b6abe93d-5d16-47c3-8e36-f1e80ff7457e
+  type: component
+  name: Plain Wording
+  description: Gives each requirement wording that a person can read without technical
+    knowledge, beside its original text.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD
+      statement: Keep improving. I want to have something I can test deployed to my
+        laptop or desktop that I can test remotely on my phone (thanks to tailscale).
+    assumptions:
+    - On a phone, a person who doesn't read technical text must still understand a
+      requirement.
+    - The wording is written once, by the agent that writes the requirement, so showing
+      it needs no model.
+    ambiguities: []
+    confidence: 0.8
+    acceptance_criteria:
+    - id: WORDING-AC1
+      statement: The project view shows the plain wording of each text a person reads
+        beside the original, and the original alone where no wording exists.
+      required_evidence:
+      - test:wording-shown-beside-original
+    - id: WORDING-AC2
+      statement: When a text changes, its old wording is no longer shown.
+      required_evidence:
+      - test:wording-gone-when-text-changes
+    - id: WORDING-AC3
+      statement: Storing wording never changes a requirement, its approval or its
+        state, and unreadable wording never hides a requirement.
+      required_evidence:
+      - test:wording-changes-no-requirement
+      - test:broken-wording-hides-nothing
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T01:40:00Z'
+      actor: sdlc_intake
+      generator_version: manage-sdlc
+      summary: Drafted from the owner's request for a product he can test on his phone.
+    - revision: 2
+      recorded_at: '2026-12-31T01:31:55.441458Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The phone app needs requirements a non-technical
+        reader can follow. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T01:31:55.441458Z'
+      rationale: The phone app needs requirements a non-technical reader can follow.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

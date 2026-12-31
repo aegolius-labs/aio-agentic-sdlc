@@ -44,7 +44,8 @@
         {
           "id": "AC1",
           "statement": "Double a recipe works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -98,7 +99,13 @@
         }
       ],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": [null]
+      }
     },
     {
       "id": "00000002-0000-4000-8000-000000000000",
@@ -117,7 +124,8 @@
         {
           "id": "AC2",
           "statement": "Plan a week works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -193,7 +201,13 @@
         }
       ],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000003-0000-4000-8000-000000000000",
@@ -212,7 +226,8 @@
         {
           "id": "AC3",
           "statement": "Print a recipe works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -280,7 +295,13 @@
         }
       ],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000004-0000-4000-8000-000000000000",
@@ -299,7 +320,8 @@
         {
           "id": "AC4",
           "statement": "Share a recipe works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -316,7 +338,13 @@
         }
       ],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000005-0000-4000-8000-000000000000",
@@ -335,7 +363,8 @@
         {
           "id": "AC5",
           "statement": "Import from a photo works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -346,7 +375,13 @@
       },
       "actions": [],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000006-0000-4000-8000-000000000000",
@@ -365,7 +400,8 @@
         {
           "id": "AC6",
           "statement": "Timers works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": "A timer starts and rings."
         }
       ],
       "reported": [],
@@ -387,7 +423,13 @@
         }
       ],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": "Kitchen timers",
+        "summary": "Tap a time in a recipe to start a timer.",
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000007-0000-4000-8000-000000000000",
@@ -406,7 +448,8 @@
         {
           "id": "AC7",
           "statement": "Offline mode works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -435,7 +478,13 @@
         }
       ],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000008-0000-4000-8000-000000000000",
@@ -454,7 +503,8 @@
         {
           "id": "AC8",
           "statement": "Search by ingredient works from start to finish.",
-          "satisfied": true
+          "satisfied": true,
+          "plain": null
         }
       ],
       "reported": [],
@@ -494,7 +544,13 @@
         }
       ],
       "depends_on": ["00000009-0000-4000-8000-000000000000"],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000009-0000-4000-8000-000000000000",
@@ -513,7 +569,8 @@
         {
           "id": "AC9",
           "statement": "Save a recipe works from start to finish.",
-          "satisfied": true
+          "satisfied": true,
+          "plain": null
         }
       ],
       "reported": [],
@@ -540,7 +597,13 @@
         }
       ],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000010-0000-4000-8000-000000000000",
@@ -559,7 +622,8 @@
         {
           "id": "AC10",
           "statement": "Backups works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -570,7 +634,13 @@
       },
       "actions": [],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     },
     {
       "id": "00000011-0000-4000-8000-000000000000",
@@ -589,7 +659,8 @@
         {
           "id": "AC11",
           "statement": "Recipe chat works from start to finish.",
-          "satisfied": false
+          "satisfied": false,
+          "plain": null
         }
       ],
       "reported": [],
@@ -600,7 +671,13 @@
       },
       "actions": [],
       "depends_on": [],
-      "changed_at": "2026-12-30T12:00:00+00:00"
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     }
   ],
   "other_work": [
@@ -623,7 +700,7 @@
     }
   ],
   "notices": [],
-  "digest": "660c32a05adc26819dfd8eb37b5fa6f9478a6f728f4dcab2fca778ef70397dd9",
+  "digest": "53a4910572b906e1f5341033397e338cb2b8c60a7aefd426f6d75b2547bf7b22",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

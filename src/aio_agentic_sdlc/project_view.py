@@ -39,6 +39,11 @@ from aio_agentic_sdlc.orchestrator_loop import (
     triage_subject_key,
 )
 from aio_agentic_sdlc.outside_findings import WAITING_FINDINGS_DIR
+from aio_agentic_sdlc.plain_wording import (
+    NOTICE_UNREADABLE,
+    PlainWording,
+    load_wording,
+)
 from aio_agentic_sdlc.project_status import _state, _triage, _triaged_name
 from aio_agentic_sdlc.reality_dag_generator import unread_languages, unread_notice
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
@@ -397,6 +402,22 @@ def _requirement(
     return view
 
 
+def _add_wording(view: dict[str, Any], wording: PlainWording) -> None:
+    """Add the plain wording of each text a person reads, or None without one."""
+
+    def plain(text: str | None) -> str | None:
+        return wording.of(view["id"], text)
+
+    view["plain"] = {
+        "title": plain(view["name"]),
+        "summary": plain(view["description"]),
+        "note": plain(view["note"]),
+        "questions": [plain(question) for question in view["questions"]],
+    }
+    for check in view["checks"]:
+        check["plain"] = plain(check["statement"])
+
+
 def _other_work(
     tasks: dict[str, dict[str, Any]], items: dict[str, dict[str, Any]], known: set[str]
 ) -> list[dict[str, Any]]:
@@ -493,6 +514,7 @@ def _requirements(
     tasks: dict[str, dict[str, Any]],
     accepted: dict[str, str],
     system: str,
+    wording: PlainWording,
 ) -> list[dict[str, Any]]:
     evidence = EvidenceEvaluator(
         load_evidence_ledger(root / EVIDENCE_LEDGER_FILE), project_root=root
@@ -532,6 +554,7 @@ def _requirements(
         )
         view["depends_on"] = sorted(depends_on[view["id"]])
         view["changed_at"] = _changed_at(node, evidence.ledger, accepted)
+        _add_wording(view, wording)
         if view["state"] == NOT_COMPARED:
             view["actions"] = [_compare(system)]
         requirements.append(view)
@@ -543,7 +566,7 @@ def _digest(view: dict[str, Any]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-30T14:46:13.441987+00:00","approved_by":"Felix","evidence_digest":"dddeb13270442e2fd6837961e22bc58551c15561b91c402220d440dc801b11d2","rationale":"The symbol keeps its responsibility; this change adds reporting a problem with accepted work. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"8a1b41478d07592980951762704b859e037140078879dc733aa38087af09569d"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"cdd4d7783a39f8b54b845348c43b14bd7956e32932e697260a3a399d88ee3b15","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"d1fd834f6100184328a7e6e259a72796d681dd6007d797eacbcf08738d675120"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-31T01:32:17.436782+00:00","approved_by":"Felix","evidence_digest":"cc70551d2ea059505608eb9d2c864902d92129451b13933cd466c43d4d18c36b","rationale":"The symbol keeps its responsibility; this change adds the plain wording. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"0fd6176e3b3feb470f2a357faafc5bf493b2855c0ab8e8142121c56b6332c890"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"e3844225b2196850a6288c9c33b26e7496233d363d7b39aba5c9a5ba3dae3e92","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"c2a0c6527247cede349ec92fd959b87ab1d71a8cb9271b38f798b05beab54cdd"}
 # aio-sdlc-node: 18e6b105-b69a-5ca7-a632-7fcd13e73461
 def project_view(project_path: str | Path = ".") -> dict[str, Any]:
     """Return everything a user interface shows about one project."""
@@ -559,6 +582,9 @@ def project_view(project_path: str | Path = ".") -> dict[str, Any]:
     accepted: dict[str, str] = {}
     notices: list[str] = []
     name = _project_name(root, intention, reality)
+    wording = load_wording(root)
+    if wording.unreadable:
+        notices.append(NOTICE_UNREADABLE)
     if intention and reality:
         items = {
             i["audit"]["subject_key"]: i for i in _triage(root, intention, reality)
@@ -570,9 +596,9 @@ def project_view(project_path: str | Path = ".") -> dict[str, Any]:
             elif "approval" in task and (key := triage_subject_key(task)):
                 accepted[key.partition(":")[2]] = task["approval"]["approved_at"]
         found = (missing_runtime(str(root)), unread_notice(root))
-        notices = [notice for notice in found if notice]
+        notices += [notice for notice in found if notice]
     requirements = (
-        _requirements(root, intention, reality, items, tasks, accepted, name)
+        _requirements(root, intention, reality, items, tasks, accepted, name, wording)
         if intention
         else []
     )

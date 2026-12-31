@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.74.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.74.0) (2026-12-31)
+
+### Added
+
+- Requirements can carry plain wording for people who don't read technical text.
+  The agent that writes a requirement also words it, with `dag-tool wording missing`
+  and `dag-tool wording set`. `aio-sdlc view` shows it as `plain`, without using a
+  model. When a text changes, its wording disappears until someone words it again.
+
 ## [0.73.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.73.1) (2026-12-30)
 
 ### Fixed

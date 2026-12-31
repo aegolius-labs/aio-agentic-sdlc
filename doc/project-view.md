@@ -43,12 +43,28 @@ It holds one requirement in each state except `not_compared`.
 | `said` | What the person said, in their own words, where that was recorded |
 | `questions` | Open questions, as text. No answer options are recorded |
 | `answered` | `question` and `answer` for each question that is settled |
-| `checks` | `id`, `statement`, and `satisfied`: whether the evidence it requires is there |
+| `checks` | `id`, `statement`, `satisfied`: whether the evidence it requires is there, and `plain`: the statement in plain wording, or null |
+| `plain` | `title`, `summary`, `note` and `questions` in plain wording. See below |
 | `reported` | Problems that sent finished work back and aren't fixed yet: `check`, `problem` in the reporter's words, `from` (`person` or `testing`), `by` (a person's typed name, or null) and `at` |
 | `approval` | `state`, `by` and `at`. `by` is a typed name, not a verified identity |
 | `changed_at` | When its text, approval, evidence, acceptance or delivery last changed |
 | `depends_on` | GUIDs of the requirements it depends on |
 | `actions` | What a person can do now |
+
+## Plain wording
+
+Requirements are written for agents. `plain` holds the same texts for a person who
+doesn't read technical wording: `title` for `name`, `summary` for `description`, `note`,
+and `questions` in the order of `questions`. Each value is null when nobody has worded
+that text, and then a user interface shows the original.
+
+The agent that writes a requirement also writes the wording, with `dag-tool wording
+missing` and `dag-tool wording set`. It is stored in
+`.aio-agentic-sdlc/plain-wording.json`, under the exact text it rewords. When that text
+changes, the wording is null until someone words it again.
+
+The wording is a paraphrase without authority. An approval covers the requirement, so
+keep the original within reach wherever a person approves or accepts.
 
 ## States
 

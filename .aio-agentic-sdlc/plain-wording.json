@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "requirements": {
+    "07e7e16c-c4d7-4f59-ac98-5d33599f0270": {
+      "SDLC Architect Agent": "Architect agent",
+      "Turns an accepted PRD into researched, related Intention nodes that wait for review, and writes micro-specs just in time for authorized work.": "Splits an accepted product document into requirements for you to review, and writes the build instructions when work starts.",
+      "The Architect states each component as an Intention node at review_required that quotes the PRD. It never approves a node and never adds backlog tasks.": "Each part becomes a requirement that waits for you and quotes the document. The architect approves nothing and adds no tasks.",
+      "`aio-sdlc plan` gives the Architect the documents in the inbox and archives only those an Intention node cites.": "The architect gets the waiting documents. A document is filed away only once a requirement refers to it."
+    },
+    "0fea8fea-9a23-404b-a16b-a9c9c3990e1b": {
+      "Reality DAG Generator": "Reading the code",
+      "Generates a graph of the existing codebase by static analysis, without running it, each time it is asked.": "Makes a map of the existing code without running it.",
+      "Modules, classes, functions, endpoints and agent definitions become nodes, found by parsing files and never by importing them.": "The map shows the parts of the code and the agents, found by reading files only.",
+      "Tests, framework state, caches and other generated files are left out.": "Tests and generated files are left out of the map."
+    },
+    "15019926-c6be-5c98-b558-954c7657e5c6": {
+      "Explicit Source Identity Maintenance": "Keeping links to code up to date",
+      "Review exact differently named source candidates and refresh stale confirmed source receipts through explicit, digest-bound human approval.": "Links code whose name differs from its requirement, and renews a link after the code changes. Both need your approval.",
+      "A read-only review can explicitly select one current observed Reality class or function even when name matching produces no candidate, then bind its exact source location, source hash, observed GUID, intent evidence, and deterministic digest for human review.": "You can pick a piece of code yourself when its name doesn't match, and see exactly what you would confirm.",
+      "A read-only refresh review can bind one already marker-confirmed symbol and its current adjacent receipt to fresh deterministic evidence without changing source or canonical state.": "When linked code has changed, you can review the link again. Looking changes nothing.",
+      "An explicitly approved candidate mapping or receipt refresh applies atomically only when the reviewed digest, marker, symbol, path, source content, and canonical DAGs remain fresh; every mismatch or failure leaves source, receipts, DAGs, backlog, and audit state unchanged or fully restored.": "A link changes only if everything is still as you reviewed it. Otherwise nothing changes.",
+      "Python API, CLI, MCP, and Codex workflow guidance expose the same bounded, human-readable decision contract, keep GUIDs and digests in the audit section, and never treat mapping approval as behavioral approval.": "Every way of using the SDLC asks the same question, and confirming a link never means that the code works.",
+      "Adversarial path, symlink, reparse-point, hardlink, duplicate-marker, stale-writer, and concurrent-review cases fail closed, while a fresh self-dogfood run can review the MCP v2 representative symbol and both stale confirmed receipts without manual marker or receipt edits.": "Attempts to trick the check with odd files or simultaneous changes are refused, and it works on the SDLC itself."
+    },
+    "15302505-8828-525a-bebb-f72621f467a1": {
+      "Cross-language Ontology Portability": "Works across languages",
+      "Shared Python and TypeScript observation ontology with GUID traceability.": "Python and TypeScript code appear on the map in the same way.",
+      "Python and TypeScript parsers emit the same stable core node and edge ontology.": "Both languages produce the same kinds of parts and links.",
+      "Language-specific concepts do not leak into the core schema and GUID traceability remains valid across languages.": "The map holds nothing that is special to one language, and links to requirements work in both."
+    },
+    "18e6b105-b69a-5ca7-a632-7fcd13e73461": {
+      "Project View": "Data for the app",
+      "Gives a user interface one project's requirements, their state and what a person can do about each, as one read-only JSON document.": "Gives an app everything it shows about a project: the requirements, their state and what you can do.",
+      "Each requirement appears once, in exactly one state, with its checks and, where it waits for a person, the question for that person.": "Each requirement appears once, with its checks and any question for you.",
+      "Reading the project changes no file, and the digest changes only when the content does.": "Looking at a project changes nothing in it.",
+      "A person's answer can be recorded by running the command the view gives, with only the listed values filled in.": "Your answer in the app is recorded with the exact command the SDLC provides."
+    },
+    "2131072d-9bb1-4236-9b9a-141ee087fa4b": {
+      "Intention DAG Consistency Check": "Check for contradictions",
+      "Read-only advisory check of the Intention DAG for internal contradiction, overlap, and hierarchy errors.": "Looks for requirements that contradict or repeat each other. It only advises.",
+      "A read-only CLI command and MCP tool report duplicate or overlapping Intention nodes, contradictory approval states across relationships, inverted or ambiguous containment hierarchy, and acceptance criteria that only restate the node description, with complete totals and bounded detail.": "It reports duplicates, conflicting approvals, mixed-up structure and checks that only repeat the description.",
+      "The report never mutates canonical state, and a strict mode fails only on error-severity findings.": "The check changes nothing. In strict mode, only real errors make it fail."
+    },
+    "22822d50-4438-4b48-821f-451933f557dd": {
+      "SDLC Intake Agent": "Intake agent",
+      "Interviews the person, checks for overlap, writes a PRD from the template, and drafts an Intention node for review, without writing code.": "Talks with you about what you want and writes it up as a requirement for you to approve. It writes no code.",
+      "The shared skill gives every host the exact Intent IR payload and the steps that turn a person's stated want into one Intention node at review_required, quoting their words as provenance.": "Every supported agent app follows the same steps to turn your request into one requirement, in your own words.",
+      "Intake can't approve: a new Intention node that is already approved or rejected is refused, and a person decides it in a separate step.": "The intake agent can't approve anything. That is always a separate step, and yours.",
+      "Intake writes requirements through the document template and has no tool that edits files or runs commands.": "The intake agent can't edit files or run commands. It only writes requirements."
+    },
+    "2499ec97-aa53-4f54-8a55-5406403a647b": {
+      "DAG Schema Migrator": "Upgrade of old IDs",
+      "Replaces old text node IDs with UUIDs in both DAGs.": "Gives requirements from old versions the permanent IDs used today.",
+      "A node keeps one ID across both DAGs, and a failed migration leaves both files as they were.": "Each item keeps one ID everywhere, and a failed upgrade changes nothing.",
+      "Built, with its criterion's test recorded as evidence. It is a function in cli.py, which already carries the CLI Entrypoint receipt, and a file holds one receipt. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. It shares a file with another part, and a file can be linked to only one requirement."
+    },
+    "25780500-4ed1-53f5-b437-8789b6b0a471": {
+      "Intent Scoring Inputs": "Value and effort",
+      "Takes the impact and effort of each task from the approved requirement it was cut from.": "Uses the value and effort you approved to decide what is built first.",
+      "An Intention node can carry impact and effort, each from 1 to 5, and changing either needs a new approval.": "A requirement can have a value and an effort from 1 to 5. Changing them needs your approval.",
+      "A task cut from a node with both numbers uses them, and the higher score is offered first when dependencies allow both.": "Work with a higher score comes first, unless it has to wait for something else.",
+      "A node without the numbers stays valid and keeps today's fixed values, and review shows that they are missing.": "Without the numbers, fixed ones are used, and the review says that they are missing."
+    },
+    "277fe548-6b99-4711-a89c-b681d262f820": {
+      "Unified Agent Definitions": "One set of agent roles",
+      "Role agents for each host, which carry the same short instructions and point at one shared role text.": "The same agent roles, with the same instructions, for every supported agent app.",
+      "Every role exists for each host that has agent definitions, with the same instructions.": "Every role exists in every agent app that supports roles, with the same instructions.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "2ad66d30-77c4-4fec-bcb6-8134ff314efe": {
+      "Usage Evidence": "Usage records, only if you want",
+      "Records how the framework is used in a project that opted in, and nothing from the project itself.": "Records how the SDLC is used if you turn that on, and nothing about your project's content.",
+      "A project that did not opt in gets no usage file and no other change.": "If you don't turn it on, nothing is recorded.",
+      "In a project that opted in, each command and each MCP tool call adds one event that the shared contract accepts and that holds nothing from the project.": "If you do, each command adds one entry that holds nothing from your project.",
+      "Nothing is posted unless the project's owner recorded where, and recording never fails a command.": "Nothing is sent anywhere unless you said where, and a recording problem never stops your work."
+    },
+    "2e8a1562-7e77-4402-992f-f461e8c7161f": {
+      "Canonical GUID Extractor": "Finding links in the code",
+      "Finds the node IDs written in source comments and agent frontmatter.": "Finds the notes in code and agent files that link them to a requirement.",
+      "Markers are read from comments and agent frontmatter, never from strings.": "Links are read only from comments and agent settings, not from ordinary text in the code.",
+      "Duplicate, unknown and malformed markers are reported with file and line.": "Repeated, unknown and broken links are reported, with file and line."
+    },
+    "363bbc93-bfeb-4653-8175-165e731f311a": {
+      "Durable Triage Decisions": "Decisions that last",
+      "Binds each triage decision to its own subject's facts, so a decision survives unrelated changes and only a changed subject is asked again.": "Your decision about a requirement stays valid until that requirement itself changes.",
+      "A version 2 decision stays applied when other Intention nodes, edges, Reality nodes or evidence change and its own subject does not.": "Changes elsewhere in the project don't undo your decision.",
+      "A version 2 decision whose subject changed is not applied; that subject alone returns to needs_classification and the report names the stale decision.": "If the requirement changes, only that one is asked again, and the report says so.",
+      "Schema version 1 decision files keep the whole-plan digest check, and triage-decide writes version 2 bound to current subject digests.": "Old decision files still work, and new decisions use the new form.",
+      "Built in #186: TriageDecisionSet version 2 and DriftTriageEngine.subject_digest bind each decision to its subject, with tested evidence for DTD-AC1..3. The responsibility spans the decision model and the engine, so no single symbol carries it and it cannot be mapped.": "It is built and tested. It is spread over two parts of the code, so it can't be linked to one."
+    },
+    "3ce32f67-6d60-5bb0-9d8b-3da9940d6572": {
+      "Product Setup": "One setup for everything",
+      "Sets up the framework and the kits a person wants in one conversation.": "Sets up the SDLC and the extra kits you want in one conversation.",
+      "Setup reports which products are present, which are missing, and the exact install command for each missing one on the current host.": "Setup says what is installed, what is missing and how to install it.",
+      "A person can decline any kit, and setup finishes without it.": "You can say no to any kit and still finish.",
+      "Setup never writes to GitHub. Creating the board stays with the backlog kit and its confirmed plan.": "Setup never writes to GitHub. The board is created separately, after you confirm.",
+      "Running setup again changes no setting that the person has already chosen.": "Running setup again keeps your earlier choices."
+    },
+    "40566eb0-0911-40cc-a1df-9ff6697734c8": {
+      "Approval Gate": "Your approval of finished work",
+      "Holds finished work until a person approves it, unless the project chooses bypass.": "Finished work waits until a person accepts it, unless you turn that off.",
+      "Work that left the diff waits until a named person approves it, and nothing else completes it.": "Finished work waits for a named person, and nothing else can complete it.",
+      "In bypass mode, work completes as soon as it leaves the diff.": "With approval turned off, work completes as soon as it is built and checked.",
+      "A named person can refuse finished work by naming at least one acceptance criterion it does not meet and the reason.": "You can turn finished work down by naming a check it fails, and why.",
+      "Refused work returns to the diff, the next work order carries the reason, and the evidence that backed the criterion cannot close it again unchanged.": "Work you turned down goes back to the agent with your reason. The old proof can't be used again unchanged.",
+      "A named person can report a problem with accepted work by naming the acceptance criterion it breaks and what happens. The requirement returns to the diff, and the next work order carries the report.": "You can report a problem with work you already accepted. It goes back to the agent with your words."
+    },
+    "48295997-8b54-4168-bccc-30d49ae766d8": {
+      "Implementer Agent": "Builder agent",
+      "Implements one authorized micro-spec test first, and stops with a variance report when the spec cannot be built as written.": "Builds one approved item, tests first. It stops and reports when the item can't be built as written.",
+      "When a micro-spec is contradictory or impossible, the Implementer stops and returns a variance report instead of working around it.": "When instructions contradict each other or can't work, the builder stops and says so instead of improvising."
+    },
+    "483abc2c-fab5-460f-9cd7-47bc25e0d3b3": {
+      "Variance Report Router": "Handling work that can't be built",
+      "Holds a task whose agent reported that its requirement can't be built, and routes the report to the Architect through the inbox.": "Puts a task on hold when its agent reports that it can't be built, and passes the report to the architect.",
+      "When an agent returns a variance report, the task is held with the reason and is not handed out again until its intent is revised or a person releases it.": "The task stays on hold, with the reason, until the requirement is revised or someone releases it.",
+      "The report becomes an inbox document that names the node, so `plan` gives it to the Architect.": "The architect receives the report together with the requirement it is about."
+    },
+    "4d76717e-55cd-4768-b05e-06a3cce1128b": {
+      "AIO Agentic SDLC System": "The whole SDLC",
+      "Turns approved intent into work by comparing it with the code, and carries that work to an approved finish.": "Turns what you approve into work, by comparing it with the code, and follows that work until you accept it.",
+      "One requirement goes from an empty directory through intent, approval, diff, implementation and evidence to a completed task.": "One request goes from an empty folder to finished, accepted work.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes systems or containers, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. A whole system can't be linked to one piece of code, so it can't be confirmed there."
+    },
+    "4ebca43a-6a07-5863-ae2a-64cfe5a8c652": {
+      "Product Brief Intake": "From product plan to requirements",
+      "Proposes requirements from the product playbook's brief, for a person to approve.": "Turns decisions from the product playbook into requirements for you to approve.",
+      "A brief that breaks the contract is refused as a whole, and the shared fixture is read.": "A plan with errors is refused as a whole.",
+      "Each picked decision becomes one requirement at review_required, with its provenance and its order. Nothing is approved.": "Each decision you pick becomes one requirement that waits for your approval.",
+      "A later brief revises a waiting requirement instead of adding a second one, and never changes an approved or rejected one.": "A newer plan updates requirements that still wait. It never changes one you already decided on."
+    },
+    "4f6cdecf-639d-50e5-bc6d-ad71c1750000": {
+      "Agent Runtime Portability": "Works with several agent apps",
+      "Runtime adapter boundary with validated orchestration on every supported agent harness: Claude Code first, then Codex and Antigravity.": "The same work runs in Claude Code first, and also in Codex and Antigravity.",
+      "Runtime-specific agent invocation is isolated behind a stable adapter contract.": "What differs between agent apps is kept in one place.",
+      "Claude Code, as the first target harness, advances one selected task through its lifecycle through the runtime adapter without modifying canonical intent semantics.": "Claude Code can take one task from start to finish without changing what the requirement means.",
+      "Codex and Antigravity each advance one selected task through the same lifecycle through the same adapter contract, with harness-specific behavior confined to the adapter.": "Codex and Antigravity can each do the same."
+    },
+    "54b91d55-08fe-48df-be35-445be7cd1e46": {
+      "Agentic Orchestrator Loop": "Work dispatcher",
+      "Hands authorized work from the diff to an agent, one item at a time.": "Hands approved work to an agent, one item at a time.",
+      "The loop runs only work that triage authorized.": "Agents only get work that has been cleared for building.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes systems or containers, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. A whole system can't be linked to one piece of code, so it can't be confirmed there."
+    },
+    "5a81e63d-85c7-4704-a0b1-e076367b2fd1": {
+      "Artifact Templating Engine": "Writing documents from templates",
+      "Programmatically generates standardized documentation artifacts from structured data.": "Fills in a standard document from the facts it is given.",
+      "A document is written from a named template and structured data, and replacing one keeps the old content recoverable.": "A document is written from a template, and replacing one keeps the old version recoverable."
+    },
+    "6317643a-a8fc-5026-b373-9330004bc90d": {
+      "Approval-Gated Source Mapping": "Confirming that code matches",
+      "Review and atomically approve one fresh structural mapping into canonical source evidence.": "You confirm that a piece of code is the one that does what a requirement says.",
+      "A read-only review binds one fresh reconciliation result to its exact source path, symbol location, candidate GUID, source hash, and deterministic evidence digest.": "Before you confirm, you see the exact piece of code. Looking changes nothing.",
+      "Approval rejects ambiguous, unmapped, confirmed, unsupported, stale, mismatched, duplicate-marker, or path-escaping evidence without modifying source, DAG, or backlog state.": "If the match is unclear or out of date, it is refused and nothing changes.",
+      "A valid approval atomically inserts one canonical GUID marker and a durable audit receipt adjacent to the exact Python symbol, then verifies a fresh Reality scan confirms the Intention GUID or restores the original source.": "Your confirmation is recorded next to the code and then checked. If that check fails, the file is restored.",
+      "The Python API, CLI, MCP, and Codex role guidance expose the same approval-gated contract without hand-editing canonical DAG or generated frontmatter state.": "Every way of using the SDLC follows the same confirmation steps."
+    },
+    "64b5afea-5e38-4659-82bb-662be3f3458e": {
+      "Unified Configuration File": "One settings file",
+      "Project-local configuration at .aio-agentic-sdlc/config.json.": "Each project keeps its settings in one file.",
+      "`init` writes the configuration in the workspace, and an old tracker setting cannot redirect the backlog.": "Setup creates the settings file, and old settings can't send the backlog somewhere else.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "6506870b-b262-4f54-b6e9-43de4a873a55": {
+      "PRD Archiver": "Filing finished documents",
+      "Automates moving processed PRDs from .aio-agentic-sdlc/inbox/ to .aio-agentic-sdlc/archive/.": "Moves product documents from the inbox to the archive when they are done.",
+      "Archiving moves the document out of the inbox and never overwrites one already archived.": "A document leaves the inbox when it is filed and never replaces one that is already there."
+    },
+    "685b1d12-3eed-48f6-9fa8-b8ec88a5587f": {
+      "Traceability Validator": "Link checker",
+      "Checks that every node ID named in source, agent definitions and specs exists in the Intention DAG and is claimed once.": "Checks that every link from code and documents to a requirement points to one that exists.",
+      "A malformed node ID, one claimed twice, or one the Intention DAG does not define is reported with the file that names it.": "A broken, repeated or unknown link is reported, with the file it is in.",
+      "Intent without code, and code no node asks for, are left to the diff and never reported as traceability problems.": "Requirements without code, and code without a requirement, are not reported as broken links."
+    },
+    "6b1b3459-38a0-5cd5-8ff4-1453f17c3d76": {
+      "Explicit Evidence Model": "Proof that work is done",
+      "Evidence levels and references that justify or limit completion claims.": "Records what proves each check, and how strong that proof is.",
+      "Completion distinguishes declared, mapped, structural, tested, behaviorally verified, and approved evidence levels.": "There are levels of proof, from \"someone said so\" to \"tested\" to \"approved by a person\".",
+      "Reconciliation reports cite supporting evidence and list acceptance criteria that remain unverified.": "Reports show the proof and list the checks that still have none."
+    },
+    "6ff0c1eb-b872-4036-987b-20988d9b380f": {
+      "Research Spikes Directory": "Research folder",
+      "Where research documents are kept.": "Where research write-ups are kept.",
+      "The directory exists as soon as the workspace is set up.": "The folder is there as soon as a project is set up.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "7418a0a0-0d7e-45ba-94a3-b388cfa0ec5f": {
+      "AST Visitor": "Python map builder",
+      "Walks a parsed Python tree and adds a Reality node for each definition it finds.": "Adds each part of a Python file to the map of the code.",
+      "Classes, methods and endpoints become nodes of the right type, and expressions and look-alike decorators do not.": "Each part is added as the right kind, and things that only look similar are left out."
+    },
+    "7657a312-1f10-53c0-9846-5908c803f7d1": {
+      "QA Step": "Independent testing",
+      "Has a separate QA agent try to break each built task before the work waits for approval.": "A second agent tries to break each built task before you are asked to accept it.",
+      "After an agent builds a task, `aio-sdlc apply` gives the requirement and the change to a separate QA agent.": "After the build, a separate test agent gets the requirement and the change.",
+      "A failure with a reproduction sends the task back to the builder with that reproduction, and the limit on retries ends at a person.": "If it finds a failure it can repeat, the builder gets it back. After a few tries, a person is asked.",
+      "The QA agent never approves work or records evidence that closes a criterion.": "The test agent can't approve work or mark a check as proven.",
+      "Without agentic-qa-kit the step still runs, and its report says that no evidence ledger was kept.": "The testing also runs without the QA kit, and the report then says that no full record was kept."
+    },
+    "7b029abd-1321-4cd7-9c1d-9e9f7b62046c": {
+      "Operational Modes Config": "Approval on or off",
+      "The `approval_mode` setting: `gated`, the default, or `bypass` for continuous delivery.": "A setting: finished work waits for your approval, or completes on its own.",
+      "Work is gated unless the project chooses bypass, and an unknown mode is refused.": "Work waits for your approval unless you turn that off. An unknown setting is refused.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "7bcd1683-2a10-5cbc-ab91-440ea920eaf1": {
+      "Intent IR v1": "What a requirement records",
+      "Auditable intermediate representation compiled from human intent.": "The record behind each requirement: what you said, what was assumed and what is still open.",
+      "Intent nodes preserve source provenance, assumptions, ambiguities, bounded confidence, evidence requirements, revision history, ownership, and approval state in a versioned schema.": "A requirement keeps your words, the assumptions, the open questions, the proof it needs, its history and its approval.",
+      "Agents can create, revise, validate, and review Intent IR through protected framework operations without editing raw YAML.": "Agents write and change requirements only through safe commands, never by editing the file."
+    },
+    "7f166a7d-a34b-5c03-b6e6-30eeb6b5d424": {
+      "Project Status": "Where the project stands",
+      "Tells a person where a project stands, what waits for them and what comes next.": "Says where a project stands, what waits for you and what comes next.",
+      "From an empty folder to authorized work, the first listed step is the one the person or agent must take next, with its command.": "The first step in the list is always the one to take next, with its command.",
+      "Work that is on hold is listed with the reason, and is not offered as work to start.": "Work on hold is listed with its reason and isn't offered as work to start.",
+      "A project in which no agent can build the work says so before the first apply.": "If no agent is available to build, it says so before you start."
+    },
+    "82579715-d088-51ac-999f-4a95235b561c": {
+      "Product Hardening": "Ready for other people",
+      "Stable installation, contracts, CI, licensing, recovery, and dogfooding evidence.": "A dependable installation, a license, recovery steps and reports from real use.",
+      "A clean environment can install and validate the CLI, MCP server and Claude Code plugin through stable documented contracts.": "On a clean computer, the tools and the Claude Code plugin install and pass their checks.",
+      "The repository contains a deliberate license, recovery procedures, and evidence-backed dogfooding reports understandable to external adopters.": "There is a license, a way to recover, and reports from real use that outsiders can follow.",
+      "The Codex and Antigravity plugins install and validate in a clean environment through the same documented contracts, adapting only their thin host manifests.": "The Codex and Antigravity plugins install and pass their checks on a clean computer too.",
+      "All three criteria are built and evidenced. The responsibility spans CI, documentation, licensing and manifests, so no symbol carries it and it cannot be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).": "All of it is built and tested. It covers many parts, so it can't be linked to one piece of code."
+    },
+    "841ddc3e-b7a2-57d3-80f1-bfb5ef9c6f58": {
+      "DAG Visualization and Comparison": "Pictures of the maps",
+      "Renders bounded human-readable I-DAG and R-DAG views with reconciliation and source evidence.": "Draws what you want and what is built, so that you can compare them.",
+      "CLI and MCP operations render deterministic Mermaid and human-readable summaries for an Intention DAG, Reality DAG, or a selected node neighborhood without exposing raw YAML.": "You can see either map, or a part of it, as a diagram and a short summary.",
+      "A comparison view shows intended identity and relationships beside confirmed, candidate, ambiguous, or unmapped Reality evidence, including exact source evidence when available.": "The comparison shows each requirement beside the code that matches it, or shows that none does.",
+      "Visualization escapes untrusted labels, applies explicit graph and nested-candidate bounds before output construction, reports complete totals and truncation, and never mutates source or framework state.": "Large diagrams are cut off with a note, and drawing one changes nothing.",
+      "The manage-sdlc plugin guides agents to present the visual review before requesting identity approval, with documented CLI and MCP parity.": "Agents show you the picture before they ask you to confirm a match."
+    },
+    "86367041-79ce-5415-b107-ef60cf721bf3": {
+      "MCP SDK v2 Integration": "Newer agent connection",
+      "Official MCP Python SDK v2 server integration preserving the Codex stdio contract, public MCP surface, concurrency safety, and legacy compatibility.": "Moves the connection for agents to version 2 of its official building kit, without breaking existing use.",
+      "A frozen UV installation resolves the reviewed MCP 2.x release and excludes MCP 1.x and unsupported future majors.": "An installation always gets a reviewed version of the kit.",
+      "The aio-agentic-sdlc-mcp stdio entry point exposes every existing tool, resource, and prompt with compatible names and schemas through MCPServer.": "Every tool keeps its name and works as before.",
+      "The official v2 in-memory Client can list and exercise the complete public MCP surface in modern auto mode and legacy mode.": "The official test client can use every tool, in the new and the old mode.",
+      "Concurrent worker-thread execution of synchronous stateful handlers preserves workspace, backlog, audit, mapping, path, lock, and working-directory invariants.": "Several requests at once don't damage the project's data.",
+      "Invalid inputs, outputs, URIs, paths, and handler failures are rejected with deterministic protocol-visible error semantics and no protected-state mutation.": "Bad input gets a clear error and changes nothing that is protected.",
+      "The full warning-strict suite, static checks, build, plugin validators, traceability validation, and canonical Reality/reconciliation reproduction pass on the migrated dependency graph.": "All tests and checks pass on the new version."
+    },
+    "9015c8a3-fd14-5598-916d-d03fcf41e415": {
+      "Evidence-Gated Reconciliation Baseline": "Careful comparison with the code",
+      "Deterministic, non-destructive bridge from canonical intent to observed repository reality.": "Compares requirements with the code without changing anything.",
+      "A deterministic reconciliation report distinguishes confirmed GUID matches, unique structural candidates, ambiguous candidates, and unmapped intent without mutating canonical state.": "The comparison says what is confirmed, what probably matches, what is unclear and what is missing.",
+      "Default diff and backlog planning never propose create, delete, or disconnect operations solely because an Intention and Reality GUID do not match.": "A missing link alone never leads to a proposal to build or delete something.",
+      "Planning remains bounded and emits reviewable reconciliation work with explicit evidence and truncation metadata instead of an unbounded destructive backlog.": "A plan has a limited length and says when something was left out."
+    },
+    "908d2539-0567-41cd-9d34-260e1ef345a1": {
+      "Archive Directory": "Archive folder",
+      "Storage for successfully processed Product Requirement Documents (PRDs).": "Where product documents go once they have been worked through.",
+      "`plan` moves an inbox document here once an Intention node cites it.": "A document moves here once a requirement refers to it.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "9865715b-99a5-4dcb-ba92-90b03cc3cf1c": {
+      "Tree-Sitter Parser": "Python reader",
+      "Parses Python source with a Tree-sitter grammar and gives the tree to the AST Visitor.": "Reads Python files so that their parts can be added to the map of the code.",
+      "Python source is parsed without being run, and a node marker in it gives the module its Intention ID.": "Python code is read without being run, and a link to a requirement in it is picked up."
+    },
+    "989b390d-aa2a-4cdc-8dc5-593b76c4b08b": {
+      "Version Command": "Version check",
+      "CLI and MCP entrypoint for safely reporting framework version before initialization.": "Says which version is installed, even before a project is set up.",
+      "Each command-line tool and the MCP server report the installed version, without a workspace.": "Every tool reports the installed version, in any folder.",
+      "Built, with its criterion's test recorded as evidence. A command-line flag has no symbol of its own to map. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. It is too small a part to be linked to code on its own."
+    },
+    "a6cf0410-832b-4597-a505-8fd5eb90d367": {
+      "Templates Directory": "Document templates",
+      "Centralized storage for structured Markdown templates (PRD, SDD, Research Spike).": "The standard layouts for product, design and research documents.",
+      "The templates ship with the installed package and are used by name.": "The templates come with the installation.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "a937dc0f-c261-461a-975f-03950289be88": {
+      "Markdown Parser": "Agent file reader",
+      "Parses Markdown files to extract YAML frontmatter for agent configuration.": "Reads the settings at the top of agent files.",
+      "An agent definition becomes an agent node from its frontmatter, and its node ID is kept.": "An agent's file adds that agent to the map, with its link to a requirement."
+    },
+    "b6abe93d-5d16-47c3-8e36-f1e80ff7457e": {
+      "Plain Wording": "Wording for people",
+      "Gives each requirement wording that a person can read without technical knowledge, beside its original text.": "Shows each requirement in everyday words, with the exact text still available.",
+      "The project view shows the plain wording of each text a person reads beside the original, and the original alone where no wording exists.": "You see the everyday wording next to the exact text, or only the exact text if nobody has worded it.",
+      "When a text changes, its old wording is no longer shown.": "When a requirement changes, its old wording disappears, so you never read an outdated version.",
+      "Storing wording never changes a requirement, its approval or its state, and unreadable wording never hides a requirement.": "Everyday wording never changes a requirement or your approval, and a problem with it never hides a requirement."
+    },
+    "bcb5855b-46cf-475c-bf5c-5267a124e58a": {
+      "SDLC Researcher Agent": "Research agent",
+      "Researches a technical or product question for the Architect from cited sources, and writes the result as a research document.": "Looks into a technical or product question, using sources it names, and writes up the answer.",
+      "The Researcher cites its sources, leaves the decision to the person or the Architect, and has no tool that edits files or runs commands.": "The research agent names its sources and leaves the decision to others. It can't edit files or run commands."
+    },
+    "c2d35f1b-2d6c-43db-9c54-91f1f5d125f2": {
+      "Specs Directory": "Specification folder",
+      "Where accepted specs are kept. A spec can name the Intention node it belongs to.": "Where accepted specifications are kept. Each can name the requirement it belongs to.",
+      "Promoting a spec moves it here, and a node ID in a spec that the Intention DAG does not define is reported.": "Accepted specifications move here, and one that names an unknown requirement is reported.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "cb02a996-6d3f-5610-9043-b1e768587d84": {
+      "Closed-loop Reference Demo": "Demo from start to finish",
+      "Reproducible requirement-to-implementation-to-evidence demonstration.": "A demo that takes one request all the way to accepted work.",
+      "A fresh checkout reproduces one requirement through intent, implementation, tests, evidence, and approval.": "Anyone can run the demo: one request is approved, built, tested and accepted.",
+      "The resulting traceability report is understandable without knowledge of framework internals.": "Someone who doesn't know the SDLC can understand the demo's report."
+    },
+    "cb432b58-db06-4d49-a6ab-c11c9e86bcc2": {
+      "DAG Engine Container": "Requirements and code maps",
+      "Loads, validates and changes the DAG files, and compares them.": "Keeps one map of what you want and one of what exists, and compares them.",
+      "A change that would create a dependency cycle is refused.": "Two requirements can never end up waiting for each other.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes systems or containers, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. A whole system can't be linked to one piece of code, so it can't be confirmed there."
+    },
+    "d0307d83-371e-4bb6-925d-84a4b70beb6b": {
+      "Parser Factory": "Choosing how to read a file",
+      "Picks the file parser for a file extension.": "Picks the right reader for each kind of file.",
+      "Python, TypeScript and Markdown files each get their parser, and any other extension gets none.": "Python, TypeScript and Markdown files each get their own reader. Other files get none."
+    },
+    "d26af797-7b47-4aff-84a3-cf0bc631ad78": {
+      "Built Code Check": "One yes to approve and start",
+      "Looks for code that may already do what a requirement says, so that one yes can approve it and confirm that it isn't built yet.": "Checks whether something is already built, so that one yes can approve it and start the work.",
+      "When a fresh reading of the code finds nothing that looks like the requirement, one yes records the approval and the decision that it is missing, with the same person and time, and the decision says that one yes covered both.": "If nothing similar is built, one yes approves the requirement and clears it for building.",
+      "When any code looks like the requirement, or the code can't show it, only the approval is recorded and the person is still asked.": "If something similar exists, or the code can't show it, your yes only approves and you are asked once more.",
+      "The person can be told before the yes whether any code looks like the requirement.": "You are told whether anything similar exists before you say yes."
+    },
+    "d4049c0c-4bf8-4d13-94b6-5e5410190f49": {
+      "Inbox Directory": "Document inbox",
+      "Directory containing new, unprocessed Product Requirement Documents (PRDs).": "The folder for new product documents that nobody has worked through yet.",
+      "A document in the inbox reaches the Architect when `plan` runs, and stays there until an Intention node cites it.": "A document stays in the inbox until a requirement refers to it.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "d64fbc3a-bdde-5672-8645-4aaa75464e46": {
+      "Intent Translation Benchmark": "Test of understanding requests",
+      "Golden cases and measurable thresholds for human-intent translation.": "Example requests that measure how well an AI model turns a request into a requirement.",
+      "A versioned golden corpus covers requirements, constraints, dependencies, ambiguities, evidence, and correction after feedback.": "The examples cover needs, limits, links between requirements, open questions, proof and corrections after feedback.",
+      "CI reports omissions, inventions, incorrect dependencies, unjustified completion claims, repeated-run stability, and correction quality against explicit thresholds.": "Automatic checks report what a model left out, made up or got wrong, against fixed limits."
+    },
+    "e44f9c29-c6a2-59f2-815a-499969cccfae": {
+      "Delivery Record": "What was delivered, and how",
+      "Records which commit and pull request delivered an accepted requirement.": "Records which change delivered an accepted requirement.",
+      "A person or agent can record the commit that delivered an accepted requirement, and the command refuses work that is not accepted.": "The change can be recorded once the work is accepted, and not before.",
+      "`dag-tool trace` shows the delivery after the evidence, or says that the work is accepted but not delivered. Where a release counts as delivery, merged work is shown as waiting for its release.": "The history shows whether accepted work was delivered or still waits for a release.",
+      "Recording a delivery never changes the Intention DAG or the state of any criterion.": "Recording a delivery changes no requirement and no check.",
+      "Setup asks the user whether a merge or a release counts as delivery, and suggests one from whether the project publishes releases.": "Setup asks whether work counts as delivered when it is merged or when it is released, and suggests one."
+    },
+    "f1009cfe-9cde-4260-9235-72886d71fa94": {
+      "MCP Server": "Connection for agents",
+      "Serves the framework to agents over MCP: the backlog as a resource, and tools for backlog, intent, mapping and reconciliation.": "Lets agents use the SDLC's tools directly, through the MCP standard.",
+      "The installed server starts over stdio and serves every documented tool and the backlog resource.": "Once installed, the connection starts and offers every documented tool.",
+      "Built, with its criterion's test recorded as evidence. Reality never observes systems or containers, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. A whole system can't be linked to one piece of code, so it can't be confirmed there."
+    },
+    "f24b7477-032b-4f93-abcf-9b1c70627900": {
+      "CLI Entrypoint": "Plan and apply commands",
+      "Exposes `plan`, which shows the diff, and `apply`, which hands authorized work to an agent.": "One command shows what is left to do. The other gives the work to an agent.",
+      "`plan` gives inbox documents to the Architect and prints the diff.": "The plan command passes new documents to the architect and shows what is left to do.",
+      "`apply` hands out one authorized item at a time, and nothing when none is authorized.": "The apply command hands out one cleared item at a time, and nothing if none is cleared."
+    },
+    "f4658dd7-1ea1-5e1f-b851-2a376cc1649a": {
+      "Legacy Intent IR Migration": "Upgrade of old requirements",
+      "Compiles legacy Intention nodes into provenance-preserving, reviewable Intent IR without manual YAML maintenance.": "Turns requirements from old versions into the current form, for you to review.",
+      "The framework inventories every Intention node without Intent IR and produces a deterministic coverage report with complete totals and bounded detail.": "A report counts the requirements that still have the old form.",
+      "A migration compiler creates versioned Intent IR from existing local descriptions, relationships, specifications, and provenance without inventing requirements; uncertain interpretations remain review-required.": "The upgrade uses only what was already written. Anything uncertain waits for your review.",
+      "Each accepted migration is an atomic framework transition that preserves canonical GUIDs, graph edges, prior fields, and revision history and rejects stale writers without partial mutation.": "Each upgraded requirement keeps its ID, links and history, and a failed upgrade changes nothing.",
+      "After migration, strict Intent IR validation succeeds for every node and intent-summary renders each node without requiring raw YAML inspection.": "Afterwards every requirement is valid and can be read without opening the raw file."
+    },
+    "f4cee19c-5137-5b4a-b54e-39bd3e4cf89e": {
+      "Outside Finding Intake": "Bugs outside your requirements",
+      "Asks a person what to do about a confirmed defect that no approved requirement covers.": "Asks you what to do about a confirmed bug that no requirement covers.",
+      "A confirmed finding with no approved requirement waits in the inbox for a person, with its reproduction.": "The bug waits for you, with the steps that show it.",
+      "When the person wants it fixed, Intake drafts a requirement at review_required that quotes the person and cites the finding. Nothing is drafted before that.": "If you want it fixed, a requirement is drafted in your words for you to approve. Nothing is drafted before that.",
+      "When the person leaves it as it is, the reason is recorded and the finding is not raised again.": "If you leave it, your reason is kept and you aren't asked again.",
+      "In a project that uses this framework, no Bug payload is handed to the board for the finding.": "The bug isn't also sent to the board, so it is never tracked twice."
+    },
+    "f4d2f082-e822-4aa6-b74d-38b14bd84c87": {
+      "QA Evidence Intake": "Reading test findings",
+      "Consumes agentic-qa-kit evidence through Seam B and routes each finding to its recorded disposition.": "Takes in the defects that the QA kit finds and sends each one where it belongs.",
+      "QA findings from agentic-qa-kit are read as evidence through Seam B; a finding inside accepted intent reverts the responsible node through an approval-gated transition, and only a finding outside intent becomes a Bug payload.": "A defect in something you approved reopens that requirement, with your approval. Only a defect outside your requirements becomes a separate bug."
+    },
+    "fa35fa8a-b6b5-40ca-9080-b31421117e37": {
+      "Diffing Engine": "Finding what is left to do",
+      "Calculates the Diff by superimposing Intention DAG over Reality DAG": "Compares what you want with what is built. The difference is the work.",
+      "A confirmed node stays in the diff until every acceptance criterion has its evidence.": "A requirement stays on the to-do list until every check has its proof.",
+      "An unconfirmed match is offered for review. The diff never asks to create or delete code because of it.": "When code only might match a requirement, you are asked. Nothing is built or deleted on a guess."
+    },
+    "fbd086a7-d1c8-4744-9d66-d96b4a6ff4aa": {
+      "Framework Order Projection": "Same order on the GitHub board",
+      "Exports the framework's own work order to agentic-backlog-kit through Seam A, so the projection shows the order this framework computed.": "Sends the order of the work to the board, so that the board shows what comes first here.",
+      "Each item export-abk writes carries framework_score, the final score the framework's backlog scoring assigns to its diff work, and items without a guid are unchanged.": "Each exported item carries the score that decides its order.",
+      "The shared seam-a-work fixture pins framework_score at contract version 2 on both sides of the seam.": "Both products test against the same example, so they keep understanding each other."
+    }
+  }
+}
