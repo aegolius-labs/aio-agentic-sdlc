@@ -2,6 +2,8 @@
 
 The page shows `project_view` and records a person's answers by running the
 commands that the view itself gives. It adds no state and no rule of its own.
+Only a server that was started with an agent can also draft a requirement from a
+person's words, and build what they approved.
 `doc/ui.md` describes it.
 
 The server listens on this computer only. Another device reaches it through
@@ -15,18 +17,22 @@ import getpass
 import hashlib
 import importlib.resources
 import json
+import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from email.errors import HeaderParseError
 from email.header import decode_header, make_header
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from aio_agentic_sdlc.agent_runtime import RUNTIME_ENV, missing_runtime
 from aio_agentic_sdlc.project_view import project_view
 from aio_agentic_sdlc.ui_sample import MARKER
 from aio_agentic_sdlc.workspace import REALITY_DAG_FILE, WORKSPACE_DIR
@@ -35,7 +41,7 @@ LISTEN_ON = "127.0.0.1"
 DEFAULT_PORT = 8790
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 MODULES = {"aio-sdlc": "cli", "dag-tool": "dag_cli"}
-# `build` starts an agent and `revise` needs a whole Intent IR. A page offers neither.
+# `build` starts an agent, so it is a job. `revise` needs a whole Intent IR.
 OFFERED = frozenset(
     {
         "approve_and_queue",
@@ -55,6 +61,9 @@ OFFERED = frozenset(
 MAX_BODY = 64 * 1024
 MAX_VALUE = 4_000
 COMMAND_SECONDS = 180
+IDEA, BUILD = "idea", "build"
+JOB_SECONDS = {IDEA: 15 * 60, BUILD: 2 * 60 * 60}
+MAX_SAID = 1_500
 # The view also depends on the code, which this doesn't watch. So read again at times.
 KEEP_SECONDS = 30
 _PLACEHOLDER = re.compile(r"^\{(\w+)\}$")
@@ -105,9 +114,19 @@ def fill(command: list[str], values: dict[str, str]) -> list[str]:
 class Project:
     """One project folder that the page shows."""
 
-    def __init__(self, root: Path, *, read_only: bool = False, sample: bool = False):
+    def __init__(
+        self,
+        root: Path,
+        *,
+        read_only: bool = False,
+        sample: bool = False,
+        agent: str | None = None,
+    ):
         self.root = root.resolve()
         self.read_only = read_only
+        # The runtime that jobs use here. Without one, the page starts no agent.
+        self.agent = None if read_only else agent
+        self.job: dict[str, Any] | None = None
         self.sample = sample
         self._lock = threading.RLock()
         self._kept: tuple[Any, float, dict[str, Any]] | None = None
@@ -146,10 +165,86 @@ class Project:
                     if action["id"] in OFFERED and not self.read_only
                 ]
                 entry["stamp"] = _stamp(entry)
+            # The person who started the server chose the agent, or chose none.
+            unset = missing_runtime(str(self.root))
+            view["notices"] = [n for n in view["notices"] if n != unset]
             view["read_only"] = self.read_only
             view["sample"] = self.sample
             self._kept = (files, now, view)
             return view
+
+    def shown(self) -> dict[str, Any]:
+        """Return the view with what an agent is doing now."""
+
+        return {**self.view(), "agent": self.agent is not None, "job": self.job}
+
+    def _busy(self, *kinds: str) -> bool:
+        return bool(
+            self.job and self.job["state"] == "running" and self.job["kind"] in kinds
+        )
+
+    def start(self, kind: str, words: str = "") -> None:
+        """Start an agent that drafts a requirement, or builds the next one."""
+
+        if self.agent is None:
+            raise Refused(403, "This page may not start an agent here.")
+        words = words.strip() if isinstance(words, str) else ""
+        if kind == IDEA and not words:
+            raise Refused(400, "Say what you want first.")
+        if len(words) > MAX_VALUE or "\0" in words:
+            raise Refused(400, "That is too long.")
+        command = ["apply"]
+        if kind == IDEA:
+            command = ["propose", "--format", "json", "--", words]
+        with self._lock:
+            if self._busy(IDEA, BUILD):
+                raise Refused(409, "An agent is still working. Wait until it is done.")
+            job = {
+                "id": secrets.token_hex(8),
+                "kind": kind,
+                "state": "running",
+                "words": words,
+                "started_at": datetime.now(timezone.utc).isoformat(),
+                "said": None,
+                "requirement": None,
+            }
+            self.job = job
+        threading.Thread(target=self._work, args=(job, command), daemon=True).start()
+
+    def _work(self, job: dict[str, Any], command: list[str]) -> None:
+        """Run the agent's command to its end, and keep what came of it."""
+
+        state, said, requirement = "failed", None, None
+        try:
+            done = subprocess.run(
+                [sys.executable, "-X", "utf8", "-m", "aio_agentic_sdlc.cli", *command],
+                cwd=self.root,
+                env={**os.environ, RUNTIME_ENV: self.agent},
+                capture_output=True,
+                encoding="utf-8",
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                timeout=JOB_SECONDS[job["kind"]],
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            output = _COLOR.sub("", done.stdout).strip()
+            if done.returncode:
+                said = _COLOR.sub("", done.stderr).strip() or output
+            else:
+                state = "done"
+                if job["kind"] == IDEA:
+                    requirement = json.loads(output.splitlines()[-1])
+                else:
+                    # What `apply` says itself comes after the agent's own words.
+                    last = output.splitlines()[-1] if output else ""
+                    said = last if last.startswith("Apply completed") else None
+        except subprocess.TimeoutExpired:
+            said = "The agent took too long, so it was stopped."
+        except Exception as error:  # a job that ends must never look like it runs
+            state, said = "failed", f"{type(error).__name__}: {error}"
+        self._kept = None
+        said = said[-MAX_SAID:] if said else None
+        self.job = {**job, "state": state, "said": said, "requirement": requirement}
 
     def _run(self, command: list[str]) -> str:
         program, *arguments = command
@@ -197,6 +292,9 @@ class Project:
         if not isinstance(given, dict):
             raise Refused(400, "The values are not readable.")
         with self._lock:
+            if self._busy(BUILD):
+                # The check after a build looks for approvals that change meanwhile.
+                raise Refused(409, "An agent is building. Answer when it is done.")
             action = self._find(request)
             values = {**given, "person": person}
             for name in action["needs"]:
@@ -216,7 +314,7 @@ class Project:
                     ["dag-tool", "generate-reality", "--dir", "."]
                     + [f"--system={name}", "--output", REALITY_DAG_FILE]
                 )
-            return {"view": self.view()}
+            return {"view": self.shown()}
 
     def _candidates(self, command: list[str]) -> list[dict[str, Any]]:
         """Return the code a person can link, as the mapping review shows it."""
@@ -243,6 +341,9 @@ class Project:
         if not self.sample:
             raise Refused(403, "Only the sample can be started again.")
         with self._lock:
+            if self._busy(IDEA, BUILD):
+                raise Refused(409, "An agent is still working. Wait until it is done.")
+            self.job = None
             self.root.mkdir(parents=True, exist_ok=True)
             there = list(self.root.iterdir())
             if there and not (self.root / MARKER).is_file():
@@ -369,7 +470,7 @@ class _Handler(BaseHTTPRequestHandler):
                 )
             return {"projects": shown, "person": person}
         if match := re.fullmatch(r"/api/view/(\d{1,3})", self.path):
-            return self._project(int(match[1])).view()
+            return self._project(int(match[1])).shown()
         raise Refused(404, "There is nothing here.")
 
     def _project(self, number: Any) -> Project:
@@ -399,7 +500,13 @@ class _Handler(BaseHTTPRequestHandler):
             return project.act(request, person)
         if self.path == "/api/reset":
             project.write_sample()
-            return {"view": project.view()}
+            return {"view": project.shown()}
+        if self.path == "/api/propose":
+            project.start(IDEA, request.get("words"))
+            return {"view": project.shown()}
+        if self.path == "/api/build":
+            project.start(BUILD)
+            return {"view": project.shown()}
         raise Refused(404, "There is nothing here.")
 
 
@@ -423,6 +530,7 @@ def serve_ui(
     projects: list[str],
     read_only: list[str] = (),
     sample: str | None = None,
+    agent: str | None = None,
     port: int = DEFAULT_PORT,
     person: str | None = None,
     tailnet_host: str | None = None,
@@ -433,7 +541,7 @@ def serve_ui(
     access = Access(person=person, tailnet_host=tailnet_host, tailnet_user=tailnet_user)
     shown = []
     if sample:
-        shown.append(Project(Path(sample), sample=True))
+        shown.append(Project(Path(sample), sample=True, agent=agent))
         if not (shown[0].root / WORKSPACE_DIR).is_dir():
             try:
                 shown[0].write_sample()
@@ -447,5 +555,5 @@ def serve_ui(
                     f"{folder} doesn't use the framework yet. Run `aio-sdlc setup` "
                     "there first."
                 )
-            shown.append(Project(root, read_only=fixed))
+            shown.append(Project(root, read_only=fixed, agent=agent))
     return UiServer(shown, access, port)

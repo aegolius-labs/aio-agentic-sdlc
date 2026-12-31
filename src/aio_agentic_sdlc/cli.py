@@ -8,7 +8,13 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .agent_runtime import CLAUDE_CODE, CODEX, missing_runtime, resolve_runtime
+from .agent_runtime import (
+    CLAUDE_CODE,
+    CODEX,
+    RUNTIMES,
+    missing_runtime,
+    resolve_runtime,
+)
 from .config import load_config, save_config
 from .core import (
     VALID_STATUSES,
@@ -506,6 +512,29 @@ def view_cmd(_args):
     print(json.dumps(view, indent=2))
 
 
+def propose_cmd(args):
+    import asyncio
+
+    from .idea_intake import propose_requirement
+
+    try:
+        found = asyncio.run(propose_requirement(args.words))
+    except Exception as e:
+        print(f"Nothing was proposed: {e}", file=sys.stderr)
+        sys.exit(1)
+    if args.format == "json":
+        # The agent's own output is on stdout too, so the result goes last.
+        print("\n" + json.dumps(found))
+    elif found["created"]:
+        print(
+            f"\nProposed '{found['name']}' ({found['id']}). It waits for a person: "
+            "show it with `dag-tool intent-summary`, and record their decision with "
+            "`dag-tool intent decide`."
+        )
+    else:
+        print(f"\nNothing new: '{found['name']}' ({found['id']}) covers it already.")
+
+
 def ui_cmd(args):
     from .ui_server import serve_ui
 
@@ -515,6 +544,7 @@ def ui_cmd(args):
             projects=projects,
             read_only=args.read_only,
             sample=args.sample,
+            agent=args.agent,
             port=args.port,
             person=args.person,
             tailnet_host=args.tailnet_host,
@@ -1299,6 +1329,19 @@ def main():
         help="Print the whole project as JSON, for a user interface",
     )
 
+    p_propose = subparsers.add_parser(
+        "propose",
+        help="Have an agent draft a requirement from a person's words. It waits "
+        "for their approval",
+    )
+    p_propose.add_argument("words", help="What the person wants, as they said it")
+    p_propose.add_argument(
+        "--format",
+        choices=["human", "json"],
+        default="human",
+        help="With json, the last line of the output is the result",
+    )
+
     p_ui = subparsers.add_parser(
         "ui",
         help="Show projects as a page in your browser, and record your answers",
@@ -1320,6 +1363,12 @@ def main():
         "--sample",
         metavar="FOLDER",
         help="Show a made-up project to try, and write it if the folder is empty",
+    )
+    p_ui.add_argument(
+        "--agent",
+        choices=RUNTIMES,
+        help="Let the page start this agent: to draft what you ask for, and to build "
+        "what you approved (default: it starts none)",
     )
     p_ui.add_argument("--port", type=int, default=8790, help="Default: 8790")
     p_ui.add_argument(
@@ -1503,6 +1552,8 @@ def main():
                 status_cmd(args)
             elif args.command == "view":
                 view_cmd(args)
+            elif args.command == "propose":
+                propose_cmd(args)
             elif args.command == "ui":
                 ui_cmd(args)
             elif args.command == "block":

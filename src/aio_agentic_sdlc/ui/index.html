@@ -68,6 +68,7 @@ footer{margin-top:44px;font-size:14px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 64px}
 .top{grid-column:1/-1;padding:12px 0 22px}.pane{grid-column:2;grid-row:2/4;min-width:0}.sky{grid-column:1;grid-row:2/4;padding-bottom:32px}
 .lists{grid-column:2}.needs{grid-column:2;padding-bottom:28px}
+.idea{margin-top:20px}.ideabox{border-color:var(--line);border-radius:28px;box-shadow:var(--shadow);padding:8px 8px 8px 20px}.think{animation:breathe 1.4s ease-in-out infinite}
 .moved .rise{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes breathe{50%{transform:scale(1.18);opacity:.18}}
@@ -133,8 +134,10 @@ async function load(quiet) {
   try {
     const [view, info] = await Promise.all([call("/api/view/" + at), call("/api/projects")]);
     if (at !== S.at) return;
-    const same = S.view && S.view.digest === view.digest && !S.lost && JSON.stringify(info.projects) === JSON.stringify(S.projects);
+    const same = S.view && S.view.digest === view.digest && JSON.stringify(S.view.job) === JSON.stringify(view.job) && !S.lost && JSON.stringify(info.projects) === JSON.stringify(S.projects);
+    const was = S.view && S.view.job, job = view.job;
     Object.assign(S, { view, projects: info.projects, person: info.person, lost: false });
+    if (was && job && was.id === job.id && was.state === "running" && job.state !== "running" && finished(job)) return;
     if (!same || !quiet) draw();
   } catch (e) {
     if (!e.lost && quiet) return;
@@ -163,6 +166,23 @@ async function act(item, a, values, done) {
   }
   return null;
 }
+/* An agent ended. Show what came of it, unless the person is busy with something else. */
+function finished(job) {
+  if (job.state === "failed") return false;
+  const made = job.requirement;
+  S.toast = job.kind === "build" ? job.said || "The agent is done." : made.created ? "The plan for “" + made.name + "” is ready." : "“" + made.name + "” covers that already.";
+  if (made && !S.sel && !Object.values(S.drafts).some((d) => d.trim())) { go(made.id); return true; }
+  return false;
+}
+async function start(path, body) {
+  if (S.busy) return;
+  S.busy = true; S.error = ""; draw();
+  try { S.view = (await call(path, { project: S.at, ...body })).view; delete S.drafts.idea; S.toast = ""; S.busy = false; if (S.sel) go(""); else draw(true); }
+  catch (e) { S.busy = false; S.error = e.message; draw(true); }
+}
+const build = () => start("/api/build", {});
+const running = (kind) => { const j = S.view.job; return !!j && j.state === "running" && (!kind || j.kind === kind); };
+
 const pressed = (label) => "Pressed “" + label + "” on the page.";
 const reason = (key, label) => (S.drafts[key] || "").trim() || pressed(label);
 
@@ -202,6 +222,15 @@ function lead(i) {
 }
 const row = (i) => h("button", { class: "row", onclick: () => go(i.key) }, h("span", {}, h("span", { class: "b small ask", style: "display:block" }, WORD[i.kind]), h("span", { class: "b", style: "display:block" }, i.t)), icon(GO));
 
+function make() {
+  if (!S.view.agent) return null;
+  const send = (e) => { e.preventDefault(); const words = (S.drafts.idea || "").trim(); if (words) start("/api/propose", { words }); }, j = S.view.job;
+  return h("section", { class: "idea stack", "aria-label": "Ask for something" },
+    running("idea") ? h("div", { class: "card", role: "status", style: "flex-direction:row;align-items:center;gap:16px" }, h("span", { class: "dot think", "aria-hidden": "true" }), h("div", {}, h("div", { class: "b" }, "Working out what that means"), h("div", { class: "mute small" }, "You said “" + j.words + "”. This can take a few minutes, and you can close the page.")))
+      : [h("form", { class: "say ideabox", onsubmit: send }, typed("idea", { rows: 1, placeholder: "What should it do next?", "aria-label": "What should it do next?", enterkeyhint: "send", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e); } }), h("button", { class: "send", type: "submit", "aria-label": "Send your idea", disabled: S.busy || running() }, icon(UP))), h("p", { class: "mute small" }, running() ? "You can send it when the agent is done building." : "You’ll see a plan before anything is built.")],
+    j && j.state === "failed" && S.hidden !== j.id && h("div", { class: "note bad", role: "alert" }, h("div", { class: "b" }, j.kind === "idea" ? "That didn’t become a plan" : "The build stopped"), h("div", { class: "small", style: "white-space:pre-wrap" }, j.said), h("button", { class: "link", onclick: () => { S.hidden = j.id; if (j.words && !S.drafts.idea) S.drafts.idea = j.words; draw(); } }, j.words ? "Try again" : "Close")));
+}
+
 function sky(list) {
   const need = list.filter((i) => WAITS.includes(i.kind));
   const outer = [...need, ...list.filter((i) => i.kind === "build"), ...list.filter((i) => i.kind === "next")];
@@ -225,20 +254,20 @@ function sky(list) {
     cut > 0 && h("p", { class: "mute small", style: "text-align:center;margin-top:8px" }, "The map leaves out " + cut + ". The lists hold them all."));
 }
 
-function group(id, title, list, d, note) {
+function group(id, title, list, d, note, after) {
   if (!list.length) return null;
   const open = !!S.open[id], shown = S.all[id] ? list : list.slice(0, 5);
   return h("div", { style: "margin-bottom:14px" }, h("button", { class: "head", "aria-expanded": String(open), onclick: () => { S.open[id] = !open; draw(); } }, h("h3", {}, title, " ", h("span", { class: "mute", style: "font-weight:400" }, String(list.length))), icon(open ? DOWN : GO)),
-    open && [note && h("p", { class: "mute small" }, note), h("ul", { class: "list" }, shown.map((i) => h("li", {}, h("button", { onclick: () => go(i.key) }, icon(d, 18, color(i.kind)), h("span", { class: "t" }, i.t), icon(GO))))), shown.length < list.length && press("Show all " + list.length, "link", () => { S.all[id] = true; draw(); })]);
+    open && [note && h("p", { class: "mute small" }, note), h("ul", { class: "list" }, shown.map((i) => h("li", {}, h("button", { onclick: () => go(i.key) }, icon(d, 18, color(i.kind)), h("span", { class: "t" }, i.t), icon(GO))))), shown.length < list.length && press("Show all " + list.length, "link", () => { S.all[id] = true; draw(); }), after]);
 }
 
 function home(list) {
   const need = WAITS.flatMap((k) => list.filter((i) => i.kind === k)), by = (k) => list.filter((i) => i.kind === k), rest = need.slice(1), cap = 3;
   const newest = by("ok").sort((a, b) => String(b.changed_at || "").localeCompare(String(a.changed_at || "")));
   return [
-    h("section", { class: "needs stack", "aria-label": "Needs you" }, need.length ? [lead(need[0]), (S.more ? rest : rest.slice(0, cap)).map(row), !S.more && rest.length > cap && press("Show " + (rest.length - cap) + " more", "link", () => { S.more = true; draw(); })] : h("div", { class: "note mute" }, "You have nothing to answer or try."), (S.view.notices || []).map((n) => h("div", { class: "note small mute" }, n))),
+    h("section", { class: "needs stack", "aria-label": "Needs you" }, need.length ? [lead(need[0]), (S.more ? rest : rest.slice(0, cap)).map(row), !S.more && rest.length > cap && press("Show " + (rest.length - cap) + " more", "link", () => { S.more = true; draw(); })] : h("div", { class: "note mute" }, "You have nothing to answer or try."), (S.view.notices || []).map((n) => h("div", { class: "note small mute" }, n)), make()),
     sky(list),
-    h("section", { class: "lists" }, group("build", "Being built", by("build"), RING), group("next", "Up next", by("next"), RING), group("unread", "Not compared with the code yet", by("unread"), DASH), group("ok", "What it does today", newest, TICK), group("aside", "Can’t be checked automatically", by("aside"), DASH, "The tools can’t confirm these on their own, so they aren’t counted as working."), group("no", "Turned down", by("no"), CROSS)),
+    h("section", { class: "lists" }, group("build", "Being built", by("build"), RING), group("next", "Up next", by("next"), RING, "", S.view.agent && !running() && h("div", { style: "margin-top:14px" }, press("Start building", "mid", build))), group("unread", "Not compared with the code yet", by("unread"), DASH), group("ok", "What it does today", newest, TICK), group("aside", "Can’t be checked automatically", by("aside"), DASH, "The tools can’t confirm these on their own, so they aren’t counted as working."), group("no", "Turned down", by("no"), CROSS)),
   ];
 }
 
@@ -272,7 +301,7 @@ function choices(i) {
     case "ready": return h("div", { class: "stack" }, h("h3", {}, "Does it do what you wanted?"), press("Looks right", "big", () => act(i, a("accept"), { reason: pressed("Looks right") }, "Done. It now counts as working.")), press("Something’s off", "mid", form("problem")));
     case "ok": return a("report_problem") ? press("Something’s off", "mid", form("problem")) : null;
     case "unread": return a("compare") ? press("Compare it with the code", "big", () => act(i, a("compare"), {}, "Compared.")) : null;
-    case "next": return h("p", { class: "mute small" }, "An agent can build this next. Start one on your computer: this page can’t yet.");
+    case "next": return S.view.agent ? h("div", { class: "stack" }, running() ? h("p", { class: "mute" }, "An agent is working. This one waits its turn.") : [press("Start building", "big", build), h("p", { class: "mute small" }, "The agent takes the most important thing that is up next, which may be a different one.")]) : h("p", { class: "mute small" }, "An agent can build this next. Start one on your computer: this page can’t yet.");
     case "build": return h("p", { class: "mute small" }, "You’ll be asked to try it when it’s done.");
     default: return null;
   }
@@ -304,7 +333,7 @@ function draw(moved) {
   const list = items(), v = S.view, P = S.projects[S.at], need = v ? v.summary.needs_you : 0;
   const by = (k) => list.filter((i) => i.kind === k).length, sub = [];
   if (v) {
-    sub.push(by("build") ? num(by("build"), "thing is", "things are") + " being built." : "Nothing is being built right now.");
+    sub.push(by("build") ? num(by("build"), "thing is", "things are") + " being built." : running("build") ? "An agent is getting to work." : "Nothing is being built right now.");
     if (!need && by("next")) sub.push(num(by("next"), "thing is", "things are") + " up next.");
   }
   const name = v ? v.project.name : P ? P.name : "Your products";

@@ -15,6 +15,7 @@ Then open <http://127.0.0.1:8790>. Ctrl+C stops it.
 | `--project FOLDER` | A project to show. Repeat it for more |
 | `--read-only FOLDER` | A project that the page shows and can't change. Repeat it for more |
 | `--sample FOLDER` | A made-up project. It is written if the folder is empty, and the page can start it over |
+| `--agent NAME` | The agent that the page may start: `claude-code`, `codex`, `antigravity` or `command`. It starts none otherwise |
 | `--port` | 8790 unless you choose another |
 | `--person` | The name your answers are recorded under. Your login name otherwise |
 | `--tailnet-host`, `--tailnet-user` | See below |
@@ -23,8 +24,26 @@ The page is a view over [`aio-sdlc view`](project-view.md). Each button runs one
 commands that the view gives, so the page adds no rule and no state of its own. Where you
 press a button without writing a reason, the record says which button you pressed.
 
-It uses no model and starts no agent. It can't write down a new idea, start a build,
-change a plan, or answer a problem that testing found. Ask your agent for those.
+It can't change a plan or answer a problem that testing found. Ask your agent for those.
+
+## Ideas and builds
+
+Without `--agent`, the page uses no model and starts no agent. With it, the page can do
+two more things, each only when you press the button:
+
+- **Write down an idea.** `aio-sdlc propose` hands your words to the agent and gets a draft
+  back as data. The framework checks the draft and writes the requirement, with your exact
+  words. It waits for your yes like every other plan. If the agent changes a file of a
+  project that is in Git, nothing is proposed.
+- **Start building.** `aio-sdlc apply` takes the most important requirement that you
+  approved, and a second agent checks the result.
+
+One agent runs at a time in a project. While one builds, the page takes no other answers.
+You can close the page meanwhile, but the computer has to stay awake.
+
+The agent is the one that you are signed in to on that computer, and it uses your plan or
+your credits. `claude-code` and `codex` may change files in the project folder. Anyone who
+may use the page can start it, so don't give `--agent` on a project where that matters.
 
 ## On your phone, with Tailscale
 

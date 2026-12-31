@@ -3,7 +3,7 @@
 `python -m aio_agentic_sdlc.ui_sample` writes it into the current, empty folder.
 Its requirements wait for a person in every way the interface can show, and its
 commands are the real ones, so an answer does what it would do in a real project.
-No agent takes part.
+No agent takes part in writing it.
 """
 
 from __future__ import annotations
@@ -136,6 +136,52 @@ _BUILT = {
 }
 
 
+_TEST_CODE = '''"""Tests of the sample recipe box."""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
+
+import recipes  # noqa: E402
+
+
+class RecipesTest(unittest.TestCase):
+    def test_save(self):
+        box = {}
+        recipes.SaveARecipe().save(box, "Soup", ["Chop", "Boil"])
+        self.assertEqual(box, {"Soup": ["Chop", "Boil"]})
+
+    def test_favorites(self):
+        favorites = set()
+        recipes.Favorites().mark(favorites, "Soup")
+        self.assertIn("Soup", favorites)
+
+    def test_list(self):
+        found = recipes.ShoppingList().items([["egg", "milk"], ["egg"]])
+        self.assertEqual(found, ["egg", "milk"])
+
+    def test_find(self):
+        known = {"Omelette": {"egg"}, "Toast": {"bread"}}
+        found = recipes.SearchByIngredient().search(known, {"bread"})
+        self.assertEqual(found[0], "Toast")
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+_README = """# Recipe box
+
+A made-up project to try `aio-sdlc ui` on.
+
+- The code is in `src/recipes.py`: plain Python, standard library only, one class for
+  each capability, named after it.
+- The tests are in `tests/test_recipes.py`. `python -m unittest discover -s tests` runs
+  them.
+"""
+
+
 def _node(number: int, key: str, now: str) -> Node:
     name, approval, said, description, checks = _WANTS[key]
     decided = approval != "review_required"
@@ -244,6 +290,21 @@ def _decide(nodes: dict[str, Node], now: str) -> None:
     )
 
 
+def _commit() -> None:
+    """Keep the sample in Git, where there is one: a build is compared with it."""
+
+    who = ("-c", "user.name=Sample", "-c", "user.email=sample@example.invalid")
+    try:
+        for arguments in (
+            ("init", "-q"),
+            ("add", "-A"),
+            (*who, "commit", "-qm", "Write the sample", "--no-gpg-sign"),
+        ):
+            subprocess.run(["git", *arguments], check=True, capture_output=True)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+
+
 def write_sample() -> None:
     """Write the sample into the current folder, which must be empty."""
 
@@ -279,10 +340,9 @@ def write_sample() -> None:
     Path("src").mkdir()
     Path("src/recipes.py").write_text("\n\n".join(code), encoding="utf-8")
     Path("tests").mkdir()
-    Path(_TESTS).write_text(
-        "\n\n".join(f"def test_{key}():\n    pass\n" for key in _BUILT),
-        encoding="utf-8",
-    )
+    Path(_TESTS).write_text(_TEST_CODE, encoding="utf-8")
+    Path("README.md").write_text(_README, encoding="utf-8")
+    Path(".gitignore").write_text("__pycache__/\n.qa-sandbox/\n", encoding="utf-8")
     run(
         "dag_cli",
         *("generate-reality", "--dir", "."),
@@ -313,6 +373,7 @@ def write_sample() -> None:
         "- Finding: `aqk:sample/F-1`\n",
         encoding="utf-8",
     )
+    _commit()
 
 
 if __name__ == "__main__":

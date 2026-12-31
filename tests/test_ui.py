@@ -3,9 +3,11 @@
 import http.client
 import json
 import os
+import shlex
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -176,13 +178,97 @@ def test_a_read_only_project_offers_nothing_and_runs_nothing(sample, start):
     assert {p: p.read_bytes() for p in sample.rglob("*") if p.is_file()} == before
 
 
-def test_a_page_never_offers_to_start_an_agent(sample):
-    offered = {
-        a["id"] for r in Project(sample).view()["requirements"] for a in r["actions"]
-    }
+def test_a_page_without_an_agent_starts_none(sample, start):
+    server = start(sample=str(sample))
+    view = _ask(server, "/api/view/0")[1]
 
+    offered = {a["id"] for r in view["requirements"] for a in r["actions"]}
     assert offered and offered <= ui_server.OFFERED
     assert not {"build", "revise"} & ui_server.OFFERED
+    assert view["agent"] is False
+    assert _ask(server, "/api/build", {"project": 0})[0] == 403
+    assert _ask(server, "/api/propose", {"project": 0, "words": "Hi"})[0] == 403
+
+
+AGENT = """
+import json, re, sys, time
+from pathlib import Path
+
+order = sys.stdin.read()
+if "sdlc_intake" in order[:200]:
+    if "Say nothing useful" in order:
+        print("I would rather not.")
+    else:
+        print(json.dumps({
+            "name": "Guest list",
+            "description": "Remembers who comes to dinner.",
+            "checks": ["You can add a guest"],
+            "impact": 4,
+            "effort": 2,
+        }))
+else:
+    while not Path("go").exists():
+        time.sleep(0.05)
+    with open("src/recipes.py", "a", encoding="utf-8") as code:
+        code.write("\\n\\nclass ShareARecipe:\\n    pass\\n")
+    print("Built.")
+"""
+
+
+@pytest.fixture
+def agent(tmp_path, monkeypatch):
+    script = tmp_path / "agent.py"
+    script.write_text(AGENT, encoding="utf-8")
+    argv = [sys.executable.replace("\\", "/"), script.as_posix()]
+    monkeypatch.setenv("AIO_SDLC_RUNTIME_COMMAND", shlex.join(argv))
+    return "command"
+
+
+def _finished(server):
+    for _ in range(600):
+        view = _ask(server, "/api/view/0")[1]
+        if view["job"]["state"] != "running":
+            return view
+        time.sleep(0.1)
+    raise AssertionError(view["job"])
+
+
+def test_an_idea_becomes_a_plan_that_waits_for_the_person(sample, start, agent):
+    server = start(sample=str(sample), agent=agent)
+
+    words = "--Remember who comes to dinner"
+    status, body = _ask(server, "/api/propose", {"project": 0, "words": words})
+    assert status == 200, body
+    view = _finished(server)
+
+    assert view["job"]["state"] == "done", view["job"]
+    plan = _entry(view, "Guest list")
+    assert plan["id"] == view["job"]["requirement"]["id"]
+    assert plan["state"] == "to_approve" and plan["said"] == [words]
+    assert plan["approval"]["by"] is None
+
+    # An idea that fails says so, and the words are still there to send again.
+    words = "Say nothing useful"
+    _ask(server, "/api/propose", {"project": 0, "words": words})
+    job = _finished(server)["job"]
+    assert (job["state"], job["words"]) == ("failed", words)
+    assert "no usable draft" in job["said"]
+
+
+def test_a_build_runs_alone(sample, start, agent):
+    server = start(sample=str(sample), agent=agent)
+
+    assert _ask(server, "/api/build", {"project": 0})[0] == 200
+    assert _ask(server, "/api/build", {"project": 0})[0] == 409
+    assert _ask(server, "/api/reset", {"project": 0})[0] == 409
+    assert _act(server, "Timers", "unblock")[0] == 409
+
+    (sample / "go").touch()
+    view = _finished(server)
+    assert view["job"]["state"] == "done", view["job"]
+    assert _entry(view, "Share a recipe")["state"] == "on_hold"
+    assert "ShareARecipe" in (sample / "src/recipes.py").read_text(encoding="utf-8")
+    assert _act(server, "Timers", "unblock")[0] == 200
 
 
 def test_starting_over_replaces_the_sample_and_nothing_else(sample, tmp_path, start):
