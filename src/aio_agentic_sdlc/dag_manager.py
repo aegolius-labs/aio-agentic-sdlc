@@ -297,8 +297,8 @@ class DAGManager:
         ):
             raise DAGValidationError(
                 f"Node {node_id} carries approved Intent IR, so its structure is "
-                "frozen. Move it out of 'approved' with `dag-tool intent set`, make "
-                "the change, then have it re-approved."
+                "frozen. Record what the person wants changed with `dag-tool intent "
+                "request-change`, make the change, then have it re-approved."
             )
 
     def get_node(self, node_id: str) -> Node:

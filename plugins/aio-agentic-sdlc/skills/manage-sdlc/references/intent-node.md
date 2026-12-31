@@ -100,8 +100,17 @@ the person the requirement itself when you ask them to decide.
 ## 3. Ask the person to decide
 
 Run `review_intent` and show the person the name, their own words, the criteria, the assumptions and
-the open questions. Answer their questions, and revise with `set_intent` if they change something. After any
-revision, show the new version and ask again: a yes covers only the version they saw.
+the open questions. Answer their questions. If they change something, give only what changes:
+
+```bash
+dag-tool intent revise --node-id <guid> --expected-revision <current revision> \
+  --summary "<what changes>" --words "<what they said>" \
+  --add-check "<a new criterion>" --change-check <criterion id> "<its new text>"
+```
+
+It also takes `--remove-check`, `--add-assumption`, `--remove-assumption` and `--description`, and it fills
+in the history. After any revision, show the whole new version and ask again, also when they said "add it
+and approve it": a yes covers only the version they saw.
 
 Record their answer to an open question in their words. If it changes what "done" means, revise the
 criteria too:
@@ -158,7 +167,9 @@ dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <gu
   --decided-by "<the name they want recorded>" --rationale "<why, in their words>"
 ```
 
-Use the code only for a text they saw in this conversation. A rejection takes one call, without a code. If the command points out an answer that came after
+Put the printed text in your reply, because they can't see the output of your commands. Use the code only
+for a text they saw in this conversation. A name alone is not a yes: if they send only that, ask for the
+yes. A rejection takes one call, without a code. If the command points out an answer that came after
 the requirement was written, check that the criteria say it. If they don't, revise them first.
 
 With `--not-built`, the code is read again first. If something looks like the requirement by then,

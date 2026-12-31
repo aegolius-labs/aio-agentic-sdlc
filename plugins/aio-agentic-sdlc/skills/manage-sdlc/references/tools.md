@@ -41,7 +41,8 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Review a confirmed mapping receipt | `review_mapping_receipt` | `dag-tool mapping receipt review ...` |
 | Refresh an exact reviewed receipt | `refresh_mapping_receipt` | `dag-tool mapping receipt refresh ...` |
 | Create intent node | `create_intent_node` | `dag-tool intent create-node ...` |
-| Revise Intent IR | `set_intent` | `dag-tool intent set ...` |
+| Change some texts of a requirement | CLI only | `dag-tool intent revise ...` |
+| Replace a whole Intent IR | `set_intent` | `dag-tool intent set ...` |
 | Record a person's answer to an open question | CLI only | `dag-tool intent answer ...` |
 | Record what a person wants changed | CLI only | `dag-tool intent request-change ...` |
 | Have a separate agent work those changes in | CLI only | `aio-sdlc revise` |

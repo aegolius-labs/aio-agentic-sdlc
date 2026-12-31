@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcYFgmePCKxfuBLEYh94GRKw",
+      "statement": "Keep improving the whole product line, use decision cards when my input is needed. You know the end goal/global vision for the project. That's the target unless something we've talked about directly contradicts it."
+    }
+  ],
+  "assumptions": [
+    "An agent that has to write the whole requirement again to change one check gets the bookkeeping wrong."
+  ],
+  "ambiguities": [],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "REVISE-AC1",
+      "statement": "One command changes checks, assumptions or the description from only the changed texts, and leaves everything else as it was.",
+      "required_evidence": [
+        "test:only-the-change",
+        "test:all-texts"
+      ]
+    },
+    {
+      "id": "REVISE-AC2",
+      "statement": "A changed requirement needs a new approval, and evidence for a check's old text doesn't count for its new text.",
+      "required_evidence": [
+        "test:approval-taken-back"
+      ]
+    },
+    {
+      "id": "REVISE-AC3",
+      "statement": "A change that doesn't fit the requirement saves nothing and says why.",
+      "required_evidence": [
+        "test:refused-change"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-31T04:52:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the two-turn approval trial of 2026-12-31."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

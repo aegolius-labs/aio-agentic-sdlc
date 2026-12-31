@@ -2270,6 +2270,50 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-31T03:35:55.751185Z",
       "statement_sha256": "29c4c98d5e218c723f6f7a56f5ee4c0a070aac325ddf81f0f8c2233f7cccb04b"
+    },
+    {
+      "intent_id": "7ea9143c-1713-41c8-93e7-987e986315fb",
+      "criterion_id": "REVISE-AC1",
+      "reference": "test:only-the-change",
+      "level": "tested",
+      "locator": "tests/test_intent_revision.py::test_one_check_is_added_and_the_rest_stays",
+      "summary": "A check is added; every other text and the old history stay equal.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T04:51:11.296780Z",
+      "statement_sha256": "6ba032def121db1ef9683016e43ea2e45a53f26bcfd2da737e8ed75c4d18bff2"
+    },
+    {
+      "intent_id": "7ea9143c-1713-41c8-93e7-987e986315fb",
+      "criterion_id": "REVISE-AC1",
+      "reference": "test:all-texts",
+      "level": "tested",
+      "locator": "tests/test_intent_revision.py::test_the_other_texts_change_too",
+      "summary": "Checks, assumptions and the description change in one call.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T04:51:11.548517Z",
+      "statement_sha256": "6ba032def121db1ef9683016e43ea2e45a53f26bcfd2da737e8ed75c4d18bff2"
+    },
+    {
+      "intent_id": "7ea9143c-1713-41c8-93e7-987e986315fb",
+      "criterion_id": "REVISE-AC2",
+      "reference": "test:approval-taken-back",
+      "level": "tested",
+      "locator": "tests/test_intent_revision.py::test_a_new_version_takes_the_approval_back",
+      "summary": "The approval is gone, the check has a new id and the old code is refused.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T04:51:11.801292Z",
+      "statement_sha256": "eef01871c4010eca3b7417b7228976326dd5fe19eabe255b7c5118d683049394"
+    },
+    {
+      "intent_id": "7ea9143c-1713-41c8-93e7-987e986315fb",
+      "criterion_id": "REVISE-AC3",
+      "reference": "test:refused-change",
+      "level": "tested",
+      "locator": "tests/test_intent_revision.py::test_a_change_that_does_not_fit_saves_nothing",
+      "summary": "Six wrong changes and a stale revision leave the file as it was.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T04:51:12.049407Z",
+      "statement_sha256": "f4dbc7ecb9b7dd31e666e5879e44b09eed85c405b465ca1cb427f8ede8c2fe15"
     }
   ]
 }

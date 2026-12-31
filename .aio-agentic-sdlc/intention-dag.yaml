@@ -5918,6 +5918,65 @@ nodes:
         Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
         go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: 7ea9143c-1713-41c8-93e7-987e986315fb
+  type: module
+  name: Simple Requirement Revision
+  description: Changes some texts of a requirement from only what changed, and keeps
+    its history.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcYFgmePCKxfuBLEYh94GRKw
+      statement: Keep improving the whole product line, use decision cards when my
+        input is needed. You know the end goal/global vision for the project. That's
+        the target unless something we've talked about directly contradicts it.
+    assumptions:
+    - An agent that has to write the whole requirement again to change one check gets
+      the bookkeeping wrong.
+    ambiguities: []
+    confidence: 0.8
+    acceptance_criteria:
+    - id: REVISE-AC1
+      statement: One command changes checks, assumptions or the description from only
+        the changed texts, and leaves everything else as it was.
+      required_evidence:
+      - test:only-the-change
+      - test:all-texts
+    - id: REVISE-AC2
+      statement: A changed requirement needs a new approval, and evidence for a check's
+        old text doesn't count for its new text.
+      required_evidence:
+      - test:approval-taken-back
+    - id: REVISE-AC3
+      statement: A change that doesn't fit the requirement saves nothing and says
+        why.
+      required_evidence:
+      - test:refused-change
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T04:52:00Z'
+      actor: sdlc_intake
+      generator_version: manage-sdlc
+      summary: Drafted from the two-turn approval trial of 2026-12-31.
+    - revision: 2
+      recorded_at: '2026-12-31T04:51:06.883228Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The trial showed that agents can''t write a revision
+        reliably by hand. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T04:51:06.883228Z'
+      rationale: The trial showed that agents can't write a revision reliably by hand.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

@@ -46,6 +46,7 @@ from aio_agentic_sdlc.intent_consistency import (
 )
 from aio_agentic_sdlc.intent_ir import ApprovalState, IntentIR
 from aio_agentic_sdlc.intent_migration import LegacyIntentMigrator
+from aio_agentic_sdlc.intent_revision import revised_intent
 from aio_agentic_sdlc.intent_store import (
     answer_question_file,
     create_intent_node_file,
@@ -344,6 +345,92 @@ def intent_set(file, node_id, payload_file, expected_revision):
         sys.exit(1)
 
 
+@intent.command("revise")
+@click.option(
+    "--file",
+    default=INTENTION_DAG_FILE,
+    show_default=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the Intention DAG yaml file.",
+)
+@click.option("--node-id", required=True, help="The requirement to change.")
+@click.option(
+    "--expected-revision",
+    required=True,
+    type=click.IntRange(min=1),
+    help="The intent's current revision, from `dag-tool intent-summary`.",
+)
+@click.option("--summary", required=True, help="What this revision changes.")
+@click.option("--words", help="What the person said, if they asked for the change.")
+@click.option("--description", help="A new description.")
+@click.option("--add-check", multiple=True, help="A new check. Repeatable.")
+@click.option(
+    "--change-check",
+    multiple=True,
+    nargs=2,
+    metavar="ID TEXT",
+    help="A new text for one check. Repeatable.",
+)
+@click.option("--remove-check", multiple=True, metavar="ID", help="Repeatable.")
+@click.option("--add-assumption", multiple=True, help="Repeatable.")
+@click.option(
+    "--remove-assumption", multiple=True, help="Its text, word for word. Repeatable."
+)
+def intent_revise(
+    file,
+    node_id,
+    expected_revision,
+    summary,
+    words,
+    description,
+    add_check,
+    change_check,
+    remove_check,
+    add_assumption,
+    remove_assumption,
+):
+    """Change the checks, assumptions or description of a requirement.
+
+    Give only what changes. The history, the time and the ids are filled in, and the
+    rest stays as it is. The person has to approve the new version.
+    """
+    changes = (
+        *(add_check, change_check, remove_check),
+        *(add_assumption, remove_assumption),
+    )
+    if description is None and not any(changes):
+        raise click.UsageError("say what changes, such as with --add-check.")
+    try:
+        node = DAGManager.load(file).get_node(node_id)
+        if node.intent is None:
+            raise ValueError(f"node {node_id} has no Intent IR to revise")
+        revision = update_intent_file(
+            file,
+            node_id,
+            revised_intent(
+                node.intent,
+                summary=summary,
+                at=audit_time(None, "now"),
+                generator_version=f"aio-agentic-sdlc/{__version__}",
+                add_checks=add_check,
+                change_checks=change_check,
+                remove_checks=remove_check,
+                add_assumptions=add_assumption,
+                remove_assumptions=remove_assumption,
+                words=words,
+            ),
+            expected_revision=expected_revision,
+            description=description,
+        )
+        click.echo(
+            f"Saved as revision {revision}. It isn't approved: show the person the new "
+            "version, which `dag-tool intent decide --state approved` prints."
+        )
+    except Exception as e:
+        click.secho(f"Error revising intent: {str(e)}", err=True, fg="red")
+        sys.exit(1)
+
+
 @intent.command("decide")
 @click.option(
     "--file",
@@ -535,7 +622,7 @@ def intent_answer(
     """Record a person's answer to one open question of a requirement.
 
     Appends exactly one revision and approves nothing. If the answer changes what
-    "done" means, revise the acceptance criteria with `intent set` before the
+    "done" means, revise the acceptance criteria with `intent revise` before the
     person decides.
     """
     try:

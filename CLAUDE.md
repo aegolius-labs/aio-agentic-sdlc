@@ -67,8 +67,8 @@ state (`draft` / `review_required` / `approved` / `rejected`).
 Unknown fields fail validation. Revisions start at 1 and increase strictly. Approved
 intent requires both an approver and a timestamp.
 
-`set_intent` and `dag-tool intent set` are the only supported single-node mutation
-surfaces. They lock, require the caller's expected revision, preserve history, append
+Change a node's intent only with `set_intent` and the `dag-tool intent` commands: `revise`
+for some texts, `set` for a whole payload. They lock, require the caller's expected revision, preserve history, append
 exactly one revision, and atomically replace the file. Review and validation commands
 (`intent-summary`, `validate-intent`) never mutate.
 
@@ -125,10 +125,10 @@ Stale quickly — re-measure rather than trusting these numbers.
 
 | | |
 | --- | --- |
-| Intention nodes | 80 (97 edges), all carrying Intent IR |
-| Approval states | 64 `approved`, 16 `rejected` |
-| Reality nodes | 719 (tests excluded since #102) |
-| Confirmed nodes | 45; `dag-tool mapping receipt check` counts the receipts |
+| Intention nodes | 81 (97 edges), all carrying Intent IR |
+| Approval states | 65 `approved`, 16 `rejected` |
+| Reality nodes | 723 (tests excluded since #102) |
+| Confirmed nodes | 46; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
@@ -205,7 +205,7 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1147 passed,
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1156 passed,
 5 skipped** (measured 2026-12-31, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 

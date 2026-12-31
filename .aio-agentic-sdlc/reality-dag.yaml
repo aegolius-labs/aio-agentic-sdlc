@@ -693,6 +693,13 @@ nodes:
   type: component
   name: intent_set
   description: Create or revise Intent IR using optimistic revision protection.
+- id: 64bc3fc7-6b7c-5c2c-a985-227668b9121d
+  type: component
+  name: intent_revise
+  description: "Change the checks, assumptions or description of a requirement.\n\n\
+    \    Give only what changes. The history, the time and the ids are filled in,\
+    \ and the\n    rest stays as it is. The person has to approve the new version.\n\
+    \    "
 - id: 3019e81d-1cab-5288-a5e4-d86b23d23992
   type: component
   name: intent_decide
@@ -713,8 +720,8 @@ nodes:
   name: intent_answer
   description: "Record a person's answer to one open question of a requirement.\n\n\
     \    Appends exactly one revision and approves nothing. If the answer changes\
-    \ what\n    \"done\" means, revise the acceptance criteria with `intent set` before\
-    \ the\n    person decides.\n    "
+    \ what\n    \"done\" means, revise the acceptance criteria with `intent revise`\
+    \ before the\n    person decides.\n    "
 - id: 3e311f99-16aa-5421-9b44-6b5694ca6437
   type: component
   name: intent_inventory
@@ -1717,6 +1724,20 @@ nodes:
   type: component
   name: apply
   description: Apply a complete plan as one optimistic, atomic DAG transition.
+- id: 7ea9143c-1713-41c8-93e7-987e986315fb
+  type: module
+  name: intent_revision.py
+  description: Module 7ea9143c-1713-41c8-93e7-987e986315fb
+- id: 8249d8a1-b3f6-5b99-9bb5-6be653d707a3
+  type: component
+  name: IntentRevisionError
+  description: The change doesn't fit the requirement as it is.
+- id: 13d91eb9-09eb-5c04-a5af-c10bae78bcf8
+  type: component
+  name: revised_intent
+  description: "Return the next revision, which a person still has to approve.\n\n\
+    \    A check with a new text gets a new id, so evidence for the old text never\
+    \ counts\n    for the new one.\n    "
 - id: 7a403d7c-074b-5515-b092-7bf21e02b376
   type: module
   name: intent_scoring.py
@@ -3683,6 +3704,9 @@ edges:
   target: eecf7ebe-dbd5-5b94-b7e2-c9979bb55136
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 64bc3fc7-6b7c-5c2c-a985-227668b9121d
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 3019e81d-1cab-5288-a5e4-d86b23d23992
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
@@ -4356,6 +4380,15 @@ edges:
   type: contains
 - source: f4658dd7-1ea1-5e1f-b851-2a376cc1649a
   target: eabfa143-a6ab-5228-921d-eb79c6ba6d1b
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 7ea9143c-1713-41c8-93e7-987e986315fb
+  type: contains
+- source: 7ea9143c-1713-41c8-93e7-987e986315fb
+  target: 8249d8a1-b3f6-5b99-9bb5-6be653d707a3
+  type: contains
+- source: 7ea9143c-1713-41c8-93e7-987e986315fb
+  target: 13d91eb9-09eb-5c04-a5af-c10bae78bcf8
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 7a403d7c-074b-5515-b092-7bf21e02b376
@@ -5540,6 +5573,9 @@ edges:
   target: 251be45c-4b0c-5331-af40-3b635e667cfb
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 7ea9143c-1713-41c8-93e7-987e986315fb
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 214466a1-8303-573d-abd3-6c91afc5783e
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
@@ -5757,6 +5793,9 @@ edges:
   type: depends_on
 - source: 251be45c-4b0c-5331-af40-3b635e667cfb
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: 7ea9143c-1713-41c8-93e7-987e986315fb
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
   type: depends_on
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
