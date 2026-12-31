@@ -259,9 +259,11 @@ The same commands work on your own project:
 
 ```bash
 uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
-  --state approved --decided-by "Your Name" \
-  --rationale "Says what we want." --expected-revision 1 --not-built
-# That prints the requirement and a code. Add --seen <code> to approve exactly that text.
+  --state approved --expected-revision 1
+# That prints the requirement and a code. Approve exactly that text:
+uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+  --state approved --expected-revision 1 --seen <code> --not-built \
+  --decided-by "Your Name" --rationale "Says what we want."
 # Only when some code looks like the requirement, so that yes covered the approval alone:
 uv run dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \
   --reality .aio-agentic-sdlc/reality-dag.yaml \

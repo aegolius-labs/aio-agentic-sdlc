@@ -16,6 +16,14 @@
 - The page says what to do in a project that has no requirements yet, and it explains
   code that isn't read yet without the framework's own terms.
 
+## [0.79.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.79.2) (2026-12-31)
+
+### Fixed
+
+- The first call of an approval, which only prints the requirement, no longer needs
+  `--decided-by` and `--rationale`. Agents made up a name for it, such as "pending".
+  Recording a decision still needs both.
+
 ## [0.79.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.79.1) (2026-12-31)
 
 ### Fixed

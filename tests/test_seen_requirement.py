@@ -115,3 +115,30 @@ def test_a_rejection_and_other_refusals_need_no_code(dag):
     assert "stale" in _decide(dag, revision=1).output
     rejected = _decide(dag, state="rejected")
     assert rejected.exit_code == 0, rejected.output
+
+
+def _bare(dag, *extra, state="approved", revision=2):
+    """A decision without the person's name and reason."""
+
+    where = ("--file", dag, "--node-id", GUID, "--expected-revision", revision)
+    return _run("intent", "decide", *where, "--state", state, *extra)
+
+
+def test_only_recording_a_decision_needs_the_persons_name_and_reason(dag):
+    before = dag.read_bytes()
+
+    shown = _bare(dag)
+
+    assert "Nothing was recorded yet" in shown.output
+    seen = ("--seen", _code(shown.output))
+    for unnamed in (
+        *(_bare(dag, *seen), _bare(dag, state="rejected")),
+        *(_bare(dag, *seen, "--decided-by", "Sam"),),
+        *(_bare(dag, *seen, "--rationale", "Yes."),),
+    ):
+        assert unnamed.exit_code == 2 and "--decided-by" in unnamed.output
+    stale = _bare(dag, *seen, revision=1)
+    assert stale.exit_code == 1 and "stale" in stale.output
+    assert dag.read_bytes() == before
+    named = _bare(dag, *seen, "--decided-by", "Sam", "--rationale", "Yes.")
+    assert named.exit_code == 0, named.output

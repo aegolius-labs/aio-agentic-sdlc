@@ -149,14 +149,16 @@ Record the decision only after they make it. It is theirs, so never infer it fro
 earlier approval of something else:
 
 ```bash
+# First: prints the requirement and a code, and records nothing. It needs no name.
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
-  --state approved --decided-by "<the person>" \
-  --rationale "<why, in their words>" --expected-revision <current revision> [--not-built]
+  --state approved --expected-revision <current revision>
+# After their yes to that text:
+dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+  --state approved --expected-revision <current revision> --seen <code> [--not-built] \
+  --decided-by "<the name they want recorded>" --rationale "<why, in their words>"
 ```
 
-An approval takes two calls. The first records nothing: it prints the requirement and a code. Show the
-person that text. When they have said yes to it, run the same command again with `--seen <code>`. Use the
-code only for a text they saw in this conversation. If the command points out an answer that came after
+Use the code only for a text they saw in this conversation. A rejection takes one call, without a code. If the command points out an answer that came after
 the requirement was written, check that the criteria say it. If they don't, revise them first.
 
 With `--not-built`, the code is read again first. If something looks like the requirement by then,
