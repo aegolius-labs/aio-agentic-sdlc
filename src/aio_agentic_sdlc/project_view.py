@@ -450,6 +450,10 @@ def _requirement(
         view["reported"] = _reported(intent_id, view["checks"], evidence.ledger)
         view["built"] = _built(node, task, evidence, intent_id in (confirmed or ()))
         if AWAITING_EVIDENCE in blockers and state == ON_HOLD and view["built"]:
+            # Lifting this hold puts the work up next, for another round of building.
+            view["actions"].append(
+                _action("build_again", "aio-sdlc", "unblock", name, AWAITING_EVIDENCE)
+            )
             if not view["built"]["missing"]:
                 view["ask"] = ASK_CONFIRM
                 view["actions"].insert(
@@ -655,7 +659,7 @@ def _digest(view: dict[str, Any]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-31T01:40:48.259778+00:00","approved_by":"Felix","evidence_digest":"bd5148626eec55a00c756e575a79ea23d152540f8cb1addef64d1ad1df376ac0","rationale":"The symbol keeps its responsibility; findings now carry their answers. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"b3dea1d2c23b57c18371b52a8decff3c8ca0218c3c82cff3679c7e41c0e1195c"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"91c632a503414c1e3bde65b2057bea2eaaa35fafe4e5a210a4f033ff6c8dfa8e","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"7d0112390cc6804dd69019d8aa7cb1396429f0d37dd7402ccdd45ce730e7fb87"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-31T04:21:57.020463+00:00","approved_by":"Felix","evidence_digest":"cb9d0fa54f01fcd34d0162c15496f528b56013a898d95e3fdbd790f539176ad1","rationale":"The view also offers another round for a build that a person does not take. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"2ae68c139406d0c058d9976ea9cf0a8cf71c4549f71af9400eef1bdbe8dcdf5e"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"c653ec1106d840c12439002e435a28b6793ada0cdf052177881dae1f503bb341","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"bfc24a003361d49526bf4197cc84b55518e267e708417307584571e89858d39b"}
 # aio-sdlc-node: 18e6b105-b69a-5ca7-a632-7fcd13e73461
 def project_view(project_path: str | Path = ".") -> dict[str, Any]:
     """Return everything a user interface shows about one project."""
@@ -684,7 +688,7 @@ def project_view(project_path: str | Path = ".") -> dict[str, Any]:
                 tasks[task_name] = task
             elif "approval" in task and (key := triage_subject_key(task)):
                 accepted[key.partition(":")[2]] = task["approval"]["approved_at"]
-        found = (missing_runtime(str(root)), unread_notice(root))
+        found = (missing_runtime(str(root)), unread_notice(root, to_person=True))
         notices += [notice for notice in found if notice]
     requirements = (
         _requirements(root, intention, reality, items, tasks, accepted, name, wording)

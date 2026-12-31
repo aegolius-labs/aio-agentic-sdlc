@@ -43,6 +43,7 @@ When a build is done, the page shows what the agent made and what the second age
 **Run its tests** runs the tests that the agent named (`aio-sdlc confirm`). If all of them
 pass, they are recorded as proof in your name, and you decide whether you accept the work.
 If one fails, nothing is recorded and you see its output. This part uses no agent.
+**Build it again** puts the work back up next, for another round.
 
 One of these runs at a time in a project. While one builds, the page takes no other answers.
 You can close the page meanwhile, but the computer has to stay awake. **Stop** ends it, with

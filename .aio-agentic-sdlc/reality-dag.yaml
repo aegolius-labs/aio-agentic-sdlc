@@ -381,6 +381,10 @@ nodes:
   type: component
   name: unnamed_proof
   description: Return what the agent's report lacks before a yes can confirm the build.
+- id: 0fd949e7-0174-5c0d-ae0e-bc2b91e7e7e3
+  type: component
+  name: unnamed_in
+  description: Return what a building agent should have named and did not, if it reported.
 - id: a1534ed1-0969-56d4-b896-c8304ab9d992
   type: component
   name: confirm_build
@@ -3447,6 +3451,9 @@ edges:
   type: contains
 - source: a903a643-6f93-4227-8851-9217b72f5000
   target: ce9616ad-2b42-532c-be9d-eafe2a7aa97b
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 0fd949e7-0174-5c0d-ae0e-bc2b91e7e7e3
   type: contains
 - source: a903a643-6f93-4227-8851-9217b72f5000
   target: a1534ed1-0969-56d4-b896-c8304ab9d992

@@ -8,7 +8,12 @@ from uuid import UUID
 from aio_agentic_sdlc import core, qa_step
 from aio_agentic_sdlc.agent_runtime import run_agent
 from aio_agentic_sdlc.approval_gate import GATED, approval_mode, hold_for_approval
-from aio_agentic_sdlc.built_work import built_report, built_rule, merged_report
+from aio_agentic_sdlc.built_work import (
+    built_report,
+    built_rule,
+    merged_report,
+    unnamed_in,
+)
 from aio_agentic_sdlc.core import AWAITING_APPROVAL
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.diffing_engine import (
@@ -432,6 +437,13 @@ def work_order(task, intention_dag=None, *, rules=True):
                     "the code. The earlier tests passed with the problem in place, so "
                     "they do not show that it is fixed."
                 )
+        if rules and (lacking := unnamed_in(node, task.get("built"))):
+            lines += [
+                "",
+                "An earlier build of this is in the project, and its report did not "
+                f"name {', '.join(lacking)}. Look at what is there first. Add what is "
+                "missing, or name it if it exists, and give the whole report again.",
+            ]
         lines += ["", f"Requirement: {node.name} ({node.type.value})"]
         if node.description:
             lines.append(f"Description: {node.description}")
@@ -528,6 +540,10 @@ def _outcome(result, returns):
     return blocker, qa_step.qa_record(result, returns)
 
 
+def _was_built(task):
+    return isinstance(task, dict) and bool(task.get("built"))
+
+
 async def _build_and_check(task):
     """Build one task and check it. Returns (variance report, blocker, QA record)."""
 
@@ -555,6 +571,10 @@ async def _build_and_check(task):
         _record_built(task, reply)
         built = project_fingerprint()
         if before is not None and before == built:
+            sound = not earlier or earlier["verdict"] == qa_step.PASSED
+            if result is None and sound and _was_built(task):
+                # The build was there already, and only its report was incomplete.
+                return None, AWAITING_EVIDENCE, earlier
             if result is None:
                 # Nothing was built, so what QA said about the work still stands.
                 return None, NO_CHANGES, earlier

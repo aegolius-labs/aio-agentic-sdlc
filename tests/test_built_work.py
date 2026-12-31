@@ -205,6 +205,48 @@ def test_an_incomplete_report_offers_no_confirmation(project):
     assert "did not name a test" in run(project, "confirm", DOUBLE, *yes, expect=1)
 
 
+def _build_again(root):
+    action = next(a for a in _found()["actions"] if a["id"] == "build_again")
+    run(root, *action["command"][1:])
+    assert _found()["state"] == "queued"
+    run(root, "apply")
+
+
+def test_an_incomplete_report_can_be_completed_by_another_round(project):
+    Path("report.txt").write_text("BUILT\ncode -> recipes.py::NAME\n", "utf-8")
+    run(project, "apply")
+    # The second round changes no file: it only names the test that is there.
+    Path("agent.py").write_text(
+        "import pathlib, sys\n"
+        "pathlib.Path('.aio-agentic-sdlc/order.txt').write_text(sys.stdin.read())\n"
+        "print('BUILT\\ntest:double -> tests/test_recipes.py::test_double')\n",
+        "utf-8",
+    )
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "first round")
+
+    _build_again(project)
+
+    order = Path(".aio-agentic-sdlc/order.txt").read_text("utf-8")
+    assert "did not name test:double." in order
+    assert _found()["built"]["missing"] == []
+    _confirm(project)
+    assert _found()["state"] == "to_accept"
+
+
+def test_a_build_whose_test_fails_can_be_built_again(project):
+    run(project, "apply")
+    tests = Path("tests/test_recipes.py")
+    tests.write_text("def test_double():\n    assert False\n", "utf-8")
+    _confirm(project, expect=1)
+    tests.unlink()
+
+    _build_again(project)
+
+    _confirm(project)
+    assert _found()["state"] == "to_accept"
+
+
 def test_code_that_is_not_there_is_not_linked(project):
     Path("report.txt").write_text(
         "BUILT\ncode -> recipes.py::gone\n"

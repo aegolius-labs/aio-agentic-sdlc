@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-31T01:51:40.452724+00:00","approved_by":"Felix","candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","evidence_digest":"3ed1584f1aae53c331d821a4f398d1384d2c90aeefe752cdc395ba56cdbb4026","intent_id":"a903a643-6f93-4227-8851-9217b72f5000","rationale":"built_work.py holds the whole confirmation: the report an agent makes, the test runs and what is recorded. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","identity_approval":{"approved_at":"2026-12-31T01:51:40.452724+00:00","approved_by":"Felix","candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","evidence_digest":"3ed1584f1aae53c331d821a4f398d1384d2c90aeefe752cdc395ba56cdbb4026","intent_id":"a903a643-6f93-4227-8851-9217b72f5000","rationale":"built_work.py holds the whole confirmation: the report an agent makes, the test runs and what is recorded. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4"},"intent_id":"a903a643-6f93-4227-8851-9217b72f5000","maintenance_approval":{"approved_at":"2026-12-31T04:21:53.974745+00:00","approved_by":"Felix","evidence_digest":"ae891787419ef3129ae576fd8a71cfa6772751edfb98e5f6bf52d0fd3fc4e8b7","rationale":"The module also says what a building agent's report left out, for its next round. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"889b18ecc65afdd5e2065e6186e976797336444775353b8e9c7f23919caa6a10"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"f47e5515d1764ca9c259bec72e2f862adbed8aadca9da8d95f5b090e38cf1268","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"f47e5515d1764ca9c259bec72e2f862adbed8aadca9da8d95f5b090e38cf1268"}
 # aio-sdlc-node: a903a643-6f93-4227-8851-9217b72f5000
 """Built Work Confirmation: one yes turns a finished build into proven work.
 
@@ -152,6 +152,22 @@ def unnamed_proof(
         elif reference not in report["tests"]:
             lacking.append(f"a test for {criterion} ({reference})")
     return lacking
+
+
+def unnamed_in(node: Any, report: dict[str, Any] | None) -> list[str]:
+    """Return what a building agent should have named and did not, if it reported."""
+
+    if report is None or node.intent is None:
+        return []
+    return ([] if report[CODE] else [CODE]) + [
+        reference
+        for reference in dict.fromkeys(
+            reference
+            for criterion in node.intent.acceptance_criteria
+            for reference in criterion.required_evidence
+        )
+        if _needs_test(reference) and reference not in report["tests"]
+    ]
 
 
 def _python(root: Path) -> str:
