@@ -416,6 +416,7 @@ class UiServer(ThreadingHTTPServer):
         super().__init__((LISTEN_ON, port), _Handler)
 
 
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-31T01:38:15.819742+00:00","approved_by":"Felix","candidate_reality_id":"8c34d223-0734-5d19-8fb0-0ff64338286e","evidence_digest":"409b0145f6a0def6f560a0e2fefd402ecc6f675a08394db705ecb8dcfaa11af7","intent_id":"7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1","rationale":"serve_ui builds the server that shows the projects and records the answers; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/ui_server.py","source_sha256":"6f310050b7c896f426a3201b198c749d0c336d715f4b942260192819e802cad3","symbol_kind":"function","symbol_name":"serve_ui","symbol_sha256":"03ffc7b4ba0f4a5d8a88183a48ab627bf77d7c32a4c01cc89e9e9c94e3bcddcb"}
 # aio-sdlc-node: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
 def serve_ui(
     *,

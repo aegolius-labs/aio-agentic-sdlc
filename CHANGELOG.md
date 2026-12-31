@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `aio-sdlc ui` shows your projects as a page in your browser, and on your phone through
+  Tailscale. It says what needs you and records your answers with the commands that
+  `aio-sdlc view` gives. `--sample` writes a made-up project to try. It listens on your
+  computer only and starts no agent ([doc/ui.md](doc/ui.md)).
+
 ## [0.73.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.73.1) (2026-12-30)
 
 ### Fixed

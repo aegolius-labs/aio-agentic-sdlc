@@ -36,6 +36,7 @@ The kits are separate repositories today so that each keeps a fast, dependency-f
 
 The owner wants a UI layer that ties the suite together (stated 2026-11-11). Its form is
 deliberately not chosen yet. It could be integrations into third-party tools, a terminal UI, a web
-app, or a mix. The choice waits until more of the loop is complete. Whatever form it takes, it is a
+app, or a mix. A first web page exists to try the idea (`aio-sdlc ui`, 2026-12-31). The choice waits
+until the owner has used it. Whatever form it takes, it is a
 view over the layers above, like the GitHub projection: it may show and collect input, but what it
 shows never becomes intent except through the approval-gated Intake path.

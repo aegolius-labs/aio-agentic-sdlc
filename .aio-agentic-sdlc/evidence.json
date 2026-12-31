@@ -2006,6 +2006,50 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-30T16:52:58.441042Z",
       "statement_sha256": "f26080d25d8e892575e7fe9d74adf0e3a8e82a1cd26f7cea3e27d883510f9322"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC1",
+      "reference": "test:page-records-answers",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_a_persons_answers_reach_the_project",
+      "summary": "Over HTTP, on a real project: an answer, an approval, an acceptance and a problem report are recorded under the person's name.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:38:42.023965Z",
+      "statement_sha256": "b9d087d1d6b5c9b7de32683f5582d6cdec7f513a1f5aecad8c6f7b9edb86e82f"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC2",
+      "reference": "test:page-refuses-others",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_who_may_use_the_page",
+      "summary": "Requests from another host, another or no Tailscale user, and Funnel are refused; a companion test checks the listening address.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:38:42.347807Z",
+      "statement_sha256": "2d6a476eaec257c2857565003d46d7327e1ac96b62560f5a9242d706cff3e7e8"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC3",
+      "reference": "test:page-runs-only-what-is-offered",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_only_what_the_person_saw_and_the_view_offers_can_run",
+      "summary": "A changed entry or a command the view doesn't offer is refused; a companion test covers a project that is only shown.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:38:42.681572Z",
+      "statement_sha256": "d0d9182a7d59bdc48a58424d0524caf8f1d26636777b90995ad1cf17ed060dc4"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC4",
+      "reference": "test:page-sample",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_starting_over_replaces_the_sample_and_nothing_else",
+      "summary": "The sample starts over, and a folder that holds anything else is left alone.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:38:43.009360Z",
+      "statement_sha256": "4d833b1389c340b5f081e65adaca85b0f858cd628345867bf2eb5fb4e21e1fc6"
     }
   ]
 }

@@ -119,16 +119,16 @@ When a conclusion implies the framework's own design is wrong, check the ADRs an
 change records under `.aio-agentic-sdlc/changes/` before asserting it. The design is
 usually deliberate and documented.
 
-## Corpus state as of 2026-12-30
+## Corpus state as of 2026-12-31
 
 Stale quickly — re-measure rather than trusting these numbers.
 
 | | |
 | --- | --- |
-| Intention nodes | 74 (97 edges), all carrying Intent IR |
-| Approval states | 58 `approved`, 16 `rejected` |
-| Reality nodes | 648 (tests excluded since #102) |
-| Confirmed nodes | 39; `dag-tool mapping receipt check` counts the receipts |
+| Intention nodes | 75 (97 edges), all carrying Intent IR |
+| Approval states | 59 `approved`, 16 `rejected` |
+| Reality nodes | 670 (tests excluded since #102) |
+| Confirmed nodes | 40; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
 The owner's 2026-11-08 packet mapped or classified all 35 approved items
@@ -156,7 +156,7 @@ architectural components, Reality nodes are individual symbols.
   `validate-intent`, `check-consistency`, `intent`, `intent-summary`, `mapping`, `evidence`, `node`, `edge`,
   `generate-reality`, `guids`, `doctor`, `demo`.
 - **`aio-sdlc` / `aio-agentic-sdlc` / `agb`** — backlog CLI: `init`, `setup`, `add`, `update`,
-  `remove`, `prioritize`, `next`, `status`, `view`, `block`, `unblock`, `export`, `plan`, `apply`,
+  `remove`, `prioritize`, `next`, `status`, `view`, `ui`, `block`, `unblock`, `export`, `plan`, `apply`,
   `approve`, `refuse`, `reopen`, `deliver`, `usage`,
   `migrate-state`, `migrate-ids`.
 - **Agent roles** under `.agents/agents/`: `sdlc_intake`, `sdlc_architect`,
@@ -203,8 +203,8 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1053 passed,
-5 skipped** (measured 2026-12-30, without the Codex CLI). Windows counts differ because of the symlink tests
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1076 passed,
+5 skipped** (measured 2026-12-31, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 
 Seven symlink and TOCTOU tests fail on the current Windows machine with

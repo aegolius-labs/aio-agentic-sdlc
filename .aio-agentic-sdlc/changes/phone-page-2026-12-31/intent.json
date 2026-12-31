@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD",
+      "statement": "\"Keep improving. I want to have something I can test deployed to my laptop or desktop that I can test remotely on my phone (thanks to tailscale).\""
+    },
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfc5VQcixZ44Fq2AYQrjyEuE4",
+      "statement": "\"Version 3 is much better, not perfect but better. Let's go with that for now.\" (about the user interface mock-up)"
+    }
+  ],
+  "assumptions": [
+    "The first form is a page in a browser, because a phone opens it without an install.",
+    "The person's own Tailscale network carries the page to the phone."
+  ],
+  "ambiguities": [
+    {
+      "question": "May the page start an agent? Recommended: not in this version.",
+      "status": "resolved",
+      "resolution": "Not in this version. It records answers only."
+    }
+  ],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "PAGE-AC1",
+      "statement": "A person can answer a question, approve or turn down a requirement, accept or send back finished work and report a problem from the page, and the project records each answer under their name.",
+      "required_evidence": ["test:page-records-answers"]
+    },
+    {
+      "id": "PAGE-AC2",
+      "statement": "The page listens on its own computer only, and refuses every request that comes neither from that computer nor from the one named Tailscale user.",
+      "required_evidence": ["test:page-refuses-others"]
+    },
+    {
+      "id": "PAGE-AC3",
+      "statement": "The page runs only an action that the project view offers for what the person still sees, and nothing in a project that is only shown.",
+      "required_evidence": ["test:page-runs-only-what-is-offered"]
+    },
+    {
+      "id": "PAGE-AC4",
+      "statement": "A person can try every answer on a made-up project and start it over without touching another folder.",
+      "required_evidence": ["test:page-sample"]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-31T01:45:00Z",
+      "actor": "sdlc_architect",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the person's request for something to test on a phone."
+    }
+  ],
+  "responsible_agent": "sdlc_architect",
+  "generator_version": "manage-sdlc",
+  "approval": { "state": "review_required" }
+}

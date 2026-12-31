@@ -24,6 +24,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Propose requirements from a product brief | CLI only | `dag-tool propose-brief --project-path . [--decision <id> --write]` |
 | Show where the project stands and what comes next | CLI only | `aio-sdlc status` |
 | Give a user interface the whole project as JSON | CLI only | `aio-sdlc view` |
+| Show the project as a page where the person answers | CLI only, the person starts it | `aio-sdlc ui` |
 | Run the next authorized task | CLI only | `aio-sdlc apply` |
 | List or accept finished work | CLI only | `aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
 | Send finished work back | CLI only | `aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
