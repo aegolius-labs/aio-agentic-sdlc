@@ -8,7 +8,8 @@
 
 - **Build it again** on the page puts a finished build back up next, when its tests fail
   or the agent didn't name them. Before, the page had no way on from there. The next
-  agent is told what the last report left out. `aio-sdlc view` offers it as `build_again`.
+  agent is told what the last report left out, or how its tests failed. `aio-sdlc view`
+  offers it as `build_again`.
 
 ### Changed
 

@@ -385,6 +385,10 @@ nodes:
   type: component
   name: unnamed_in
   description: Return what a building agent should have named and did not, if it reported.
+- id: d76a9e47-04b0-5854-842e-b3ec276b910f
+  type: component
+  name: record_failure
+  description: Keep why a build could not be confirmed on its task, or drop it.
 - id: a1534ed1-0969-56d4-b896-c8304ab9d992
   type: component
   name: confirm_build
@@ -3456,6 +3460,9 @@ edges:
   target: 0fd949e7-0174-5c0d-ae0e-bc2b91e7e7e3
   type: contains
 - source: a903a643-6f93-4227-8851-9217b72f5000
+  target: d76a9e47-04b0-5854-842e-b3ec276b910f
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
   target: a1534ed1-0969-56d4-b896-c8304ab9d992
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
@@ -5437,6 +5444,9 @@ edges:
   type: depends_on
 - source: a903a643-6f93-4227-8851-9217b72f5000
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: f71e0f60-3a1d-54d4-ac81-403f66de42c7
   type: depends_on
 - source: a903a643-6f93-4227-8851-9217b72f5000
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14

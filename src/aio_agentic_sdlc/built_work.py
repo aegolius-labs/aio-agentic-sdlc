@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","identity_approval":{"approved_at":"2026-12-31T01:51:40.452724+00:00","approved_by":"Felix","candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","evidence_digest":"3ed1584f1aae53c331d821a4f398d1384d2c90aeefe752cdc395ba56cdbb4026","intent_id":"a903a643-6f93-4227-8851-9217b72f5000","rationale":"built_work.py holds the whole confirmation: the report an agent makes, the test runs and what is recorded. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4"},"intent_id":"a903a643-6f93-4227-8851-9217b72f5000","maintenance_approval":{"approved_at":"2026-12-31T04:21:53.974745+00:00","approved_by":"Felix","evidence_digest":"ae891787419ef3129ae576fd8a71cfa6772751edfb98e5f6bf52d0fd3fc4e8b7","rationale":"The module also says what a building agent's report left out, for its next round. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"889b18ecc65afdd5e2065e6186e976797336444775353b8e9c7f23919caa6a10"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"f47e5515d1764ca9c259bec72e2f862adbed8aadca9da8d95f5b090e38cf1268","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"f47e5515d1764ca9c259bec72e2f862adbed8aadca9da8d95f5b090e38cf1268"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","identity_approval":{"approved_at":"2026-12-31T01:51:40.452724+00:00","approved_by":"Felix","candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","evidence_digest":"3ed1584f1aae53c331d821a4f398d1384d2c90aeefe752cdc395ba56cdbb4026","intent_id":"a903a643-6f93-4227-8851-9217b72f5000","rationale":"built_work.py holds the whole confirmation: the report an agent makes, the test runs and what is recorded. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4"},"intent_id":"a903a643-6f93-4227-8851-9217b72f5000","maintenance_approval":{"approved_at":"2026-12-31T04:31:26.708081+00:00","approved_by":"Felix","evidence_digest":"1c3f4e84c4b9a8de8794ce76f4402c47b83f0c8a978ac25ad5c0ab786af1854a","rationale":"The module also keeps why a build could not be confirmed, for its next round. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"a88f7d2c1c2e3e6b57698c54f759cec888c1bf419723d15ba939ed93a1202023"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"ed0fd8c9d18fe41d068a76b6d0a59c2d16301bba088ddeff665dce979e0c7e82","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"ed0fd8c9d18fe41d068a76b6d0a59c2d16301bba088ddeff665dce979e0c7e82"}
 # aio-sdlc-node: a903a643-6f93-4227-8851-9217b72f5000
 """Built Work Confirmation: one yes turns a finished build into proven work.
 
@@ -44,6 +44,7 @@ from aio_agentic_sdlc.evidence import (
 from aio_agentic_sdlc.mapping import MappingApproval, MappingEngine
 from aio_agentic_sdlc.reality_dag_generator import RealityDAGGenerator
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
+from aio_agentic_sdlc.state import mutate_backlog
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, WORKSPACE_DIR
 
 CODE = "code"
@@ -312,6 +313,21 @@ def _mapped(root: Path, node: Any) -> bool:
     )
 
 
+def record_failure(name: str, why: str | None) -> None:
+    """Keep why a build could not be confirmed on its task, or drop it."""
+
+    def mutate(data: dict[str, Any]) -> tuple[None, bool]:
+        item = (data.get("nodes") or {}).get(name)
+        if item is None or item.get("unproven") == why:
+            return None, False
+        item.pop("unproven", None)
+        if why is not None:
+            item["unproven"] = why
+        return None, True
+
+    mutate_backlog(".", operation="backlog.unproven", mutator=mutate)
+
+
 def confirm_build(
     intent_id: str, *, confirmed_by: str, confirmed_at: datetime, reason: str
 ) -> dict[str, Any]:
@@ -365,18 +381,20 @@ def confirm_build(
     wanted = missing_tests(node, evidence)
     tests = list(dict.fromkeys(report["tests"][ref] for _, ref in wanted))
     if failed := [why for test in tests if (why := _failure(root, test))]:
+        record_failure(found[0], "\n".join(failed))
         raise BacklogOperationError(
             "Nothing was recorded, because not every test passed. " + "\n".join(failed)
         )
 
-    linked = _link(
-        root,
-        node,
-        report[CODE],
-        MappingApproval(
-            approved_by=confirmed_by, approved_at=confirmed_at, rationale=reason
-        ),
+    approval = MappingApproval(
+        approved_by=confirmed_by, approved_at=confirmed_at, rationale=reason
     )
+    try:
+        linked = _link(root, node, report[CODE], approval)
+    except BacklogOperationError as error:
+        record_failure(found[0], str(error))
+        raise
+    record_failure(found[0], None)
     read_code(root, save=True)
     for criterion, reference in wanted:
         test = report["tests"][reference]
