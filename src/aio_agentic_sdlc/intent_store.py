@@ -129,7 +129,7 @@ def update_intent_file(
             ):
                 raise IntentStoreError(
                     "Intent IR revision must preserve existing revision history "
-                    "and append one entry"
+                    "and append one entry. `dag-tool intent revise` does that for you"
                 )
             if proposed_history[-1].revision != current_revision + 1:
                 raise IntentStoreError(

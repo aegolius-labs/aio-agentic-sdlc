@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"9d490c4f-a918-59d6-9ba9-e7ddf1254361","identity_approval":{"approved_at":"2026-12-31T03:35:52.007730+00:00","approved_by":"Felix","candidate_reality_id":"9d490c4f-a918-59d6-9ba9-e7ddf1254361","evidence_digest":"d969950ee9539abe8c92d5da67b928290464cab9e3980816af2b2d9907873f78","intent_id":"e135a0ee-0122-434b-9a3e-baf44d47efa6","rationale":"seen_requirement.py makes the code and the text that comes before an approval. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/seen_requirement.py","source_sha256":"9a6c9b81221c6177ced52e1dcd45820a305dedd68de91c41524491455bd42ad5","symbol_kind":"module","symbol_name":"seen_requirement.py","symbol_sha256":"9a6c9b81221c6177ced52e1dcd45820a305dedd68de91c41524491455bd42ad5"},"intent_id":"e135a0ee-0122-434b-9a3e-baf44d47efa6","maintenance_approval":{"approved_at":"2026-12-31T04:11:29.943505+00:00","approved_by":"Felix","evidence_digest":"767895eed8704607772103b2d7e6a63ec111efe6d3a5930aab69666264943ace","rationale":"Only the wording of its instruction changed. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"b78f0f4efb972862a7b8efa228b36e5ff2109383fe45382c2abf704de6a2ce4f"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/seen_requirement.py","source_sha256":"8e5a679cb318f7858c4001d291e3a2453725279e5c71e106e7fbe763f2e3f33d","symbol_kind":"module","symbol_name":"seen_requirement.py","symbol_sha256":"8e5a679cb318f7858c4001d291e3a2453725279e5c71e106e7fbe763f2e3f33d"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"9d490c4f-a918-59d6-9ba9-e7ddf1254361","identity_approval":{"approved_at":"2026-12-31T03:35:52.007730+00:00","approved_by":"Felix","candidate_reality_id":"9d490c4f-a918-59d6-9ba9-e7ddf1254361","evidence_digest":"d969950ee9539abe8c92d5da67b928290464cab9e3980816af2b2d9907873f78","intent_id":"e135a0ee-0122-434b-9a3e-baf44d47efa6","rationale":"seen_requirement.py makes the code and the text that comes before an approval. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/seen_requirement.py","source_sha256":"9a6c9b81221c6177ced52e1dcd45820a305dedd68de91c41524491455bd42ad5","symbol_kind":"module","symbol_name":"seen_requirement.py","symbol_sha256":"9a6c9b81221c6177ced52e1dcd45820a305dedd68de91c41524491455bd42ad5"},"intent_id":"e135a0ee-0122-434b-9a3e-baf44d47efa6","maintenance_approval":{"approved_at":"2026-12-31T04:51:10.352665+00:00","approved_by":"Felix","evidence_digest":"3bfc2e0272c343a25efe938af743670b97f638541f869800e943e431906a4300","rationale":"Only the wording around the printed text changed. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"81d3c50e9bea1b724715633e2cd14de8a833765a78d2e627b04553fa692e2707"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/seen_requirement.py","source_sha256":"61926deac766ba88479d371821fd316cb2cbaa0d0449b9e60fac35112f6beb25","symbol_kind":"module","symbol_name":"seen_requirement.py","symbol_sha256":"61926deac766ba88479d371821fd316cb2cbaa0d0449b9e60fac35112f6beb25"}
 # aio-sdlc-node: e135a0ee-0122-434b-9a3e-baf44d47efa6
 """An approval covers the text a person saw, so the text comes before the approval.
 
@@ -23,6 +23,7 @@ from aio_agentic_sdlc.intent_scoring import describe_scoring
 from aio_agentic_sdlc.intent_store import ANSWERED
 
 CODE_LENGTH = 8
+RULE = "-" * 40
 
 
 def seen_code(node: Node) -> str:
@@ -73,20 +74,20 @@ def ask_first(node: Node, given: str | None) -> str:
     lines = ["Nothing was recorded yet. An approval covers only what the person saw."]
     if given is not None:
         lines = [f"Nothing was recorded: {given} is not the code of this text."]
-    lines += ["", requirement_text(node), ""]
+    lines += ["", RULE, requirement_text(node), RULE, ""]
     if late := late_answers(node):
         lines += [
             "Answered after the requirement was last written. If the answer adds a "
             "rule that 'It is done when' doesn't have, revise the requirement first "
-            "with `dag-tool intent set`:",
+            "with `dag-tool intent revise`:",
             *(f"- {answer}" for answer in late),
             "",
         ]
     lines += [
-        "Show the person this text and ask for their yes. Being told to approve it "
-        "before they saw it is not a yes. Once they have said yes to this text, run "
-        "the command again with their reason as --rationale, the name they want "
-        "recorded as --decided-by (ask if they didn't give one), and "
-        f"--seen {seen_code(node)}",
+        "Put the text between the lines in your reply, word for word. The person "
+        "can't see this output. Then ask for their yes to it and for the name to "
+        "record. A yes from before they saw this text doesn't count, and neither "
+        "does a name alone. After their yes, run the command again with their reason "
+        f"as --rationale, the name as --decided-by, and --seen {seen_code(node)}",
     ]
     return "\n".join(lines)

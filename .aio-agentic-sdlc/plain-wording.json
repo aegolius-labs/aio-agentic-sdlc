@@ -224,6 +224,13 @@
       "Intent nodes preserve source provenance, assumptions, ambiguities, bounded confidence, evidence requirements, revision history, ownership, and approval state in a versioned schema.": "A requirement keeps your words, the assumptions, the open questions, the proof it needs, its history and its approval.",
       "Agents can create, revise, validate, and review Intent IR through protected framework operations without editing raw YAML.": "Agents write and change requirements only through safe commands, never by editing the file."
     },
+    "7ea9143c-1713-41c8-93e7-987e986315fb": {
+      "Simple Requirement Revision": "Changing a requirement is one small step",
+      "Changes some texts of a requirement from only what changed, and keeps its history.": "Your agent can change part of a requirement without writing all of it again, and its history is kept.",
+      "One command changes checks, assumptions or the description from only the changed texts, and leaves everything else as it was.": "Your agent gives only the texts that change: a check, an assumption or the description. Everything else stays as it was.",
+      "A changed requirement needs a new approval, and evidence for a check's old text doesn't count for its new text.": "When a requirement changes, you are asked for a new yes. Proof for a check's old text doesn't count for its new text.",
+      "A change that doesn't fit the requirement saves nothing and says why.": "A change that doesn't fit the requirement is not saved, and the agent is told why."
+    },
     "7f166a7d-a34b-5c03-b6e6-30eeb6b5d424": {
       "Project Status": "Where the project stands",
       "Tells a person where a project stands, what waits for them and what comes next.": "Says where a project stands, what waits for you and what comes next.",

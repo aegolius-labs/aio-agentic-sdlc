@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.81.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.0) (2026-12-31)
+
+### Added
+
+- `dag-tool intent revise` changes some checks, assumptions or the description of a
+  requirement. An agent gives only what changes. Before, it had to write the whole
+  requirement again with its history, and agents often got that wrong.
+
+### Changed
+
+- The text that `dag-tool intent decide` prints before an approval tells the agent to put
+  the requirement in its reply, and that a name alone is not a yes.
+
 ## [0.79.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.79.2) (2026-12-31)
 
 ### Fixed
