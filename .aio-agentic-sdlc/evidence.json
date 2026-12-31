@@ -2006,6 +2006,50 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-30T16:52:58.441042Z",
       "statement_sha256": "f26080d25d8e892575e7fe9d74adf0e3a8e82a1cd26f7cea3e27d883510f9322"
+    },
+    {
+      "intent_id": "b6abe93d-5d16-47c3-8e36-f1e80ff7457e",
+      "criterion_id": "WORDING-AC1",
+      "reference": "test:wording-shown-beside-original",
+      "level": "tested",
+      "locator": "tests/test_plain_wording.py::test_a_filled_in_form_is_shown_beside_the_original",
+      "summary": "Each worded text appears in the view beside its original, and a text without wording gives null.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:32:18.319548Z",
+      "statement_sha256": "dde591b06dbf08060b41782e50834ff1f65b6d1bfdc354d4f2bbf9d988816610"
+    },
+    {
+      "intent_id": "b6abe93d-5d16-47c3-8e36-f1e80ff7457e",
+      "criterion_id": "WORDING-AC2",
+      "reference": "test:wording-gone-when-text-changes",
+      "level": "tested",
+      "locator": "tests/test_plain_wording.py::test_wording_is_gone_when_its_text_changes",
+      "summary": "After the description changes, its wording is null and the old one is dropped from the file.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:32:18.561157Z",
+      "statement_sha256": "0aefc8eb86462b7d5f20d578157fb3a8105ac29549b6b36d75d1be9b870ac7c9"
+    },
+    {
+      "intent_id": "b6abe93d-5d16-47c3-8e36-f1e80ff7457e",
+      "criterion_id": "WORDING-AC3",
+      "reference": "test:wording-changes-no-requirement",
+      "level": "tested",
+      "locator": "tests/test_plain_wording.py::test_a_filled_in_form_is_shown_beside_the_original",
+      "summary": "The name, description, questions, revision, state and actions stay the same after wording is stored.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:32:18.805387Z",
+      "statement_sha256": "62950c1e025ea0ed3617b012d48fc513c20265ab19958d07dc2ce4bca1667f99"
+    },
+    {
+      "intent_id": "b6abe93d-5d16-47c3-8e36-f1e80ff7457e",
+      "criterion_id": "WORDING-AC3",
+      "reference": "test:broken-wording-hides-nothing",
+      "level": "tested",
+      "locator": "tests/test_plain_wording.py::test_a_broken_file_never_hides_a_requirement",
+      "summary": "With a broken wording file, the view still has every requirement and a notice.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:32:19.045108Z",
+      "statement_sha256": "62950c1e025ea0ed3617b012d48fc513c20265ab19958d07dc2ce4bca1667f99"
     }
   ]
 }

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD",
+      "statement": "Keep improving. I want to have something I can test deployed to my laptop or desktop that I can test remotely on my phone (thanks to tailscale)."
+    }
+  ],
+  "assumptions": [
+    "On a phone, a person who doesn't read technical text must still understand a requirement.",
+    "The wording is written once, by the agent that writes the requirement, so showing it needs no model."
+  ],
+  "ambiguities": [],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "WORDING-AC1",
+      "statement": "The project view shows the plain wording of each text a person reads beside the original, and the original alone where no wording exists.",
+      "required_evidence": [
+        "test:wording-shown-beside-original"
+      ]
+    },
+    {
+      "id": "WORDING-AC2",
+      "statement": "When a text changes, its old wording is no longer shown.",
+      "required_evidence": [
+        "test:wording-gone-when-text-changes"
+      ]
+    },
+    {
+      "id": "WORDING-AC3",
+      "statement": "Storing wording never changes a requirement, its approval or its state, and unreadable wording never hides a requirement.",
+      "required_evidence": [
+        "test:wording-changes-no-requirement",
+        "test:broken-wording-hides-nothing"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-31T01:40:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the owner's request for a product he can test on his phone."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}
