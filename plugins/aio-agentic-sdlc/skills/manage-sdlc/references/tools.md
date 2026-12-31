@@ -47,7 +47,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Have a separate agent work those changes in | CLI only | `aio-sdlc revise` |
 | Word a requirement for a person | CLI only | `dag-tool wording missing`, then `dag-tool wording set --file ...` |
 | See whether any code looks like a requirement | CLI only | `dag-tool intent find-code --node-id ...` |
-| Record a person's approval or rejection of intent | CLI only | `dag-tool intent decide ... [--not-built]` |
+| Record a person's approval or rejection of intent | CLI only | `dag-tool intent decide ... [--not-built]`. An approval first prints what to show them, then needs `--seen <code>` |
 | Relate two intent nodes | CLI only | `dag-tool edge add ...` |
 | Inventory legacy intent | Not yet exposed | `dag-tool intent inventory ...` |
 | Plan legacy Intent IR migration | Not yet exposed | `dag-tool intent plan-migration ...` |

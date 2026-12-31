@@ -56,6 +56,7 @@ from aio_agentic_sdlc.project_status import _state, _triage, _triaged_name
 from aio_agentic_sdlc.qa_step import describe_qa
 from aio_agentic_sdlc.reality_dag_generator import unread_languages, unread_notice
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
+from aio_agentic_sdlc.seen_requirement import seen_code
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER
 from aio_agentic_sdlc.workspace import (
     INTENTION_DAG_FILE,
@@ -267,6 +268,7 @@ def _actions(
                 *("dag-tool", "intent", "decide", *file, *expected),
                 *("--state", decision, "--decided-by", "{person}"),
                 *("--rationale", "{reason}"),
+                *(("--seen", seen_code(node)) if decision == "approved" else ()),
             )
             for action, decision in (("approve", "approved"), ("reject", "rejected"))
         ]

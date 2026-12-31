@@ -41,12 +41,14 @@ from typing import Callable, Sequence
 
 import yaml
 
+from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.qa_step import (
     FAILED,
     OVERSTEPPED,
     QA_INSTRUCTIONS,
     describe_qa,
 )
+from aio_agentic_sdlc.seen_requirement import seen_code
 
 DEMO_INTENT_ID = "9a3c2a51-6a8e-4c39-9d43-0d6f2b6a4f10"
 DEMO_DAG_NAME = "Closed-loop demo"
@@ -214,7 +216,7 @@ def scripted_agent(stdin_text: str, project: Path) -> None:
     print("scripted agent: wrote src/demo_app/tokens.py and tests/test_tokens.py")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-24T22:09:26.521541+00:00","approved_by":"Felix","evidence_digest":"4e1f602fb9c43ec98bb6e0459f9f7643e97059148e992551445bb257d524e9a3","rationale":"The demo stops when the QA agent can break the build; ClosedLoopDemo is still the demo. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"12a6632ad5a07a5a39e809025a4e6901ef407b6877ec3fb778c6524cabec0af1"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"7a45e6b1e5599d2e94fe8922a004c4c3150e6ce5fe57c75f0df13a48b2f2a91d","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"823e1274c9ca5e0223cfdde9e062a5e9e30abd617946c1ff0045e76c39e5b4e5"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","identity_approval":{"approved_at":"2026-11-09T12:53:58+00:00","approved_by":"Felix","candidate_reality_id":"35232643-c2e0-53e5-a03b-e9689803e260","evidence_digest":"541a3da0d59f3a82aeec201a7f967b614d28419307dd3f8591a0166db0c394d9","intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","rationale":"Felix approved on the 2026-11-09 decision card that ClosedLoopDemo is the implementation identity of the Closed-loop Demo node, at this exact evidence digest. Identity only; it does not approve intent, prove acceptance, or replace the outside-reader review of DEMO-AC2.","schema_version":1,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"919a10509dc75c35b6b4be49d3d962ad316ca19d84413e58bd00a941a609c088","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"992e8f38f0c033a21b5088eb8af5842e7a82eecd5bbd33d3c83b58fdf514e630"},"intent_id":"cb02a996-6d3f-5610-9043-b1e768587d84","maintenance_approval":{"approved_at":"2026-12-31T03:35:53.856871+00:00","approved_by":"Felix","evidence_digest":"9d571d33eb5b272cad569515cc26c8566abc7e467313932f98cf42b4851b044a","rationale":"ClosedLoopDemo only passes the new code with its approval; it is still the demo. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"5627319b0b2f0ee4e9b95907168be17da5ac530f0f2c9ba5d2a78a1e72c6441c"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/closed_loop_demo.py","source_sha256":"2e6eaeb1929803dfcb7e528aef21aa4f9509891915d9457f8a2a0c7362a423cf","symbol_kind":"class","symbol_name":"ClosedLoopDemo","symbol_sha256":"54565777eb9d21d23e2112a9c3a335b028f59c9f2f6258f5ccf66457c9845b3e"}
 # aio-sdlc-node: cb02a996-6d3f-5610-9043-b1e768587d84
 class ClosedLoopDemo:
     """Run the loop in ``project`` with the framework's public commands."""
@@ -471,6 +473,10 @@ class ClosedLoopDemo:
                 "The requirement and its acceptance criteria say what is wanted.",
                 "--expected-revision",
                 "1",
+                "--seen",
+                seen_code(
+                    DAGManager.load(str(self.intention)).get_node(DEMO_INTENT_ID)
+                ),
             ],
         )
 

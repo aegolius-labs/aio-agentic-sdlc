@@ -18,6 +18,7 @@ from aio_agentic_sdlc import agent_runtime
 from aio_agentic_sdlc.closed_loop_demo import _now, intake_payload
 from aio_agentic_sdlc.orchestrator_loop import AWAITING_EVIDENCE
 from aio_agentic_sdlc.qa_step import QA_INSTRUCTIONS
+from tests.seen import seen
 
 from .test_agent_runtime import _fake_cli
 
@@ -103,6 +104,7 @@ class Project:
                 "--node-id", node_id, "--state", "approved",
                 "--decided-by", "Test Reviewer", "--decided-at", _now(),
                 "--rationale", "Wanted.", "--expected-revision", "1",
+                *seen(self.root / INTENTION, node_id),
             )  # fmt: skip
         self.run(
             "dag_cli", "generate-reality", "--dir", ".",

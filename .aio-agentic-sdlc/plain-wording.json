@@ -360,6 +360,13 @@
       "A versioned golden corpus covers requirements, constraints, dependencies, ambiguities, evidence, and correction after feedback.": "The examples cover needs, limits, links between requirements, open questions, proof and corrections after feedback.",
       "CI reports omissions, inventions, incorrect dependencies, unjustified completion claims, repeated-run stability, and correction quality against explicit thresholds.": "Automatic checks report what a model left out, made up or got wrong, against fixed limits."
     },
+    "e135a0ee-0122-434b-9a3e-baf44d47efa6": {
+      "Seen Requirement Approval": "No yes to something you haven't seen",
+      "Prints a requirement before its approval can be recorded, and records the approval only for that text.": "The agent has to be given the text of a requirement before it can record your yes, and the yes counts only for that text.",
+      "An approval is recorded only with a code for the requirement's current text. Without it, the command records nothing and prints the text to show the person.": "A yes counts only for the text as it is now. Without that, nothing is recorded and the text is printed so it can be shown to you.",
+      "The command points out an answer that came after the requirement was last written.": "You are told when one of your answers came after the requirement was written, because its checks may not cover it yet.",
+      "A user interface that shows the requirement approves it with one action.": "On a page that shows you the requirement, one tap is enough."
+    },
     "e44f9c29-c6a2-59f2-815a-499969cccfae": {
       "Delivery Record": "What was delivered, and how",
       "Records which commit and pull request delivered an accepted requirement.": "Records which change delivered an accepted requirement.",

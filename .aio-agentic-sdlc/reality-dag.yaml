@@ -690,7 +690,9 @@ nodes:
   name: intent_decide
   description: "Record a person's approval or rejection of one node's intent.\n\n\
     \    Appends exactly one revision and leaves the intent's content unchanged.\n\
-    \    The decision is the person's: record it only after they made it.\n    "
+    \    The decision is the person's: record it only after they made it.\n\n    An\
+    \ approval takes two calls. The first records nothing and prints the\n    requirement\
+    \ to show the person. The second has the code from the first.\n    "
 - id: 955209fd-561a-5e40-a4d8-9ed984ee6d1d
   type: component
   name: intent_find_code
@@ -1753,6 +1755,10 @@ nodes:
   description: "Record a person's approval or rejection as one appended revision.\n\
     \n    The intent content is unchanged. Only the approval and the revision\n  \
     \  history move, under the same optimistic revision check as any edit.\n    "
+- id: 7d198d5e-41d9-56e6-9bcf-9a6d8c31cf63
+  type: component
+  name: refuse_open_questions
+  description: Refuse to approve what still asks the person something.
 - id: e3cbbb36-426f-5c16-a522-87a3f67ad687
   type: component
   name: answer_question_file
@@ -2488,6 +2494,27 @@ nodes:
   type: component
   name: reopen_requirement
   description: Reopen the criteria a person says a working requirement breaks.
+- id: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  type: module
+  name: seen_requirement.py
+  description: Module e135a0ee-0122-434b-9a3e-baf44d47efa6
+- id: 03c24913-3b4b-5c5f-8ee5-d2cfb4c3104b
+  type: component
+  name: seen_code
+  description: Return the code of what a person decides on. Any change to it changes
+    the code.
+- id: 637b3ebb-ff5e-569c-be55-61b09ccc635d
+  type: component
+  name: late_answers
+  description: Return the answers given since the requirement itself was last written.
+- id: a41a5c30-3f7b-5aa0-9231-533d6e7494a0
+  type: component
+  name: requirement_text
+  description: Render what a person decides on, without history or identifiers.
+- id: b40c6946-282d-59de-877f-ab4bc73ca7c4
+  type: component
+  name: ask_first
+  description: Render what to show the person before their approval can be recorded.
 - id: 5e164b78-a596-57a3-8ce3-c1cdd590ec67
   type: module
   name: semantic_dedup.py
@@ -4346,6 +4373,9 @@ edges:
   target: d4a43414-8829-5557-8294-91579c883811
   type: contains
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
+  target: 7d198d5e-41d9-56e6-9bcf-9a6d8c31cf63
+  type: contains
+- source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: e3cbbb36-426f-5c16-a522-87a3f67ad687
   type: contains
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
@@ -4827,6 +4857,21 @@ edges:
   type: contains
 - source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
   target: 419d5360-9f47-5681-af5e-ad5ced30e4b3
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  type: contains
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: 03c24913-3b4b-5c5f-8ee5-d2cfb4c3104b
+  type: contains
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: 637b3ebb-ff5e-569c-be55-61b09ccc635d
+  type: contains
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: a41a5c30-3f7b-5aa0-9231-533d6e7494a0
+  type: contains
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: b40c6946-282d-59de-877f-ab4bc73ca7c4
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 5e164b78-a596-57a3-8ce3-c1cdd590ec67
@@ -5414,7 +5459,13 @@ edges:
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: ba789bdf-cf76-51a0-b81b-846b151e4289
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: ba789bdf-cf76-51a0-b81b-846b151e4289
   target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
+  type: depends_on
+- source: ba789bdf-cf76-51a0-b81b-846b151e4289
+  target: e135a0ee-0122-434b-9a3e-baf44d47efa6
   type: depends_on
 - source: 1b601f4c-40b3-5895-a9cb-445be5577970
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
@@ -5502,6 +5553,9 @@ edges:
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: e135a0ee-0122-434b-9a3e-baf44d47efa6
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 86cde312-d4fb-5694-b5d9-c88e342d4e58
@@ -5954,6 +6008,9 @@ edges:
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
   target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
@@ -6024,6 +6081,18 @@ edges:
   type: depends_on
 - source: 7f784890-ccb7-532a-a1dd-9c4727dd0baf
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: 7a403d7c-074b-5515-b092-7bf21e02b376
+  type: depends_on
+- source: e135a0ee-0122-434b-9a3e-baf44d47efa6
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
   type: depends_on
 - source: 5e164b78-a596-57a3-8ce3-c1cdd590ec67
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14

@@ -2226,6 +2226,50 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-31T01:51:44.127254Z",
       "statement_sha256": "123f1f14408fe19f8d750d073324c7532d037c3759aceed9d63207ff62e4f3d1"
+    },
+    {
+      "intent_id": "e135a0ee-0122-434b-9a3e-baf44d47efa6",
+      "criterion_id": "SEEN-AC1",
+      "reference": "test:shown-before-approval",
+      "level": "tested",
+      "locator": "tests/test_seen_requirement.py::test_the_first_call_shows_the_requirement_and_records_nothing",
+      "summary": "The first call prints the text and changes nothing; the second, with its code, approves.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T03:35:54.943187Z",
+      "statement_sha256": "891f7d8b228351f138e969984de2e121a2f919bf55ba6190e59e4584aea09882"
+    },
+    {
+      "intent_id": "e135a0ee-0122-434b-9a3e-baf44d47efa6",
+      "criterion_id": "SEEN-AC1",
+      "reference": "test:code-covers-one-text",
+      "level": "tested",
+      "locator": "tests/test_seen_requirement.py::test_a_code_covers_only_the_text_it_was_printed_with",
+      "summary": "The code is refused once the description changed, and the new text is printed.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T03:35:55.212018Z",
+      "statement_sha256": "891f7d8b228351f138e969984de2e121a2f919bf55ba6190e59e4584aea09882"
+    },
+    {
+      "intent_id": "e135a0ee-0122-434b-9a3e-baf44d47efa6",
+      "criterion_id": "SEEN-AC2",
+      "reference": "test:late-answer-pointed-out",
+      "level": "tested",
+      "locator": "tests/test_seen_requirement.py::test_an_answer_that_no_criterion_was_written_for_is_pointed_out",
+      "summary": "A late answer is named until a revision takes it in.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T03:35:55.478329Z",
+      "statement_sha256": "4cd1d87d5b6014eea45dac07c8adbc1551a596a39c6284f13e336830f02a134c"
+    },
+    {
+      "intent_id": "e135a0ee-0122-434b-9a3e-baf44d47efa6",
+      "criterion_id": "SEEN-AC3",
+      "reference": "test:one-action-in-the-view",
+      "level": "tested",
+      "locator": "tests/test_project_view.py::test_a_persons_answer_runs_as_the_view_gives_it",
+      "summary": "The view's approve_and_queue command approves and queues a requirement as it stands.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T03:35:55.751185Z",
+      "statement_sha256": "29c4c98d5e218c723f6f7a56f5ee4c0a070aac325ddf81f0f8c2233f7cccb04b"
     }
   ]
 }
