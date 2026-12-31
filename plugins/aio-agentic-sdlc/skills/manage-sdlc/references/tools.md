@@ -24,6 +24,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Propose requirements from a product brief | CLI only | `dag-tool propose-brief --project-path . [--decision <id> --write]` |
 | Show where the project stands and what comes next | CLI only | `aio-sdlc status` |
 | Give a user interface the whole project as JSON | CLI only | `aio-sdlc view` |
+| Draft a requirement from a person's words with a separate agent | CLI only, for a user interface. Draft it yourself when you talk with the person | `aio-sdlc propose "<their words>"` |
 | Show the project as a page where the person answers | CLI only, the person starts it | `aio-sdlc ui` |
 | Run the next authorized task | CLI only | `aio-sdlc apply` |
 | List or accept finished work | CLI only | `aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
@@ -41,6 +42,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Create intent node | `create_intent_node` | `dag-tool intent create-node ...` |
 | Revise Intent IR | `set_intent` | `dag-tool intent set ...` |
 | Record a person's answer to an open question | CLI only | `dag-tool intent answer ...` |
+| Word a requirement for a person | CLI only | `dag-tool wording missing`, then `dag-tool wording set --file ...` |
 | See whether any code looks like a requirement | CLI only | `dag-tool intent find-code --node-id ...` |
 | Record a person's approval or rejection of intent | CLI only | `dag-tool intent decide ... [--not-built]` |
 | Relate two intent nodes | CLI only | `dag-tool edge add ...` |

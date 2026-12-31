@@ -11,7 +11,10 @@ reached through Tailscale. `intent.json` is the draft of that requirement, Proje
   `aio-sdlc view` really has.
 - The server listens on its own computer only. Tailscale Serve carries it to the phone
   and says who is asking. One login is allowed.
-- The page runs the commands that the view gives, and nothing else. It starts no agent.
+- The page runs the commands that the view gives. It starts an agent only if the server
+  was started with one, and only when the person presses.
+- An idea goes through `aio-sdlc propose`: the agent returns a draft as data and the
+  framework writes the requirement (`idea-intent.json`, Idea Intake).
 - A made-up project to try, and projects that are only shown, so that a test tap can't
   change a real product.
 
@@ -21,6 +24,7 @@ recommendations. He didn't review them individually.
 
 ## Not covered
 
-- Writing down a new idea, starting a build, changing a plan, and answering a problem
-  that testing found.
+- Changing a plan, answering a problem that testing found, and finishing a build: after
+  the agent returns, an agent session still records the evidence.
+- A run with a real agent. The tests use a stand-in.
 - Several people on one page.

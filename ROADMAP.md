@@ -284,9 +284,10 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
 
 - A UI layer that ties the suite together. The owner wants one (2026-11-11), and
   asked for a first version to test on a phone (2026-12-31). `aio-sdlc ui` is that
-  version: a page over `aio-sdlc view` that records a person's answers (Project
-  Page, [doc/ui.md](doc/ui.md), [doc/project-view.md](doc/project-view.md)). Not
-  built: taking a new idea, starting a build and changing a plan from the page.
+  version: a page over `aio-sdlc view` that records a person's answers, takes an
+  idea and starts a build (Project Page and Idea Intake, [doc/ui.md](doc/ui.md),
+  [doc/project-view.md](doc/project-view.md)). Not built: changing a plan and
+  finishing a build from the page.
   Whether the final form is this page, an integration into another tool or a mix
   is still open. It is a view over the
   layers in [doc/authority-model.md](doc/authority-model.md), so what it shows

@@ -163,6 +163,8 @@ def _node(draft: _Draft, words: str) -> Node:
     )
 
 
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-31T01:48:51.641407+00:00","approved_by":"Felix","candidate_reality_id":"9769d065-9e36-5171-b5f6-994ba0cc577d","evidence_digest":"29686ab0a391d3eaa243d8e04d5d51278529c37000f1b9c369275b5c7905fbe7","intent_id":"c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24","rationale":"propose_requirement turns the words into the requirement; the rest of its module checks and shapes the draft. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/idea_intake.py","source_sha256":"775ded0057b45f61a02253359eb5cd13b7ddeea597a9ae3ffa84881141683aa8","symbol_kind":"function","symbol_name":"propose_requirement","symbol_sha256":"150b2f44c4520b15f09825bddceb9e96350918ba64ef75c30076b827d3a918bd"}
+# aio-sdlc-node: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
 async def propose_requirement(words: str) -> dict[str, Any]:
     """Draft one requirement in the current project from a person's words."""
 

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD",
+      "statement": "\"Keep improving. I want to have something I can test deployed to my laptop or desktop that I can test remotely on my phone (thanks to tailscale).\""
+    }
+  ],
+  "assumptions": [
+    "The person says what they want in one message, and an agent drafts the requirement from it.",
+    "The framework writes the requirement itself, so the agent needs no permission to change anything."
+  ],
+  "ambiguities": [],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "IDEA-AC1",
+      "statement": "A person's words become one requirement that quotes them, has checks a person can see for themselves, and waits for that person's approval.",
+      "required_evidence": [
+        "test:idea-becomes-requirement"
+      ]
+    },
+    {
+      "id": "IDEA-AC2",
+      "statement": "Words that an existing requirement covers add nothing, and the person is told which one it is.",
+      "required_evidence": [
+        "test:idea-already-covered"
+      ]
+    },
+    {
+      "id": "IDEA-AC3",
+      "statement": "A draft that can't be used, or an agent that changed the project's files, leaves no requirement behind and says why.",
+      "required_evidence": [
+        "test:idea-refused"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-31T01:45:00Z",
+      "actor": "sdlc_architect",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the person's request for something to test on a phone, for its idea box."
+    }
+  ],
+  "responsible_agent": "sdlc_architect",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

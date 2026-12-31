@@ -206,6 +206,15 @@ def build_recipe_project(root):
     hold_for_variance(
         task("variance"), "Shared recipes come from the network.", nodes["variance"]
     )
+    timers = nodes["on_hold"]
+    wording = {
+        timers.name: "Kitchen timers",
+        timers.description: "Tap a time in a recipe to start a timer.",
+        timers.intent.acceptance_criteria[0].statement: "A timer starts and rings.",
+    }
+    form = json.dumps({timers.id: wording})
+    Path("wording.json").write_text(form, encoding="utf-8")
+    run(root, "wording", "set", "--file", "wording.json", module="dag_cli")
     _finding()
 
 

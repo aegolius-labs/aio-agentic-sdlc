@@ -84,6 +84,19 @@ it is refused. Leave that edge out and tell the person: reopening an approved no
 Then run `check_intent_consistency` and fix what
 it reports.
 
+Then word the requirement for the person, because a user interface shows it to them:
+
+```bash
+dag-tool wording missing --intent-id <guid> > wording.json
+dag-tool wording set --file wording.json
+```
+
+Fill in the empty values between the two commands, and delete the file afterwards. Write what the
+person gets, in words they would use themselves: no file names, IDs or framework terms. Keep every
+condition and exception, and add nothing. The name gets at most 60 characters and every other text at
+most 300. Word the changed texts again after each revision. The wording is only a paraphrase, so show
+the person the requirement itself when you ask them to decide.
+
 ## 3. Ask the person to decide
 
 Run `review_intent` and show the person the name, their own words, the criteria, the assumptions and

@@ -2,12 +2,27 @@
 
 ## [Unreleased]
 
+## [0.75.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.75.0) (2026-12-31)
+
 ### Added
 
 - `aio-sdlc ui` shows your projects as a page in your browser, and on your phone through
   Tailscale. It says what needs you and records your answers with the commands that
-  `aio-sdlc view` gives. `--sample` writes a made-up project to try. It listens on your
-  computer only and starts no agent ([doc/ui.md](doc/ui.md)).
+  `aio-sdlc view` gives. `--sample` writes a made-up project to try. The page listens on
+  your computer only ([doc/ui.md](doc/ui.md)).
+- With `aio-sdlc ui --agent`, you can also write down an idea and start a build from the
+  page. Without it, the page starts no agent.
+- `aio-sdlc propose` has an agent draft a requirement from your words. The framework
+  writes it, and it waits for your approval.
+
+## [0.74.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.74.0) (2026-12-31)
+
+### Added
+
+- Requirements can carry plain wording for people who don't read technical text.
+  The agent that writes a requirement also words it, with `dag-tool wording missing`
+  and `dag-tool wording set`. `aio-sdlc view` shows it as `plain`, without using a
+  model. When a text changes, its wording disappears until someone words it again.
 
 ## [0.73.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.73.1) (2026-12-30)
 

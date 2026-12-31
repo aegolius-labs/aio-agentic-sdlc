@@ -390,6 +390,10 @@ nodes:
   type: component
   name: view_cmd
   description: Function view_cmd
+- id: bfe573ad-8f9e-5e4e-9f79-b73cd9bf6104
+  type: component
+  name: propose_cmd
+  description: Function propose_cmd
 - id: 4bcc2747-b6bd-5b3a-90d9-da2ba371ec6a
   type: component
   name: ui_cmd
@@ -709,6 +713,21 @@ nodes:
   type: component
   name: reconcile
   description: Render a bounded, read-only reconciliation evidence report.
+- id: a61b9b79-9811-54da-b2b2-c6fac33ec266
+  type: component
+  name: wording
+  description: "Plain wording that a user interface shows beside the technical text.\n\
+    \n    It has no authority: a person approves the requirement, not its wording.\n\
+    \    "
+- id: 8ddc395f-b7ca-528f-bf8d-8376992dec89
+  type: component
+  name: wording_missing
+  description: "Print the texts without plain wording, as a form to fill in. Read-only.\n\
+    \n    Fill in the empty values and store them with `wording set`.\n    "
+- id: 637a630d-c727-520c-8ef0-ba93d80e98e7
+  type: component
+  name: wording_set
+  description: Store plain wording. Texts you left empty stay as they are.
 - id: 3ce2fd65-81c4-5040-9b58-99b037c29bea
   type: component
   name: evidence
@@ -1414,6 +1433,22 @@ nodes:
   type: component
   name: render_scan
   description: Function render_scan
+- id: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  type: module
+  name: idea_intake.py
+  description: Module src.aio_agentic_sdlc.idea_intake
+- id: 5ee5d7ac-8ca0-586b-98ec-a5b185396a74
+  type: component
+  name: IntakeError
+  description: The words did not become a requirement. The message says why.
+- id: f8687c15-b9fb-51ff-8e60-db9f8973ce53
+  type: entity
+  name: _Draft
+  description: Class _Draft
+- id: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
+  type: component
+  name: propose_requirement
+  description: Draft one requirement in the current project from a person's words.
 - id: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   type: module
   name: install_check.py
@@ -2005,6 +2040,43 @@ nodes:
   description: "Record a person's answer, and draft the requirement if they want one.\n\
     \n    The draft is written first: its id follows from the finding, so an\n   \
     \ interrupted answer can be given again without a second draft.\n    "
+- id: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  type: module
+  name: plain_wording.py
+  description: Module src.aio_agentic_sdlc.plain_wording
+- id: 31930bb0-af78-5476-835b-af24ed2e10f9
+  type: entity
+  name: _WordingFile
+  description: Class _WordingFile
+- id: b6abe93d-5d16-47c3-8e36-f1e80ff7457e
+  type: component
+  name: PlainWording
+  description: The plain wording of a project's requirements.
+- id: dd9fd981-0a75-5d7d-9c0d-853301015539
+  type: component
+  name: __init__
+  description: Function __init__
+- id: d19870a6-0690-5271-b475-698418851d95
+  type: component
+  name: of
+  description: Function of
+- id: 57cd95cd-6d68-57d3-9a4c-2ef7f0684466
+  type: component
+  name: load_wording
+  description: Return the project's plain wording. A broken file never hides a requirement.
+- id: d326d128-ffc5-562f-9bb1-d7c8e3bd7a0d
+  type: component
+  name: missing_wording
+  description: "Return a form to fill in: each text without plain wording, with an\
+    \ empty value.\n\n    Without an `intent_id`, rejected requirements are left out.\n\
+    \    "
+- id: a1492461-1921-5773-9790-9157f98059e8
+  type: component
+  name: set_wording
+  description: "Store a filled-in form and return how many texts it reworded.\n\n\
+    \    An empty value is skipped. Wording for a text that a named requirement no\n\
+    \    longer has is dropped. Nothing is stored if any entry has a problem.\n  \
+    \  "
 - id: b3eefc76-0051-581f-a6a3-70831628e648
   type: module
   name: playbook_brief.py
@@ -2608,6 +2680,14 @@ nodes:
   type: component
   name: view
   description: Return the project view, with what the page may do with each entry.
+- id: f82cc413-5f37-5320-b381-6adf940404a8
+  type: component
+  name: shown
+  description: Return the view with what an agent is doing now.
+- id: 0e2fb4d4-538c-52ed-a67a-466711bb27f9
+  type: component
+  name: start
+  description: Start an agent that drafts a requirement, or builds the next one.
 - id: 68b1c091-5179-56cc-8c36-3345a8367bfb
   type: component
   name: act
@@ -3238,6 +3318,9 @@ edges:
   target: 6d8145c5-247c-5afe-ac4c-9cc1c0d23f2a
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: bfe573ad-8f9e-5e4e-9f79-b73cd9bf6104
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 4bcc2747-b6bd-5b3a-90d9-da2ba371ec6a
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -3461,6 +3544,15 @@ edges:
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 2b77c80b-27d1-5b82-b03c-3d3c7333d62b
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: a61b9b79-9811-54da-b2b2-c6fac33ec266
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 8ddc395f-b7ca-528f-bf8d-8376992dec89
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 637a630d-c727-520c-8ef0-ba93d80e98e7
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 3ce2fd65-81c4-5040-9b58-99b037c29bea
@@ -3922,6 +4014,18 @@ edges:
   target: 5cd5acc1-80be-5de0-9532-acc83c2b7533
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 5ee5d7ac-8ca0-586b-98ec-a5b185396a74
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: f8687c15-b9fb-51ff-8e60-db9f8973ce53
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   type: contains
 - source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
@@ -4313,6 +4417,30 @@ edges:
   type: contains
 - source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   target: a99f9abf-dfe1-5fda-b589-d419f8ec9557
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  type: contains
+- source: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  target: 31930bb0-af78-5476-835b-af24ed2e10f9
+  type: contains
+- source: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  target: b6abe93d-5d16-47c3-8e36-f1e80ff7457e
+  type: contains
+- source: b6abe93d-5d16-47c3-8e36-f1e80ff7457e
+  target: dd9fd981-0a75-5d7d-9c0d-853301015539
+  type: contains
+- source: b6abe93d-5d16-47c3-8e36-f1e80ff7457e
+  target: d19870a6-0690-5271-b475-698418851d95
+  type: contains
+- source: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  target: 57cd95cd-6d68-57d3-9a4c-2ef7f0684466
+  type: contains
+- source: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  target: d326d128-ffc5-562f-9bb1-d7c8e3bd7a0d
+  type: contains
+- source: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  target: a1492461-1921-5773-9790-9157f98059e8
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: b3eefc76-0051-581f-a6a3-70831628e648
@@ -4709,6 +4837,12 @@ edges:
   type: contains
 - source: ceb5c74e-a16e-5951-9339-cb0375d367a8
   target: 514e5d0f-2ef0-53b6-9c62-8fb16964b609
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: f82cc413-5f37-5320-b381-6adf940404a8
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: 0e2fb4d4-538c-52ed-a67a-466711bb27f9
   type: contains
 - source: ceb5c74e-a16e-5951-9339-cb0375d367a8
   target: 68b1c091-5179-56cc-8c36-3345a8367bfb
@@ -5128,7 +5262,13 @@ edges:
   target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: b3eefc76-0051-581f-a6a3-70831628e648
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 6da36287-ca51-584e-9194-017b07a71b89
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
@@ -5257,6 +5397,33 @@ edges:
   target: c1d5d3f5-9bf5-5de5-aff0-e04a35728545
   type: depends_on
 - source: 2e8a1562-7e77-4402-992f-f461e8c7161f
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 391a970e-235c-5c2e-9563-704be8eea2dc
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 654e7846-a5b4-5627-af8a-6045142b4851
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
@@ -5451,6 +5618,9 @@ edges:
 - source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
+- source: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
 - source: b3eefc76-0051-581f-a6a3-70831628e648
   target: 391a970e-235c-5c2e-9563-704be8eea2dc
   type: depends_on
@@ -5528,6 +5698,9 @@ edges:
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
@@ -5687,6 +5860,9 @@ edges:
   type: depends_on
 - source: 235ab48b-a090-512e-bbb7-df600aaaa867
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
   type: depends_on
 - source: 4020040c-0297-5da6-9966-3107d9ac83e4
   target: 6da36287-ca51-584e-9194-017b07a71b89

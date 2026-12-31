@@ -5538,6 +5538,65 @@ nodes:
         under Felix's 2026-12-22 instruction to go with Claude's recommendations on
         all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did
         not review it individually.
+- id: b6abe93d-5d16-47c3-8e36-f1e80ff7457e
+  type: component
+  name: Plain Wording
+  description: Gives each requirement wording that a person can read without technical
+    knowledge, beside its original text.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD
+      statement: Keep improving. I want to have something I can test deployed to my
+        laptop or desktop that I can test remotely on my phone (thanks to tailscale).
+    assumptions:
+    - On a phone, a person who doesn't read technical text must still understand a
+      requirement.
+    - The wording is written once, by the agent that writes the requirement, so showing
+      it needs no model.
+    ambiguities: []
+    confidence: 0.8
+    acceptance_criteria:
+    - id: WORDING-AC1
+      statement: The project view shows the plain wording of each text a person reads
+        beside the original, and the original alone where no wording exists.
+      required_evidence:
+      - test:wording-shown-beside-original
+    - id: WORDING-AC2
+      statement: When a text changes, its old wording is no longer shown.
+      required_evidence:
+      - test:wording-gone-when-text-changes
+    - id: WORDING-AC3
+      statement: Storing wording never changes a requirement, its approval or its
+        state, and unreadable wording never hides a requirement.
+      required_evidence:
+      - test:wording-changes-no-requirement
+      - test:broken-wording-hides-nothing
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T01:40:00Z'
+      actor: sdlc_intake
+      generator_version: manage-sdlc
+      summary: Drafted from the owner's request for a product he can test on his phone.
+    - revision: 2
+      recorded_at: '2026-12-31T01:31:55.441458Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The phone app needs requirements a non-technical
+        reader can follow. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T01:31:55.441458Z'
+      rationale: The phone app needs requirements a non-technical reader can follow.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
   type: component
   name: Project Page
@@ -5558,9 +5617,11 @@ nodes:
     - The first form is a page in a browser, because a phone opens it without an install.
     - The person's own Tailscale network carries the page to the phone.
     ambiguities:
-    - question: 'May the page start an agent? Recommended: not in this version.'
+    - question: 'May the page start an agent? Recommended: only when the server was
+        started with one, and only when the person presses.'
       status: resolved
-      resolution: Not in this version. It records answers only.
+      resolution: Only when the server was started with one, and only when the person
+        presses.
     confidence: 0.8
     acceptance_criteria:
     - id: PAGE-AC1
@@ -5584,6 +5645,11 @@ nodes:
         without touching another folder.
       required_evidence:
       - test:page-sample
+    - id: PAGE-AC5
+      statement: A page that was started with an agent runs one agent at a time in
+        a project, and only after the person presses. A page without one starts none.
+      required_evidence:
+      - test:page-starts-agents-on-request
     revision_history:
     - revision: 1
       recorded_at: '2026-12-31T01:45:00Z'
@@ -5591,7 +5657,7 @@ nodes:
       generator_version: manage-sdlc
       summary: Drafted from the person's request for something to test on a phone.
     - revision: 2
-      recorded_at: '2026-12-31T01:37:58.077867Z'
+      recorded_at: '2026-12-31T01:48:45.758150Z'
       actor: Felix
       generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
       summary: 'Approved by Felix: Felix asked for something to test on his phone
@@ -5604,7 +5670,69 @@ nodes:
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-31T01:37:58.077867Z'
+      approved_at: '2026-12-31T01:48:45.758150Z'
+      rationale: 'Felix asked for something to test on his phone through Tailscale
+        (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The wording: Recommended
+        by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+- id: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
+  type: component
+  name: Idea Intake
+  description: 'Turns a person''s words into one proposed requirement: an agent drafts
+    it, and the framework checks and writes it.'
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD
+      statement: '"Keep improving. I want to have something I can test deployed to
+        my laptop or desktop that I can test remotely on my phone (thanks to tailscale)."'
+    assumptions:
+    - The person says what they want in one message, and an agent drafts the requirement
+      from it.
+    - The framework writes the requirement itself, so the agent needs no permission
+      to change anything.
+    ambiguities: []
+    confidence: 0.8
+    acceptance_criteria:
+    - id: IDEA-AC1
+      statement: A person's words become one requirement that quotes them, has checks
+        a person can see for themselves, and waits for that person's approval.
+      required_evidence:
+      - test:idea-becomes-requirement
+    - id: IDEA-AC2
+      statement: Words that an existing requirement covers add nothing, and the person
+        is told which one it is.
+      required_evidence:
+      - test:idea-already-covered
+    - id: IDEA-AC3
+      statement: A draft that can't be used, or an agent that changed the project's
+        files, leaves no requirement behind and says why.
+      required_evidence:
+      - test:idea-refused
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T01:45:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the person's request for something to test on a phone,
+        for its idea box.
+    - revision: 2
+      recorded_at: '2026-12-31T01:48:46.855542Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
+      summary: 'Approved by Felix: Felix asked for something to test on his phone
+        through Tailscale (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The
+        wording: Recommended by Claude and recorded under Felix''s 2026-12-22 instruction
+        to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T01:48:46.855542Z'
       rationale: 'Felix asked for something to test on his phone through Tailscale
         (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The wording: Recommended
         by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s
