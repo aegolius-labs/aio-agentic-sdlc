@@ -21,6 +21,7 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -155,10 +156,10 @@ class Project:
         found = []
         for path in sorted(paths):
             try:
-                stat = path.stat()
+                found_at = path.stat()
             except FileNotFoundError:
                 continue
-            found.append((path.name, stat.st_mtime_ns, stat.st_size))
+            found.append((path.name, found_at.st_mtime_ns, found_at.st_size))
         return found
 
     def view(self) -> dict[str, Any]:
@@ -362,6 +363,10 @@ class Project:
             there = list(self.root.iterdir())
             if there and not (self.root / MARKER).is_file():
                 raise Refused(409, f"{self.root} holds something else than the sample.")
+            # Git writes its objects read-only, and Windows doesn't delete such files.
+            for folder, _, names in os.walk(self.root / ".git"):
+                for name in names:
+                    os.chmod(os.path.join(folder, name), stat.S_IREAD | stat.S_IWRITE)
             # The marker goes last, so a stop halfway can be repeated.
             for path in sorted(there, key=lambda p: p.name == MARKER):
                 shutil.rmtree(path) if path.is_dir() else path.unlink()
