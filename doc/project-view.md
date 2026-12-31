@@ -111,6 +111,7 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `accept`, `send_back` | Decides on finished work. `check` is the id of a check that fails |
 | `report_problem` | Reopens a requirement that works. `check` is the id of the check that the problem breaks |
 | `unblock` | Lifts one hold |
+| `build_again` | Puts a build that a person does not take back up next. The agent is told what its last report did not name |
 | `request_fix`, `leave` | Answers a finding. `request_fix` drafts a requirement from the person's words, which they still approve. `leave` records why the defect stays |
 
 Only a person's own answer may fill `person` and `reason`.

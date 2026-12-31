@@ -61,6 +61,7 @@ OFFERED = frozenset(
         "send_back",
         "report_problem",
         "unblock",
+        "build_again",
         "request_change",
         "request_fix",
         "leave",

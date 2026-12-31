@@ -128,7 +128,7 @@ def unread_languages(root_dir: str | os.PathLike) -> dict[str, int]:
     return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
 
-def unread_notice(root_dir: str | os.PathLike) -> str | None:
+def unread_notice(root_dir: str | os.PathLike, to_person: bool = False) -> str | None:
     """Say which languages are left out and what that means, or None."""
 
     counts = unread_languages(root_dir)
@@ -138,6 +138,11 @@ def unread_notice(root_dir: str | os.PathLike) -> str | None:
         f"{name} ({count} file{'s' if count != 1 else ''})"
         for name, count in counts.items()
     )
+    if to_person:
+        return (
+            f"Not read yet: {listed}. Anything written in it looks missing here, so "
+            "you may be asked whether you have it already."
+        )
     return (
         f"Not read yet: {listed}. Anything written in it looks missing here. Look for "
         "it in the code before you authorize work, and classify what is already built "
