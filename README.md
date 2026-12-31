@@ -263,7 +263,7 @@ uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node
 # That prints the requirement and a code. Approve exactly that text:
 uv run dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --expected-revision 1 --seen <code> --not-built \
-  --decided-by "Your Name" --rationale "Says what we want."
+  --decided-by "Your Name"
 # Only when some code looks like the requirement, so that yes covered the approval alone:
 uv run dag-tool triage-decide --intention .aio-agentic-sdlc/intention-dag.yaml \
   --reality .aio-agentic-sdlc/reality-dag.yaml \

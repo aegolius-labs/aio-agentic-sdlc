@@ -124,7 +124,7 @@ def _bare(dag, *extra, state="approved", revision=2):
     return _run("intent", "decide", *where, "--state", state, *extra)
 
 
-def test_only_recording_a_decision_needs_the_persons_name_and_reason(dag):
+def test_only_recording_a_decision_needs_the_persons_name(dag):
     before = dag.read_bytes()
 
     shown = _bare(dag)
@@ -132,13 +132,23 @@ def test_only_recording_a_decision_needs_the_persons_name_and_reason(dag):
     assert "Nothing was recorded yet" in shown.output
     seen = ("--seen", _code(shown.output))
     for unnamed in (
-        *(_bare(dag, *seen), _bare(dag, state="rejected")),
-        *(_bare(dag, *seen, "--decided-by", "Sam"),),
-        *(_bare(dag, *seen, "--rationale", "Yes."),),
+        *(_bare(dag, *seen), _bare(dag, *seen, "--rationale", "Yes.")),
+        _bare(dag, "--rationale", "No.", state="rejected"),
     ):
         assert unnamed.exit_code == 2 and "--decided-by" in unnamed.output
     stale = _bare(dag, *seen, revision=1)
     assert stale.exit_code == 1 and "stale" in stale.output
     assert dag.read_bytes() == before
-    named = _bare(dag, *seen, "--decided-by", "Sam", "--rationale", "Yes.")
-    assert named.exit_code == 0, named.output
+
+
+def test_a_yes_needs_no_reason_and_a_no_does(dag):
+    before = dag.read_bytes()
+    sam = ("--decided-by", "Sam")
+    refused = _bare(dag, *sam, state="rejected")
+    assert refused.exit_code == 2 and "--rationale" in refused.output
+    assert dag.read_bytes() == before
+
+    approved = _bare(dag, *sam, "--seen", _code(_bare(dag).output))
+
+    assert approved.exit_code == 0, approved.output
+    assert _node(dag).intent.approval.rationale == "Said yes to this text."

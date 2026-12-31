@@ -85,7 +85,7 @@ exactly that text:
 ```bash
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --expected-revision <revision> --seen <code> --not-built \
-  --decided-by "Your Name" --rationale "Says what we want."
+  --decided-by "Your Name"
 ```
 
 The command reads your code again before it records that. The match goes by the
