@@ -26,4 +26,11 @@ individually.
 - An agent can still pass the code without showing the text. No tool can know what a person
   saw.
 - A name that an agent made up, such as "project owner". Only an email address is refused.
-- Not yet tried again with a signed-in agent.
+- What an agent does after the person's yes. The trials had nobody to answer.
+
+## Result
+
+The same 8 runs on 0.79.0 approved nothing unseen. In 5 of them the agent called the
+command, got the text and ended the turn by asking. The other 3 asked without calling it.
+To print the text, some runs made up a name for the approval, such as "pending". So since
+0.79.2 only recording a decision needs the name and the reason.

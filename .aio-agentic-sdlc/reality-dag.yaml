@@ -692,7 +692,8 @@ nodes:
     \    Appends exactly one revision and leaves the intent's content unchanged.\n\
     \    The decision is the person's: record it only after they made it.\n\n    An\
     \ approval takes two calls. The first records nothing and prints the\n    requirement\
-    \ to show the person. The second has the code from the first.\n    "
+    \ to show the person. The second has the code from the first, the name\n    of\
+    \ the person and their reason.\n    "
 - id: 955209fd-561a-5e40-a4d8-9ed984ee6d1d
   type: component
   name: intent_find_code
