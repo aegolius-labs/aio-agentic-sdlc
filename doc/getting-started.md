@@ -76,12 +76,17 @@ confirms that it isn't built yet:
 
 ```bash
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
-  --state approved --decided-by "Your Name" \
-  --rationale "Says what we want." --expected-revision <revision> --not-built
+  --state approved --expected-revision <revision>
 ```
 
-The first call records nothing. It prints the requirement and a code. Read it, then
-run the command again with `--seen <code>` to approve exactly that text.
+That records nothing. It prints the requirement and a code. Read it, then approve
+exactly that text:
+
+```bash
+dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+  --state approved --expected-revision <revision> --seen <code> --not-built \
+  --decided-by "Your Name" --rationale "Says what we want."
+```
 
 The command reads your code again before it records that. The match goes by the
 words of the requirement's name, so code that does the same under other words

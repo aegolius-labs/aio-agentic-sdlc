@@ -359,10 +359,14 @@ def intent_set(file, node_id, payload_file, expected_revision):
     help="The person's decision.",
 )
 @click.option(
-    "--decided-by", callback=person_option, required=True, help="The person deciding."
+    "--decided-by",
+    callback=person_option,
+    help="The person deciding. Needed to record the decision.",
 )
 @click.option("--decided-at", help="Timezone-aware ISO-8601 time (default: now).")
-@click.option("--rationale", required=True, help="Why the person decided this.")
+@click.option(
+    "--rationale", help="Why the person decided this. Needed to record the decision."
+)
 @click.option(
     "--expected-revision",
     required=True,
@@ -399,16 +403,25 @@ def intent_decide(
     The decision is the person's: record it only after they made it.
 
     An approval takes two calls. The first records nothing and prints the
-    requirement to show the person. The second has the code from the first.
+    requirement to show the person. The second has the code from the first, the name
+    of the person and their reason.
     """
     if not_built and state != ApprovalState.APPROVED.value:
         raise click.UsageError("--not-built goes with an approval.")
     try:
+        would_be_recorded = True
         if state == ApprovalState.APPROVED.value:
             node = DAGManager.load(file).get_node(node_id)
-            if _can_be_approved(node, expected_revision) and seen != seen_code(node):
+            would_be_recorded = _can_be_approved(node, expected_revision)
+            if would_be_recorded and seen != seen_code(node):
                 click.echo(ask_first(node, seen))
                 sys.exit(1)
+        # A refusal for another reason comes first, so that nobody makes up a name for it.
+        if would_be_recorded and not (decided_by and rationale):
+            raise click.UsageError(
+                "recording a decision needs --decided-by, the name the person wants "
+                "recorded, and --rationale, their reason."
+            )
         if not_built:
             revision, found = approve_unbuilt(
                 file,
@@ -445,6 +458,8 @@ def intent_decide(
             f"Intent for node '{node_id}' {state} by {decided_by} at revision "
             f"{revision}."
         )
+    except click.UsageError:
+        raise
     except Exception as e:
         click.secho(f"Error deciding intent: {str(e)}", err=True, fg="red")
         sys.exit(1)
