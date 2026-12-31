@@ -97,7 +97,7 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `id` | What it does |
 | --- | --- |
 | `approve_and_queue` | Approves a requirement and records that it isn't built yet, with one yes. It is there only when nothing in the code looks like the requirement, and `note` says so: show that before the person answers. The command reads the code again. If something looks like it by then, only the approval is recorded and the state becomes `to_decide` |
-| `approve`, `reject` | Decides on a requirement. `approve` leaves open whether it is already built |
+| `approve`, `reject` | Decides on a requirement. The command of an approval holds a code for the text in the view, and is refused once that text has changed. `approve` leaves open whether it is already built |
 | `answer` | Answers one open question. There is one action for each, in the order of `questions`. It approves nothing |
 | `request_change` | Sends the requirement back to be rewritten. `change` is what the person wants, in their own words. An earlier approval no longer holds, so tell them that they will be asked again |
 | `revise_requested` | Has an agent rewrite every requirement in `revising`. It takes as long as the agent does. Then the person decides again |

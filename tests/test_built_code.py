@@ -9,6 +9,7 @@ from aio_agentic_sdlc.built_code import built_code_check
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Metadata, Node
 from tests.accepted_project import run
+from tests.seen import seen
 
 INTENTION = Path(".aio-agentic-sdlc/intention-dag.yaml")
 DECISIONS = Path(".aio-agentic-sdlc/changes/decisions.json")
@@ -76,6 +77,7 @@ def _approve(root, *extra, expect=0):
         *("intent", "decide", "--file", str(INTENTION), "--node-id", WANTED),
         *("--state", "approved", "--decided-by", "Sam", "--decided-at", AT),
         *("--rationale", "Yes, build it.", "--expected-revision", "1", *extra),
+        *seen(root / INTENTION, WANTED),
         module="dag_cli",
         expect=expect,
     )

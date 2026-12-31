@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcYFgmePCKxfuBLEYh94GRKw",
+      "statement": "Keep improving the whole product line, use decision cards when my input is needed. You know the end goal/global vision for the project. That's the target unless something we've talked about directly contradicts it."
+    }
+  ],
+  "assumptions": [
+    "An approval that a person gave without seeing the requirement is not the approval that the vision asks for.",
+    "A tool can't know what a person saw, so it can only put the text in front of the agent first."
+  ],
+  "ambiguities": [],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "SEEN-AC1",
+      "statement": "An approval is recorded only with a code for the requirement's current text. Without it, the command records nothing and prints the text to show the person.",
+      "required_evidence": [
+        "test:shown-before-approval",
+        "test:code-covers-one-text"
+      ]
+    },
+    {
+      "id": "SEEN-AC2",
+      "statement": "The command points out an answer that came after the requirement was last written.",
+      "required_evidence": [
+        "test:late-answer-pointed-out"
+      ]
+    },
+    {
+      "id": "SEEN-AC3",
+      "statement": "A user interface that shows the requirement approves it with one action.",
+      "required_evidence": [
+        "test:one-action-in-the-view"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-31T03:40:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the approval trial of 2026-12-31."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

@@ -23,8 +23,9 @@ command with `uvx --from git+https://github.com/aegolius-labs/aio-agentic-sdlc`.
 1. **The person wants something built.** Record it as intent that waits for
    review with `dag-tool intent create-node`. The
    [payload format](https://github.com/aegolius-labs/aio-agentic-sdlc/blob/main/plugins/aio-agentic-sdlc/skills/manage-sdlc/references/intent-node.md)
-   has an example to copy. Show the node to them, and record their
-   decision with `dag-tool intent decide`.
+   has an example to copy. Record their decision with
+   `dag-tool intent decide`. An approval first prints the text to show them, and is
+   recorded once they said yes to it and you pass the code it printed.
 2. **Find the work.** `dag-tool generate-reality`, then `dag-tool triage`. The
    person decides whether an implementation is really missing, and
    `dag-tool triage-decide` records it.

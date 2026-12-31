@@ -51,6 +51,7 @@ from aio_agentic_sdlc.intent_store import (
     create_intent_node_file,
     decide_intent_file,
     initial_dag_metadata,
+    refuse_open_questions,
     request_change_file,
     update_intent_file,
 )
@@ -86,6 +87,7 @@ from aio_agentic_sdlc.reconciliation import (
     validate_reconciliation_report_output,
     write_reconciliation_report,
 )
+from aio_agentic_sdlc.seen_requirement import ask_first, seen_code
 from aio_agentic_sdlc.traceability import build_trace, render_trace_markdown
 from aio_agentic_sdlc.usage_evidence import recorded
 from aio_agentic_sdlc.workspace import (
@@ -375,6 +377,11 @@ def intent_set(file, node_id, payload_file, expected_revision):
     "(`intent find-code`). The code is read again, and if something does look like "
     "it, only the approval is recorded.",
 )
+@click.option(
+    "--seen",
+    help="The code of the text the person saw. Without it, an approval records "
+    "nothing: the command prints the requirement to show them, and its code.",
+)
 def intent_decide(
     file,
     node_id,
@@ -384,15 +391,24 @@ def intent_decide(
     rationale,
     expected_revision,
     not_built,
+    seen,
 ):
     """Record a person's approval or rejection of one node's intent.
 
     Appends exactly one revision and leaves the intent's content unchanged.
     The decision is the person's: record it only after they made it.
+
+    An approval takes two calls. The first records nothing and prints the
+    requirement to show the person. The second has the code from the first.
     """
     if not_built and state != ApprovalState.APPROVED.value:
         raise click.UsageError("--not-built goes with an approval.")
     try:
+        if state == ApprovalState.APPROVED.value:
+            node = DAGManager.load(file).get_node(node_id)
+            if _can_be_approved(node, expected_revision) and seen != seen_code(node):
+                click.echo(ask_first(node, seen))
+                sys.exit(1)
         if not_built:
             revision, found = approve_unbuilt(
                 file,
@@ -432,6 +448,17 @@ def intent_decide(
     except Exception as e:
         click.secho(f"Error deciding intent: {str(e)}", err=True, fg="red")
         sys.exit(1)
+
+
+def _can_be_approved(node, expected_revision):
+    """Whether only the person's yes is missing. Otherwise recording it says why not."""
+
+    if node.intent is None or node.intent.approval.state == ApprovalState.APPROVED:
+        return False
+    if node.intent.revision_history[-1].revision != expected_revision:
+        return False
+    refuse_open_questions(node)
+    return True
 
 
 def _describe(found):

@@ -29,6 +29,7 @@ from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.intent_ir import ApprovalState
 from aio_agentic_sdlc.intent_store import IntentStoreError, decide_intent_file
 from aio_agentic_sdlc.traceability import build_trace, render_trace_markdown
+from tests.seen import seen
 
 NOW = "2026-11-08T20:00:00+00:00"
 
@@ -323,6 +324,7 @@ def test_intent_decide_appends_one_revision_and_keeps_content(tmp_path):
             "Says what is wanted.",
             "--expected-revision",
             "1",
+            *seen(dag_file, DEMO_INTENT_ID),
         ],
     )
 

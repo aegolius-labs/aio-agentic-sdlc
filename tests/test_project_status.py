@@ -10,6 +10,7 @@ from aio_agentic_sdlc.closed_loop_demo import intake_payload
 from aio_agentic_sdlc.install_check import render_doctor, run_doctor
 from aio_agentic_sdlc.project_status import project_status, render_project_status
 from tests.accepted_project import run
+from tests.seen import seen
 
 NODE_ID = "44444444-4444-4444-8444-444444444444"
 INTENTION = ".aio-agentic-sdlc/intention-dag.yaml"
@@ -57,6 +58,7 @@ def _approved(root):
         root,
         *("intent", "decide", *file, "--state", "approved", "--decided-by", "T"),
         *("--rationale", "Yes.", "--expected-revision", "1"),
+        *seen(root / INTENTION, NODE_ID),
     )
 
 

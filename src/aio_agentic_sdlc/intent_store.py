@@ -178,7 +178,7 @@ def decide_intent_file(
                 f"intent for node {node_id} is already {state.value}"
             )
         if state == ApprovalState.APPROVED:
-            _refuse_open_questions(node)
+            refuse_open_questions(node)
         revision = IntentRevision(
             revision=current_revision + 1,
             recorded_at=decided_at,
@@ -206,7 +206,7 @@ def decide_intent_file(
     return mutate_dag_file(filepath, decide)
 
 
-def _refuse_open_questions(node: Node) -> None:
+def refuse_open_questions(node: Node) -> None:
     """Refuse to approve what still asks the person something."""
 
     waiting = [
@@ -287,7 +287,7 @@ def answer_question_file(
             recorded_at=answered_at,
             actor=answered_by.strip(),
             generator_version=generator_version,
-            summary=f"{answered_by.strip()} answered: {question} {answer.strip()}",
+            summary=f"{answered_by.strip()}{ANSWERED}{question} {answer.strip()}",
         )
         answered = current.model_copy(
             update={
@@ -304,6 +304,7 @@ def answer_question_file(
     return mutate_dag_file(filepath, resolve)
 
 
+ANSWERED = " answered: "
 _CHANGE_ASKED = " asked for a change: "
 
 

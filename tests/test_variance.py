@@ -10,6 +10,7 @@ from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.orchestrator_loop import work_order
 from aio_agentic_sdlc.qa_step import QA_INSTRUCTIONS
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER, variance_report
+from tests.seen import seen
 
 from .test_agent_runtime import _fake_cli
 from .test_two_runtime_state import (
@@ -71,7 +72,7 @@ def _revise_and_approve(project, node_id):
         "dag_cli", "intent", "decide", "--file", INTENTION, "--node-id", node_id,
         "--state", "approved", "--decided-by", "Test Reviewer",
         "--decided-at", _now(), "--rationale", "Clear now.",
-        "--expected-revision", "3",
+        "--expected-revision", "3", *seen(project.root / INTENTION, node_id),
     )  # fmt: skip
     project.run(
         "dag_cli", "triage-decide", "--intention", INTENTION, "--reality", REALITY,

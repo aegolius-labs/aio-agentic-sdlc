@@ -13,6 +13,7 @@ from aio_agentic_sdlc.evidence import EVIDENCE_LEDGER_FILE
 from aio_agentic_sdlc.mapping import MappingEngine
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 from tests.accepted_project import git, run
+from tests.seen import seen
 
 DOUBLE = "11111111-0000-4000-8000-000000000000"
 HALVE = "22222222-0000-4000-8000-000000000000"
@@ -82,6 +83,7 @@ def _want(root, guid, name):
         *("intent", "decide", "--file", INTENTION_DAG_FILE, "--node-id", guid),
         *("--state", "approved", "--decided-by", "Sam", "--rationale", "Yes."),
         *("--expected-revision", "1", "--not-built"),
+        *seen(root / INTENTION_DAG_FILE, guid),
         module="dag_cli",
     )
 

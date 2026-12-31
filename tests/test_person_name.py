@@ -8,6 +8,7 @@ from click.testing import CliRunner
 from aio_agentic_sdlc import cli, dag_cli
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.person_name import PersonNameError, person_name
+from tests.seen import seen
 from tests.test_built_work import _payload
 
 GUID = "11111111-0000-4000-8000-000000000000"
@@ -96,6 +97,7 @@ def test_an_open_question_is_answered_before_the_approval(tmp_path):
         *decide,
         *("--state", "approved", "--decided-by", "Sam"),
         "--expected-revision=2",
+        *seen(dag, GUID),
     )
     assert approved.exit_code == 0, approved.output
     assert DAGManager.load(str(dag)).get_node(GUID).intent.approval.approved_by == "Sam"

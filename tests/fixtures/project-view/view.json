@@ -175,6 +175,8 @@
             "{person}",
             "--rationale",
             "{reason}",
+            "--seen",
+            "6ce87481",
             "--not-built"
           ],
           "needs": ["person", "reason"]
@@ -196,7 +198,9 @@
             "--decided-by",
             "{person}",
             "--rationale",
-            "{reason}"
+            "{reason}",
+            "--seen",
+            "6ce87481"
           ],
           "needs": ["person", "reason"]
         },
@@ -941,7 +945,7 @@
     }
   ],
   "notices": [],
-  "digest": "c39651a1327bd1513f8c7dac6f5a24bb0da323c06ab9fa02c5f86822eb840bfb",
+  "digest": "dfb4bafd358d217034a2ed58e53ee15f2863d647e3def313a912d675852fa54c",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

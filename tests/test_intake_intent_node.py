@@ -16,6 +16,7 @@ from aio_agentic_sdlc import mcp_server
 from aio_agentic_sdlc.dag_cli import cli
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.intent_ir import ApprovalState, IntentIR
+from tests.seen import seen
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "plugins" / "aio-agentic-sdlc" / "skills" / "manage-sdlc"
@@ -114,7 +115,7 @@ def test_a_person_approves_the_recorded_node_as_the_guide_says(project, payload)
             "--decided-by", "Test Reviewer",
             "--decided-at", "2026-01-15T15:00:00Z",
             "--rationale", "This is what I asked for.",
-            "--expected-revision", "2",
+            "--expected-revision", "2", *seen(_dag(project), NODE_ID),
         ],
     )  # fmt: skip
 

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.79.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.79.0) (2026-12-31)
+
+### Changed
+
+- Approving a requirement with `dag-tool intent decide` takes two calls. The first
+  records nothing and prints the text to show the person. The second needs the code that
+  the first printed, as `--seen <code>`. Agents told to "approve them" used to do so
+  without showing them. Scripts that approve have to add the second call. One tap on the
+  page is still enough, because the page shows the text.
+- The first call also points out an answer that came after the requirement was last
+  written, so that its checks can be updated before the approval.
+
 ## [0.78.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.78.0) (2026-12-31)
 
 ### Added

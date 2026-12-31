@@ -80,6 +80,9 @@ dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <gu
   --rationale "Says what we want." --expected-revision <revision> --not-built
 ```
 
+The first call records nothing. It prints the requirement and a code. Read it, then
+run the command again with `--seen <code>` to approve exactly that text.
+
 The command reads your code again before it records that. The match goes by the
 words of the requirement's name, so code that does the same under other words
 isn't noticed. If you know of such code, leave out `--not-built` and go through

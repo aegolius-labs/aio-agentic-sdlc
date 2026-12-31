@@ -154,6 +154,11 @@ dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <gu
   --rationale "<why, in their words>" --expected-revision <current revision> [--not-built]
 ```
 
+An approval takes two calls. The first records nothing: it prints the requirement and a code. Show the
+person that text. When they have said yes to it, run the same command again with `--seen <code>`. Use the
+code only for a text they saw in this conversation. If the command points out an answer that came after
+the requirement was written, check that the criteria say it. If they don't, revise them first.
+
 With `--not-built`, the code is read again first. If something looks like the requirement by then,
 only the approval is recorded and the command says what to ask next.
 
