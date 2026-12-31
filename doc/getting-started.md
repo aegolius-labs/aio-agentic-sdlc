@@ -61,13 +61,23 @@ Then see whether any code looks like it:
 dag-tool intent find-code --node-id <guid>
 ```
 
+Answer each open question first. A requirement can't be approved while one is open:
+
+```bash
+dag-tool intent answer --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+  --question "<the question, word for word>" --answer "Your answer" \
+  --answered-by "Your Name" --expected-revision 1
+```
+
+Each answer adds a revision, so the next command needs the new number.
+
 **Decision 1: is this what you want?** If nothing looks like it, your yes also
 confirms that it isn't built yet:
 
 ```bash
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --decided-by "Your Name" \
-  --rationale "Says what we want." --expected-revision 1 --not-built
+  --rationale "Says what we want." --expected-revision <revision> --not-built
 ```
 
 The command reads your code again before it records that. The match goes by the
@@ -122,6 +132,20 @@ why and holds the task. Revise the requirement, or run `aio-sdlc plan` to have
 the Architect propose a revision. Then approve it and repeat decision 2.
 
 ## 4. Show that it is done
+
+The agent ends its work by naming the code and a test for each check. If it named
+all of them, one command proves the build:
+
+```bash
+aio-sdlc confirm <guid> --confirmed-by "Your Name" --reason "This is the export."
+```
+
+It runs those tests itself. If they all pass, it records decision 3 below and the
+evidence, and you go on to decision 4. If one fails, it records nothing. A project
+that doesn't use pytest says how to run one test in `.aio-agentic-sdlc/config.json`,
+for example `"test_command": ["npm", "test", "--", "{file}"]`.
+
+If the agent didn't name everything, do it step by step:
 
 ```bash
 dag-tool mapping review --project-path . --intent-id <guid>

@@ -86,7 +86,10 @@ with a finding.
 
 ## 6. Acceptance and delivery
 
-After QA passes:
+After QA passes, look at `built` for the requirement in `aio-sdlc view`. If its `missing` is empty,
+show the person the code and the tests that the building agent named. When they agree, run
+`aio-sdlc confirm <guid> --confirmed-by ... --reason "<their words>"`. It runs those tests, links the
+code and records the evidence, so go to step 4. Otherwise:
 
 1. Run `generate_reality` again, then review the mapping as in step 3. The person decides whether
    this code implements the node.

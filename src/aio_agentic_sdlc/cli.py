@@ -32,6 +32,7 @@ from .core import (
     set_status,
     update_item,
 )
+from .person_name import person_name
 from .product_setup import (
     HOSTS,
     KIT_NAMES,
@@ -978,6 +979,31 @@ def reopen_cmd(args):
         sys.exit(1)
 
 
+def confirm_cmd(args):
+    from .audit_time import audit_time
+    from .built_work import confirm_build
+    from .core import AWAITING_APPROVAL
+
+    try:
+        done = confirm_build(
+            args.requirement,
+            confirmed_by=args.confirmed_by,
+            confirmed_at=audit_time(args.confirmed_at, "--confirmed-at"),
+            reason=args.reason,
+        )
+        print(
+            f"Recorded that '{done['name']}' is implemented by {done['code']}. "
+            f"{len(done['tests'])} test(s) ran and passed, and count as its evidence."
+        )
+        if AWAITING_APPROVAL in done["blockers"]:
+            print(f"It now waits to be accepted: aio-sdlc approve \"{done['task']}\"")
+        elif done["blockers"]:
+            print(f"It is still on hold: {' '.join(done['blockers'])}")
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        sys.exit(1)
+
+
 def usage_cmd(args):
     from . import usage_evidence as usage
 
@@ -1224,7 +1250,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T01:55:33.594003+00:00","approved_by":"Felix","evidence_digest":"b196e39b4a0bb7b755ca75d0623d3836b24f8c7b79a4d9a170ccd0d9a707717e","rationale":"The symbol keeps its responsibility; this change adds the ui and propose commands. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"93f90f772022804f72fb1aba4c5d8e0f61d861571fd805734b8a943bf0622d79"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"5b06df79dbe18c744ba3fd63cd4f1ca2002f96ab5b2f1620611220c4f611959b","symbol_kind":"function","symbol_name":"main","symbol_sha256":"5f18eca6abbad55b3696f47f3c7a53170c0992d06264be94339b088e8ee9cc77"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T02:42:26.526380+00:00","approved_by":"Felix","evidence_digest":"f31b8b21bb03d345b8026d0ae8dc0cd718bdabedfef0523135f5e977cf51a8bf","rationale":"main only checks the names it is given and gained the confirm command; it is still the command-line entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"98c23e400b00436763aaa660e3d0fb5e59584b8d94b44297fc465aed33c74ad6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"5c897f7e4ff607741a71e27ceda1f60e98858a8074b63d04270dd03c443883b4","symbol_kind":"function","symbol_name":"main","symbol_sha256":"94bab6ce5e5660d365a3d9a8dc716463293bb54ee3f65a417db593086ddc2738"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1476,7 +1502,9 @@ def main():
         help="Approve work that left the diff (Approval Gate); no name lists it",
     )
     p_approve.add_argument("name", nargs="?", help="Item awaiting approval")
-    p_approve.add_argument("--approved-by", help="The person approving")
+    p_approve.add_argument(
+        "--approved-by", type=person_name, help="The person approving"
+    )
     p_approve.add_argument("--rationale", help="Why the work is accepted")
     p_approve.add_argument(
         "--approved-at", help="Timezone-aware ISO-8601 time (default: now)"
@@ -1493,7 +1521,9 @@ def main():
         help="Acceptance criterion the work does not meet (repeatable)",
     )
     p_refuse.add_argument("--reason", required=True, help="What is wrong")
-    p_refuse.add_argument("--refused-by", required=True, help="The person refusing")
+    p_refuse.add_argument(
+        "--refused-by", type=person_name, required=True, help="The person refusing"
+    )
     p_refuse.add_argument(
         "--refused-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
@@ -1509,9 +1539,24 @@ def main():
         help="Acceptance criterion the problem breaks (repeatable)",
     )
     p_reopen.add_argument("--reason", required=True, help="What happens")
-    p_reopen.add_argument("--reported-by", required=True, help="The person reporting")
+    p_reopen.add_argument(
+        "--reported-by", type=person_name, required=True, help="The person reporting"
+    )
     p_reopen.add_argument(
         "--reported-at", help="Timezone-aware ISO-8601 time (default: now)"
+    )
+
+    p_confirm = subparsers.add_parser(
+        "confirm",
+        help="Run a finished build's own tests and, if they pass, record them as proof",
+    )
+    p_confirm.add_argument("requirement", help="The requirement's GUID")
+    p_confirm.add_argument(
+        "--confirmed-by", type=person_name, required=True, help="The person agreeing"
+    )
+    p_confirm.add_argument("--reason", required=True, help="Why, in their words")
+    p_confirm.add_argument(
+        "--confirmed-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
 
     p_deliver = subparsers.add_parser(
@@ -1521,7 +1566,7 @@ def main():
     p_deliver.add_argument("--commit", help="The commit that carries the work")
     p_deliver.add_argument("--pull-request", help="Its pull request, if any")
     p_deliver.add_argument("--release", help="The release it went out in, if any")
-    p_deliver.add_argument("--recorded-by", help="Who records this")
+    p_deliver.add_argument("--recorded-by", type=person_name, help="Who records this")
     p_deliver.add_argument(
         "--recorded-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
@@ -1621,6 +1666,8 @@ def main():
                 refuse_cmd(args)
             elif args.command == "reopen":
                 reopen_cmd(args)
+            elif args.command == "confirm":
+                confirm_cmd(args)
             elif args.command == "deliver":
                 deliver_cmd(args)
             elif args.command == "migrate-state":

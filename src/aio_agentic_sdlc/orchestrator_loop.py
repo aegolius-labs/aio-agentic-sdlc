@@ -8,6 +8,7 @@ from uuid import UUID
 from aio_agentic_sdlc import core, qa_step
 from aio_agentic_sdlc.agent_runtime import run_agent
 from aio_agentic_sdlc.approval_gate import GATED, approval_mode, hold_for_approval
+from aio_agentic_sdlc.built_work import built_report, built_rule, merged_report
 from aio_agentic_sdlc.core import AWAITING_APPROVAL
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.diffing_engine import (
@@ -37,7 +38,7 @@ from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, REALITY_DAG_FILE
 
 # Backlog-entry fields that belong to execution, not to the diff. Re-ingesting
 # the diff must not reset them, or in-flight work would lose its state.
-EXECUTION_FIELDS = ("status", "blockers", "variance", "qa")
+EXECUTION_FIELDS = ("status", "blockers", "variance", "qa", "built")
 
 # Actions the safe diff emits. A backlog item carrying one was cut from the
 # diff, so the diff alone decides whether it is still work (ROADMAP M4).
@@ -464,6 +465,8 @@ def work_order(task, intention_dag=None, *, rules=True):
         "look for a way around it: finish, and say what you could not run.",
         VARIANCE_RULE,
     ]
+    if rule := built_rule(node):
+        lines.append(rule)
     return "\n".join(lines)
 
 
@@ -549,6 +552,7 @@ async def _build_and_check(task):
         report = variance_report(reply)
         if report is not None:
             return report, None, None
+        _record_built(task, reply)
         built = project_fingerprint()
         if before is not None and before == built:
             if result is None:
@@ -583,6 +587,23 @@ def _record_qa(name, record):
         return None, True
 
     mutate_backlog(".", operation="backlog.qa", mutator=mutate)
+
+
+def _record_built(task, reply):
+    """Keep the code and tests that a building agent named, on its task."""
+
+    report = built_report(reply)
+    if report is None:
+        return
+
+    def mutate(data):
+        item = (data.get("nodes") or {}).get(task["name"])
+        if item is None:
+            return None, False
+        item["built"] = merged_report(item.get("built"), report)
+        return None, True
+
+    mutate_backlog(".", operation="backlog.built", mutator=mutate)
 
 
 def unfinished_diff_tasks():

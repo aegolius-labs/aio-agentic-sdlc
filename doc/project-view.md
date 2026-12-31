@@ -46,6 +46,7 @@ It holds one requirement in each state except `not_compared`.
 | `checks` | `id`, `statement`, `satisfied`: whether the evidence it requires is there, and `plain`: the statement in plain wording, or null |
 | `plain` | `title`, `summary`, `note` and `questions` in plain wording. See below |
 | `reported` | Problems that sent finished work back and aren't fixed yet: `check`, `problem` in the reporter's words, `from` (`person` or `testing`), `by` (a person's typed name, or null) and `at` |
+| `built` | What the agent says it built, once it has finished: `code`, `tests` (`check` and `test`), `missing` (what it didn't name) and `qa` (what the second agent reported, or null). Null when there is nothing to show. These are the agent's claims, not evidence |
 | `approval` | `state`, `by` and `at`. `by` is a typed name, not a verified identity |
 | `changed_at` | When its text, approval, evidence, acceptance or delivery last changed |
 | `depends_on` | GUIDs of the requirements it depends on |
@@ -106,6 +107,7 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `decide_missing` | Records that the code doesn't do it, so that it is built |
 | `build` | Runs the next authorized task, which may be another requirement's. It takes as long as the agent does |
 | `compare` | Reads the code again, so that it can be compared |
+| `confirm_built` | Runs the tests in `built` and, if every one passes, records them as evidence and the code as what implements the requirement, in the person's name. The requirement then becomes `to_accept`. If a test fails, nothing is recorded, the command fails and its output names the test. It is there only when `missing` is empty. It takes as long as the tests do |
 | `accept`, `send_back` | Decides on finished work. `check` is the id of a check that fails |
 | `report_problem` | Reopens a requirement that works. `check` is the id of the check that the problem breaks |
 | `unblock` | Lifts one hold |

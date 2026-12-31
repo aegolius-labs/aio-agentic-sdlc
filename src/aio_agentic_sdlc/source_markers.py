@@ -384,6 +384,43 @@ def _validate_schema_two(receipt: dict[str, Any]) -> dict[str, Any]:
     return receipt
 
 
+def _claimed_intent_id(line: bytes, language: str) -> str | None:
+    """Return the requirement a receipt line names, without validating the rest."""
+
+    match = _approval_pattern(language).fullmatch(line)
+    try:
+        receipt = json.loads(match.group("payload").decode("utf-8")) if match else None
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    claimed = receipt.get("intent_id") if isinstance(receipt, dict) else None
+    return claimed.lower() if isinstance(claimed, str) else None
+
+
+def _annotation_line_indexes(content: bytes, source_path: str) -> set[int]:
+    """Return the zero-based lines of every receipt and the marker under it."""
+
+    if MAPPING_APPROVAL_PREFIX.encode("utf-8") not in content:
+        return set()
+    receipts = _receipt_comment_line_indexes(
+        content, source_language(source_path), tsx=uses_tsx_grammar(source_path)
+    )
+    return {line for index in receipts for line in (index, index + 1)}
+
+
+def _without_annotations(content: bytes, source_path: str) -> bytes:
+    """Drop the pairs of other requirements: linking them changes no code."""
+
+    skipped = _annotation_line_indexes(content, source_path)
+    if not skipped:
+        return content
+    bom, text = split_byte_order_mark(content)
+    return bom + b"".join(
+        line
+        for index, line in enumerate(text.splitlines(keepends=True))
+        if index not in skipped
+    )
+
+
 def parse_mapping_receipt_annotation(
     content: bytes,
     *,
@@ -396,6 +433,8 @@ def parse_mapping_receipt_annotation(
 ) -> MappingReceiptAnnotation:
     """Validate one exact receipt-marker pair and return annotation-neutral bytes.
 
+    A file may carry pairs for other requirements. They stay in the neutral bytes.
+
     With ``allow_moved`` the receipt may name another path or symbol name than
     the ones given: the marker traveled with code that was moved or renamed.
     """
@@ -407,12 +446,16 @@ def parse_mapping_receipt_annotation(
     receipt_lines = _receipt_comment_line_indexes(
         content, language, tsx=uses_tsx_grammar(source_path)
     )
-    if len(receipt_lines) != 1:
-        qualifier = "duplicate" if len(receipt_lines) > 1 else "missing"
-        raise SourceMarkerError(f"{qualifier} mapping approval receipt")
-    receipt_index = receipt_lines[0]
+    if not receipt_lines:
+        raise SourceMarkerError("missing mapping approval receipt")
     marker_index = marker_line - 1
-    if marker_index <= 0 or receipt_index + 1 != marker_index:
+    receipt_index = marker_index - 1
+    for index in receipt_lines:
+        if index != receipt_index and (
+            _claimed_intent_id(lines[index], language) == canonical_intent_id
+        ):
+            raise SourceMarkerError("duplicate mapping approval receipt")
+    if receipt_index not in receipt_lines:
         raise SourceMarkerError(
             "mapping approval receipt must be immediately adjacent to its marker"
         )
@@ -640,7 +683,7 @@ def symbol_source_sha256(
 
     if symbol_kind in WHOLE_FILE_KINDS:
         return _whole_file_sha256(
-            neutral_content,
+            _without_annotations(neutral_content, source_path),
             kind=symbol_kind,
             name=symbol_name,
             path=source_path,
@@ -673,7 +716,15 @@ def symbol_source_sha256(
         )
     first, last = matches[0]
     lines = neutral_content.splitlines(keepends=True)
-    return _source_sha256(b"".join(lines[first - 1 : last]), newline)
+    skipped = _annotation_line_indexes(neutral_content, source_path)
+    return _source_sha256(
+        b"".join(
+            line
+            for index, line in enumerate(lines[first - 1 : last], first - 1)
+            if index not in skipped
+        ),
+        newline,
+    )
 
 
 def _python_definition_spans(
@@ -722,12 +773,10 @@ def annotation_symbol_sha256(
     )
 
 
-def mapping_receipt_freshness(
-    content: bytes, source_path: str
-) -> dict[str, Any] | None:
-    """Check whether one source file's mapping receipt still matches its source.
+def mapping_receipt_freshness(content: bytes, source_path: str) -> list[dict[str, Any]]:
+    """Check whether each mapping receipt in one source file still matches it.
 
-    Returns ``None`` when the file carries no receipt. A receipt with
+    A file has one receipt for each requirement it implements. A receipt with
     ``symbol_sha256`` binds to its symbol's source; an older one binds to the
     whole annotation-neutral file through ``source_sha256``. The status is
     ``fresh`` when the source the receipt binds to is unchanged, ``stale`` when
@@ -738,18 +787,24 @@ def mapping_receipt_freshness(
     """
 
     if MAPPING_APPROVAL_PREFIX.encode("utf-8") not in content:
-        return None
-    report: dict[str, Any] = {"source_path": source_path}
-    language = source_language(source_path)
+        return []
     try:
         indexes = _receipt_comment_line_indexes(
-            content, language, tsx=uses_tsx_grammar(source_path)
+            content,
+            source_language(source_path),
+            tsx=uses_tsx_grammar(source_path),
         )
-        if not indexes:
-            return None
-        report["receipt_line"] = indexes[0] + 1
+    except SourceMarkerError as error:
+        return [{"source_path": source_path, "status": "invalid", "error": str(error)}]
+    return [_receipt_freshness(content, source_path, index) for index in indexes]
+
+
+def _receipt_freshness(content: bytes, source_path: str, index: int) -> dict[str, Any]:
+    report: dict[str, Any] = {"source_path": source_path, "receipt_line": index + 1}
+    language = source_language(source_path)
+    try:
         lines = split_byte_order_mark(content)[1].splitlines(keepends=True)
-        match = _approval_pattern(language).fullmatch(lines[indexes[0]])
+        match = _approval_pattern(language).fullmatch(lines[index])
         if match is None:
             raise SourceMarkerError("mapping approval receipt comment is malformed")
         try:
@@ -766,17 +821,18 @@ def mapping_receipt_freshness(
             source_path=source_path,
             symbol_kind=claimed.get("symbol_kind"),
             symbol_name=claimed.get("symbol_name"),
-            marker_line=indexes[0] + 2,
+            marker_line=index + 2,
             allow_moved=True,
         )
     except SourceMarkerError as error:
         return {**report, "status": "invalid", "error": str(error)}
     receipt = annotation.receipt
     neutral = annotation.annotation_neutral_bytes
-    file_unchanged = receipt["source_sha256"] in (
-        _source_sha256(neutral),
-        _source_sha256(neutral, b"\r\n"),
-    )
+    file_unchanged = receipt["source_sha256"] in {
+        _source_sha256(text, newline)
+        for text in (neutral, _without_annotations(neutral, source_path))
+        for newline in (b"\n", b"\r\n")
+    }
     # A symbol's digest says nothing about the code around it, so say that too.
     report["file_changed"] = not file_unchanged
     identity = {

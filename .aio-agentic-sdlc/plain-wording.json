@@ -287,6 +287,13 @@
       "The templates ship with the installed package and are used by name.": "The templates come with the installation.",
       "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
     },
+    "a903a643-6f93-4227-8851-9217b72f5000": {
+      "Built Work Confirmation": "Confirm a finished build",
+      "Runs a finished build's own tests on a person's yes and, if they pass, records the code and the evidence.": "When an agent says it's done, your yes runs its tests. If they pass, the work is ready for you to accept.",
+      "On a person's yes, the framework runs the tests that the building agent named and, when all of them pass, records the code and the evidence in the person's name. The work then waits for the person to accept it.": "Your yes runs the tests the agent named. If they all pass, that is saved as proof and you can accept the work.",
+      "Nothing is recorded when a named test fails, is missing or is skipped, or when the agent did not name the code and a test for every check.": "If a test fails, is missing or didn't run, nothing is saved.",
+      "The building agent can name only places inside the project and never supplies a command to run.": "The agent can only point to files in the project. It can't choose what gets run."
+    },
     "a937dc0f-c261-461a-975f-03950289be88": {
       "Markdown Parser": "Agent file reader",
       "Parses Markdown files to extract YAML frontmatter for agent configuration.": "Reads the settings at the top of agent files.",

@@ -177,6 +177,8 @@ def decide_intent_file(
             raise IntentStoreError(
                 f"intent for node {node_id} is already {state.value}"
             )
+        if state == ApprovalState.APPROVED:
+            _refuse_open_questions(node)
         revision = IntentRevision(
             revision=current_revision + 1,
             recorded_at=decided_at,
@@ -202,6 +204,23 @@ def decide_intent_file(
         return revision.revision
 
     return mutate_dag_file(filepath, decide)
+
+
+def _refuse_open_questions(node: Node) -> None:
+    """Refuse to approve what still asks the person something."""
+
+    waiting = [
+        f"\n- {item.question}"
+        for item in node.intent.ambiguities
+        if item.status == AmbiguityStatus.OPEN
+    ]
+    if waiting:
+        raise IntentStoreError(
+            f"'{node.name}' can't be approved while it has open questions. Show the "
+            "person the requirement and these questions, record each answer with "
+            "`dag-tool intent answer`, and then ask for their decision:"
+            + "".join(waiting)
+        )
 
 
 def answer_question_file(

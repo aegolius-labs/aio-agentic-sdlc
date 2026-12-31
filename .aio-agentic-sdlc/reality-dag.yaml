@@ -354,6 +354,40 @@ nodes:
     \n    The code is read again first. The second record is made only if nothing\
     \ in it\n    looks like the requirement. Otherwise the approval stands alone.\n\
     \    "
+- id: a903a643-6f93-4227-8851-9217b72f5000
+  type: module
+  name: built_work.py
+  description: Module a903a643-6f93-4227-8851-9217b72f5000
+- id: 0d6fcd7d-3d7c-5dff-8c39-64cb27ce5dc4
+  type: component
+  name: built_rule
+  description: Return the rule that has a building agent name its code and tests.
+- id: ad9aec70-dd5c-5adf-b112-1a9f792f7ec0
+  type: component
+  name: built_report
+  description: "Return the code and tests an agent's reply names, or None.\n\n   \
+    \ Only well-formed places count. Whether they exist is checked when they are used.\n\
+    \    "
+- id: 153f846d-deb7-52c4-bb87-18e616dacdcf
+  type: component
+  name: merged_report
+  description: 'Return what is known after another round: the latest wins, line by
+    line.'
+- id: a13eb5bc-687c-5cef-8771-cf23234c3927
+  type: component
+  name: missing_tests
+  description: Return each criterion and reference that still lacks its evidence.
+- id: ce9616ad-2b42-532c-be9d-eafe2a7aa97b
+  type: component
+  name: unnamed_proof
+  description: Return what the agent's report lacks before a yes can confirm the build.
+- id: a1534ed1-0969-56d4-b896-c8304ab9d992
+  type: component
+  name: confirm_build
+  description: "Prove a finished build with its own tests, on a person's yes.\n\n\
+    \    Nothing is recorded unless every named test passes. Runs in the project's\n\
+    \    folder. Giving the same yes again after an interruption picks up the rest.\n\
+    \    "
 - id: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   type: module
   name: cli.py
@@ -438,6 +472,10 @@ nodes:
   type: component
   name: reopen_cmd
   description: Function reopen_cmd
+- id: 4dc07b52-6254-5f94-b364-0e415be0e1fd
+  type: component
+  name: confirm_cmd
+  description: Function confirm_cmd
 - id: c3d27789-ba4e-585b-9571-823abf381150
   type: component
   name: usage_cmd
@@ -2090,6 +2128,22 @@ nodes:
   description: "Record a person's answer, and draft the requirement if they want one.\n\
     \n    The draft is written first: its id follows from the finding, so an\n   \
     \ interrupted answer can be given again without a second draft.\n    "
+- id: 763b5c7a-d617-5c80-b036-8839d8e709fd
+  type: module
+  name: person_name.py
+  description: Module src.aio_agentic_sdlc.person_name
+- id: 76c78bf2-e1ee-56a7-9f66-bba17806ddd6
+  type: component
+  name: PersonNameError
+  description: The value would put an email address into a tracked file.
+- id: 665e5968-2e61-5a69-8263-c3d7140b9ef3
+  type: component
+  name: person_name
+  description: Return the name, or refuse it when it holds an email address.
+- id: 3e04d5de-618c-58ba-bd83-5c6a11aacb8c
+  type: component
+  name: person_option
+  description: Check a click option that takes a name.
 - id: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
   type: module
   name: plain_wording.py
@@ -2524,9 +2578,10 @@ nodes:
   type: component
   name: parse_mapping_receipt_annotation
   description: "Validate one exact receipt-marker pair and return annotation-neutral\
-    \ bytes.\n\n    With ``allow_moved`` the receipt may name another path or symbol\
-    \ name than\n    the ones given: the marker traveled with code that was moved\
-    \ or renamed.\n    "
+    \ bytes.\n\n    A file may carry pairs for other requirements. They stay in the\
+    \ neutral bytes.\n\n    With ``allow_moved`` the receipt may name another path\
+    \ or symbol name than\n    the ones given: the marker traveled with code that\
+    \ was moved or renamed.\n    "
 - id: eead12e1-3524-5e23-99c1-c23c44e35eba
   type: component
   name: canonical_node_marker
@@ -2566,8 +2621,8 @@ nodes:
 - id: 3337985c-d662-5f20-b465-e2cfe35cbb59
   type: component
   name: mapping_receipt_freshness
-  description: "Check whether one source file's mapping receipt still matches its\
-    \ source.\n\n    Returns ``None`` when the file carries no receipt. A receipt\
+  description: "Check whether each mapping receipt in one source file still matches\
+    \ it.\n\n    A file has one receipt for each requirement it implements. A receipt\
     \ with\n    ``symbol_sha256`` binds to its symbol's source; an older one binds\
     \ to the\n    whole annotation-neutral file through ``source_sha256``. The status\
     \ is\n    ``fresh`` when the source the receipt binds to is unchanged, ``stale``\
@@ -3341,6 +3396,27 @@ edges:
   target: d3e19807-8885-5fb4-b312-1d0236034ad0
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: a903a643-6f93-4227-8851-9217b72f5000
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 0d6fcd7d-3d7c-5dff-8c39-64cb27ce5dc4
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: ad9aec70-dd5c-5adf-b112-1a9f792f7ec0
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 153f846d-deb7-52c4-bb87-18e616dacdcf
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: a13eb5bc-687c-5cef-8771-cf23234c3927
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: ce9616ad-2b42-532c-be9d-eafe2a7aa97b
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: a1534ed1-0969-56d4-b896-c8304ab9d992
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -3402,6 +3478,9 @@ edges:
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: af4dbfae-0f49-5533-87a7-137530b87204
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: 4dc07b52-6254-5f94-b364-0e415be0e1fd
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: c3d27789-ba4e-585b-9571-823abf381150
@@ -4496,6 +4575,18 @@ edges:
   target: a99f9abf-dfe1-5fda-b589-d419f8ec9557
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 763b5c7a-d617-5c80-b036-8839d8e709fd
+  type: contains
+- source: 763b5c7a-d617-5c80-b036-8839d8e709fd
+  target: 76c78bf2-e1ee-56a7-9f66-bba17806ddd6
+  type: contains
+- source: 763b5c7a-d617-5c80-b036-8839d8e709fd
+  target: 665e5968-2e61-5a69-8263-c3d7140b9ef3
+  type: contains
+- source: 763b5c7a-d617-5c80-b036-8839d8e709fd
+  target: 3e04d5de-618c-58ba-bd83-5c6a11aacb8c
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
   type: contains
 - source: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
@@ -5248,6 +5339,42 @@ edges:
 - source: 70b867a0-f5ce-5bec-9681-9915c893df0d
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 391a970e-235c-5c2e-9563-704be8eea2dc
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 70b867a0-f5ce-5bec-9681-9915c893df0d
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 1b601f4c-40b3-5895-a9cb-445be5577970
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: db87f8e5-dca8-5952-91f6-454eec0f1a34
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 391a970e-235c-5c2e-9563-704be8eea2dc
   type: depends_on
@@ -5259,6 +5386,9 @@ edges:
   type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: 763b5c7a-d617-5c80-b036-8839d8e709fd
   type: depends_on
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: aa9ba056-1b85-5c27-963c-c71a4a1d1088
@@ -5337,6 +5467,9 @@ edges:
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: depends_on
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 763b5c7a-d617-5c80-b036-8839d8e709fd
   type: depends_on
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: 6adbeeb5-bb67-5208-a579-aaa77b7897d9
@@ -5612,6 +5745,9 @@ edges:
   target: db87f8e5-dca8-5952-91f6-454eec0f1a34
   type: depends_on
 - source: 905cfe1d-7c37-50cf-b768-9132c88169e7
+  target: 763b5c7a-d617-5c80-b036-8839d8e709fd
+  type: depends_on
+- source: 905cfe1d-7c37-50cf-b768-9132c88169e7
   target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   type: depends_on
 - source: 905cfe1d-7c37-50cf-b768-9132c88169e7
@@ -5643,6 +5779,9 @@ edges:
   type: depends_on
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 40566eb0-0911-40cc-a1df-9ff6697734c8
+  type: depends_on
+- source: 654e7846-a5b4-5627-af8a-6045142b4851
+  target: a903a643-6f93-4227-8851-9217b72f5000
   type: depends_on
 - source: 654e7846-a5b4-5627-af8a-6045142b4851
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
@@ -5759,6 +5898,9 @@ edges:
   target: 70b867a0-f5ce-5bec-9681-9915c893df0d
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: a903a643-6f93-4227-8851-9217b72f5000
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
   target: dda24752-8c90-5617-8ee2-4727bb22232f
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
@@ -5787,6 +5929,9 @@ edges:
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c

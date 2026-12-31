@@ -51,9 +51,9 @@ review under lock and rejects changed evidence.
 
 The Intention node must have the same type as the candidate. If the type is
 wrong, move the node back to review, change it with
-`dag-tool node update --type`, and have it approved again. A file holds one
-receipt, so a module that already holds a mapped class can't be mapped as well.
-A module receipt goes at the top of the file. It needs a docstring, an import or
+`dag-tool node update --type`, and have it approved again. A file can
+hold a receipt for each requirement it implements. Linking one doesn't make the
+others stale. A module receipt goes at the top of the file. It needs a docstring, an import or
 other code below it, because a marker directly above a definition claims that
 definition instead.
 

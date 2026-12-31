@@ -23,6 +23,7 @@ from uuid import UUID
 from aio_agentic_sdlc import __version__
 from aio_agentic_sdlc.agent_runtime import missing_runtime
 from aio_agentic_sdlc.built_code import BuiltCode, built_code_check
+from aio_agentic_sdlc.built_work import unnamed_proof
 from aio_agentic_sdlc.core import AWAITING_APPROVAL, load_backlog
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import EdgeType, NodeType
@@ -52,6 +53,7 @@ from aio_agentic_sdlc.plain_wording import (
     load_wording,
 )
 from aio_agentic_sdlc.project_status import _state, _triage, _triaged_name
+from aio_agentic_sdlc.qa_step import describe_qa
 from aio_agentic_sdlc.reality_dag_generator import unread_languages, unread_notice
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER
@@ -99,6 +101,10 @@ ASKS = {
     TO_ACCEPT: "This is built and checked. Do you accept it?",
 }
 ASK_EVIDENCE = "The agent has finished. Does the code do what you asked?"
+ASK_CONFIRM = (
+    "The agent has finished. Should its tests be run and recorded as proof? You decide "
+    "after that whether you accept the work."
+)
 ASK_VARIANCE = "The agent could not build this as written. What should change?"
 ASK_FINDING = "Testing found this, and no requirement covers it. Should it be fixed?"
 
@@ -360,6 +366,30 @@ def _reported(
     return reported
 
 
+def _built(
+    node: Any, task: dict[str, Any], evidence: EvidenceEvaluator, mapped: bool
+) -> dict[str, Any] | None:
+    """Return what the agent named and what QA said, for work that has returned."""
+
+    if node.intent is None or not (task.get("built") or task.get("qa")):
+        return None
+    if not task.get("blockers"):
+        return None
+    report = task.get("built") or {"code": None, "tests": {}}
+    lacking = unnamed_proof(node, task.get("built"), evidence, mapped)
+    return {
+        "code": report["code"],
+        "tests": [
+            {"check": criterion.id, "test": report["tests"][reference]}
+            for criterion in node.intent.acceptance_criteria
+            for reference in criterion.required_evidence
+            if reference in report["tests"]
+        ],
+        "missing": lacking,
+        "qa": describe_qa(task["qa"]) if task.get("qa") else None,
+    }
+
+
 def _requirement(
     node: Any,
     name: str | None,
@@ -393,6 +423,7 @@ def _requirement(
         "answered": [],
         "checks": [],
         "reported": [],
+        "built": None,
         "approval": {"state": _state(node), "by": None, "at": None},
         "actions": _actions(
             node, state, name, blockers, built is not None and built.absent
@@ -415,6 +446,18 @@ def _requirement(
             "checks": _checks(node, evidence, intent_id in (confirmed or ())),
         }
         view["reported"] = _reported(intent_id, view["checks"], evidence.ledger)
+        view["built"] = _built(node, task, evidence, intent_id in (confirmed or ()))
+        if AWAITING_EVIDENCE in blockers and state == ON_HOLD and view["built"]:
+            if not view["built"]["missing"]:
+                view["ask"] = ASK_CONFIRM
+                view["actions"].insert(
+                    0,
+                    _action(
+                        "confirm_built",
+                        *("aio-sdlc", "confirm", intent_id),
+                        *("--confirmed-by", "{person}", "--reason", "{reason}"),
+                    ),
+                )
         view["approval"]["by"] = approval.approved_by
         if approval.approved_at:
             view["approval"]["at"] = approval.approved_at.isoformat()

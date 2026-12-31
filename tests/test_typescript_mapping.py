@@ -13,10 +13,10 @@ from aio_agentic_sdlc.mapping import MappingEngine
 from aio_agentic_sdlc.reality_dag_generator import RealityDAGGenerator
 from aio_agentic_sdlc.source_markers import (
     iter_canonical_node_markers,
-    mapping_receipt_freshness,
     symbol_source_sha256,
 )
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
+from tests.one_receipt import mapping_receipt_freshness
 from tests.test_receipt_check import _check
 from tests.test_source_identity_maintenance import INTENT_ID, _approval
 

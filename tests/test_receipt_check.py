@@ -5,7 +5,7 @@ import json
 from click.testing import CliRunner
 
 from aio_agentic_sdlc.dag_cli import cli
-from aio_agentic_sdlc.source_markers import mapping_receipt_freshness
+from tests.one_receipt import mapping_receipt_freshness
 from tests.test_source_identity_maintenance import (
     INTENT_ID,
     _confirmed_source,

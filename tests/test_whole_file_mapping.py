@@ -13,8 +13,8 @@ from aio_agentic_sdlc.dag_models import Metadata, Node, NodeType
 from aio_agentic_sdlc.guid_extractor import scan_project
 from aio_agentic_sdlc.mapping import MappingEngine, MappingError
 from aio_agentic_sdlc.reality_dag_generator import RealityDAGGenerator
-from aio_agentic_sdlc.source_markers import mapping_receipt_freshness
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
+from tests.one_receipt import mapping_receipt_freshness
 from tests.test_source_identity_maintenance import INTENT_ID, _approval
 
 SYSTEM = "Whole-file mapping"
