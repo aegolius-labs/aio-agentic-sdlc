@@ -8,7 +8,13 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .agent_runtime import CLAUDE_CODE, CODEX, missing_runtime, resolve_runtime
+from .agent_runtime import (
+    CLAUDE_CODE,
+    CODEX,
+    RUNTIMES,
+    missing_runtime,
+    resolve_runtime,
+)
 from .config import load_config, save_config
 from .core import (
     VALID_STATUSES,
@@ -506,6 +512,55 @@ def view_cmd(_args):
     print(json.dumps(view, indent=2))
 
 
+def propose_cmd(args):
+    import asyncio
+
+    from .idea_intake import propose_requirement
+
+    try:
+        found = asyncio.run(propose_requirement(args.words))
+    except Exception as e:
+        print(f"Nothing was proposed: {e}", file=sys.stderr)
+        sys.exit(1)
+    if args.format == "json":
+        # The agent's own output is on stdout too, so the result goes last.
+        print("\n" + json.dumps(found))
+    elif found["created"]:
+        print(
+            f"\nProposed '{found['name']}' ({found['id']}). It waits for a person: "
+            "show it with `dag-tool intent-summary`, and record their decision with "
+            "`dag-tool intent decide`."
+        )
+    else:
+        print(f"\nNothing new: '{found['name']}' ({found['id']}) covers it already.")
+
+
+def ui_cmd(args):
+    from .ui_server import serve_ui
+
+    projects = args.project or ([] if args.sample or args.read_only else ["."])
+    try:
+        server = serve_ui(
+            projects=projects,
+            read_only=args.read_only,
+            sample=args.sample,
+            agent=args.agent,
+            port=args.port,
+            person=args.person,
+            tailnet_host=args.tailnet_host,
+            tailnet_user=args.tailnet_user,
+        )
+    except (OSError, ValueError) as e:
+        print(f"Error starting the page: {e}", file=sys.stderr)
+        sys.exit(1)
+    with server:
+        print(f"Open http://127.0.0.1:{server.server_port} (Ctrl+C stops it).")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
 def block_cmd(args):
     try:
         args.name = _item_name(args.name)
@@ -591,55 +646,36 @@ async def _run_architect_subagent(inbox_files):
     )
 
 
-REVISION_TASK = f"""A person asked for changes to requirements that already exist. Revise each one with
-`dag-tool intent set --file {INTENTION_DAG_FILE}`. Do not create a new node for it.
-
-- Change the acceptance criteria, assumptions and open questions so that they say what the person asked
-  for. Keep everything they did not ask to change, all provenance and the whole revision history.
-- Where their words leave something open, add it as an open question. Do not decide it for them.
-- Set the approval to review_required.
-"""
-
-
-def _requested_changes():
-    """Return each requirement that a person wants changed, with their words."""
-
-    from .dag_manager import DAGManager
-    from .intent_store import requested_changes
-
-    if not os.path.exists(INTENTION_DAG_FILE):
-        return []
-    return [
-        (node.id, node.name, changes)
-        for node in DAGManager.load(INTENTION_DAG_FILE).nodes.values()
-        if (changes := requested_changes(node.intent))
-    ]
-
-
-async def _run_revision_subagent(requests):
-    from aio_agentic_sdlc.agent_runtime import run_agent
-
-    listed = [
-        f'- {name} ({node_id}): "{change}"'
-        for node_id, name, changes in requests
-        for change in changes
-    ]
-    await run_agent(ARCHITECT_INSTRUCTIONS, "\n".join([REVISION_TASK, *listed]))
-
-
 def _revise_requested():
-    """Have an agent rewrite the requirements that a person wants changed."""
+    """Have an agent rewrite what a person wants changed. Return what came of each."""
 
     import asyncio
 
-    if not (requests := _requested_changes()):
-        return
-    asyncio.run(_run_revision_subagent(requests))
-    for _, name, _ in _requested_changes():
-        print(
-            f"Warning: '{name}' still waits for the change a person asked for.",
-            file=sys.stderr,
-        )
+    from .idea_intake import revise_requested
+
+    results = asyncio.run(revise_requested())
+    for found in results:
+        if found["error"]:
+            print(
+                f"Warning: '{found['name']}' still waits for the change a person asked "
+                f"for: {found['error']}",
+                file=sys.stderr,
+            )
+        else:
+            print(f"Rewrote '{found['name']}'. It waits for a person's yes.")
+    return results
+
+
+def revise_cmd(_args):
+    try:
+        results = _revise_requested()
+    except Exception as e:
+        print(f"Nothing was rewritten: {e}", file=sys.stderr)
+        sys.exit(1)
+    if not results:
+        print("No requirement waits to be rewritten.")
+    if any(found["error"] for found in results):
+        sys.exit(1)
 
 
 def _require_dags():
@@ -1188,7 +1224,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-30T15:16:35.207476+00:00","approved_by":"Felix","evidence_digest":"4295de540b5e154c22f80ad0687dad09ae4ac6fcc3a41df7995330aba7a61f1f","rationale":"The symbol keeps its responsibility; it now also records its own use in a project that opted in, or shows a reported problem. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"ecfc86bf6f25247b605a284a7f1179633a08fe17f58a4849559eb437d2c2ff4c"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"d1122317ef57e2c4d2ec2922bc7d176bd75f6a2f21ecbffbfc00d15f1cb282e2","symbol_kind":"function","symbol_name":"main","symbol_sha256":"1b4cb70ac1e1013bfde9fca180226254b91a500de9d43cfc963da246562af077"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T01:55:33.594003+00:00","approved_by":"Felix","evidence_digest":"b196e39b4a0bb7b755ca75d0623d3836b24f8c7b79a4d9a170ccd0d9a707717e","rationale":"The symbol keeps its responsibility; this change adds the ui and propose commands. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"93f90f772022804f72fb1aba4c5d8e0f61d861571fd805734b8a943bf0622d79"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"5b06df79dbe18c744ba3fd63cd4f1ca2002f96ab5b2f1620611220c4f611959b","symbol_kind":"function","symbol_name":"main","symbol_sha256":"5f18eca6abbad55b3696f47f3c7a53170c0992d06264be94339b088e8ee9cc77"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1326,6 +1362,66 @@ def main():
     subparsers.add_parser(
         "view",
         help="Print the whole project as JSON, for a user interface",
+    )
+
+    p_propose = subparsers.add_parser(
+        "propose",
+        help="Have an agent draft a requirement from a person's words. It waits "
+        "for their approval",
+    )
+    p_propose.add_argument("words", help="What the person wants, as they said it")
+    p_propose.add_argument(
+        "--format",
+        choices=["human", "json"],
+        default="human",
+        help="With json, the last line of the output is the result",
+    )
+
+    subparsers.add_parser(
+        "revise",
+        help="Have an agent rewrite the requirements that a person asked to change. "
+        "They wait for a new approval",
+    )
+
+    p_ui = subparsers.add_parser(
+        "ui",
+        help="Show projects as a page in your browser, and record your answers",
+    )
+    p_ui.add_argument(
+        "--project",
+        action="append",
+        default=[],
+        help="Project folder (repeatable; default: here)",
+    )
+    p_ui.add_argument(
+        "--read-only",
+        action="append",
+        default=[],
+        metavar="PROJECT",
+        help="Project folder that the page shows and can't change (repeatable)",
+    )
+    p_ui.add_argument(
+        "--sample",
+        metavar="FOLDER",
+        help="Show a made-up project to try, and write it if the folder is empty",
+    )
+    p_ui.add_argument(
+        "--agent",
+        choices=RUNTIMES,
+        help="Let the page start this agent: to draft what you ask for, and to build "
+        "what you approved (default: it starts none)",
+    )
+    p_ui.add_argument("--port", type=int, default=8790, help="Default: 8790")
+    p_ui.add_argument(
+        "--person", help="The name to record your answers under (default: your login)"
+    )
+    p_ui.add_argument(
+        "--tailnet-host",
+        help="This computer's full Tailscale name, when Tailscale Serve passes "
+        "the page on",
+    )
+    p_ui.add_argument(
+        "--tailnet-user", help="The one Tailscale login that may use the page"
     )
 
     p_block = subparsers.add_parser("block", help="Add a blocker to an item")
@@ -1497,6 +1593,12 @@ def main():
                 status_cmd(args)
             elif args.command == "view":
                 view_cmd(args)
+            elif args.command == "propose":
+                propose_cmd(args)
+            elif args.command == "revise":
+                revise_cmd(args)
+            elif args.command == "ui":
+                ui_cmd(args)
             elif args.command == "block":
                 block_cmd(args)
             elif args.command == "unblock":

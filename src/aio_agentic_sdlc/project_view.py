@@ -271,7 +271,7 @@ def _actions(
             decisions.insert(0, _action("approve_and_queue", *command))
         return [*decisions, change]
     if state == REVISING:
-        return [_action("revise_requested", "aio-sdlc", "plan"), change]
+        return [_action("revise_requested", "aio-sdlc", "revise"), change]
     if state == TO_DECIDE:
         missing = _action(
             "decide_missing",

@@ -86,8 +86,11 @@ def update_intent_file(
     intent: IntentIR,
     *,
     expected_revision: int,
+    description: str | None = None,
 ) -> int:
     """Create or revise one node's Intent IR without rewriting audit history.
+
+    A new description can go with it, unless the node is approved.
 
     A revision never carries a decision. An approval covers only the version
     the person saw, and only ``decide_intent_file`` records one.
@@ -133,7 +136,7 @@ def update_intent_file(
                     f"next Intent IR revision must be {current_revision + 1}"
                 )
 
-        manager.update_node(node_id, intent=intent)
+        manager.update_node(node_id, intent=intent, description=description)
         return intent.revision_history[-1].revision
 
     return mutate_dag_file(filepath, update)

@@ -2083,6 +2083,94 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-31T01:40:49.664743Z",
       "statement_sha256": "cee3747edc0c59631f8e076ea8210c4892d8e43810ffe8486d943503aa2d1346"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC1",
+      "reference": "test:page-records-answers",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_a_persons_answers_reach_the_project",
+      "summary": "Over HTTP, on a real project: an answer, an approval, an acceptance and a problem report are recorded under the person's name.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:34.943526Z",
+      "statement_sha256": "b9d087d1d6b5c9b7de32683f5582d6cdec7f513a1f5aecad8c6f7b9edb86e82f"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC2",
+      "reference": "test:page-refuses-others",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_who_may_use_the_page",
+      "summary": "Requests from another host, another or no Tailscale user, and Funnel are refused; a companion test checks the listening address.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:35.280317Z",
+      "statement_sha256": "2d6a476eaec257c2857565003d46d7327e1ac96b62560f5a9242d706cff3e7e8"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC3",
+      "reference": "test:page-runs-only-what-is-offered",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_only_what_the_person_saw_and_the_view_offers_can_run",
+      "summary": "A changed entry or a command the view doesn't offer is refused; a companion test covers a project that is only shown.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:35.610667Z",
+      "statement_sha256": "d0d9182a7d59bdc48a58424d0524caf8f1d26636777b90995ad1cf17ed060dc4"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC4",
+      "reference": "test:page-sample",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_starting_over_replaces_the_sample_and_nothing_else",
+      "summary": "The sample starts over, and a folder that holds anything else is left alone.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:35.940209Z",
+      "statement_sha256": "4d833b1389c340b5f081e65adaca85b0f858cd628345867bf2eb5fb4e21e1fc6"
+    },
+    {
+      "intent_id": "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1",
+      "criterion_id": "PAGE-AC5",
+      "reference": "test:page-starts-agents-on-request",
+      "level": "tested",
+      "locator": "tests/test_ui.py::test_a_build_runs_alone",
+      "summary": "With a stand-in agent, a second job, an answer and a restart are refused while one builds; a companion test covers a page without an agent.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:36.268413Z",
+      "statement_sha256": "fdfafab85b2ab5e2939a4d9db793553bd66421bb6abab183390c027eef456c80"
+    },
+    {
+      "intent_id": "c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24",
+      "criterion_id": "IDEA-AC1",
+      "reference": "test:idea-becomes-requirement",
+      "level": "tested",
+      "locator": "tests/test_idea_intake.py::test_the_words_become_a_requirement_nobody_approved",
+      "summary": "With a stand-in agent, the requirement quotes the words, carries the checks and has no approver.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:36.604320Z",
+      "statement_sha256": "0869fca8b07f8e811adcd546499a210d3207a93992c45be50b6cdb12fda7cb1e"
+    },
+    {
+      "intent_id": "c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24",
+      "criterion_id": "IDEA-AC2",
+      "reference": "test:idea-already-covered",
+      "level": "tested",
+      "locator": "tests/test_idea_intake.py::test_words_that_are_covered_add_nothing",
+      "summary": "The existing requirement is returned and none is added.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:36.928835Z",
+      "statement_sha256": "380b58218d3ce9984eeb246046988b80604cc20276fe304bdd45834412d5c125"
+    },
+    {
+      "intent_id": "c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24",
+      "criterion_id": "IDEA-AC3",
+      "reference": "test:idea-refused",
+      "level": "tested",
+      "locator": "tests/test_idea_intake.py::test_a_reply_that_cannot_be_used_is_asked_again_once",
+      "summary": "An unusable reply is asked again once, then refused; a companion test covers an agent that changed files.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:55:37.257294Z",
+      "statement_sha256": "828de7dabf7cc262c0b9940ae1dade6386ffca4530653aa454771bc4b090a7ec"
     }
   ]
 }

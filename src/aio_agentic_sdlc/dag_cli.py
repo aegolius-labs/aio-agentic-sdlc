@@ -704,7 +704,7 @@ def intent_request_change(
     """Send a requirement back to be rewritten the way a person asked.
 
     Their words are kept with it, and an earlier approval no longer holds. An
-    agent then revises it (`aio-sdlc plan`), and the person decides again.
+    agent then revises it (`aio-sdlc revise`), and the person decides again.
     """
     try:
         revision = request_change_file(
@@ -718,7 +718,7 @@ def intent_request_change(
         )
         click.echo(
             f"Recorded what {requested_by} wants changed at revision {revision}. "
-            "The requirement is a draft again. `aio-sdlc plan` has an agent rewrite "
+            "The requirement is a draft again. `aio-sdlc revise` has an agent rewrite "
             "it, and then it needs a new approval."
         )
     except Exception as e:

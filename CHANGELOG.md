@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.76.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.76.0) (2026-12-31)
+
+### Added
+
+- `aio-sdlc ui` shows your projects as a page in your browser, and on your phone through
+  Tailscale. It says what needs you and records your answers with the commands that
+  `aio-sdlc view` gives. `--sample` writes a made-up project to try. The page listens on
+  your computer only ([doc/ui.md](doc/ui.md)).
+- With `aio-sdlc ui --agent`, you can also write down an idea and start a build from the
+  page. Without it, the page starts no agent.
+- `aio-sdlc propose` has an agent draft a requirement from your words. The framework
+  writes it, and it waits for your approval.
+- `aio-sdlc revise` does the same for the changes that people asked for with
+  `dag-tool intent request-change`. `aio-sdlc plan` uses it too, so its agent no longer
+  needs permission to run commands for that.
+
 ## [0.75.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.75.0) (2026-12-31)
 
 ### Added
