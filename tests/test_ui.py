@@ -230,12 +230,26 @@ if "sdlc_intake" in order[:200]:
             "impact": 4,
             "effort": 2,
         }))
+elif "sdlc_qa" in order[:200]:
+    print("I ran it.\\nCODE RUN: YES\\nQA PASSED")
 else:
+    Path("agent.pid").touch()
     while not Path("go").exists():
         time.sleep(0.05)
     with open("src/recipes.py", "a", encoding="utf-8") as code:
         code.write("\\n\\nclass ShareARecipe:\\n    pass\\n")
+    name = "test_share" if Path("honest").exists() else "test_broken"
+    tests = Path("tests/test_recipes.py")
+    text = tests.read_text(encoding="utf-8")
+    check = f"    def {name}(self):\\n        assert {name!r} == 'test_share'\\n\\n"
+    tests.write_text(
+        text.replace("    def test_save", check + "    def test_save", 1),
+        encoding="utf-8",
+    )
     print("Built.")
+    print("BUILT")
+    print("code -> src/recipes.py::ShareARecipe")
+    print(f"test:share-1 -> tests/test_recipes.py::RecipesTest::{name}")
 """
 
 
@@ -315,6 +329,57 @@ def test_a_build_runs_alone(sample, start, agent):
     assert _act(server, "Timers", "unblock")[0] == 200
 
 
+def test_a_build_can_be_stopped_with_everything_it_started(sample, start, agent):
+    server = start(sample=str(sample), agent=agent)
+    job = _ask(server, "/api/build", {"project": 0})[1]["view"]["job"]
+    for _ in range(300):  # until the agent itself is at work
+        if (sample / "agent.pid").exists():
+            break
+        time.sleep(0.1)
+    assert _state(server, "Share a recipe") == "building"
+    assert _ask(server, "/api/stop", {"project": 0, "job": "another"})[0] == 409
+
+    status, body = _ask(server, "/api/stop", {"project": 0, "job": job["id"]})
+
+    assert status == 200 and body["view"]["job"]["state"] == "stopped", body
+    # It is up next again, and the agent isn't left behind.
+    assert _state(server, "Share a recipe") == "queued"
+    (sample / "go").touch()
+    time.sleep(1)
+    assert "ShareARecipe" not in (sample / "src/recipes.py").read_text(encoding="utf-8")
+    assert _ask(server, "/api/stop", {"project": 0, "job": job["id"]})[0] == 409
+    assert _ask(server, "/api/build", {"project": 0})[0] == 200
+    assert _finished(server)["job"]["state"] == "done"
+
+
+@pytest.mark.parametrize("honest", [True, False])
+def test_a_finished_build_is_proven_by_its_own_tests(sample, start, agent, honest):
+    server = start(sample=str(sample), agent=agent)
+    (sample / "go").touch()
+    if honest:
+        (sample / "honest").touch()
+    _ask(server, "/api/build", {"project": 0})
+    _finished(server)
+
+    status, body = _act(server, "Share a recipe", "confirm_built", reason="Go on.")
+    assert status == 200, body
+    assert body["view"]["job"]["kind"] == "check"
+    assert _act(server, "Timers", "unblock")[0] == 409
+    view = _finished(server)
+
+    built = _entry(view, "Share a recipe")
+    if honest:
+        assert view["job"]["state"] == "done", view["job"]
+        assert built["state"] == "to_accept"
+        assert built["checks"][0]["satisfied"] is True
+        assert _act(server, "Share a recipe", "accept", reason="Yes.")[0] == 200
+        assert _state(server, "Share a recipe") == "working"
+    else:
+        assert view["job"]["state"] == "failed"
+        assert "test_broken" in view["job"]["said"]
+        assert built["state"] == "on_hold" and not built["checks"][0]["satisfied"]
+
+
 def test_starting_over_replaces_the_sample_and_nothing_else(sample, tmp_path, start):
     server = start(sample=str(sample))
     assert _act(server, "Timers", "unblock")[0] == 200
@@ -353,6 +418,11 @@ def test_the_server_listens_on_this_computer_only(sample, start):
             "Zoë",
         ),
         ({"Host": "box.example.ts.net"}, None),
+        # An address would end up in the project's files, so it is never the name.
+        (
+            {"Host": "box.example.ts.net", "Tailscale-User-Login": "sam@example.test"},
+            None,
+        ),
         (
             {"Host": "box.example.ts.net", "Tailscale-User-Login": "eve@example.test"},
             None,
@@ -379,6 +449,16 @@ def test_who_may_use_the_page(monkeypatch, headers, expected):
     else:
         with pytest.raises(Refused):
             access.who(headers)
+
+
+def test_an_address_is_no_name():
+    with pytest.raises(ValueError, match="email address"):
+        Access(person="sam@example.test")
+    headers = {
+        "Host": "box.example.ts.net",
+        "Tailscale-User-Login": "sam@example.test",
+    }
+    assert Access(person="Sam", **TAILNET).who(headers) == "Sam"
 
 
 def test_a_tailnet_name_needs_its_user():

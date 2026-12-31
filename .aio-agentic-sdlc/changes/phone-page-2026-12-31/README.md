@@ -24,6 +24,5 @@ recommendations. He didn't review them individually.
 
 ## Not covered
 
-- Finishing a build: after the agent returns, an agent session still records the evidence.
 - A run with a real agent. The tests use a stand-in.
 - Several people on one page.

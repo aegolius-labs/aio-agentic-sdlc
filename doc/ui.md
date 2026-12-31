@@ -39,8 +39,15 @@ three more things, each only when you press the button:
 - **Start building.** `aio-sdlc apply` takes the most important requirement that you
   approved, and a second agent checks the result.
 
-One agent runs at a time in a project. While one builds, the page takes no other answers.
-You can close the page meanwhile, but the computer has to stay awake.
+When a build is done, the page shows what the agent made and what the second agent said.
+**Run its tests** runs the tests that the agent named (`aio-sdlc confirm`). If all of them
+pass, they are recorded as proof in your name, and you decide whether you accept the work.
+If one fails, nothing is recorded and you see its output. This part uses no agent.
+
+One of these runs at a time in a project. While one builds, the page takes no other answers.
+You can close the page meanwhile, but the computer has to stay awake. **Stop** ends it, with
+the agent. A stopped build is up next again, and what the agent had already written stays in
+your files.
 
 The agent is the one that you are signed in to on that computer, and it uses your plan or
 your credits. `claude-code` and `codex` may change files in the project folder. Anyone who
@@ -75,5 +82,6 @@ The computer must be awake. `tailscale serve --http=80 off` stops it.
 - Another website that you have open can't send an answer, and the page loads nothing
   from other sites.
 
-The name in the records is `--person`, or the name that Tailscale gives. It isn't a
-signature: a person with access to the project's files can write any name there.
+The name in the records is `--person`, or the name that Tailscale gives. An email address
+is refused, because the records are part of your project's files. The name isn't a
+signature: a person with access to those files can write any name there.

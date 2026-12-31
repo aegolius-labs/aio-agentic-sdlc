@@ -21,6 +21,7 @@ import os
 import re
 import secrets
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -35,6 +36,8 @@ from pathlib import Path
 from typing import Any
 
 from aio_agentic_sdlc.agent_runtime import RUNTIME_ENV, missing_runtime
+from aio_agentic_sdlc.core import load_backlog
+from aio_agentic_sdlc.person_name import PersonNameError, person_name
 from aio_agentic_sdlc.project_view import project_view
 from aio_agentic_sdlc.ui_sample import MARKER
 from aio_agentic_sdlc.workspace import REALITY_DAG_FILE, WORKSPACE_DIR
@@ -67,10 +70,11 @@ OFFERED = frozenset(
 MAX_BODY = 64 * 1024
 MAX_VALUE = 4_000
 COMMAND_SECONDS = 180
-IDEA, BUILD, REVISE = "idea", "build", "revise"
-JOBS = (IDEA, BUILD, REVISE)
-JOB_SECONDS = {IDEA: 15 * 60, BUILD: 2 * 60 * 60, REVISE: 60 * 60}
+IDEA, BUILD, REVISE, CHECK = "idea", "build", "revise", "check"
+JOBS = (IDEA, BUILD, REVISE, CHECK)
+JOB_SECONDS = {IDEA: 15 * 60, BUILD: 2 * 60 * 60, REVISE: 60 * 60, CHECK: 60 * 60}
 MAX_SAID = 1_500
+WAIT = "Something is still running. Wait until it is done."
 # The view also depends on the code, which this doesn't watch. So read again at times.
 KEEP_SECONDS = 30
 _PLACEHOLDER = re.compile(r"^\{(\w+)\}$")
@@ -125,6 +129,29 @@ def fill(command: list[str], values: dict[str, str]) -> list[str]:
     return filled
 
 
+def end_tree(process: subprocess.Popen) -> None:
+    """End a command and everything it started, such as an agent."""
+
+    if process.poll() is not None:
+        return
+    if sys.platform == "win32":
+        subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            capture_output=True,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        return
+    # It leads its own process group, because it was started in a new session.
+    for number, patience in ((signal.SIGTERM, 5), (signal.SIGKILL, 5)):
+        try:
+            os.killpg(process.pid, number)
+            process.wait(patience)
+        except ProcessLookupError:
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
 class Project:
     """One project folder that the page shows."""
 
@@ -141,6 +168,8 @@ class Project:
         # The runtime that jobs use here. Without one, the page starts no agent.
         self.agent = None if read_only else agent
         self.job: dict[str, Any] | None = None
+        self._process: subprocess.Popen | None = None
+        self._stopped = False
         self.sample = sample
         self._lock = threading.RLock()
         self._kept: tuple[Any, float, dict[str, Any]] | None = None
@@ -210,9 +239,21 @@ class Project:
         command = ["revise" if kind == REVISE else "apply"]
         if kind == IDEA:
             command = ["propose", "--format", "json", "--", words]
+        self._begin(kind, command, words=words)
+
+    def _begin(
+        self,
+        kind: str,
+        command: list[str],
+        *,
+        words: str = "",
+        requirement: dict[str, Any] | None = None,
+    ) -> None:
+        """Run a command that takes long, beside the page and one at a time."""
+
         with self._lock:
             if self._busy(*JOBS):
-                raise Refused(409, "An agent is still working. Wait until it is done.")
+                raise Refused(409, WAIT)
             job = {
                 "id": secrets.token_hex(8),
                 "kind": kind,
@@ -220,30 +261,45 @@ class Project:
                 "words": words,
                 "started_at": datetime.now(timezone.utc).isoformat(),
                 "said": None,
-                "requirement": None,
+                "requirement": requirement,
             }
-            self.job = job
+            self.job, self._process, self._stopped = job, None, False
         threading.Thread(target=self._work, args=(job, command), daemon=True).start()
 
     def _work(self, job: dict[str, Any], command: list[str]) -> None:
-        """Run the agent's command to its end, and keep what came of it."""
+        """Run the command to its end, and keep what came of it."""
 
-        state, said, requirement = "failed", None, None
+        state, said, requirement = "failed", None, job["requirement"]
+        env = dict(os.environ)
+        if self.agent:
+            env[RUNTIME_ENV] = self.agent
+        before = self._in_progress()
         try:
-            done = subprocess.run(
+            process = subprocess.Popen(
                 [sys.executable, "-X", "utf8", "-m", "aio_agentic_sdlc.cli", *command],
                 cwd=self.root,
-                env={**os.environ, RUNTIME_ENV: self.agent},
-                capture_output=True,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 encoding="utf-8",
                 errors="replace",
                 stdin=subprocess.DEVNULL,
-                timeout=JOB_SECONDS[job["kind"]],
+                start_new_session=sys.platform != "win32",
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
-            output = _COLOR.sub("", done.stdout).strip()
-            if done.returncode:
-                said = _COLOR.sub("", done.stderr).strip() or output
+            with self._lock:
+                self._process = process
+                if self._stopped:  # before there was anything to stop
+                    end_tree(process)
+            try:
+                stdout, stderr = process.communicate(timeout=JOB_SECONDS[job["kind"]])
+            except subprocess.TimeoutExpired:
+                end_tree(process)
+                process.communicate()
+                raise
+            output = _COLOR.sub("", stdout).strip()
+            if process.returncode:
+                said = _COLOR.sub("", stderr).strip() or output
             else:
                 state = "done"
                 if job["kind"] == IDEA:
@@ -253,12 +309,50 @@ class Project:
                     last = output.splitlines()[-1] if output else ""
                     said = last if last.startswith("Apply completed") else None
         except subprocess.TimeoutExpired:
-            said = "The agent took too long, so it was stopped."
+            said = "It took too long, so it was stopped."
         except Exception as error:  # a job that ends must never look like it runs
             state, said = "failed", f"{type(error).__name__}: {error}"
-        self._kept = None
-        said = said[-MAX_SAID:] if said else None
-        self.job = {**job, "state": state, "said": said, "requirement": requirement}
+        with self._lock:
+            self._process = None
+            if self._stopped and state == "failed":
+                state, said = "stopped", None
+            if job["kind"] == BUILD and state != "done":
+                # The build was cut short, so nobody works on its task any more.
+                for name in self._in_progress() - before:
+                    try:
+                        self._run(["aio-sdlc", "status", name, "New"])
+                    except Refused as error:
+                        said = f"{said or ''}\n{error}".strip()
+            self._kept = None
+            said = said[-MAX_SAID:] if said else None
+            self.job = {
+                **job,
+                "state": state,
+                "said": said,
+                "requirement": requirement,
+            }
+
+    def _in_progress(self) -> set[str]:
+        """Return the names of the tasks that an agent is marked as building."""
+
+        items = (load_backlog(self.root) or {}).get("nodes") or {}
+        return {n for n, item in items.items() if item.get("status") == "In Progress"}
+
+    def stop(self, job_id: Any) -> None:
+        """Stop what is running now, if it is still what the person saw."""
+
+        with self._lock:
+            if not self._busy(*JOBS) or self.job["id"] != job_id:
+                raise Refused(409, "That isn't running any more.")
+            self._stopped = True
+            process = self._process
+        if process is None:  # it hasn't started yet, and won't get far
+            return
+        end_tree(process)
+        for _ in range(100):  # so that the page shows how it ended
+            if not self._busy(*JOBS):
+                return
+            time.sleep(0.1)
 
     def _run(self, command: list[str]) -> str:
         program, *arguments = command
@@ -283,8 +377,8 @@ class Project:
             raise Refused(422, said or "The command failed without saying why.")
         return done.stdout
 
-    def _find(self, request: dict[str, Any]) -> dict[str, Any]:
-        """Return the action, if the person still sees the entry as it is now."""
+    def _find(self, request: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Return the entry and its action, if the person still sees the entry as it is now."""
 
         if self.read_only:
             raise Refused(
@@ -296,7 +390,7 @@ class Project:
                 continue
             for action in entry["actions"]:
                 if action["command"] == request.get("command"):
-                    return action
+                    return entry, action
         raise Refused(409, "This changed while you were looking. Check it again.")
 
     def act(self, request: dict[str, Any], person: str) -> dict[str, Any]:
@@ -306,11 +400,11 @@ class Project:
         if not isinstance(given, dict):
             raise Refused(400, "The values are not readable.")
         with self._lock:
-            if self._busy(BUILD, REVISE):
-                # A build is checked for approvals that change meanwhile, and a
-                # revision must not meet an answer to the version before it.
-                raise Refused(409, "An agent is working. Answer when it is done.")
-            action = self._find(request)
+            if self._busy(BUILD, REVISE, CHECK):
+                # A build is checked for approvals that change meanwhile. A revision
+                # or a check must not meet an answer to the version before it.
+                raise Refused(409, WAIT)
+            entry, action = self._find(request)
             values = {**given, "person": person}
             for name in action["needs"]:
                 value = values.get(name)
@@ -321,6 +415,11 @@ class Project:
             command = fill(action["command"], values)
             if action["id"] == "review_mapping":
                 return {"candidates": self._candidates(command)}
+            if action["id"] == "confirm_built":
+                # It runs the project's own tests, which can take minutes.
+                about = {"id": entry["id"], "name": entry["name"]}
+                self._begin(CHECK, command[1:], requirement=about)
+                return {"view": self.shown()}
             self._run(command)
             if action["id"] == "approve_mapping":
                 # The link is in the code now, so the code has to be read again.
@@ -357,7 +456,7 @@ class Project:
             raise Refused(403, "Only the sample can be started again.")
         with self._lock:
             if self._busy(*JOBS):
-                raise Refused(409, "An agent is still working. Wait until it is done.")
+                raise Refused(409, WAIT)
             self.job = None
             self.root.mkdir(parents=True, exist_ok=True)
             there = list(self.root.iterdir())
@@ -405,7 +504,8 @@ class Access:
     ):
         if bool(tailnet_host) != bool(tailnet_user):
             raise ValueError("give both --tailnet-host and --tailnet-user, or neither")
-        self.person = person
+        # The name is written to the project's files, so an address is refused.
+        self.person = person_name(person) if person else None
         self.tailnet_host = (tailnet_host or "").rstrip(".").casefold()
         self.tailnet_user = (tailnet_user or "").casefold()
 
@@ -425,7 +525,14 @@ class Access:
         if headers.get("Tailscale-Funnel-Request") or login != self.tailnet_user:
             raise Refused(403, "This Tailscale user isn't allowed.")
         shown = _decoded(headers.get("Tailscale-User-Name") or "").strip()
-        return self.person or shown or login
+        try:
+            if self.person or shown:
+                return self.person or person_name(shown)
+        except PersonNameError:
+            pass
+        raise Refused(
+            403, "Start the page with --person to say whose answers these are."
+        )
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -525,6 +632,9 @@ class _Handler(BaseHTTPRequestHandler):
             return {"view": project.shown()}
         if self.path in ("/api/build", "/api/revise"):
             project.start(BUILD if self.path == "/api/build" else REVISE)
+            return {"view": project.shown()}
+        if self.path == "/api/stop":
+            project.stop(request.get("job"))
             return {"view": project.shown()}
         raise Refused(404, "There is nothing here.")
 

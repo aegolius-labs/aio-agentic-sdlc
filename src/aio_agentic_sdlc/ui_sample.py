@@ -368,6 +368,11 @@ def write_sample() -> None:
         )
 
     run("cli", "init", "--empty", "--yes")
+    # A finished build is proven by its tests, and pytest may not be installed.
+    settings = Path(f"{WORKSPACE_DIR}/config.json")
+    config = json.loads(settings.read_text(encoding="utf-8"))
+    config["test_command"] = [sys.executable, "{file}"]
+    settings.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     nodes = {key: _node(n, key, now) for n, key in enumerate(_WANTS, start=1)}
     DAGManager(Metadata(name=SYSTEM, version="1"), list(nodes.values()), []).save(
         INTENTION_DAG_FILE

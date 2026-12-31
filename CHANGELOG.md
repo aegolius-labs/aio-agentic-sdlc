@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.78.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.78.0) (2026-12-31)
+
+### Added
+
+- The page can finish a build. It shows what the agent made and what the second agent
+  said, runs the tests that the agent named, and asks whether you accept the work. So
+  an idea can go from your words to accepted work without leaving the page.
+- **Stop** on the page ends what is running, with the agent it started. A stopped build
+  is up next again.
+
 ## [0.77.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.77.0) (2026-12-31)
 
 ### Added
