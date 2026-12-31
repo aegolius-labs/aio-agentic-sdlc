@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD",
+      "statement": "Keep improving. I want to have something I can test deployed to my laptop or desktop that I can test remotely on my phone (thanks to tailscale)."
+    }
+  ],
+  "assumptions": [
+    "A person on a phone has words, not a complete requirement, so an agent does the rewriting.",
+    "Asking for a change to an approved requirement takes the approval back, because the person no longer wants it as it is."
+  ],
+  "ambiguities": [],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "CHANGE-AC1",
+      "statement": "A person's own words send a requirement back to be rewritten, also after it was approved, the words are kept with it, and no work on it is authorized until they approve it again.",
+      "required_evidence": [
+        "test:change-in-own-words"
+      ]
+    },
+    {
+      "id": "CHANGE-AC2",
+      "statement": "`aio-sdlc plan` gives an agent the requirement and the words, and warns about a requirement that the agent did not rewrite.",
+      "required_evidence": [
+        "test:agent-rewrites-request",
+        "test:warns-when-not-rewritten"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-31T02:20:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the owner's request for a product he can test on his phone."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}

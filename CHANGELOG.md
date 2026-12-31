@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.75.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.75.0) (2026-12-31)
+## [0.76.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.76.0) (2026-12-31)
 
 ### Added
 
@@ -14,6 +14,22 @@
   page. Without it, the page starts no agent.
 - `aio-sdlc propose` has an agent draft a requirement from your words. The framework
   writes it, and it waits for your approval.
+- `aio-sdlc revise` does the same for the changes that people asked for with
+  `dag-tool intent request-change`. `aio-sdlc plan` uses it too, so its agent no longer
+  needs permission to run commands for that.
+
+## [0.75.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.75.0) (2026-12-31)
+
+### Added
+
+- `dag-tool intent request-change` sends a requirement back in a person's own words,
+  also after it was approved. `aio-sdlc plan` has an agent rewrite it, and the person
+  decides again. `aio-sdlc view` offers it as `request_change` and shows the state
+  `revising`.
+- `aio-sdlc view` offers the two answers to a defect that no requirement covers:
+  `request_fix` and `leave`. `dag-tool qa ask` keeps the finding beside its document,
+  so the command in the document can be run as it stands.
+- `aio-sdlc plan` has the agent word each requirement in plain language.
 
 ## [0.74.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.74.0) (2026-12-31)
 

@@ -13,6 +13,7 @@
     "states": {
       "question": 1,
       "to_approve": 1,
+      "revising": 1,
       "to_decide": 1,
       "not_compared": 0,
       "queued": 1,
@@ -75,6 +76,25 @@
             "{person}"
           ],
           "needs": ["answer", "person"]
+        },
+        {
+          "id": "request_change",
+          "command": [
+            "dag-tool",
+            "intent",
+            "request-change",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000001-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--change",
+            "{change}",
+            "--requested-by",
+            "{person}"
+          ],
+          "needs": ["change", "person"]
         },
         {
           "id": "reject",
@@ -198,6 +218,25 @@
             "{reason}"
           ],
           "needs": ["person", "reason"]
+        },
+        {
+          "id": "request_change",
+          "command": [
+            "dag-tool",
+            "intent",
+            "request-change",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000002-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--change",
+            "{change}",
+            "--requested-by",
+            "{person}"
+          ],
+          "needs": ["change", "person"]
         }
       ],
       "depends_on": [],
@@ -292,6 +331,25 @@
             "{person}"
           ],
           "needs": ["reason", "evidence", "person"]
+        },
+        {
+          "id": "request_change",
+          "command": [
+            "dag-tool",
+            "intent",
+            "request-change",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000003-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--change",
+            "{change}",
+            "--requested-by",
+            "{person}"
+          ],
+          "needs": ["change", "person"]
         }
       ],
       "depends_on": [],
@@ -335,6 +393,25 @@
           "id": "build",
           "command": ["aio-sdlc", "apply"],
           "needs": []
+        },
+        {
+          "id": "request_change",
+          "command": [
+            "dag-tool",
+            "intent",
+            "request-change",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000004-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--change",
+            "{change}",
+            "--requested-by",
+            "{person}"
+          ],
+          "needs": ["change", "person"]
         }
       ],
       "depends_on": [],
@@ -459,6 +536,25 @@
         "at": "2026-12-30T12:00:00+00:00"
       },
       "actions": [
+        {
+          "id": "request_change",
+          "command": [
+            "dag-tool",
+            "intent",
+            "request-change",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000007-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--change",
+            "{change}",
+            "--requested-by",
+            "{person}"
+          ],
+          "needs": ["change", "person"]
+        },
         {
           "id": "revise",
           "command": [
@@ -594,6 +690,25 @@
             "{reason}"
           ],
           "needs": ["check", "person", "reason"]
+        },
+        {
+          "id": "request_change",
+          "command": [
+            "dag-tool",
+            "intent",
+            "request-change",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000009-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "1",
+            "--change",
+            "{change}",
+            "--requested-by",
+            "{person}"
+          ],
+          "needs": ["change", "person"]
         }
       ],
       "depends_on": [],
@@ -678,6 +793,68 @@
         "note": null,
         "questions": []
       }
+    },
+    {
+      "id": "00000012-0000-4000-8000-000000000000",
+      "name": "Shopping list",
+      "description": "Shopping list, as the person asked.",
+      "type": "component",
+      "state": "revising",
+      "needs_you": false,
+      "ask": null,
+      "note": "Sort it by shop.",
+      "revision": 2,
+      "said": ["Tell me what to buy", "Sort it by shop."],
+      "questions": [],
+      "answered": [],
+      "checks": [
+        {
+          "id": "AC12",
+          "statement": "Shopping list works from start to finish.",
+          "satisfied": false,
+          "plain": null
+        }
+      ],
+      "reported": [],
+      "approval": {
+        "state": "draft",
+        "by": null,
+        "at": null
+      },
+      "actions": [
+        {
+          "id": "revise_requested",
+          "command": ["aio-sdlc", "revise"],
+          "needs": []
+        },
+        {
+          "id": "request_change",
+          "command": [
+            "dag-tool",
+            "intent",
+            "request-change",
+            "--file",
+            ".aio-agentic-sdlc/intention-dag.yaml",
+            "--node-id",
+            "00000012-0000-4000-8000-000000000000",
+            "--expected-revision",
+            "2",
+            "--change",
+            "{change}",
+            "--requested-by",
+            "{person}"
+          ],
+          "needs": ["change", "person"]
+        }
+      ],
+      "depends_on": [],
+      "changed_at": "2026-12-30T12:00:00+00:00",
+      "plain": {
+        "title": null,
+        "summary": null,
+        "note": null,
+        "questions": []
+      }
     }
   ],
   "other_work": [
@@ -692,15 +869,67 @@
   ],
   "findings": [
     {
-      "id": "aqk:S-1/F-1",
+      "id": "agentic-qa-kit:session=qa-example;finding=finding-export-encoding",
       "title": "The app closes on an empty name",
       "severity": "high",
       "ask": "Testing found this, and no requirement covers it. Should it be fixed?",
-      "document": ".aio-agentic-sdlc/inbox/findings/crash.md"
+      "document": ".aio-agentic-sdlc/inbox/findings/the-app-closes-on-an-empty-name-19e4087d.md",
+      "actions": [
+        {
+          "id": "request_fix",
+          "command": [
+            "dag-tool",
+            "qa",
+            "record",
+            "--project-path",
+            ".",
+            "--findings",
+            ".aio-agentic-sdlc/inbox/findings/the-app-closes-on-an-empty-name-19e4087d.json",
+            "--session-id",
+            "qa-example",
+            "--finding-id",
+            "finding-export-encoding",
+            "--disposition",
+            "new-requirement",
+            "--reason",
+            "{reason}",
+            "--recorded-by",
+            "sdlc-project-view",
+            "--approved-by",
+            "{person}"
+          ],
+          "needs": ["reason", "person"]
+        },
+        {
+          "id": "leave",
+          "command": [
+            "dag-tool",
+            "qa",
+            "record",
+            "--project-path",
+            ".",
+            "--findings",
+            ".aio-agentic-sdlc/inbox/findings/the-app-closes-on-an-empty-name-19e4087d.json",
+            "--session-id",
+            "qa-example",
+            "--finding-id",
+            "finding-export-encoding",
+            "--disposition",
+            "leave",
+            "--reason",
+            "{reason}",
+            "--recorded-by",
+            "sdlc-project-view",
+            "--approved-by",
+            "{person}"
+          ],
+          "needs": ["reason", "person"]
+        }
+      ]
     }
   ],
   "notices": [],
-  "digest": "53a4910572b906e1f5341033397e338cb2b8c60a7aefd426f6d75b2547bf7b22",
+  "digest": "8b2ab387cb45c74322532b6ca10d354cd96605239ea91d3de75094a4ab1ec7d5",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

@@ -414,6 +414,10 @@ nodes:
   type: component
   name: next_cmd
   description: Function next_cmd
+- id: f0a453dd-dec0-5d27-8d0f-7f734a3690e3
+  type: component
+  name: revise_cmd
+  description: Function revise_cmd
 - id: 5000f46c-c485-585e-8908-17ef0299f3aa
   type: component
   name: plan_cmd
@@ -675,6 +679,13 @@ nodes:
   name: intent_apply_migration
   description: Atomically apply one complete, non-stale review-required migration
     plan.
+- id: 98fcd466-acce-5d95-95ea-bf0a61b2da41
+  type: component
+  name: intent_request_change
+  description: "Send a requirement back to be rewritten the way a person asked.\n\n\
+    \    Their words are kept with it, and an earlier approval no longer holds. An\n\
+    \    agent then revises it (`aio-sdlc revise`), and the person decides again.\n\
+    \    "
 - id: eb4faf78-202c-583f-9e3c-20664c39f163
   type: component
   name: mapping
@@ -1445,10 +1456,24 @@ nodes:
   type: entity
   name: _Draft
   description: Class _Draft
+- id: 124f3b3b-add8-5d3e-bdd8-9c4431570afd
+  type: entity
+  name: _Already
+  description: Class _Already
+- id: a96a9297-81d2-5eab-889c-b089b0fd8882
+  type: entity
+  name: _Revision
+  description: Class _Revision
 - id: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
   type: component
   name: propose_requirement
   description: Draft one requirement in the current project from a person's words.
+- id: bb322f30-cace-57f1-8cd0-a09ebfc8d075
+  type: component
+  name: revise_requested
+  description: "Rewrite each requirement that a person asked to change.\n\n    Returns\
+    \ them with `error` set where nothing was rewritten: one that fails\n    doesn't\
+    \ stop the others.\n    "
 - id: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   type: module
   name: install_check.py
@@ -1681,8 +1706,9 @@ nodes:
   type: component
   name: update_intent_file
   description: "Create or revise one node's Intent IR without rewriting audit history.\n\
-    \n    A revision never carries a decision. An approval covers only the version\n\
-    \    the person saw, and only ``decide_intent_file`` records one.\n    "
+    \n    A new description can go with it, unless the node is approved.\n\n    A\
+    \ revision never carries a decision. An approval covers only the version\n   \
+    \ the person saw, and only ``decide_intent_file`` records one.\n    "
 - id: d4a43414-8829-5557-8294-91579c883811
   type: component
   name: decide_intent_file
@@ -1695,6 +1721,19 @@ nodes:
   description: "Record a person's answer to one open question as one appended revision.\n\
     \n    Nothing else changes, and nothing is approved. A decided requirement is\n\
     \    refused: its answer would change what the person decided on.\n    "
+- id: 405f6215-532a-515b-8c38-bd4fee8cc868
+  type: component
+  name: requested_changes
+  description: Return the changes a person asked for that no revision has worked in
+    yet.
+- id: 42c15e4f-0378-42de-8833-95b8bab9101d
+  type: component
+  name: request_change_file
+  description: "Record in a person's words what a requirement should say instead.\n\
+    \n    The words become provenance, and the requirement goes back to draft until\n\
+    \    someone revises it. An approval or rejection no longer holds: the person\
+    \ has\n    just said that they want something else. Nothing rewrites the criteria\
+    \ here.\n    "
 - id: db87f8e5-dca8-5952-91f6-454eec0f1a34
   type: module
   name: mapping.py
@@ -2026,6 +2065,17 @@ nodes:
   type: component
   name: waiting_document
   description: Return the project path of the document that asks about one finding.
+- id: 0d89d3c5-08aa-597d-9424-6ff5da20309f
+  type: component
+  name: finding_file
+  description: Return the path of the finding itself, beside the document that asks
+    about it.
+- id: dcd34018-4b05-5168-960d-5d9dcaac8b0a
+  type: component
+  name: open_answers
+  description: "Return a waiting finding and the answers a person can give to it.\n\
+    \n    None means that the finding wasn't kept beside its document, as before\n\
+    \    0.75.0, or can't be read. `dag-tool qa ask` writes it again.\n    "
 - id: f4cee19c-5137-5b4a-b54e-39bd3e4cf89e
   type: component
   name: ask_about_outside_findings
@@ -2687,7 +2737,7 @@ nodes:
 - id: 0e2fb4d4-538c-52ed-a67a-466711bb27f9
   type: component
   name: start
-  description: Start an agent that drafts a requirement, or builds the next one.
+  description: Start an agent that drafts, builds or rewrites a requirement.
 - id: 68b1c091-5179-56cc-8c36-3345a8367bfb
   type: component
   name: act
@@ -3336,6 +3386,9 @@ edges:
   target: 2e18ad74-77e7-5ead-9e33-d19552b9d86f
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: f0a453dd-dec0-5d27-8d0f-7f734a3690e3
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 5000f46c-c485-585e-8908-17ef0299f3aa
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -3517,6 +3570,9 @@ edges:
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: c5d13ed4-9173-5214-b098-f38664f2466e
+  type: contains
+- source: 51038e11-df2c-549d-b731-bd99dd919ed5
+  target: 98fcd466-acce-5d95-95ea-bf0a61b2da41
   type: contains
 - source: 51038e11-df2c-549d-b731-bd99dd919ed5
   target: eb4faf78-202c-583f-9e3c-20664c39f163
@@ -4023,7 +4079,16 @@ edges:
   target: f8687c15-b9fb-51ff-8e60-db9f8973ce53
   type: contains
 - source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 124f3b3b-add8-5d3e-bdd8-9c4431570afd
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: a96a9297-81d2-5eab-889c-b089b0fd8882
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
   target: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: bb322f30-cace-57f1-8cd0-a09ebfc8d075
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
@@ -4195,6 +4260,12 @@ edges:
   type: contains
 - source: 214466a1-8303-573d-abd3-6c91afc5783e
   target: e3cbbb36-426f-5c16-a522-87a3f67ad687
+  type: contains
+- source: 214466a1-8303-573d-abd3-6c91afc5783e
+  target: 405f6215-532a-515b-8c38-bd4fee8cc868
+  type: contains
+- source: 214466a1-8303-573d-abd3-6c91afc5783e
+  target: 42c15e4f-0378-42de-8833-95b8bab9101d
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: db87f8e5-dca8-5952-91f6-454eec0f1a34
@@ -4408,6 +4479,12 @@ edges:
   type: contains
 - source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   target: 52a50119-c00d-50d8-a9ab-545ac8a22448
+  type: contains
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: 0d89d3c5-08aa-597d-9424-6ff5da20309f
+  type: contains
+- source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  target: dcd34018-4b05-5168-960d-5d9dcaac8b0a
   type: contains
 - source: e9b11ded-370e-5b79-91ef-1737e1f5edeb
   target: f4cee19c-5137-5b4a-b54e-39bd3e4cf89e
@@ -5664,6 +5741,9 @@ edges:
   target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
   type: depends_on
 - source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
+  type: depends_on
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
   target: 1dbef474-b42c-50ba-81a6-fcf97002ad6c
   type: depends_on
 - source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
@@ -5692,6 +5772,9 @@ edges:
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 6da36287-ca51-584e-9194-017b07a71b89
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
   type: depends_on
 - source: 6da36287-ca51-584e-9194-017b07a71b89
   target: 654e7846-a5b4-5627-af8a-6045142b4851
@@ -5854,6 +5937,9 @@ edges:
   type: depends_on
 - source: 235ab48b-a090-512e-bbb7-df600aaaa867
   target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
   type: depends_on
 - source: 235ab48b-a090-512e-bbb7-df600aaaa867
   target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3

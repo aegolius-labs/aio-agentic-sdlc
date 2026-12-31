@@ -5597,6 +5597,62 @@ nodes:
         Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
         go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: 42c15e4f-0378-42de-8833-95b8bab9101d
+  type: component
+  name: Requirement Change Request
+  description: Sends a requirement back to be rewritten in a person's own words, and
+    has them decide again.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD
+      statement: Keep improving. I want to have something I can test deployed to my
+        laptop or desktop that I can test remotely on my phone (thanks to tailscale).
+    assumptions:
+    - A person on a phone has words, not a complete requirement, so an agent does
+      the rewriting.
+    - Asking for a change to an approved requirement takes the approval back, because
+      the person no longer wants it as it is.
+    ambiguities: []
+    confidence: 0.8
+    acceptance_criteria:
+    - id: CHANGE-AC1
+      statement: A person's own words send a requirement back to be rewritten, also
+        after it was approved, the words are kept with it, and no work on it is authorized
+        until they approve it again.
+      required_evidence:
+      - test:change-in-own-words
+    - id: CHANGE-AC2
+      statement: '`aio-sdlc plan` gives an agent the requirement and the words, and
+        warns about a requirement that the agent did not rewrite.'
+      required_evidence:
+      - test:agent-rewrites-request
+      - test:warns-when-not-rewritten
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T02:20:00Z'
+      actor: sdlc_intake
+      generator_version: manage-sdlc
+      summary: Drafted from the owner's request for a product he can test on his phone.
+    - revision: 2
+      recorded_at: '2026-12-31T01:40:24.541507Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: The phone page needs an answer between yes and
+        no. Recommended by Claude and recorded under Felix''s 2026-12-22 instruction
+        to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T01:40:24.541507Z'
+      rationale: The phone page needs an answer between yes and no. Recommended by
+        Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 - id: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
   type: component
   name: Project Page
@@ -5657,7 +5713,7 @@ nodes:
       generator_version: manage-sdlc
       summary: Drafted from the person's request for something to test on a phone.
     - revision: 2
-      recorded_at: '2026-12-31T01:48:45.758150Z'
+      recorded_at: '2026-12-31T01:55:25.086262Z'
       actor: Felix
       generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
       summary: 'Approved by Felix: Felix asked for something to test on his phone
@@ -5670,7 +5726,7 @@ nodes:
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-31T01:48:45.758150Z'
+      approved_at: '2026-12-31T01:55:25.086262Z'
       rationale: 'Felix asked for something to test on his phone through Tailscale
         (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The wording: Recommended
         by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s
@@ -5719,7 +5775,7 @@ nodes:
       summary: Drafted from the person's request for something to test on a phone,
         for its idea box.
     - revision: 2
-      recorded_at: '2026-12-31T01:48:46.855542Z'
+      recorded_at: '2026-12-31T01:55:26.190394Z'
       actor: Felix
       generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
       summary: 'Approved by Felix: Felix asked for something to test on his phone
@@ -5732,7 +5788,7 @@ nodes:
     approval:
       state: approved
       approved_by: Felix
-      approved_at: '2026-12-31T01:48:46.855542Z'
+      approved_at: '2026-12-31T01:55:26.190394Z'
       rationale: 'Felix asked for something to test on his phone through Tailscale
         (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The wording: Recommended
         by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s

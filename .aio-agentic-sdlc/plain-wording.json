@@ -105,6 +105,12 @@
       "Refused work returns to the diff, the next work order carries the reason, and the evidence that backed the criterion cannot close it again unchanged.": "Work you turned down goes back to the agent with your reason. The old proof can't be used again unchanged.",
       "A named person can report a problem with accepted work by naming the acceptance criterion it breaks and what happens. The requirement returns to the diff, and the next work order carries the report.": "You can report a problem with work you already accepted. It goes back to the agent with your words."
     },
+    "42c15e4f-0378-42de-8833-95b8bab9101d": {
+      "Requirement Change Request": "Changing your mind",
+      "Sends a requirement back to be rewritten in a person's own words, and has them decide again.": "Say what should be different in your own words. An agent rewrites the requirement and asks you again.",
+      "A person's own words send a requirement back to be rewritten, also after it was approved, the words are kept with it, and no work on it is authorized until they approve it again.": "You can ask for a change even after you approved something. It isn't built until you approve the new version.",
+      "`aio-sdlc plan` gives an agent the requirement and the words, and warns about a requirement that the agent did not rewrite.": "An agent gets your words and rewrites the requirement. If it doesn't, you are told."
+    },
     "48295997-8b54-4168-bccc-30d49ae766d8": {
       "Implementer Agent": "Builder agent",
       "Implements one authorized micro-spec test first, and stops with a variance report when the spec cannot be built as written.": "Builds one approved item, tests first. It stops and reports when the item can't be built as written.",

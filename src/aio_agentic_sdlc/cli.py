@@ -630,6 +630,8 @@ https://github.com/aegolius-labs/aio-agentic-sdlc/blob/main/plugins/aio-agentic-
 - Do not add backlog tasks. Tasks come from the difference between approved intent and the code.
 - A document titled "Variance report" says that an existing node could not be built as written. Do
   not create a node for it. Propose a new revision of that node with `dag-tool intent set`.
+- Then word each requirement for the person: `dag-tool wording missing --intent-id <guid>` prints a
+  form, and `dag-tool wording set --file <form>` stores it. Use everyday words and keep every condition.
 - Never edit files under {WORKSPACE_DIR}/ by hand.
 """
 
@@ -642,6 +644,38 @@ async def _run_architect_subagent(inbox_files):
         ARCHITECT_INSTRUCTIONS,
         f"Turn these requirements documents into Intention nodes: {files_str}.",
     )
+
+
+def _revise_requested():
+    """Have an agent rewrite what a person wants changed. Return what came of each."""
+
+    import asyncio
+
+    from .idea_intake import revise_requested
+
+    results = asyncio.run(revise_requested())
+    for found in results:
+        if found["error"]:
+            print(
+                f"Warning: '{found['name']}' still waits for the change a person asked "
+                f"for: {found['error']}",
+                file=sys.stderr,
+            )
+        else:
+            print(f"Rewrote '{found['name']}'. It waits for a person's yes.")
+    return results
+
+
+def revise_cmd(_args):
+    try:
+        results = _revise_requested()
+    except Exception as e:
+        print(f"Nothing was rewritten: {e}", file=sys.stderr)
+        sys.exit(1)
+    if not results:
+        print("No requirement waits to be rewritten.")
+    if any(found["error"] for found in results):
+        sys.exit(1)
 
 
 def _require_dags():
@@ -740,6 +774,7 @@ def plan_cmd(args):
                     except Exception as e:
                         print(f"Error archiving {file_path}: {e}", file=sys.stderr)
 
+        _revise_requested()
         _require_dags()
         intention_dag = DAGManager.load(INTENTION_DAG_FILE)
         reality_dag = DAGManager.load(REALITY_DAG_FILE)
@@ -1189,7 +1224,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T01:48:54.092474+00:00","approved_by":"Felix","evidence_digest":"080ff19dc85aea6a9360dfa5efe89765c14efa7c0ad5e9487894c389f764c965","rationale":"The symbol keeps its responsibility; this change adds the ui and propose commands. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"dfc9dd5f0e32e69e447f7a28abdeed637912a4e343999cb9d3920169e8d4c640"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"f356b80d2fe0cd995f4d2f23ffe76f36865ac5fa2a90194fd555873a92ad5d84","symbol_kind":"function","symbol_name":"main","symbol_sha256":"d023075ef754e1b4f737682947d9bc89216b28e5846da6ae5c505f54c4a138c7"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T01:55:33.594003+00:00","approved_by":"Felix","evidence_digest":"b196e39b4a0bb7b755ca75d0623d3836b24f8c7b79a4d9a170ccd0d9a707717e","rationale":"The symbol keeps its responsibility; this change adds the ui and propose commands. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"93f90f772022804f72fb1aba4c5d8e0f61d861571fd805734b8a943bf0622d79"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"5b06df79dbe18c744ba3fd63cd4f1ca2002f96ab5b2f1620611220c4f611959b","symbol_kind":"function","symbol_name":"main","symbol_sha256":"5f18eca6abbad55b3696f47f3c7a53170c0992d06264be94339b088e8ee9cc77"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1340,6 +1375,12 @@ def main():
         choices=["human", "json"],
         default="human",
         help="With json, the last line of the output is the result",
+    )
+
+    subparsers.add_parser(
+        "revise",
+        help="Have an agent rewrite the requirements that a person asked to change. "
+        "They wait for a new approval",
     )
 
     p_ui = subparsers.add_parser(
@@ -1554,6 +1595,8 @@ def main():
                 view_cmd(args)
             elif args.command == "propose":
                 propose_cmd(args)
+            elif args.command == "revise":
+                revise_cmd(args)
             elif args.command == "ui":
                 ui_cmd(args)
             elif args.command == "block":

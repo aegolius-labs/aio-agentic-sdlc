@@ -61,7 +61,8 @@ def _ask(server, path, body=None, headers=None):
 
 
 def _entry(view, name):
-    return next(r for r in view["requirements"] if r["name"] == name)
+    entries = [*view["requirements"], *view["findings"]]
+    return next(e for e in entries if name in (e.get("name"), e.get("title")))
 
 
 def _act(server, name, action_id, **values):
@@ -90,7 +91,9 @@ def test_the_sample_waits_for_a_person_in_every_way(sample):
         "on_hold",
         "to_accept",
     }
-    assert len(view["findings"]) == 1 and view["sample"] is True
+    (finding,) = view["findings"]
+    assert [a["id"] for a in finding["actions"]] == ["request_fix", "leave"]
+    assert view["sample"] is True
 
 
 def test_a_persons_answers_reach_the_project(sample, start):
@@ -114,6 +117,21 @@ def test_a_persons_answers_reach_the_project(sample, start):
         server, "Shopping list", "report_problem", check="AC1", reason="Eggs twice."
     )
     assert _entry(reported[1]["view"], "Shopping list")["reported"][0]["by"] == "Sam"
+
+
+@pytest.mark.parametrize("answer", ["request_fix", "leave"])
+def test_a_problem_that_testing_found_gets_an_answer(sample, start, answer):
+    server = start(sample=str(sample))
+    words = "--Ask for a name instead"
+
+    title = "The app closes on an empty name"
+    status, body = _act(server, title, answer, reason=words)
+
+    assert status == 200, body
+    view = body["view"]
+    assert view["findings"] == []
+    planned = [r for r in view["requirements"] if words in " ".join(r["said"])]
+    assert [r["state"] for r in planned] == ["to_approve"] * (answer == "request_fix")
 
 
 def test_code_that_is_already_there_can_be_linked(sample, start):
@@ -184,9 +202,10 @@ def test_a_page_without_an_agent_starts_none(sample, start):
 
     offered = {a["id"] for r in view["requirements"] for a in r["actions"]}
     assert offered and offered <= ui_server.OFFERED
-    assert not {"build", "revise"} & ui_server.OFFERED
+    assert not {"build", "revise", "revise_requested"} & ui_server.OFFERED
     assert view["agent"] is False
     assert _ask(server, "/api/build", {"project": 0})[0] == 403
+    assert _ask(server, "/api/revise", {"project": 0})[0] == 403
     assert _ask(server, "/api/propose", {"project": 0, "words": "Hi"})[0] == 403
 
 
@@ -196,7 +215,12 @@ from pathlib import Path
 
 order = sys.stdin.read()
 if "sdlc_intake" in order[:200]:
-    if "Say nothing useful" in order:
+    if "wants a requirement changed" in order[:200]:
+        print(json.dumps({
+            "description": "Prints a recipe in large type.",
+            "checks": ["The type is large"],
+        }))
+    elif "Say nothing useful" in order:
         print("I would rather not.")
     else:
         print(json.dumps({
@@ -253,6 +277,26 @@ def test_an_idea_becomes_a_plan_that_waits_for_the_person(sample, start, agent):
     job = _finished(server)["job"]
     assert (job["state"], job["words"]) == ("failed", words)
     assert "no usable draft" in job["said"]
+
+
+def test_a_change_takes_the_yes_back_and_the_agent_rewrites_the_plan(
+    sample, start, agent
+):
+    server = start(sample=str(sample), agent=agent)
+    name = "Print a recipe"
+
+    status, body = _act(server, name, "request_change", change="Large type, please")
+    assert status == 200, body
+    plan = _entry(body["view"], name)
+    assert plan["state"] == "revising" and plan["approval"]["by"] is None
+
+    assert _ask(server, "/api/revise", {"project": 0})[0] == 200
+    view = _finished(server)
+    assert view["job"]["state"] == "done", view["job"]
+    plan = _entry(view, name)
+    assert plan["state"] == "to_approve"
+    assert [c["statement"] for c in plan["checks"]] == ["The type is large"]
+    assert plan["said"][-1] == "Large type, please"
 
 
 def test_a_build_runs_alone(sample, start, agent):

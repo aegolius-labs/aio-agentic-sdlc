@@ -13,6 +13,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 from uuid import UUID
 
 from aio_agentic_sdlc import core, orchestrator_loop
@@ -20,7 +21,8 @@ from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Metadata, Node
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine
 from aio_agentic_sdlc.evidence import EvidenceEvaluator, load_evidence_ledger
-from aio_agentic_sdlc.outside_findings import WAITING_FINDINGS_DIR
+from aio_agentic_sdlc.outside_findings import ask_about_outside_findings
+from aio_agentic_sdlc.qa_findings import findings_digest
 from aio_agentic_sdlc.variance import hold_for_variance
 from aio_agentic_sdlc.workspace import (
     INTENTION_DAG_FILE,
@@ -290,6 +292,51 @@ def _decide(nodes: dict[str, Node], now: str) -> None:
     )
 
 
+def _findings(now: str) -> dict[str, Any]:
+    """Return a problem that no requirement covers, as testing would export it."""
+
+    document = {
+        "contract": "aqk-findings",
+        "contract_version": 1,
+        "exported_at": now,
+        "source": {"tool": "sample", "version": "1"},
+        "findings": [
+            {
+                "session_id": "sample",
+                "finding_id": "empty-name",
+                "source": "agentic-qa-kit:session=sample;finding=empty-name",
+                "intent_guid": None,
+                "status": "confirmed",
+                "session": {
+                    "mode": "functional",
+                    "integrity": "unchained",
+                    "target": {"revision": "sample", "dirty": False},
+                },
+                "title": "The app closes on an empty name",
+                "quality_attribute": "reliability",
+                "severity": "high",
+                "confidence": "high",
+                "summary": "Saving a recipe without a name closes the app.",
+                "expected": "The app asks for a name.",
+                "actual": "The app closes and the recipe is lost.",
+                "oracle": "The app is still open after saving.",
+                "reproduction": {
+                    "preconditions": [],
+                    "steps": ["Write a recipe without a name", "Save it"],
+                    "reproducibility": "always",
+                    "attempts": 1,
+                },
+                "attempt_ids": ["sample"],
+                "evidence": [{"kind": "observation", "location": "sample"}],
+                "limitations": ["Made up for the sample"],
+                "acceptance_criteria": ["A recipe without a name isn't lost"],
+                "suspected_root_cause": "unknown",
+            }
+        ],
+    }
+    return {**document, "digest": findings_digest(document)}
+
+
 def _commit() -> None:
     """Keep the sample in Git, where there is one: a build is compared with it."""
 
@@ -366,13 +413,7 @@ def write_sample() -> None:
         "Shared recipes come from the network, so they can't open without it.",
         nodes["offline"],
     )
-    findings = Path(WAITING_FINDINGS_DIR)
-    findings.mkdir(parents=True, exist_ok=True)
-    (findings / "empty-name.md").write_text(
-        "# The app closes on an empty name\n\n- Severity: high\n"
-        "- Finding: `aqk:sample/F-1`\n",
-        encoding="utf-8",
-    )
+    ask_about_outside_findings(".", _findings(now))
     _commit()
 
 

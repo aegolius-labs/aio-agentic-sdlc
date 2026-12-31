@@ -28,17 +28,24 @@ from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import EdgeType, NodeType
 from aio_agentic_sdlc.evidence import (
     EVIDENCE_LEDGER_FILE,
+    LEAVE,
+    NEW_REQUIREMENT,
     EvidenceEvaluator,
     EvidenceLedger,
     load_evidence_ledger,
 )
 from aio_agentic_sdlc.intent_ir import AmbiguityStatus, ApprovalState, ProvenanceType
+from aio_agentic_sdlc.intent_store import requested_changes
 from aio_agentic_sdlc.orchestrator_loop import (
     AWAITING_EVIDENCE,
     is_diff_task,
     triage_subject_key,
 )
-from aio_agentic_sdlc.outside_findings import WAITING_FINDINGS_DIR
+from aio_agentic_sdlc.outside_findings import (
+    WAITING_FINDINGS_DIR,
+    finding_file,
+    open_answers,
+)
 from aio_agentic_sdlc.plain_wording import (
     NOTICE_UNREADABLE,
     PlainWording,
@@ -59,6 +66,7 @@ CONTRACT_VERSION = 1
 
 QUESTION = "question"
 TO_APPROVE = "to_approve"
+REVISING = "revising"
 TO_DECIDE = "to_decide"
 NOT_COMPARED = "not_compared"
 QUEUED = "queued"
@@ -71,6 +79,7 @@ REJECTED = "rejected"
 STATES = (
     QUESTION,
     TO_APPROVE,
+    REVISING,
     TO_DECIDE,
     NOT_COMPARED,
     QUEUED,
@@ -167,6 +176,8 @@ def _requirement_state(
     approval = _state(node)
     if approval == ApprovalState.REJECTED.value:
         return REJECTED, node.intent.approval.rationale
+    if changes := requested_changes(node.intent):
+        return REVISING, " ".join(changes)
     if approval != ApprovalState.APPROVED.value:
         return (QUESTION if _open_questions(node) else TO_APPROVE), None
     if held := _task_state(task):
@@ -214,6 +225,11 @@ def _actions(
     revision = node.intent.revision_history[-1].revision if node.intent else None
     expected = ("--expected-revision", str(revision))
     this = ("--project-path", ".", "--intent-id", intent_id)
+    change = _action(
+        "request_change",
+        *("dag-tool", "intent", "request-change", *file, *expected),
+        *("--change", "{change}", "--requested-by", "{person}"),
+    )
     answers = [
         _action(
             "answer",
@@ -249,11 +265,13 @@ def _actions(
             for action, decision in (("approve", "approved"), ("reject", "rejected"))
         ]
         if state == QUESTION:
-            return [*answers, decisions[1]]
+            return [*answers, change, decisions[1]]
         if unbuilt:
             command = [*decisions[0]["command"], "--not-built"]
             decisions.insert(0, _action("approve_and_queue", *command))
-        return decisions
+        return [*decisions, change]
+    if state == REVISING:
+        return [_action("revise_requested", "aio-sdlc", "revise"), change]
     if state == TO_DECIDE:
         missing = _action(
             "decide_missing",
@@ -263,16 +281,17 @@ def _actions(
             *("--rationale", "{reason}", "--evidence", "{evidence}"),
             *("--decided-by", "{person}"),
         )
-        return [*mapping, missing]
+        return [*mapping, missing, change]
     if state == QUEUED:
-        return [_action("build", "aio-sdlc", "apply")]
+        return [_action("build", "aio-sdlc", "apply"), change]
     if state == WORKING and node.intent is not None:
         return [
             _action(
                 "report_problem",
                 *("aio-sdlc", "reopen", intent_id, "--criterion", "{check}"),
                 *("--reported-by", "{person}", "--reason", "{reason}"),
-            )
+            ),
+            change,
         ]
     if state == TO_ACCEPT:
         return [
@@ -288,7 +307,7 @@ def _actions(
             ),
         ]
     if state == ON_HOLD:
-        actions = [revise] if VARIANCE_BLOCKER in blockers else []
+        actions = [change, revise] if VARIANCE_BLOCKER in blockers else []
         if AWAITING_EVIDENCE in blockers:
             actions += mapping
         return actions + _unblock(name, blockers)
@@ -450,7 +469,31 @@ def _other_work(
     return work
 
 
-def _findings(root: Path) -> list[dict[str, Any]]:
+def _finding_actions(
+    root: Path, path: Path, intention: DAGManager | None
+) -> list[dict[str, Any]]:
+    """Return the answers a person can give to one waiting finding."""
+
+    found = open_answers(root, path, intention) if intention else None
+    if found is None:
+        return []
+    finding, answers = found
+    file = finding_file(f"{WAITING_FINDINGS_DIR}/{path.name}")
+    names = {NEW_REQUIREMENT: "request_fix", LEAVE: "leave"}
+    return [
+        _action(
+            names[answer],
+            *("dag-tool", "qa", "record", "--project-path", ".", "--findings", file),
+            *("--session-id", finding["session_id"]),
+            *("--finding-id", finding["finding_id"], "--disposition", answer),
+            *("--reason", "{reason}", "--recorded-by", CONTRACT),
+            *("--approved-by", "{person}"),
+        )
+        for answer in answers
+    ]
+
+
+def _findings(root: Path, intention: DAGManager | None) -> list[dict[str, Any]]:
     """Return the QA findings that wait in the inbox for a person's answer."""
 
     findings = []
@@ -465,6 +508,7 @@ def _findings(root: Path) -> list[dict[str, Any]]:
                 "severity": severity[1] if severity else None,
                 "ask": ASK_FINDING,
                 "document": f"{WAITING_FINDINGS_DIR}/{path.name}",
+                "actions": _finding_actions(root, path, intention),
             }
         )
     return findings
@@ -566,7 +610,7 @@ def _digest(view: dict[str, Any]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-31T01:32:17.436782+00:00","approved_by":"Felix","evidence_digest":"cc70551d2ea059505608eb9d2c864902d92129451b13933cd466c43d4d18c36b","rationale":"The symbol keeps its responsibility; this change adds the plain wording. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"0fd6176e3b3feb470f2a357faafc5bf493b2855c0ab8e8142121c56b6332c890"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"e3844225b2196850a6288c9c33b26e7496233d363d7b39aba5c9a5ba3dae3e92","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"c2a0c6527247cede349ec92fd959b87ab1d71a8cb9271b38f798b05beab54cdd"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","identity_approval":{"approved_at":"2026-12-30T14:24:59.794974+00:00","approved_by":"Felix","candidate_reality_id":"a33608ee-433c-56c7-a1b1-625a4a82ea92","evidence_digest":"65b597ce05c4dad61e7e93cdfd0b6fa6c9bc29b7ff0926f5582d39ba0c1ca753","intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","rationale":"project_view builds the whole document; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"6472ebd179826b848fb0f19a990598d5cb47ddac7a9a3be19fc49f5bc82aa3a3","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"130eb2cc84876d99805ff4e7530b969cc70df12cc3caae1fed3854b9213b860d"},"intent_id":"18e6b105-b69a-5ca7-a632-7fcd13e73461","maintenance_approval":{"approved_at":"2026-12-31T01:40:48.259778+00:00","approved_by":"Felix","evidence_digest":"bd5148626eec55a00c756e575a79ea23d152540f8cb1addef64d1ad1df376ac0","rationale":"The symbol keeps its responsibility; findings now carry their answers. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"b3dea1d2c23b57c18371b52a8decff3c8ca0218c3c82cff3679c7e41c0e1195c"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_view.py","source_sha256":"91c632a503414c1e3bde65b2057bea2eaaa35fafe4e5a210a4f033ff6c8dfa8e","symbol_kind":"function","symbol_name":"project_view","symbol_sha256":"7d0112390cc6804dd69019d8aa7cb1396429f0d37dd7402ccdd45ce730e7fb87"}
 # aio-sdlc-node: 18e6b105-b69a-5ca7-a632-7fcd13e73461
 def project_view(project_path: str | Path = ".") -> dict[str, Any]:
     """Return everything a user interface shows about one project."""
@@ -603,7 +647,7 @@ def project_view(project_path: str | Path = ".") -> dict[str, Any]:
         else []
     )
     other_work = _other_work(tasks, items, {f"intent:{r['id']}" for r in requirements})
-    findings = _findings(root)
+    findings = _findings(root, intention)
     counts = Counter(r["state"] for r in requirements)
     waiting = sum(entry["needs_you"] for entry in (*requirements, *other_work))
     view = {

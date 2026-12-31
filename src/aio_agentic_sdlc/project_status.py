@@ -22,6 +22,7 @@ from aio_agentic_sdlc.evidence import (
     load_evidence_ledger,
 )
 from aio_agentic_sdlc.intent_ir import ApprovalState
+from aio_agentic_sdlc.intent_store import requested_changes
 from aio_agentic_sdlc.reality_dag_generator import unread_notice
 from aio_agentic_sdlc.workspace import (
     INTENTION_DAG_FILE,
@@ -113,7 +114,7 @@ def _held_step(name: str, item: dict[str, Any]) -> dict[str, Any]:
     return _step(f"{name} is on hold. {reasons}", [], command)
 
 
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-29T06:03:45.771061+00:00","approved_by":"Felix","candidate_reality_id":"8b1f6295-a449-57c1-8ac3-2c85cee92773","evidence_digest":"30bc6a58b67c7f5eb0b636afe2231e68e3b04fccdc9637e5318b08e1fdb2f249","intent_id":"7f166a7d-a34b-5c03-b6e6-30eeb6b5d424","rationale":"project_status works out where the project stands and the open steps; the rest of its module renders them. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_status.py","source_sha256":"436342f19bbd356f0e84733f622ad2452f2c3bfbdf3d1da976396ddfdbfe01ee","symbol_kind":"function","symbol_name":"project_status","symbol_sha256":"f37a874ae13aa1e81ce7cba40deaa2414c59525319c9ae84502c9d3d72c32a54"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"8b1f6295-a449-57c1-8ac3-2c85cee92773","identity_approval":{"approved_at":"2026-12-29T06:03:45.771061+00:00","approved_by":"Felix","candidate_reality_id":"8b1f6295-a449-57c1-8ac3-2c85cee92773","evidence_digest":"30bc6a58b67c7f5eb0b636afe2231e68e3b04fccdc9637e5318b08e1fdb2f249","intent_id":"7f166a7d-a34b-5c03-b6e6-30eeb6b5d424","rationale":"project_status works out where the project stands and the open steps; the rest of its module renders them. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/project_status.py","source_sha256":"436342f19bbd356f0e84733f622ad2452f2c3bfbdf3d1da976396ddfdbfe01ee","symbol_kind":"function","symbol_name":"project_status","symbol_sha256":"f37a874ae13aa1e81ce7cba40deaa2414c59525319c9ae84502c9d3d72c32a54"},"intent_id":"7f166a7d-a34b-5c03-b6e6-30eeb6b5d424","maintenance_approval":{"approved_at":"2026-12-31T01:55:47.678990+00:00","approved_by":"Felix","evidence_digest":"5566620b773422f2ec37904bf9683ea02c20b0c2b0f745b215017b709e5895cd","rationale":"The symbol keeps its responsibility; it now names aio-sdlc revise for the changes a person asked for. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"6160f37e20a6e9bcad7cab5e967ce180755547b489fba9ba48ccb26bcc557fe6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/project_status.py","source_sha256":"4c64d89714c2de8be06d5df7b05d94419f07efa27ea1b637e3575021b7e2bfbd","symbol_kind":"function","symbol_name":"project_status","symbol_sha256":"46ed967213fc3073a5a95fba52cb51897289d5aedcb7eb2202bd0d60bc157c0d"}
 # aio-sdlc-node: 7f166a7d-a34b-5c03-b6e6-30eeb6b5d424
 def project_status(project_path: str | Path = ".") -> dict[str, Any]:
     """Return the project's requirements by state and the open steps, in order."""
@@ -158,10 +159,20 @@ def project_status(project_path: str | Path = ".") -> dict[str, Any]:
     report["requirements"] = dict(
         sorted(Counter(_state(n) for n in intention.nodes.values()).items())
     )
+    asked = [n.name for n in intention.nodes.values() if requested_changes(n.intent)]
+    if asked:
+        steps.append(
+            _step(
+                "An agent must rewrite these the way a person asked",
+                asked,
+                "aio-sdlc revise",
+            )
+        )
     if waiting := [
         name
         for name, state in states.items()
         if state in (ApprovalState.DRAFT.value, ApprovalState.REVIEW_REQUIRED.value)
+        and name not in asked
     ]:
         steps.append(
             _step(

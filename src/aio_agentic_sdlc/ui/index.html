@@ -98,15 +98,15 @@ const icon = (d, size = 18, color) => h("svg", { width: size, height: size, view
 const GO = "M7 4l5 5-5 5", DOWN = "M4 7l5 5 5-5", UP = "M9 15V3M4 8l5-5 5 5";
 const TICK = "M3.5 9.5 7.5 13.5 14.5 5", RING = "M9 3.5a5.5 5.5 0 1 0 .01 0", DASH = "M4 9h10", CROSS = "M5 5l8 8M13 5l-8 8";
 
-const KIND = { question: "ask", to_approve: "draft", to_accept: "ready", to_decide: "decide", on_hold: "hold", finding: "bug", building: "build", queued: "next", not_compared: "unread", working: "ok", set_aside: "aside", rejected: "no" };
+const KIND = { question: "ask", to_approve: "draft", to_accept: "ready", to_decide: "decide", on_hold: "hold", finding: "bug", building: "build", revising: "change", queued: "next", not_compared: "unread", working: "ok", set_aside: "aside", rejected: "no" };
 const WAITS = ["ask", "draft", "ready", "decide", "hold", "bug"];
-const WORD = { ask: "One quick question", draft: "Plan to approve", ready: "Ready to try", decide: "Do you have this already?", hold: "On hold", bug: "Problem found", build: "Being built", next: "Up next", unread: "Not compared with the code yet", ok: "Working", aside: "Can’t be checked automatically", no: "Turned down" };
+const WORD = { ask: "One quick question", draft: "Plan to approve", ready: "Ready to try", decide: "Do you have this already?", hold: "On hold", bug: "Problem found", build: "Being built", change: "Being changed", next: "Up next", unread: "Not compared with the code yet", ok: "Working", aside: "Can’t be checked automatically", no: "Turned down" };
 const CTA = { draft: "See the plan", ready: "See what to try", decide: "Take a look", hold: "See why", bug: "See the problem" };
 const color = (k) => WAITS.includes(k) ? "var(--ask)" : ["aside", "no", "unread"].includes(k) ? "var(--mute)" : "var(--teal)";
 const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 const num = (n, one, many) => (NUM[n] || n) + " " + (n === 1 ? one : many);
 
-const S = { projects: [], person: "", at: 0, view: null, sel: null, form: null, found: null, menu: false, more: false, open: { next: true, ok: true }, all: {}, drafts: {}, toast: "", error: "", lost: false, busy: false };
+const S = { projects: [], person: "", at: 0, view: null, sel: null, form: null, found: null, menu: false, more: false, open: { change: true, next: true, ok: true }, all: {}, drafts: {}, toast: "", error: "", lost: false, busy: false };
 
 /* ---- data ---- */
 async function call(path, body) {
@@ -124,7 +124,7 @@ const items = () => {
     return { ...r, key: r.id, kind: KIND[r.state] || "hold", t: p.title || r.name, d: p.summary || r.description, n: p.note || r.note, qs: r.questions.map((q, i) => (p.questions || [])[i] || q), rows: r.checks.map((c) => ({ ...c, t: c.plain || c.statement })), reworded: !!(p.title || p.summary || p.note || (p.questions || []).some(Boolean) || r.checks.some((c) => c.plain)) };
   });
   const work = S.view.other_work.filter((w) => w.state !== "set_aside").map((w) => ({ ...w, key: "w:" + w.name, kind: KIND[w.state] || "hold", t: w.name, n: w.note, qs: [], rows: [], said: [], reported: [] }));
-  const bugs = S.view.findings.map((f) => ({ ...f, key: "f:" + f.id, kind: "bug", t: f.title, n: "Testing found this problem, and it isn’t part of any plan." + (f.severity ? " It is rated " + f.severity + "." : ""), qs: [], rows: [], said: [], reported: [], actions: [] }));
+  const bugs = S.view.findings.map((f) => ({ ...f, key: "f:" + f.id, kind: "bug", t: f.title, n: "Testing found this problem, and it isn’t part of any plan." + (f.severity ? " It is rated " + f.severity + "." : ""), qs: [], rows: [], said: [], reported: [], actions: f.actions || [] }));
   return [...list, ...work, ...bugs];
 };
 const action = (i, id) => i.actions.find((a) => a.id === id);
@@ -158,6 +158,8 @@ async function act(item, a, values, done) {
     const next = items().find((i) => i.key === item.key);
     if (next && ["ask", "draft"].includes(next.kind) && item.kind === "ask") go(item.key);
     else go("");
+    // Asking for a change means wanting it written, so that takes no second press.
+    if (values.change && S.view.agent && !running()) await revise();
     load(true);
   } catch (e) {
     S.busy = false; S.error = e.message;
@@ -170,7 +172,7 @@ async function act(item, a, values, done) {
 function finished(job) {
   if (job.state === "failed") return false;
   const made = job.requirement;
-  S.toast = job.kind === "build" ? job.said || "The agent is done." : made.created ? "The plan for “" + made.name + "” is ready." : "“" + made.name + "” covers that already.";
+  S.toast = job.kind === "revise" ? "The plan is rewritten. It needs your yes again." : !made ? job.said || "The agent is done." : made.created ? "The plan for “" + made.name + "” is ready." : "“" + made.name + "” covers that already.";
   if (made && !S.sel && !Object.values(S.drafts).some((d) => d.trim())) { go(made.id); return true; }
   return false;
 }
@@ -180,7 +182,7 @@ async function start(path, body) {
   try { S.view = (await call(path, { project: S.at, ...body })).view; delete S.drafts.idea; S.toast = ""; S.busy = false; if (S.sel) go(""); else draw(true); }
   catch (e) { S.busy = false; S.error = e.message; draw(true); }
 }
-const build = () => start("/api/build", {});
+const build = () => start("/api/build", {}), revise = () => start("/api/revise", {});
 const running = (kind) => { const j = S.view.job; return !!j && j.state === "running" && (!kind || j.kind === kind); };
 
 const pressed = (label) => "Pressed “" + label + "” on the page.";
@@ -227,25 +229,25 @@ function make() {
   const send = (e) => { e.preventDefault(); const words = (S.drafts.idea || "").trim(); if (words) start("/api/propose", { words }); }, j = S.view.job;
   return h("section", { class: "idea stack", "aria-label": "Ask for something" },
     running("idea") ? h("div", { class: "card", role: "status", style: "flex-direction:row;align-items:center;gap:16px" }, h("span", { class: "dot think", "aria-hidden": "true" }), h("div", {}, h("div", { class: "b" }, "Working out what that means"), h("div", { class: "mute small" }, "You said “" + j.words + "”. This can take a few minutes, and you can close the page.")))
-      : [h("form", { class: "say ideabox", onsubmit: send }, typed("idea", { rows: 1, placeholder: "What should it do next?", "aria-label": "What should it do next?", enterkeyhint: "send", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e); } }), h("button", { class: "send", type: "submit", "aria-label": "Send your idea", disabled: S.busy || running() }, icon(UP))), h("p", { class: "mute small" }, running() ? "You can send it when the agent is done building." : "You’ll see a plan before anything is built.")],
-    j && j.state === "failed" && S.hidden !== j.id && h("div", { class: "note bad", role: "alert" }, h("div", { class: "b" }, j.kind === "idea" ? "That didn’t become a plan" : "The build stopped"), h("div", { class: "small", style: "white-space:pre-wrap" }, j.said), h("button", { class: "link", onclick: () => { S.hidden = j.id; if (j.words && !S.drafts.idea) S.drafts.idea = j.words; draw(); } }, j.words ? "Try again" : "Close")));
+      : [h("form", { class: "say ideabox", onsubmit: send }, typed("idea", { rows: 1, placeholder: "What should it do next?", "aria-label": "What should it do next?", enterkeyhint: "send", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e); } }), h("button", { class: "send", type: "submit", "aria-label": "Send your idea", disabled: S.busy || running() }, icon(UP))), h("p", { class: "mute small" }, running() ? "You can send it when the agent is done." : "You’ll see a plan before anything is built.")],
+    j && j.state === "failed" && S.hidden !== j.id && h("div", { class: "note bad", role: "alert" }, h("div", { class: "b" }, j.kind === "idea" ? "That didn’t become a plan" : j.kind === "revise" ? "The plan wasn’t changed" : "The build stopped"), h("div", { class: "small", style: "white-space:pre-wrap" }, j.said), h("button", { class: "link", onclick: () => { S.hidden = j.id; if (j.words && !S.drafts.idea) S.drafts.idea = j.words; draw(); } }, j.words ? "Try again" : "Close")));
 }
 
 function sky(list) {
   const need = list.filter((i) => WAITS.includes(i.kind));
-  const outer = [...need, ...list.filter((i) => i.kind === "build"), ...list.filter((i) => i.kind === "next")];
+  const outer = [...need, ...list.filter((i) => ["build", "change"].includes(i.kind)), ...list.filter((i) => i.kind === "next")];
   const ok = list.filter((i) => i.kind === "ok"), inner = [...ok, ...list.filter((i) => ["aside", "unread"].includes(i.kind))];
   const shown = inner.slice(0, 53), m = shown.length, two = m > 14, rad = two ? [25, 34.5] : [28], first = two ? Math.round(m * 25 / 59.5) : m;
   const ringed = outer.slice(0, 36), few = ringed.length <= 4, corner = [-62, 62, 118, -118], out = [];
   const put = (i, r, deg, hit, label) => {
     const x = 50 + r * Math.cos(deg * Math.PI / 180), y = 50 + r * Math.sin(deg * Math.PI / 180);
-    const waits = WAITS.includes(i.kind), hollow = ["next", "aside", "unread", "build"].includes(i.kind), size = waits ? 18 : two && r < 40 ? 11 : 14, c = color(i.kind);
-    out.push(h("button", { class: "node" + (waits ? " w" : ""), onclick: () => go(i.key), title: i.t, "aria-label": i.t + ". " + WORD[i.kind], tabindex: -1, style: `left:${x}%;top:${y}%;width:${hit}px;height:${hit}px;margin:${-hit / 2}px 0 0 ${-hit / 2}px` }, h("i", { style: `width:${size}px;height:${size}px;background:${hollow ? "var(--bg)" : c};border:${hollow ? "2px " + (i.kind === "build" ? "dotted " : "solid ") + c : "0"}` })));
+    const waits = WAITS.includes(i.kind), hollow = ["next", "aside", "unread", "build", "change"].includes(i.kind), size = waits ? 18 : two && r < 40 ? 11 : 14, c = color(i.kind);
+    out.push(h("button", { class: "node" + (waits ? " w" : ""), onclick: () => go(i.key), title: i.t, "aria-label": i.t + ". " + WORD[i.kind], tabindex: -1, style: `left:${x}%;top:${y}%;width:${hit}px;height:${hit}px;margin:${-hit / 2}px 0 0 ${-hit / 2}px` }, h("i", { style: `width:${size}px;height:${size}px;background:${hollow ? "var(--bg)" : c};border:${hollow ? "2px " + (["build", "change"].includes(i.kind) ? "dotted " : "solid ") + c : "0"}` })));
     if (label) out.push(h("span", { class: "tag", "aria-hidden": "true", style: `left:${Math.min(80, Math.max(20, x))}%;top:${y + (y < 50 ? -7.5 : 7.5)}%;color:${c}` }, i.t));
   };
   ringed.forEach((i, k) => put(i, 43, few ? corner[k] : -62 + 360 * k / ringed.length, ringed.length > 20 ? 24 : 44, few || k === 0));
   shown.forEach((i, k) => { const r = k < first ? 0 : 1, c = r ? m - first : first, j = r ? k - first : k; put(i, rad[r], -90 + 360 * j / Math.max(c, 1), two ? 24 : 44, false); });
-  const legend = [["Needs you", need.length, "var(--ask)", ""], ["Being built", list.filter((i) => i.kind === "build").length, "var(--teal)", "dotted"], ["Up next", list.filter((i) => i.kind === "next").length, "var(--teal)", "solid"], ["Works", ok.length, "var(--teal)", ""], ["Can’t be checked", inner.length - ok.length, "var(--mute)", "solid"]];
+  const legend = [["Needs you", need.length, "var(--ask)", ""], ["Being built", list.filter((i) => i.kind === "build").length, "var(--teal)", "dotted"], ["Being changed", list.filter((i) => i.kind === "change").length, "var(--teal)", "dotted"], ["Up next", list.filter((i) => i.kind === "next").length, "var(--teal)", "solid"], ["Works", ok.length, "var(--teal)", ""], ["Can’t be checked", inner.length - ok.length, "var(--mute)", "solid"]];
   const cut = inner.length - m + outer.length - ringed.length;
   return h("section", { class: "sky" + (S.sel ? " away" : ""), "aria-label": "Map of your product" },
     h("div", { class: "map" }, h("div", { "aria-hidden": "true", style: "inset:8%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 66%)" }), [7, ...rad.map((r) => 50 - r)].map((i) => h("div", { class: "ring", "aria-hidden": "true", style: `inset:${i}%` })),
@@ -267,7 +269,7 @@ function home(list) {
   return [
     h("section", { class: "needs stack", "aria-label": "Needs you" }, need.length ? [lead(need[0]), (S.more ? rest : rest.slice(0, cap)).map(row), !S.more && rest.length > cap && press("Show " + (rest.length - cap) + " more", "link", () => { S.more = true; draw(); })] : h("div", { class: "note mute" }, "You have nothing to answer or try."), (S.view.notices || []).map((n) => h("div", { class: "note small mute" }, n)), make()),
     sky(list),
-    h("section", { class: "lists" }, group("build", "Being built", by("build"), RING), group("next", "Up next", by("next"), RING, "", S.view.agent && !running() && h("div", { style: "margin-top:14px" }, press("Start building", "mid", build))), group("unread", "Not compared with the code yet", by("unread"), DASH), group("ok", "What it does today", newest, TICK), group("aside", "Can’t be checked automatically", by("aside"), DASH, "The tools can’t confirm these on their own, so they aren’t counted as working."), group("no", "Turned down", by("no"), CROSS)),
+    h("section", { class: "lists" }, group("build", "Being built", by("build"), RING), group("change", "Being changed", by("change"), RING), group("next", "Up next", by("next"), RING, "", S.view.agent && !running() && h("div", { style: "margin-top:14px" }, press("Start building", "mid", build))), group("unread", "Not compared with the code yet", by("unread"), DASH), group("ok", "What it does today", newest, TICK), group("aside", "Can’t be checked automatically", by("aside"), DASH, "The tools can’t confirm these on their own, so they aren’t counted as working."), group("no", "Turned down", by("no"), CROSS)),
   ];
 }
 
@@ -283,25 +285,30 @@ function choices(i) {
   if (S.view.read_only) return h("p", { class: "mute small" }, "You can look at this project here, but not change it.");
   if (S.form === "reject") return h("div", { class: "stack" }, h("h3", {}, "Why not?"), typed(i.key + ":no", { class: "field", placeholder: "You can leave this empty", "aria-label": "Why not? You can leave this empty" }), press("Drop it", "big", () => act(i, a("reject"), { reason: reason(i.key + ":no", "No, drop it") }, "Turned down.")), press("Cancel", "low", form(null)));
   if (S.form === "problem") return a("send_back") ? problemForm(i, a("send_back"), "What’s off?", "Send it back") : problemForm(i, a("report_problem"), "What’s off?", "Report it");
+  const words = (name, title, hint, label, field, id, done, extra) => S.form === name && h("div", { class: "stack" }, h("h3", {}, title), extra && h("p", { class: "mute" }, extra), typed(i.key + ":" + name, { class: "field", placeholder: hint, "aria-label": title }), press(label, "big", () => { const text = (S.drafts[i.key + ":" + name] || "").trim(); if (!text) { S.error = "Write a few words first."; draw(); } else act(i, a(id), { [field]: text }, done); }), press("Cancel", "low", form(null)));
+  const asked = words("change", "What should change?", "Say it in your own words", "Ask for the change", "change", "request_change", "Noted. The plan has to be rewritten next.", ["next", "ok"].includes(i.kind) ? "Your earlier yes no longer counts. You’ll be asked again." : "") || words("fix", "What should happen instead?", "Say it in your own words", "Plan a fix", "reason", "request_fix", "There’s a plan to approve now.") || words("leave", "Why is it fine as it is?", "Say it in your own words", "Leave it", "reason", "leave", "Left as it is.");
+  if (asked) return asked;
+  const alter = a("request_change") && press("Change it", "low", form("change"));
   if (S.found) return h("div", { class: "stack" }, S.found.length ? S.found.map((c) => [h("h3", {}, "Is this the one?"), h("div", { class: "note" }, h("div", { class: "b" }, c.name), c.description && h("div", {}, c.description), h("div", { class: "mute small" }, c.location)), press("Yes, that’s it", "big", () => act(i, a("approve_mapping"), { candidate: c.candidate, digest: c.digest, reason: pressed("Yes, that’s it") }, "Linked. Its checks come next."))]) : h("div", { class: "note" }, "The tools can’t tell which code does this. Your agent can link it with you."), press("Go back", "low", () => { S.found = null; draw(); }));
   const look = async () => { const c = await act(i, a("review_mapping"), {}); if (c) { S.found = c; draw(); } };
   const no = a("reject") && press("No, drop it", "low", form("reject"));
   switch (i.kind) {
-    case "ask": return h("div", { class: "stack" }, i.qs.map((q, n) => [h("h3", {}, q), answerBox(i, n)]), no);
+    case "ask": return h("div", { class: "stack" }, i.qs.map((q, n) => [h("h3", {}, q), answerBox(i, n)]), alter, no);
     case "draft": {
       const quick = a("approve_and_queue"), yes = quick || a("approve"), label = quick ? "Yes, build it" : "Yes, that’s what I want";
-      return h("div", { class: "stack" }, yes && press(label, "big", () => act(i, yes, { reason: pressed(label) }, quick ? "Approved. It’s up next." : "Approved.")), no, h("p", { class: "mute small" }, "Nothing is built until you say yes."));
+      return h("div", { class: "stack" }, yes && press(label, "big", () => act(i, yes, { reason: pressed(label) }, quick ? "Approved. It’s up next." : "Approved.")), a("request_change") && press("Change it", "mid", form("change")), no, h("p", { class: "mute small" }, "Nothing is built until you say yes."));
     }
-    case "decide": return h("div", { class: "stack" }, h("h3", {}, "Is this already in the product?"), a("decide_missing") && press("No, build it", "mid", () => act(i, a("decide_missing"), { reason: pressed("No, build it"), evidence: "The page showed: " + (i.note || i.ask) }, "It’s up next.")), a("review_mapping") && press("Yes, it’s already there", "mid", look));
+    case "decide": return h("div", { class: "stack" }, h("h3", {}, "Is this already in the product?"), a("decide_missing") && press("No, build it", "mid", () => act(i, a("decide_missing"), { reason: pressed("No, build it"), evidence: "The page showed: " + (i.note || i.ask) }, "It’s up next.")), a("review_mapping") && press("Yes, it’s already there", "mid", look), alter);
     case "hold": {
       const lift = i.actions.filter((x) => x.id === "unblock");
-      return h("div", { class: "stack" }, a("review_mapping") && press("Show me the code", "mid", look), lift.map((x) => press(lift.length > 1 ? "Sorted: " + x.command[x.command.length - 1] : "It’s sorted, carry on", "big", () => act(i, x, {}, "Back in line."))), !lift.length && !a("review_mapping") && h("p", { class: "mute" }, "The plan has to change first. Tell your agent how. This page can’t do that yet."));
+      return h("div", { class: "stack" }, a("confirm_built") && [h("h3", {}, "Does it do what you wanted?"), press("Yes, it does", "big", () => act(i, a("confirm_built"), { reason: pressed("Yes, it does") }, "Checked."))], a("request_change") && press("Change the plan", "big", form("change")), a("review_mapping") && press("Show me the code", "mid", look), lift.map((x) => press(lift.length > 1 ? "Sorted: " + x.command[x.command.length - 1] : "It’s sorted, carry on", "big", () => act(i, x, {}, "Back in line."))), !lift.length && !["review_mapping", "confirm_built", "request_change"].some(a) && h("p", { class: "mute" }, "The plan has to change first. Tell your agent how. This page can’t do that yet."));
     }
-    case "bug": return h("p", { class: "mute" }, "Tell your agent whether to fix it. This page can’t record that yet.");
+    case "bug": return a("request_fix") || a("leave") ? h("div", { class: "stack" }, h("h3", {}, "Should it be fixed?"), a("request_fix") && press("Yes, plan a fix", "mid", form("fix")), a("leave") && press("No, leave it", "mid", form("leave"))) : h("p", { class: "mute" }, "Tell your agent whether to fix it. This page can’t record that yet.");
     case "ready": return h("div", { class: "stack" }, h("h3", {}, "Does it do what you wanted?"), press("Looks right", "big", () => act(i, a("accept"), { reason: pressed("Looks right") }, "Done. It now counts as working.")), press("Something’s off", "mid", form("problem")));
-    case "ok": return a("report_problem") ? press("Something’s off", "mid", form("problem")) : null;
+    case "ok": return a("report_problem") ? h("div", { class: "stack" }, press("Something’s off", "mid", form("problem")), alter) : null;
     case "unread": return a("compare") ? press("Compare it with the code", "big", () => act(i, a("compare"), {}, "Compared.")) : null;
-    case "next": return S.view.agent ? h("div", { class: "stack" }, running() ? h("p", { class: "mute" }, "An agent is working. This one waits its turn.") : [press("Start building", "big", build), h("p", { class: "mute small" }, "The agent takes the most important thing that is up next, which may be a different one.")]) : h("p", { class: "mute small" }, "An agent can build this next. Start one on your computer: this page can’t yet.");
+    case "next": return S.view.agent ? h("div", { class: "stack" }, running() ? h("p", { class: "mute" }, "An agent is working. This one waits its turn.") : [press("Start building", "big", build), h("p", { class: "mute small" }, "The agent takes the most important thing that is up next, which may be a different one.")], alter) : h("div", { class: "stack" }, h("p", { class: "mute small" }, "An agent can build this next. Start one on your computer."), alter);
+    case "change": return S.view.agent ? h("div", { class: "stack" }, running() ? h("p", { class: "mute" }, running("revise") ? "An agent is rewriting the plan. You’ll be asked again when it’s done." : "An agent is working on something else first.") : [h("p", {}, "An agent has to rewrite the plan before you can approve it."), press("Rewrite it now", "big", revise)]) : h("p", { class: "mute small" }, "An agent has to rewrite the plan. Ask yours to do that, and then you’ll be asked again.");
     case "build": return h("p", { class: "mute small" }, "You’ll be asked to try it when it’s done.");
     default: return null;
   }
@@ -333,7 +340,7 @@ function draw(moved) {
   const list = items(), v = S.view, P = S.projects[S.at], need = v ? v.summary.needs_you : 0;
   const by = (k) => list.filter((i) => i.kind === k).length, sub = [];
   if (v) {
-    sub.push(by("build") ? num(by("build"), "thing is", "things are") + " being built." : running("build") ? "An agent is getting to work." : "Nothing is being built right now.");
+    sub.push(by("build") ? num(by("build"), "thing is", "things are") + " being built." : running("build") ? "An agent is getting to work." : running("revise") ? "An agent is changing a plan." : "Nothing is being built right now.");
     if (!need && by("next")) sub.push(num(by("next"), "thing is", "things are") + " up next.");
   }
   const name = v ? v.project.name : P ? P.name : "Your products";

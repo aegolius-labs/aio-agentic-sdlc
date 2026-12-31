@@ -1,14 +1,20 @@
-"""`aio-sdlc propose`: a person's words become one requirement that waits for them."""
+"""`aio-sdlc propose` and `revise`: a person's words become a plan that waits for them."""
 
 import asyncio
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
 from aio_agentic_sdlc import idea_intake
 from aio_agentic_sdlc.dag_manager import DAGManager
-from aio_agentic_sdlc.idea_intake import IntakeError, propose_requirement
+from aio_agentic_sdlc.idea_intake import (
+    IntakeError,
+    propose_requirement,
+    revise_requested,
+)
+from aio_agentic_sdlc.intent_store import answer_question_file, request_change_file
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, WORKSPACE_DIR
 
 DRAFT = {
@@ -126,3 +132,78 @@ def test_words_must_be_there_and_fit(replies, words):
     with pytest.raises(IntakeError):
         _propose(words)
     assert not replies[1]
+
+
+def _change(name, words):
+    node = _nodes()[name]
+    request_change_file(
+        INTENTION_DAG_FILE,
+        node.id,
+        change=words,
+        requested_by="Sam",
+        requested_at=datetime.now(timezone.utc),
+        expected_revision=node.intent.revision_history[-1].revision,
+        generator_version="test",
+    )
+
+
+def test_a_change_is_worked_in_and_waits_for_a_new_yes(replies):
+    waiting, asked = replies
+    waiting.append(DRAFT)
+    _propose()
+    answer_question_file(
+        INTENTION_DAG_FILE,
+        _nodes()["Guest list"].id,
+        question=DRAFT["questions"][0],
+        answer="No.",
+        answered_by="Sam",
+        answered_at=datetime.now(timezone.utc),
+        expected_revision=1,
+        generator_version="test",
+    )
+    _change("Guest list", "Also what they can't eat")
+    before = _nodes()["Guest list"].intent
+    waiting.append(
+        {
+            "description": "Remembers guests and what they can't eat.",
+            "checks": [DRAFT["checks"][0], "A guest can have food they avoid"],
+            "assumptions": [],
+            "questions": [DRAFT["questions"][0], "Allergies only?"],
+        }
+    )
+
+    (found,) = asyncio.run(revise_requested())
+
+    assert found["error"] is None and "Also what they can't eat" in asked[-1]
+    node = _nodes()["Guest list"]
+    intent = node.intent
+    assert node.description == "Remembers guests and what they can't eat."
+    assert intent.approval.state.value == "review_required"
+    assert intent.provenance == before.provenance
+    assert intent.revision_history[:-1] == before.revision_history
+    # Evidence belongs to an id, so a check with another text gets another id.
+    assert [c.id for c in intent.acceptance_criteria] == ["GUEST-LIST-AC1", "R4-AC2"]
+    # The answer that Sam gave stays, and isn't asked for again.
+    assert [(a.question, a.resolution) for a in intent.ambiguities] == [
+        (DRAFT["questions"][0], "No."),
+        ("Allergies only?", None),
+    ]
+    assert asyncio.run(revise_requested()) == []
+
+
+def test_a_change_that_fails_waits_and_stops_no_other(replies):
+    waiting, _ = replies
+    other = {**DRAFT, "name": "Table plan"}
+    waiting += [DRAFT, other]
+    _propose()
+    _propose("Seat my guests")
+    _change("Guest list", "Something")
+    _change("Table plan", "Round tables")
+    waiting += ["Sorry.", {"checks": []}, {k: other[k] for k in ("description",)}]
+    waiting.append({"description": "Seats guests.", "checks": ["Tables are round"]})
+
+    results = asyncio.run(revise_requested())
+
+    assert [bool(r["error"]) for r in results] == [True, False]
+    states = {name: n.intent.approval.state.value for name, n in _nodes().items()}
+    assert states == {"Guest list": "draft", "Table plan": "review_required"}

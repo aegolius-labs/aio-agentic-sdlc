@@ -25,6 +25,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from email.errors import HeaderParseError
 from email.header import decode_header, make_header
@@ -41,7 +42,7 @@ LISTEN_ON = "127.0.0.1"
 DEFAULT_PORT = 8790
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 MODULES = {"aio-sdlc": "cli", "dag-tool": "dag_cli"}
-# `build` starts an agent, so it is a job. `revise` needs a whole Intent IR.
+# `build` and `revise_requested` start an agent, so they are jobs. `revise` needs a whole Intent IR.
 OFFERED = frozenset(
     {
         "approve_and_queue",
@@ -56,13 +57,18 @@ OFFERED = frozenset(
         "send_back",
         "report_problem",
         "unblock",
+        "request_change",
+        "request_fix",
+        "leave",
+        "confirm_built",
     }
 )
 MAX_BODY = 64 * 1024
 MAX_VALUE = 4_000
 COMMAND_SECONDS = 180
-IDEA, BUILD = "idea", "build"
-JOB_SECONDS = {IDEA: 15 * 60, BUILD: 2 * 60 * 60}
+IDEA, BUILD, REVISE = "idea", "build", "revise"
+JOBS = (IDEA, BUILD, REVISE)
+JOB_SECONDS = {IDEA: 15 * 60, BUILD: 2 * 60 * 60, REVISE: 60 * 60}
 MAX_SAID = 1_500
 # The view also depends on the code, which this doesn't watch. So read again at times.
 KEEP_SECONDS = 30
@@ -92,6 +98,13 @@ def _stamp(entry: dict[str, Any]) -> str:
 
     text = json.dumps(entry, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _entries(view: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """Yield everything in the view that can carry actions."""
+
+    for part in ("requirements", "other_work", "findings"):
+        yield from view[part]
 
 
 def fill(command: list[str], values: dict[str, str]) -> list[str]:
@@ -158,7 +171,7 @@ class Project:
                 if now - self._kept[1] < KEEP_SECONDS:
                     return self._kept[2]
             view = project_view(self.root)
-            for entry in (*view["requirements"], *view["other_work"]):
+            for entry in _entries(view):
                 entry["actions"] = [
                     action
                     for action in entry["actions"]
@@ -184,7 +197,7 @@ class Project:
         )
 
     def start(self, kind: str, words: str = "") -> None:
-        """Start an agent that drafts a requirement, or builds the next one."""
+        """Start an agent that drafts, builds or rewrites a requirement."""
 
         if self.agent is None:
             raise Refused(403, "This page may not start an agent here.")
@@ -193,11 +206,11 @@ class Project:
             raise Refused(400, "Say what you want first.")
         if len(words) > MAX_VALUE or "\0" in words:
             raise Refused(400, "That is too long.")
-        command = ["apply"]
+        command = ["revise" if kind == REVISE else "apply"]
         if kind == IDEA:
             command = ["propose", "--format", "json", "--", words]
         with self._lock:
-            if self._busy(IDEA, BUILD):
+            if self._busy(*JOBS):
                 raise Refused(409, "An agent is still working. Wait until it is done.")
             job = {
                 "id": secrets.token_hex(8),
@@ -234,7 +247,7 @@ class Project:
                 state = "done"
                 if job["kind"] == IDEA:
                     requirement = json.loads(output.splitlines()[-1])
-                else:
+                elif job["kind"] == BUILD:
                     # What `apply` says itself comes after the agent's own words.
                     last = output.splitlines()[-1] if output else ""
                     said = last if last.startswith("Apply completed") else None
@@ -277,7 +290,7 @@ class Project:
                 403, "This project is only shown here. Nothing can change it."
             )
         view = self.view()
-        for entry in (*view["requirements"], *view["other_work"]):
+        for entry in _entries(view):
             if entry["stamp"] != request.get("stamp"):
                 continue
             for action in entry["actions"]:
@@ -292,9 +305,10 @@ class Project:
         if not isinstance(given, dict):
             raise Refused(400, "The values are not readable.")
         with self._lock:
-            if self._busy(BUILD):
-                # The check after a build looks for approvals that change meanwhile.
-                raise Refused(409, "An agent is building. Answer when it is done.")
+            if self._busy(BUILD, REVISE):
+                # A build is checked for approvals that change meanwhile, and a
+                # revision must not meet an answer to the version before it.
+                raise Refused(409, "An agent is working. Answer when it is done.")
             action = self._find(request)
             values = {**given, "person": person}
             for name in action["needs"]:
@@ -341,7 +355,7 @@ class Project:
         if not self.sample:
             raise Refused(403, "Only the sample can be started again.")
         with self._lock:
-            if self._busy(IDEA, BUILD):
+            if self._busy(*JOBS):
                 raise Refused(409, "An agent is still working. Wait until it is done.")
             self.job = None
             self.root.mkdir(parents=True, exist_ok=True)
@@ -504,8 +518,8 @@ class _Handler(BaseHTTPRequestHandler):
         if self.path == "/api/propose":
             project.start(IDEA, request.get("words"))
             return {"view": project.shown()}
-        if self.path == "/api/build":
-            project.start(BUILD)
+        if self.path in ("/api/build", "/api/revise"):
+            project.start(BUILD if self.path == "/api/build" else REVISE)
             return {"view": project.shown()}
         raise Refused(404, "There is nothing here.")
 
@@ -523,7 +537,7 @@ class UiServer(ThreadingHTTPServer):
         super().__init__((LISTEN_ON, port), _Handler)
 
 
-# aio-sdlc-mapping-approval: {"approved_at":"2026-12-31T01:48:49.181777+00:00","approved_by":"Felix","candidate_reality_id":"8c34d223-0734-5d19-8fb0-0ff64338286e","evidence_digest":"8c7a9358b633129f5803ccf1499c680e7cf764654ff414d593d7b82ee2eb68da","intent_id":"7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1","rationale":"serve_ui builds the server that shows the projects and records the answers; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/ui_server.py","source_sha256":"d1b06155ef710e7f2ddf1ebc46a9061f76b7e7774bfe1e731f310bb2403b9460","symbol_kind":"function","symbol_name":"serve_ui","symbol_sha256":"c6b0f755d5608552d1912763e22d1a2300197c87fd114c6498fdf71cd4dc00b5"}
+# aio-sdlc-mapping-approval: {"approved_at":"2026-12-31T01:55:28.548024+00:00","approved_by":"Felix","candidate_reality_id":"8c34d223-0734-5d19-8fb0-0ff64338286e","evidence_digest":"668ae343b8e3665b23d42799bd0b076bdb9eacc64c3d88ad12bf07ec690f4352","intent_id":"7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1","rationale":"serve_ui builds the server that shows the projects and records the answers; the rest of its module works out its parts. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/ui_server.py","source_sha256":"43583661676eba87f9a78025a94f05b31488c3b0ad8480cfb3722547da897e23","symbol_kind":"function","symbol_name":"serve_ui","symbol_sha256":"c6b0f755d5608552d1912763e22d1a2300197c87fd114c6498fdf71cd4dc00b5"}
 # aio-sdlc-node: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
 def serve_ui(
     *,
