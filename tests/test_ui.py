@@ -394,6 +394,11 @@ def test_the_server_listens_on_this_computer_only(sample, start):
             "Zoë",
         ),
         ({"Host": "box.example.ts.net"}, None),
+        # An address would end up in the project's files, so it is never the name.
+        (
+            {"Host": "box.example.ts.net", "Tailscale-User-Login": "sam@example.test"},
+            None,
+        ),
         (
             {"Host": "box.example.ts.net", "Tailscale-User-Login": "eve@example.test"},
             None,
@@ -420,6 +425,16 @@ def test_who_may_use_the_page(monkeypatch, headers, expected):
     else:
         with pytest.raises(Refused):
             access.who(headers)
+
+
+def test_an_address_is_no_name():
+    with pytest.raises(ValueError, match="email address"):
+        Access(person="sam@example.test")
+    headers = {
+        "Host": "box.example.ts.net",
+        "Tailscale-User-Login": "sam@example.test",
+    }
+    assert Access(person="Sam", **TAILNET).who(headers) == "Sam"
 
 
 def test_a_tailnet_name_needs_its_user():

@@ -384,8 +384,9 @@ def render_brief_report(report: dict[str, Any]) -> str:
     lines.append("")
     if done:
         lines.append(
-            "Nothing is approved. Give each requirement criteria that can be tested, "
-            "then approve or reject it with `dag-tool intent decide`."
+            "Nothing is approved. Give each requirement criteria that can be tested and "
+            "answer its question. Then approve or reject it with "
+            "`dag-tool intent decide`."
         )
     else:
         lines.append(

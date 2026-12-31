@@ -53,7 +53,11 @@ only with steps that you can do from this page.
 1. Record what the person asked for as a requirement with testable acceptance criteria, and quote
    their words. Propose its impact and effort, each from 1 (low) to 5 (high), with a reason.
 2. Show it to the person and wait. Write no source file, test or stub until they approve it.
+   "Mark them approved" is no approval of requirements they haven't seen here: show each one with its
+   criteria and open questions first, then ask once for all of them.
 3. Work starts only from an approved requirement that is in the diff and that the person authorized.
+4. Record a decision under the name the person gives you. If you don't know it, ask. Never use an
+   email address, an account name or a guess: the name goes into files that others may read.
 
 ## Coordinate roles
 

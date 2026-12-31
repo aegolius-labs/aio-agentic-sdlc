@@ -80,5 +80,6 @@ The computer must be awake. `tailscale serve --http=80 off` stops it.
 - Another website that you have open can't send an answer, and the page loads nothing
   from other sites.
 
-The name in the records is `--person`, or the name that Tailscale gives. It isn't a
-signature: a person with access to the project's files can write any name there.
+The name in the records is `--person`, or the name that Tailscale gives. An email address
+is refused, because the records are part of your project's files. The name isn't a
+signature: a person with access to those files can write any name there.

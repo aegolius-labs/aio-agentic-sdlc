@@ -61,13 +61,23 @@ Then see whether any code looks like it:
 dag-tool intent find-code --node-id <guid>
 ```
 
+Answer each open question first. A requirement can't be approved while one is open:
+
+```bash
+dag-tool intent answer --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
+  --question "<the question, word for word>" --answer "Your answer" \
+  --answered-by "Your Name" --expected-revision 1
+```
+
+Each answer adds a revision, so the next command needs the new number.
+
 **Decision 1: is this what you want?** If nothing looks like it, your yes also
 confirms that it isn't built yet:
 
 ```bash
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --decided-by "Your Name" \
-  --rationale "Says what we want." --expected-revision 1 --not-built
+  --rationale "Says what we want." --expected-revision <revision> --not-built
 ```
 
 The command reads your code again before it records that. The match goes by the

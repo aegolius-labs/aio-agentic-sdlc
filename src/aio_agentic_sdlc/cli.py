@@ -32,6 +32,7 @@ from .core import (
     set_status,
     update_item,
 )
+from .person_name import person_name
 from .product_setup import (
     HOSTS,
     KIT_NAMES,
@@ -1249,7 +1250,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T01:58:36.974487+00:00","approved_by":"Felix","evidence_digest":"8b8c700dc7391a65674417ae14440b27e0a317184b0eeeed292deee587274543","rationale":"main only gained the confirm command; it is still the command-line entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"8da366dc98411e92e7c7f25e8c484270926ef59074c6b5e585a69dcc73eb6d50"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"241e5cc0ea3a33813aac18aadb99b8bcd11c9bcc5195836df677a20af0283db3","symbol_kind":"function","symbol_name":"main","symbol_sha256":"ebe27f1484e18387463848c4bdb0b7ac1a756991e516915af8d16634c7e52c03"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T02:42:26.526380+00:00","approved_by":"Felix","evidence_digest":"f31b8b21bb03d345b8026d0ae8dc0cd718bdabedfef0523135f5e977cf51a8bf","rationale":"main only checks the names it is given and gained the confirm command; it is still the command-line entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"98c23e400b00436763aaa660e3d0fb5e59584b8d94b44297fc465aed33c74ad6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"5c897f7e4ff607741a71e27ceda1f60e98858a8074b63d04270dd03c443883b4","symbol_kind":"function","symbol_name":"main","symbol_sha256":"94bab6ce5e5660d365a3d9a8dc716463293bb54ee3f65a417db593086ddc2738"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1501,7 +1502,9 @@ def main():
         help="Approve work that left the diff (Approval Gate); no name lists it",
     )
     p_approve.add_argument("name", nargs="?", help="Item awaiting approval")
-    p_approve.add_argument("--approved-by", help="The person approving")
+    p_approve.add_argument(
+        "--approved-by", type=person_name, help="The person approving"
+    )
     p_approve.add_argument("--rationale", help="Why the work is accepted")
     p_approve.add_argument(
         "--approved-at", help="Timezone-aware ISO-8601 time (default: now)"
@@ -1518,7 +1521,9 @@ def main():
         help="Acceptance criterion the work does not meet (repeatable)",
     )
     p_refuse.add_argument("--reason", required=True, help="What is wrong")
-    p_refuse.add_argument("--refused-by", required=True, help="The person refusing")
+    p_refuse.add_argument(
+        "--refused-by", type=person_name, required=True, help="The person refusing"
+    )
     p_refuse.add_argument(
         "--refused-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
@@ -1534,7 +1539,9 @@ def main():
         help="Acceptance criterion the problem breaks (repeatable)",
     )
     p_reopen.add_argument("--reason", required=True, help="What happens")
-    p_reopen.add_argument("--reported-by", required=True, help="The person reporting")
+    p_reopen.add_argument(
+        "--reported-by", type=person_name, required=True, help="The person reporting"
+    )
     p_reopen.add_argument(
         "--reported-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
@@ -1544,7 +1551,9 @@ def main():
         help="Run a finished build's own tests and, if they pass, record them as proof",
     )
     p_confirm.add_argument("requirement", help="The requirement's GUID")
-    p_confirm.add_argument("--confirmed-by", required=True, help="The person agreeing")
+    p_confirm.add_argument(
+        "--confirmed-by", type=person_name, required=True, help="The person agreeing"
+    )
     p_confirm.add_argument("--reason", required=True, help="Why, in their words")
     p_confirm.add_argument(
         "--confirmed-at", help="Timezone-aware ISO-8601 time (default: now)"
@@ -1557,7 +1566,7 @@ def main():
     p_deliver.add_argument("--commit", help="The commit that carries the work")
     p_deliver.add_argument("--pull-request", help="Its pull request, if any")
     p_deliver.add_argument("--release", help="The release it went out in, if any")
-    p_deliver.add_argument("--recorded-by", help="Who records this")
+    p_deliver.add_argument("--recorded-by", type=person_name, help="Who records this")
     p_deliver.add_argument(
         "--recorded-at", help="Timezone-aware ISO-8601 time (default: now)"
     )

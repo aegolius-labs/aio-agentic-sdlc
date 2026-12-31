@@ -65,6 +65,7 @@ from aio_agentic_sdlc.outside_findings import (
     answer_finding,
     ask_about_outside_findings,
 )
+from aio_agentic_sdlc.person_name import person_option
 from aio_agentic_sdlc.plain_wording import missing_wording, set_wording
 from aio_agentic_sdlc.playbook_brief import (
     BRIEF_FILE,
@@ -355,7 +356,9 @@ def intent_set(file, node_id, payload_file, expected_revision):
     type=click.Choice([ApprovalState.APPROVED.value, ApprovalState.REJECTED.value]),
     help="The person's decision.",
 )
-@click.option("--decided-by", required=True, help="The person deciding.")
+@click.option(
+    "--decided-by", callback=person_option, required=True, help="The person deciding."
+)
 @click.option("--decided-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option("--rationale", required=True, help="Why the person decided this.")
 @click.option(
@@ -474,7 +477,9 @@ def intent_find_code(file, node_id):
 @click.option("--node-id", required=True, help="Node whose question is answered.")
 @click.option("--question", required=True, help="The open question, word for word.")
 @click.option("--answer", required=True, help="The person's answer, in their words.")
-@click.option("--answered-by", required=True, help="The person answering.")
+@click.option(
+    "--answered-by", callback=person_option, required=True, help="The person answering."
+)
 @click.option("--answered-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
     "--expected-revision",
@@ -690,7 +695,12 @@ def intent_apply_migration(project_path, plan_file, output):
 )
 @click.option("--node-id", required=True, help="The requirement to change.")
 @click.option("--change", required=True, help="What should change, in their words.")
-@click.option("--requested-by", required=True, help="The person who wants it.")
+@click.option(
+    "--requested-by",
+    callback=person_option,
+    required=True,
+    help="The person who wants it.",
+)
 @click.option("--requested-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
     "--expected-revision",
@@ -797,7 +807,12 @@ def mapping_review(project_path, intent_id, candidate_reality_id, output_format)
     show_default=True,
     help="Candidate selection mode used by the exact mapping review.",
 )
-@click.option("--approved-by", required=True, help="Identity of the approver.")
+@click.option(
+    "--approved-by",
+    callback=person_option,
+    required=True,
+    help="Identity of the approver.",
+)
 @click.option("--approved-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option("--rationale", required=True, help="Reason for approving this mapping.")
 def mapping_approve(
@@ -977,7 +992,12 @@ def _receipt_problem(receipt):
     required=True,
     help="Evidence digest from the exact receipt review.",
 )
-@click.option("--approved-by", required=True, help="Identity of the approver.")
+@click.option(
+    "--approved-by",
+    callback=person_option,
+    required=True,
+    help="Identity of the approver.",
+)
 @click.option("--approved-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option("--rationale", required=True, help="Reason for refreshing this receipt.")
 def mapping_receipt_refresh(
@@ -1275,9 +1295,18 @@ def evidence():
     help="Where the evidence lives: a path, test node ID or URL.",
 )
 @click.option("--summary", required=True, help="What the evidence shows.")
-@click.option("--recorded-by", required=True, help="Identity recording the evidence.")
+@click.option(
+    "--recorded-by",
+    callback=person_option,
+    required=True,
+    help="Identity recording the evidence.",
+)
 @click.option("--recorded-at", help="Timezone-aware ISO-8601 time (default: now).")
-@click.option("--approved-by", help="The approver; required for approved evidence.")
+@click.option(
+    "--approved-by",
+    callback=person_option,
+    help="The approver; required for approved evidence.",
+)
 def evidence_record(
     project_path,
     intent_id,
@@ -1452,10 +1481,16 @@ def qa_ask(project_path, findings):
     required=True,
     help="Why this was chosen. For new-requirement and leave: the person's words.",
 )
-@click.option("--recorded-by", required=True, help="Identity recording it.")
+@click.option(
+    "--recorded-by",
+    callback=person_option,
+    required=True,
+    help="Identity recording it.",
+)
 @click.option("--recorded-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
     "--approved-by",
+    callback=person_option,
     help="The person deciding. Every disposition needs one.",
 )
 @click.option("--name", help="For new-requirement: its name (default: the title).")
@@ -1749,7 +1784,9 @@ def triage(intention, reality, decisions, max_items, output_format, output, acce
     multiple=True,
     help="What the decision rests on: a path, test or URL. Repeatable.",
 )
-@click.option("--decided-by", required=True, help="The person deciding.")
+@click.option(
+    "--decided-by", callback=person_option, required=True, help="The person deciding."
+)
 @click.option("--decided-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
     "--acceptance/--no-acceptance",

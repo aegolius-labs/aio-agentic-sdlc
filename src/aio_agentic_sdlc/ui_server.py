@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from aio_agentic_sdlc.agent_runtime import RUNTIME_ENV, missing_runtime
+from aio_agentic_sdlc.person_name import PersonNameError, person_name
 from aio_agentic_sdlc.project_view import project_view
 from aio_agentic_sdlc.ui_sample import MARKER
 from aio_agentic_sdlc.workspace import REALITY_DAG_FILE, WORKSPACE_DIR
@@ -426,7 +427,8 @@ class Access:
     ):
         if bool(tailnet_host) != bool(tailnet_user):
             raise ValueError("give both --tailnet-host and --tailnet-user, or neither")
-        self.person = person
+        # The name is written to the project's files, so an address is refused.
+        self.person = person_name(person) if person else None
         self.tailnet_host = (tailnet_host or "").rstrip(".").casefold()
         self.tailnet_user = (tailnet_user or "").casefold()
 
@@ -446,7 +448,14 @@ class Access:
         if headers.get("Tailscale-Funnel-Request") or login != self.tailnet_user:
             raise Refused(403, "This Tailscale user isn't allowed.")
         shown = _decoded(headers.get("Tailscale-User-Name") or "").strip()
-        return self.person or shown or login
+        try:
+            if self.person or shown:
+                return self.person or person_name(shown)
+        except PersonNameError:
+            pass
+        raise Refused(
+            403, "Start the page with --person to say whose answers these are."
+        )
 
 
 class _Handler(BaseHTTPRequestHandler):
