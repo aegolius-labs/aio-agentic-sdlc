@@ -63,6 +63,7 @@ def test_plan_cmd_with_inbox_files(
 
     with (
         patch("aio_agentic_sdlc.cli._require_dags"),
+        patch("aio_agentic_sdlc.cli._revise_requested"),
         patch("aio_agentic_sdlc.orchestrator_loop.authorized_subjects"),
     ):
         plan_cmd(Namespace(decisions=None))

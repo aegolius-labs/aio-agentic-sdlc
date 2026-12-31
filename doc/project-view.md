@@ -100,7 +100,7 @@ Replace it, then start the command without a shell. That way nothing has to be q
 | `approve`, `reject` | Decides on a requirement. `approve` leaves open whether it is already built |
 | `answer` | Answers one open question. There is one action for each, in the order of `questions`. It approves nothing |
 | `request_change` | Sends the requirement back to be rewritten. `change` is what the person wants, in their own words. An earlier approval no longer holds, so tell them that they will be asked again |
-| `revise_requested` | Has an agent rewrite every requirement in `revising`, and handle the documents in the inbox. It takes as long as the agent does. Then the person decides again |
+| `revise_requested` | Has an agent rewrite every requirement in `revising`. It takes as long as the agent does. Then the person decides again |
 | `revise` | Records a revised requirement. `payload_file` is the complete Intent IR |
 | `review_mapping` | Shows the code that may already do it. It gives `candidate` and `digest` |
 | `approve_mapping` | Records that this code does it |

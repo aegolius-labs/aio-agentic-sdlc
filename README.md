@@ -110,6 +110,10 @@ dag-tool doctor
 
 *(Note: `aio-agentic-sdlc` can also be used if you prefer the full name)*
 
+`aio-sdlc ui` shows your projects as a page in your browser and records your answers. It works on a
+phone too. `aio-sdlc ui --sample <empty folder>` gives you a made-up project to try. See
+[the page](doc/ui.md).
+
 `init` asks for a hierarchy and a validation mode only when it runs in a
 terminal. An agent or script gets the defaults (simple hierarchy, flex
 validation) without a prompt, or can choose them explicitly:

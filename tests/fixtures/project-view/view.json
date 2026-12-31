@@ -836,7 +836,7 @@
       "actions": [
         {
           "id": "revise_requested",
-          "command": ["aio-sdlc", "plan"],
+          "command": ["aio-sdlc", "revise"],
           "needs": []
         },
         {
@@ -941,7 +941,7 @@
     }
   ],
   "notices": [],
-  "digest": "c4f29ae465ac3a76300be3c75f2565af58cdc032edb3e61062ce8997cf57f31c",
+  "digest": "c39651a1327bd1513f8c7dac6f5a24bb0da323c06ab9fa02c5f86822eb840bfb",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

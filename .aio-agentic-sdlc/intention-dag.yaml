@@ -5653,6 +5653,147 @@ nodes:
         Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
         recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
+  type: component
+  name: Project Page
+  description: Shows projects as a page in a browser, a phone's included, and records
+    a person's answers with the commands the project view gives.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD
+      statement: '"Keep improving. I want to have something I can test deployed to
+        my laptop or desktop that I can test remotely on my phone (thanks to tailscale)."'
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfc5VQcixZ44Fq2AYQrjyEuE4
+      statement: '"Version 3 is much better, not perfect but better. Let''s go with
+        that for now." (about the user interface mock-up)'
+    assumptions:
+    - The first form is a page in a browser, because a phone opens it without an install.
+    - The person's own Tailscale network carries the page to the phone.
+    ambiguities:
+    - question: 'May the page start an agent? Recommended: only when the server was
+        started with one, and only when the person presses.'
+      status: resolved
+      resolution: Only when the server was started with one, and only when the person
+        presses.
+    confidence: 0.8
+    acceptance_criteria:
+    - id: PAGE-AC1
+      statement: A person can answer a question, approve or turn down a requirement,
+        accept or send back finished work and report a problem from the page, and
+        the project records each answer under their name.
+      required_evidence:
+      - test:page-records-answers
+    - id: PAGE-AC2
+      statement: The page listens on its own computer only, and refuses every request
+        that comes neither from that computer nor from the one named Tailscale user.
+      required_evidence:
+      - test:page-refuses-others
+    - id: PAGE-AC3
+      statement: The page runs only an action that the project view offers for what
+        the person still sees, and nothing in a project that is only shown.
+      required_evidence:
+      - test:page-runs-only-what-is-offered
+    - id: PAGE-AC4
+      statement: A person can try every answer on a made-up project and start it over
+        without touching another folder.
+      required_evidence:
+      - test:page-sample
+    - id: PAGE-AC5
+      statement: A page that was started with an agent runs one agent at a time in
+        a project, and only after the person presses. A page without one starts none.
+      required_evidence:
+      - test:page-starts-agents-on-request
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T01:45:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the person's request for something to test on a phone.
+    - revision: 2
+      recorded_at: '2026-12-31T01:55:25.086262Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
+      summary: 'Approved by Felix: Felix asked for something to test on his phone
+        through Tailscale (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The
+        wording: Recommended by Claude and recorded under Felix''s 2026-12-22 instruction
+        to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T01:55:25.086262Z'
+      rationale: 'Felix asked for something to test on his phone through Tailscale
+        (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The wording: Recommended
+        by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+- id: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
+  type: component
+  name: Idea Intake
+  description: 'Turns a person''s words into one proposed requirement: an agent drafts
+    it, and the framework checks and writes it.'
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD
+      statement: '"Keep improving. I want to have something I can test deployed to
+        my laptop or desktop that I can test remotely on my phone (thanks to tailscale)."'
+    assumptions:
+    - The person says what they want in one message, and an agent drafts the requirement
+      from it.
+    - The framework writes the requirement itself, so the agent needs no permission
+      to change anything.
+    ambiguities: []
+    confidence: 0.8
+    acceptance_criteria:
+    - id: IDEA-AC1
+      statement: A person's words become one requirement that quotes them, has checks
+        a person can see for themselves, and waits for that person's approval.
+      required_evidence:
+      - test:idea-becomes-requirement
+    - id: IDEA-AC2
+      statement: Words that an existing requirement covers add nothing, and the person
+        is told which one it is.
+      required_evidence:
+      - test:idea-already-covered
+    - id: IDEA-AC3
+      statement: A draft that can't be used, or an agent that changed the project's
+        files, leaves no requirement behind and says why.
+      required_evidence:
+      - test:idea-refused
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T01:45:00Z'
+      actor: sdlc_architect
+      generator_version: manage-sdlc
+      summary: Drafted from the person's request for something to test on a phone,
+        for its idea box.
+    - revision: 2
+      recorded_at: '2026-12-31T01:55:26.190394Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
+      summary: 'Approved by Felix: Felix asked for something to test on his phone
+        through Tailscale (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The
+        wording: Recommended by Claude and recorded under Felix''s 2026-12-22 instruction
+        to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_architect
+    generator_version: aio-agentic-sdlc/0.1.dev50+g9da80cef1
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T01:55:26.190394Z'
+      rationale: 'Felix asked for something to test on his phone through Tailscale
+        (cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD). The wording: Recommended
+        by Claude and recorded under Felix''s 2026-12-22 instruction to go with Claude''s
+        recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
 - id: a903a643-6f93-4227-8851-9217b72f5000
   type: module
   name: Built Work Confirmation

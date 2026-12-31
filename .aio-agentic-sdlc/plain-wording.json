@@ -209,6 +209,15 @@
       "Work is gated unless the project chooses bypass, and an unknown mode is refused.": "Work waits for your approval unless you turn that off. An unknown setting is refused.",
       "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
     },
+    "7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1": {
+      "Project Page": "Your projects on your phone",
+      "Shows projects as a page in a browser, a phone's included, and records a person's answers with the commands the project view gives.": "Shows your projects on a page that also works on a phone, and records your answers.",
+      "A person can answer a question, approve or turn down a requirement, accept or send back finished work and report a problem from the page, and the project records each answer under their name.": "You can answer, approve, turn down, accept, send back or report a problem, and it is recorded under your name.",
+      "The page listens on its own computer only, and refuses every request that comes neither from that computer nor from the one named Tailscale user.": "Only this computer and your own Tailscale login can open the page.",
+      "The page runs only an action that the project view offers for what the person still sees, and nothing in a project that is only shown.": "A button only works for what you see now. A project that is only shown can't be changed.",
+      "A person can try every answer on a made-up project and start it over without touching another folder.": "There is a sample to try everything on. Starting it over touches nothing else.",
+      "A page that was started with an agent runs one agent at a time in a project, and only after the person presses. A page without one starts none.": "An agent starts only when you press a button, and only one works at a time."
+    },
     "7bcd1683-2a10-5cbc-ab91-440ea920eaf1": {
       "Intent IR v1": "What a requirement records",
       "Auditable intermediate representation compiled from human intent.": "The record behind each requirement: what you said, what was assumed and what is still open.",
@@ -307,6 +316,13 @@
       "Where accepted specs are kept. A spec can name the Intention node it belongs to.": "Where accepted specifications are kept. Each can name the requirement it belongs to.",
       "Promoting a spec moves it here, and a node ID in a spec that the Intention DAG does not define is reported.": "Accepted specifications move here, and one that names an unknown requirement is reported.",
       "Built, with its criterion's test recorded as evidence. Reality never observes directories or data files, so it can't be mapped. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.": "It is built and tested. Folders and settings files can't be linked to code, so it can't be confirmed there."
+    },
+    "c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24": {
+      "Idea Intake": "Write down an idea",
+      "Turns a person's words into one proposed requirement: an agent drafts it, and the framework checks and writes it.": "Turns what you say into a plan that you can approve or change.",
+      "A person's words become one requirement that quotes them, has checks a person can see for themselves, and waits for that person's approval.": "Your words become one plan that quotes you and waits for your yes.",
+      "Words that an existing requirement covers add nothing, and the person is told which one it is.": "If you already have it, you are told which one it is, and nothing is added.",
+      "A draft that can't be used, or an agent that changed the project's files, leaves no requirement behind and says why.": "If no good plan comes out of it, nothing is added and you are told why."
     },
     "cb02a996-6d3f-5610-9043-b1e768587d84": {
       "Closed-loop Reference Demo": "Demo from start to finish",

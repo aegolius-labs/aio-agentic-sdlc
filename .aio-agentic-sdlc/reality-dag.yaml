@@ -424,6 +424,14 @@ nodes:
   type: component
   name: view_cmd
   description: Function view_cmd
+- id: bfe573ad-8f9e-5e4e-9f79-b73cd9bf6104
+  type: component
+  name: propose_cmd
+  description: Function propose_cmd
+- id: 4bcc2747-b6bd-5b3a-90d9-da2ba371ec6a
+  type: component
+  name: ui_cmd
+  description: Function ui_cmd
 - id: 78ed9163-987c-5da4-9a31-c7f37c938fed
   type: component
   name: block_cmd
@@ -440,6 +448,10 @@ nodes:
   type: component
   name: next_cmd
   description: Function next_cmd
+- id: f0a453dd-dec0-5d27-8d0f-7f734a3690e3
+  type: component
+  name: revise_cmd
+  description: Function revise_cmd
 - id: 5000f46c-c485-585e-8908-17ef0299f3aa
   type: component
   name: plan_cmd
@@ -710,7 +722,7 @@ nodes:
   name: intent_request_change
   description: "Send a requirement back to be rewritten the way a person asked.\n\n\
     \    Their words are kept with it, and an earlier approval no longer holds. An\n\
-    \    agent then revises it (`aio-sdlc plan`), and the person decides again.\n\
+    \    agent then revises it (`aio-sdlc revise`), and the person decides again.\n\
     \    "
 - id: eb4faf78-202c-583f-9e3c-20664c39f163
   type: component
@@ -1470,6 +1482,36 @@ nodes:
   type: component
   name: render_scan
   description: Function render_scan
+- id: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  type: module
+  name: idea_intake.py
+  description: Module src.aio_agentic_sdlc.idea_intake
+- id: 5ee5d7ac-8ca0-586b-98ec-a5b185396a74
+  type: component
+  name: IntakeError
+  description: The words did not become a requirement. The message says why.
+- id: f8687c15-b9fb-51ff-8e60-db9f8973ce53
+  type: entity
+  name: _Draft
+  description: Class _Draft
+- id: 124f3b3b-add8-5d3e-bdd8-9c4431570afd
+  type: entity
+  name: _Already
+  description: Class _Already
+- id: a96a9297-81d2-5eab-889c-b089b0fd8882
+  type: entity
+  name: _Revision
+  description: Class _Revision
+- id: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
+  type: component
+  name: propose_requirement
+  description: Draft one requirement in the current project from a person's words.
+- id: bb322f30-cace-57f1-8cd0-a09ebfc8d075
+  type: component
+  name: revise_requested
+  description: "Rewrite each requirement that a person asked to change.\n\n    Returns\
+    \ them with `error` set where nothing was rewritten: one that fails\n    doesn't\
+    \ stop the others.\n    "
 - id: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   type: module
   name: install_check.py
@@ -1702,8 +1744,9 @@ nodes:
   type: component
   name: update_intent_file
   description: "Create or revise one node's Intent IR without rewriting audit history.\n\
-    \n    A revision never carries a decision. An approval covers only the version\n\
-    \    the person saw, and only ``decide_intent_file`` records one.\n    "
+    \n    A new description can go with it, unless the node is approved.\n\n    A\
+    \ revision never carries a decision. An approval covers only the version\n   \
+    \ the person saw, and only ``decide_intent_file`` records one.\n    "
 - id: d4a43414-8829-5557-8294-91579c883811
   type: component
   name: decide_intent_file
@@ -2688,6 +2731,100 @@ nodes:
   type: component
   name: render_trace_markdown
   description: Render a trace for a reader who does not know the framework.
+- id: 235ab48b-a090-512e-bbb7-df600aaaa867
+  type: module
+  name: ui_sample.py
+  description: Module src.aio_agentic_sdlc.ui_sample
+- id: 9364aef3-fe3d-5a19-83c1-83ec8992b882
+  type: component
+  name: write_sample
+  description: Write the sample into the current folder, which must be empty.
+- id: 4020040c-0297-5da6-9966-3107d9ac83e4
+  type: module
+  name: ui_server.py
+  description: Module src.aio_agentic_sdlc.ui_server
+- id: 144f2120-22c6-542b-90f5-728d1c2f5cf9
+  type: component
+  name: Refused
+  description: A request that can't be done. The message is for the person.
+- id: 340c0251-1709-5b45-a0de-ddabfdf69c49
+  type: component
+  name: __init__
+  description: Function __init__
+- id: efaeb2d1-f980-5fe6-b967-8b0a6efce5d0
+  type: component
+  name: fill
+  description: "Put the values in the command, each joined to its option with `=`.\n\
+    \n    Joined, a value that starts with a dash can't become another option.\n \
+    \   "
+- id: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  type: component
+  name: Project
+  description: One project folder that the page shows.
+- id: 496b362e-fc8b-5005-8d2c-3fe6dc54f6e8
+  type: component
+  name: __init__
+  description: Function __init__
+- id: 514e5d0f-2ef0-53b6-9c62-8fb16964b609
+  type: component
+  name: view
+  description: Return the project view, with what the page may do with each entry.
+- id: f82cc413-5f37-5320-b381-6adf940404a8
+  type: component
+  name: shown
+  description: Return the view with what an agent is doing now.
+- id: 0e2fb4d4-538c-52ed-a67a-466711bb27f9
+  type: component
+  name: start
+  description: Start an agent that drafts, builds or rewrites a requirement.
+- id: 68b1c091-5179-56cc-8c36-3345a8367bfb
+  type: component
+  name: act
+  description: Run one action of the view with the person's values.
+- id: c09c66a2-9314-55f3-911a-84f412dc244a
+  type: component
+  name: write_sample
+  description: Write the sample, and drop the one that is there.
+- id: 6c1881d9-ddd9-5713-a180-96f52a9eb5ec
+  type: component
+  name: Access
+  description: Who may use the page, and under which name their answers are recorded.
+- id: 374380f2-41ad-5203-8149-dc688672dae2
+  type: component
+  name: __init__
+  description: Function __init__
+- id: 108c5025-bf4b-5bd8-af86-b43d538acbb2
+  type: component
+  name: who
+  description: Return the person's name, or refuse the request.
+- id: b077c9e3-5a5a-56ec-b866-b54a3c2aeb4c
+  type: component
+  name: _Handler
+  description: Class _Handler
+- id: 175a8786-a444-5858-b386-d687f55de92d
+  type: component
+  name: log_message
+  description: 'Log nothing: without a console there is nowhere to write it.'
+- id: 37da5572-9f0b-534a-a90f-58a18282117f
+  type: component
+  name: do_GET
+  description: Function do_GET
+- id: 7a4e5895-7b8a-5732-a801-b59c7230607d
+  type: component
+  name: do_POST
+  description: Function do_POST
+- id: c42eabde-7440-55d9-9df2-4fd83ae66d3e
+  type: component
+  name: UiServer
+  description: The page for some projects. It listens on this computer only.
+- id: 15ddd673-4dcf-5564-a675-d6b2fbacd478
+  type: component
+  name: __init__
+  description: Function __init__
+- id: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
+  type: component
+  name: serve_ui
+  description: Return a server that shows these projects and records a person's answers.
 - id: fee102e9-402a-5f60-b755-52181ee23ab6
   type: module
   name: usage_evidence.py
@@ -3291,6 +3428,12 @@ edges:
   target: 6d8145c5-247c-5afe-ac4c-9cc1c0d23f2a
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: bfe573ad-8f9e-5e4e-9f79-b73cd9bf6104
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: 4bcc2747-b6bd-5b3a-90d9-da2ba371ec6a
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 78ed9163-987c-5da4-9a31-c7f37c938fed
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
@@ -3301,6 +3444,9 @@ edges:
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 2e18ad74-77e7-5ead-9e33-d19552b9d86f
+  type: contains
+- source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
+  target: f0a453dd-dec0-5d27-8d0f-7f734a3690e3
   type: contains
 - source: bb5caaf3-7d15-58e8-8f9c-2da3fabddaf3
   target: 5000f46c-c485-585e-8908-17ef0299f3aa
@@ -3985,6 +4131,27 @@ edges:
   type: contains
 - source: 2e8a1562-7e77-4402-992f-f461e8c7161f
   target: 5cd5acc1-80be-5de0-9532-acc83c2b7533
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 5ee5d7ac-8ca0-586b-98ec-a5b185396a74
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: f8687c15-b9fb-51ff-8e60-db9f8973ce53
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 124f3b3b-add8-5d3e-bdd8-9c4431570afd
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: a96a9297-81d2-5eab-889c-b089b0fd8882
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: c4b0f6de-2a53-4d0e-8f7c-6b1f3a9e5d24
+  type: contains
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: bb322f30-cace-57f1-8cd0-a09ebfc8d075
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
@@ -4785,6 +4952,75 @@ edges:
   target: ff1366e5-7159-51ff-b13d-9a97251b4c51
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 235ab48b-a090-512e-bbb7-df600aaaa867
+  type: contains
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: 9364aef3-fe3d-5a19-83c1-83ec8992b882
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: 4020040c-0297-5da6-9966-3107d9ac83e4
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: 144f2120-22c6-542b-90f5-728d1c2f5cf9
+  type: contains
+- source: 144f2120-22c6-542b-90f5-728d1c2f5cf9
+  target: 340c0251-1709-5b45-a0de-ddabfdf69c49
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: efaeb2d1-f980-5fe6-b967-8b0a6efce5d0
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: 496b362e-fc8b-5005-8d2c-3fe6dc54f6e8
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: 514e5d0f-2ef0-53b6-9c62-8fb16964b609
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: f82cc413-5f37-5320-b381-6adf940404a8
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: 0e2fb4d4-538c-52ed-a67a-466711bb27f9
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: 68b1c091-5179-56cc-8c36-3345a8367bfb
+  type: contains
+- source: ceb5c74e-a16e-5951-9339-cb0375d367a8
+  target: c09c66a2-9314-55f3-911a-84f412dc244a
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: 6c1881d9-ddd9-5713-a180-96f52a9eb5ec
+  type: contains
+- source: 6c1881d9-ddd9-5713-a180-96f52a9eb5ec
+  target: 374380f2-41ad-5203-8149-dc688672dae2
+  type: contains
+- source: 6c1881d9-ddd9-5713-a180-96f52a9eb5ec
+  target: 108c5025-bf4b-5bd8-af86-b43d538acbb2
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: b077c9e3-5a5a-56ec-b866-b54a3c2aeb4c
+  type: contains
+- source: b077c9e3-5a5a-56ec-b866-b54a3c2aeb4c
+  target: 175a8786-a444-5858-b386-d687f55de92d
+  type: contains
+- source: b077c9e3-5a5a-56ec-b866-b54a3c2aeb4c
+  target: 37da5572-9f0b-534a-a90f-58a18282117f
+  type: contains
+- source: b077c9e3-5a5a-56ec-b866-b54a3c2aeb4c
+  target: 7a4e5895-7b8a-5732-a801-b59c7230607d
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: c42eabde-7440-55d9-9df2-4fd83ae66d3e
+  type: contains
+- source: c42eabde-7440-55d9-9df2-4fd83ae66d3e
+  target: 15ddd673-4dcf-5564-a675-d6b2fbacd478
+  type: contains
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: fee102e9-402a-5f60-b755-52181ee23ab6
   type: contains
 - source: fee102e9-402a-5f60-b755-52181ee23ab6
@@ -5339,6 +5575,33 @@ edges:
 - source: 2e8a1562-7e77-4402-992f-f461e8c7161f
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 391a970e-235c-5c2e-9563-704be8eea2dc
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 654e7846-a5b4-5627-af8a-6045142b4851
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
 - source: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   target: 391a970e-235c-5c2e-9563-704be8eea2dc
   type: depends_on
@@ -5760,6 +6023,48 @@ edges:
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
   type: depends_on
 - source: 86cde312-d4fb-5694-b5d9-c88e342d4e58
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: dda24752-8c90-5617-8ee2-4727bb22232f
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: 654e7846-a5b4-5627-af8a-6045142b4851
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: e2e2fb7a-6c02-58b2-984c-ffae7f55c32f
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: e9b11ded-370e-5b79-91ef-1737e1f5edeb
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: f4d2f082-e822-4aa6-b74d-38b14bd84c87
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: 483abc2c-fab5-460f-9cd7-47bc25e0d3b3
+  type: depends_on
+- source: 235ab48b-a090-512e-bbb7-df600aaaa867
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
+  type: depends_on
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: d1f05a2f-9120-599e-8dc1-fac029b2ed15
+  type: depends_on
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: 6da36287-ca51-584e-9194-017b07a71b89
+  type: depends_on
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
+  target: 235ab48b-a090-512e-bbb7-df600aaaa867
+  type: depends_on
+- source: 4020040c-0297-5da6-9966-3107d9ac83e4
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: fee102e9-402a-5f60-b755-52181ee23ab6

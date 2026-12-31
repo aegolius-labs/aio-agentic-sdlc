@@ -13,16 +13,20 @@ from pathlib import Path
 
 import pytest
 
-from aio_agentic_sdlc import agent_runtime, cli, core, orchestrator_loop, project_view
+from aio_agentic_sdlc import (
+    agent_runtime,
+    cli,
+    core,
+    idea_intake,
+    orchestrator_loop,
+    project_view,
+)
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.dag_models import Edge, Metadata, Node
 from aio_agentic_sdlc.drift_triage import DriftTriageEngine
 from aio_agentic_sdlc.evidence import EvidenceEvaluator, load_evidence_ledger
-from aio_agentic_sdlc.intent_ir import IntentIR
-from aio_agentic_sdlc.intent_store import update_intent_file
 from aio_agentic_sdlc.qa_findings import findings_digest
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER, hold_for_variance
-from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 from tests.accepted_project import run
 
 FIXTURE = Path(__file__).parent / "fixtures" / "project-view" / "view.json"
@@ -462,20 +466,13 @@ def test_an_agent_rewrites_the_requirement_and_the_person_decides_again(
     told = []
 
     async def agent(instructions, task):
-        if "Sort it by shop." not in task:
-            return  # the inbox, which has a variance report
         told.append(task)
-        dag = DAGManager.load(INTENTION_DAG_FILE)
-        intent = next(n for n in dag.nodes.values() if n.id == wanted["id"]).intent
-        payload = intent.model_dump(mode="json")
-        payload["approval"] = {"state": "review_required"}
-        last = payload["revision_history"][-1]
-        payload["revision_history"].append(
-            last | {"revision": last["revision"] + 1, "summary": "Sorted by shop."}
-        )
-        revised = IntentIR.model_validate(payload)
-        update_intent_file(
-            INTENTION_DAG_FILE, wanted["id"], revised, expected_revision=2
+        return json.dumps(
+            {
+                "description": "Collects what the recipes need, for each shop.",
+                "checks": [first, "The list is sorted by shop"],
+                "questions": ["Which shops do you use?"],
+            }
         )
 
     wanted = _by_name(project_view.project_view(project))["Shopping list"]
@@ -483,16 +480,21 @@ def test_an_agent_rewrites_the_requirement_and_the_person_decides_again(
         "revise_requested",
         "request_change",
     ]
-    monkeypatch.setattr(agent_runtime, "run_agent", agent)
+    first = wanted["checks"][0]["statement"]
+    monkeypatch.setattr(idea_intake, "run_agent", agent)
     monkeypatch.setattr(sys, "argv", ["aio-sdlc", *wanted["actions"][0]["command"][1:]])
 
     cli.main()
 
     (task,) = told
-    assert "Sort it by shop." in task and wanted["id"] in task
+    assert "Sort it by shop." in task and first in task
     assert "still waits for the change" not in capsys.readouterr().err
     found = _by_name(project_view.project_view(project))["Shopping list"]
-    assert found["state"] == "to_approve"
+    assert found["state"] == "question" and found["approval"]["by"] is None
+    assert found["description"] == "Collects what the recipes need, for each shop."
+    # The check that stays keeps its id, and so its evidence. A new one gets its own.
+    old, new = found["checks"]
+    assert old["id"] == wanted["checks"][0]["id"] and new["id"] == "R3-AC2"
     assert "Sort it by shop." in found["said"]
 
 
@@ -531,7 +533,8 @@ def test_a_requirement_the_agent_did_not_rewrite_still_waits(
     async def agent(_instructions, _task):
         pass
 
-    monkeypatch.setattr(agent_runtime, "run_agent", agent)
+    for module in (agent_runtime, idea_intake):  # the inbox has a document too
+        monkeypatch.setattr(module, "run_agent", agent)
     monkeypatch.setattr(sys, "argv", ["aio-sdlc", "plan"])
 
     cli.main()

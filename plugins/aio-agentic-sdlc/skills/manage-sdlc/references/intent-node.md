@@ -121,8 +121,8 @@ dag-tool intent request-change --node-id <guid> --change "<their words>" \
 ```
 
 The requirement is a draft from then on, also if it was approved. Revise it so that it says what they
-asked for, keep the rest and all provenance, and set it back to `review_required`. `aio-sdlc plan` gives
-the same job to an agent.
+asked for, keep the rest and all provenance, and set it back to `review_required`. `aio-sdlc revise`
+gives the same job to an agent.
 
 Before you ask, see whether any code already does it:
 
