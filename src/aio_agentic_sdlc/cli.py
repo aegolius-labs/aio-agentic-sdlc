@@ -942,6 +942,31 @@ def reopen_cmd(args):
         sys.exit(1)
 
 
+def confirm_cmd(args):
+    from .audit_time import audit_time
+    from .built_work import confirm_build
+    from .core import AWAITING_APPROVAL
+
+    try:
+        done = confirm_build(
+            args.requirement,
+            confirmed_by=args.confirmed_by,
+            confirmed_at=audit_time(args.confirmed_at, "--confirmed-at"),
+            reason=args.reason,
+        )
+        print(
+            f"Recorded that '{done['name']}' is implemented by {done['code']}. "
+            f"{len(done['tests'])} test(s) ran and passed, and count as its evidence."
+        )
+        if AWAITING_APPROVAL in done["blockers"]:
+            print(f"It now waits to be accepted: aio-sdlc approve \"{done['task']}\"")
+        elif done["blockers"]:
+            print(f"It is still on hold: {' '.join(done['blockers'])}")
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        sys.exit(1)
+
+
 def usage_cmd(args):
     from . import usage_evidence as usage
 
@@ -1188,7 +1213,7 @@ def migrate_ids_cmd(args):
     print("Migration complete.")
 
 
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-30T15:16:35.207476+00:00","approved_by":"Felix","evidence_digest":"4295de540b5e154c22f80ad0687dad09ae4ac6fcc3a41df7995330aba7a61f1f","rationale":"The symbol keeps its responsibility; it now also records its own use in a project that opted in, or shows a reported problem. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"ecfc86bf6f25247b605a284a7f1179633a08fe17f58a4849559eb437d2c2ff4c"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"d1122317ef57e2c4d2ec2922bc7d176bd75f6a2f21ecbffbfc00d15f1cb282e2","symbol_kind":"function","symbol_name":"main","symbol_sha256":"1b4cb70ac1e1013bfde9fca180226254b91a500de9d43cfc963da246562af077"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","identity_approval":{"approved_at":"2026-11-08T19:50:53+00:00","approved_by":"Felix","candidate_reality_id":"2e6bd533-369f-5cd8-90cd-89b90fe9d973","evidence_digest":"042d131fb9a25313f92725c7e7ed408f1a7d2b932fef4aeda491a477cf864740","intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","rationale":"Felix approved this mapping on the 2026-11-08 follow-up decision card after its evidence digest changed: cli.main is the implementation identity of 'CLI Entrypoint'. Identity only; it does not approve intent or prove acceptance.","schema_version":1,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"e84eb68052b0b0b7ea9dba1979c5f3b6c0d6c16066f835a5bfbaa9dda6cc6986","symbol_kind":"function","symbol_name":"main"},"intent_id":"f24b7477-032b-4f93-abcf-9b1c70627900","maintenance_approval":{"approved_at":"2026-12-31T01:51:42.179446+00:00","approved_by":"Felix","evidence_digest":"a7e1a0c79535772b83abde4bcb8aea6ffd00803a66f2c5b0ff3a40e91932bf6c","rationale":"main only gained the confirm command; it is still the command-line entry point. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"5674cb7bb34d063fa2dcb4e9fed4f1c8b5fdb2b24febde418892a622ed9447f6"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/cli.py","source_sha256":"ddf6798a8d615ec09c62e2a6b4a81f479153a6d62d9975642ffde26e928aaa93","symbol_kind":"function","symbol_name":"main","symbol_sha256":"6b01d416599e818cc9319443f458b5337b97624440203cf74cb6ed006eaf3403"}
 # aio-sdlc-node: f24b7477-032b-4f93-abcf-9b1c70627900
 def main():
     parser = argparse.ArgumentParser(description="Deterministic backlog manager.")
@@ -1418,6 +1443,17 @@ def main():
         "--reported-at", help="Timezone-aware ISO-8601 time (default: now)"
     )
 
+    p_confirm = subparsers.add_parser(
+        "confirm",
+        help="Run a finished build's own tests and, if they pass, record them as proof",
+    )
+    p_confirm.add_argument("requirement", help="The requirement's GUID")
+    p_confirm.add_argument("--confirmed-by", required=True, help="The person agreeing")
+    p_confirm.add_argument("--reason", required=True, help="Why, in their words")
+    p_confirm.add_argument(
+        "--confirmed-at", help="Timezone-aware ISO-8601 time (default: now)"
+    )
+
     p_deliver = subparsers.add_parser(
         "deliver", help="Record where accepted work went; no name lists what waits"
     )
@@ -1519,6 +1555,8 @@ def main():
                 refuse_cmd(args)
             elif args.command == "reopen":
                 reopen_cmd(args)
+            elif args.command == "confirm":
+                confirm_cmd(args)
             elif args.command == "deliver":
                 deliver_cmd(args)
             elif args.command == "migrate-state":

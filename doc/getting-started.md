@@ -123,6 +123,20 @@ the Architect propose a revision. Then approve it and repeat decision 2.
 
 ## 4. Show that it is done
 
+The agent ends its work by naming the code and a test for each check. If it named
+all of them, one command proves the build:
+
+```bash
+aio-sdlc confirm <guid> --confirmed-by "Your Name" --reason "This is the export."
+```
+
+It runs those tests itself. If they all pass, it records decision 3 below and the
+evidence, and you go on to decision 4. If one fails, it records nothing. A project
+that doesn't use pytest says how to run one test in `.aio-agentic-sdlc/config.json`,
+for example `"test_command": ["npm", "test", "--", "{file}"]`.
+
+If the agent didn't name everything, do it step by step:
+
 ```bash
 dag-tool mapping review --project-path . --intent-id <guid>
 ```

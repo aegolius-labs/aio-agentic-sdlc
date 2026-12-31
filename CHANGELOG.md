@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.76.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.76.0) (2026-12-31)
+
+### Added
+
+- `aio-sdlc confirm` proves a finished build on one yes. The building agent names its
+  code and a test for each check. The command runs those tests itself, and only if all
+  pass does it link the code and record the evidence. The work then waits to be
+  accepted. `aio-sdlc view` offers it as `confirm_built` and shows what the agent named
+  in `built`.
+- `test_command` in `config.json` says how one test is run, for projects that don't
+  use pytest.
+
+### Fixed
+
+- One source file can now implement several requirements. Before, a second mapping in
+  the same file was refused.
+
 ## [0.75.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.75.0) (2026-12-31)
 
 ### Added

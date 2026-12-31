@@ -6,12 +6,14 @@ itself still does.
 """
 
 import hashlib
+import json
 
+from aio_agentic_sdlc import source_markers
 from aio_agentic_sdlc.source_markers import (
     SourceMarkerError,
-    mapping_receipt_freshness,
     symbol_source_sha256,
 )
+from tests.one_receipt import mapping_receipt_freshness
 from tests.test_receipt_check import _check
 from tests.test_source_identity_maintenance import (
     INTENT_ID,
@@ -170,3 +172,23 @@ def test_a_malformed_symbol_digest_is_invalid():
     assert mapping_receipt_freshness(annotated, "src/runtime.py")["status"] == (
         "invalid"
     )
+
+
+def test_linking_a_method_leaves_the_receipt_of_its_class_fresh(tmp_path):
+    _, source_path, receipt = _approved(tmp_path)
+    other = receipt | {"intent_id": "33333333-0000-4000-8000-000000000000"}
+    pair = (
+        f"    # aio-sdlc-mapping-approval: {json.dumps(other)}\n"
+        f"    # aio-sdlc-node: {other['intent_id']}\n"
+    )
+    text = source_path.read_text("utf-8")
+    source_path.write_text(text.replace("    def run", pair + "    def run"), "utf-8")
+
+    def status():
+        content = source_path.read_bytes()
+        reports = source_markers.mapping_receipt_freshness(content, "src/runtime.py")
+        return next(r for r in reports if r["intent_id"] == INTENT_ID)
+
+    assert status()["status"] == "fresh" and status()["file_changed"] is False
+    source_path.write_text(text.replace("return 1", "return 3"), "utf-8")
+    assert status()["status"] == "stale"

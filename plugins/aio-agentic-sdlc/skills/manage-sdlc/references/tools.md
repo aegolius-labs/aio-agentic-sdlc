@@ -25,6 +25,7 @@ Tool names may be namespaced by the host. Match them by the operation names belo
 | Show where the project stands and what comes next | CLI only | `aio-sdlc status` |
 | Give a user interface the whole project as JSON | CLI only | `aio-sdlc view` |
 | Run the next authorized task | CLI only | `aio-sdlc apply` |
+| Prove a finished build with its own tests, once a person agrees | CLI only | `aio-sdlc confirm <guid> --confirmed-by ... --reason ...` |
 | List or accept finished work | CLI only | `aio-sdlc approve ["<task name>" --approved-by ... --rationale ...]` |
 | Send finished work back | CLI only | `aio-sdlc refuse "<task name>" --criterion ... --refused-by ... --reason ...` |
 | Report a problem with a requirement that works | CLI only | `aio-sdlc reopen "<requirement>" --criterion ... --reported-by ... --reason ...` |

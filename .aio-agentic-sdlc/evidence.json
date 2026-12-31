@@ -2083,6 +2083,61 @@
       "recorded_by": "claude-code-project-thread",
       "recorded_at": "2026-12-31T01:40:49.664743Z",
       "statement_sha256": "cee3747edc0c59631f8e076ea8210c4892d8e43810ffe8486d943503aa2d1346"
+    },
+    {
+      "intent_id": "a903a643-6f93-4227-8851-9217b72f5000",
+      "criterion_id": "CONFIRM-AC1",
+      "reference": "test:one-yes-proves-build",
+      "level": "tested",
+      "locator": "tests/test_built_work.py::test_one_yes_proves_the_build_and_leaves_acceptance_to_the_person",
+      "summary": "One confirm command runs the named test, links the code, records evidence and leaves acceptance open.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:51:43.118186Z",
+      "statement_sha256": "7bb7900392d0de44fec22da41776eba9e7e73f9168f853d85057d32909f100a2"
+    },
+    {
+      "intent_id": "a903a643-6f93-4227-8851-9217b72f5000",
+      "criterion_id": "CONFIRM-AC1",
+      "reference": "test:several-requirements-in-one-file",
+      "level": "tested",
+      "locator": "tests/test_built_work.py::test_two_requirements_can_be_met_in_one_file",
+      "summary": "Two requirements in one file are both confirmed, and both receipts are fresh.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:51:43.374702Z",
+      "statement_sha256": "7bb7900392d0de44fec22da41776eba9e7e73f9168f853d85057d32909f100a2"
+    },
+    {
+      "intent_id": "a903a643-6f93-4227-8851-9217b72f5000",
+      "criterion_id": "CONFIRM-AC2",
+      "reference": "test:nothing-recorded-on-failure",
+      "level": "tested",
+      "locator": "tests/test_built_work.py::test_nothing_is_recorded_unless_every_test_passes",
+      "summary": "A failing, missing or skipped test and a missing file each leave source and evidence unchanged.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:51:43.628579Z",
+      "statement_sha256": "4c85e73ffb630e41489e912be6bcef86c8230163d45102353b9bbffc2db35754"
+    },
+    {
+      "intent_id": "a903a643-6f93-4227-8851-9217b72f5000",
+      "criterion_id": "CONFIRM-AC2",
+      "reference": "test:incomplete-report-refused",
+      "level": "tested",
+      "locator": "tests/test_built_work.py::test_an_incomplete_report_offers_no_confirmation",
+      "summary": "A report without a test for a check offers no action, and the command refuses.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:51:43.878510Z",
+      "statement_sha256": "4c85e73ffb630e41489e912be6bcef86c8230163d45102353b9bbffc2db35754"
+    },
+    {
+      "intent_id": "a903a643-6f93-4227-8851-9217b72f5000",
+      "criterion_id": "CONFIRM-AC3",
+      "reference": "test:only-places-in-project",
+      "level": "tested",
+      "locator": "tests/test_built_work.py::test_the_agent_can_name_only_places_in_the_project",
+      "summary": "Absolute paths, parent folders with shell text and options in an agent's report are dropped.",
+      "recorded_by": "claude-code-project-thread",
+      "recorded_at": "2026-12-31T01:51:44.127254Z",
+      "statement_sha256": "123f1f14408fe19f8d750d073324c7532d037c3759aceed9d63207ff62e4f3d1"
     }
   ]
 }

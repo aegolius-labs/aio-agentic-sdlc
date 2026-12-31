@@ -50,6 +50,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "review_required",
         "by": null,
@@ -149,6 +150,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "review_required",
         "by": null,
@@ -270,6 +272,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -383,6 +386,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -445,6 +449,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -482,6 +487,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -530,6 +536,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -604,6 +611,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -670,6 +678,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -742,6 +751,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "approved",
         "by": "Sam",
@@ -779,6 +789,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "rejected",
         "by": "Sam",
@@ -816,6 +827,7 @@
         }
       ],
       "reported": [],
+      "built": null,
       "approval": {
         "state": "draft",
         "by": null,
@@ -929,7 +941,7 @@
     }
   ],
   "notices": [],
-  "digest": "8b2ab387cb45c74322532b6ca10d354cd96605239ea91d3de75094a4ab1ec7d5",
+  "digest": "c4f29ae465ac3a76300be3c75f2565af58cdc032edb3e61062ce8997cf57f31c",
   "code_read_at": "2026-12-30T11:55:00+00:00",
   "generated_at": "2026-12-30T12:00:00+00:00"
 }

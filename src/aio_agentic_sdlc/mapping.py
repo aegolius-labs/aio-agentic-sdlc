@@ -1590,11 +1590,9 @@ class MappingEngine:
         receipts = []
         for source_path in self._iter_mappable_files():
             relative = source_path.relative_to(self.project_root).as_posix()
-            result = mapping_receipt_freshness(
+            receipts += mapping_receipt_freshness(
                 self._source_snapshot(source_path).content, relative
             )
-            if result is not None:
-                receipts.append(result)
         summary = {status: 0 for status in RECEIPT_STATUSES}
         for result in receipts:
             summary[result["status"]] += 1

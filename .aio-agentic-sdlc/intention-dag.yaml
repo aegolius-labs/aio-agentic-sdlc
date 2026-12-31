@@ -5653,6 +5653,68 @@ nodes:
         Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's
         recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
         He did not review it individually.
+- id: a903a643-6f93-4227-8851-9217b72f5000
+  type: module
+  name: Built Work Confirmation
+  description: Runs a finished build's own tests on a person's yes and, if they pass,
+    records the code and the evidence.
+  intent:
+    schema_version: 1
+    provenance:
+    - source_type: human_statement
+      reference: cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD
+      statement: Keep improving. I want to have something I can test deployed to my
+        laptop or desktop that I can test remotely on my phone (thanks to tailscale).
+    assumptions:
+    - A test that the framework runs itself is evidence, while an agent's word that
+      it passed is not.
+    - The person who confirms may not read code, so the link rests on what the agent
+      named and on the tests.
+    ambiguities: []
+    confidence: 0.8
+    acceptance_criteria:
+    - id: CONFIRM-AC1
+      statement: On a person's yes, the framework runs the tests that the building
+        agent named and, when all of them pass, records the code and the evidence
+        in the person's name. The work then waits for the person to accept it.
+      required_evidence:
+      - test:one-yes-proves-build
+      - test:several-requirements-in-one-file
+    - id: CONFIRM-AC2
+      statement: Nothing is recorded when a named test fails, is missing or is skipped,
+        or when the agent did not name the code and a test for every check.
+      required_evidence:
+      - test:nothing-recorded-on-failure
+      - test:incomplete-report-refused
+    - id: CONFIRM-AC3
+      statement: The building agent can name only places inside the project and never
+        supplies a command to run.
+      required_evidence:
+      - test:only-places-in-project
+    revision_history:
+    - revision: 1
+      recorded_at: '2026-12-31T04:00:00Z'
+      actor: sdlc_intake
+      generator_version: manage-sdlc
+      summary: Drafted from the owner's request for a product he can test on his phone.
+    - revision: 2
+      recorded_at: '2026-12-31T01:51:19.902433Z'
+      actor: Felix
+      generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+      summary: 'Approved by Felix: It lets a person finish work from a phone without
+        an agent session. Recommended by Claude and recorded under Felix''s 2026-12-22
+        instruction to go with Claude''s recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.'
+    responsible_agent: sdlc_intake
+    generator_version: aio-agentic-sdlc/0.56.1.dev5+g25e49f018
+    approval:
+      state: approved
+      approved_by: Felix
+      approved_at: '2026-12-31T01:51:19.902433Z'
+      rationale: It lets a person finish work from a phone without an agent session.
+        Recommended by Claude and recorded under Felix's 2026-12-22 instruction to
+        go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf).
+        He did not review it individually.
 edges:
 - source: 4d76717e-55cd-4768-b05e-06a3cce1128b
   target: 54b91d55-08fe-48df-be35-445be7cd1e46

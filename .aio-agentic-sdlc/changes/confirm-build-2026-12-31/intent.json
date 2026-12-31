@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "provenance": [
+    {
+      "source_type": "human_statement",
+      "reference": "cmsg_01H6h6R14w6V5U5ujGndShfcMYiry2s4nNrRHfp6feF6zD",
+      "statement": "Keep improving. I want to have something I can test deployed to my laptop or desktop that I can test remotely on my phone (thanks to tailscale)."
+    }
+  ],
+  "assumptions": [
+    "A test that the framework runs itself is evidence, while an agent's word that it passed is not.",
+    "The person who confirms may not read code, so the link rests on what the agent named and on the tests."
+  ],
+  "ambiguities": [],
+  "confidence": 0.8,
+  "acceptance_criteria": [
+    {
+      "id": "CONFIRM-AC1",
+      "statement": "On a person's yes, the framework runs the tests that the building agent named and, when all of them pass, records the code and the evidence in the person's name. The work then waits for the person to accept it.",
+      "required_evidence": [
+        "test:one-yes-proves-build",
+        "test:several-requirements-in-one-file"
+      ]
+    },
+    {
+      "id": "CONFIRM-AC2",
+      "statement": "Nothing is recorded when a named test fails, is missing or is skipped, or when the agent did not name the code and a test for every check.",
+      "required_evidence": [
+        "test:nothing-recorded-on-failure",
+        "test:incomplete-report-refused"
+      ]
+    },
+    {
+      "id": "CONFIRM-AC3",
+      "statement": "The building agent can name only places inside the project and never supplies a command to run.",
+      "required_evidence": [
+        "test:only-places-in-project"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "recorded_at": "2026-12-31T04:00:00Z",
+      "actor": "sdlc_intake",
+      "generator_version": "manage-sdlc",
+      "summary": "Drafted from the owner's request for a product he can test on his phone."
+    }
+  ],
+  "responsible_agent": "sdlc_intake",
+  "generator_version": "manage-sdlc",
+  "approval": {
+    "state": "review_required"
+  }
+}
