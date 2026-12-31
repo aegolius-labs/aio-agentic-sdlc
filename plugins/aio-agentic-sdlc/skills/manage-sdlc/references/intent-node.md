@@ -151,8 +151,8 @@ A requirement with an open question can't be approved. Record their answers firs
 answer too: tell them what you choose and record both.
 
 When they ask you to approve several at once, or before they saw them, show them all first and ask for
-one yes. Ask which name to record, unless they gave you one. Never take it from an email address or an
-account.
+one yes. Ask which name to record, unless they gave you one. Never take it from Git, an account or an
+email address.
 
 Record the decision only after they make it. It is theirs, so never infer it from silence or from an
 earlier approval of something else:
@@ -164,8 +164,11 @@ dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <gu
 # After their yes to that text:
 dag-tool intent decide --file .aio-agentic-sdlc/intention-dag.yaml --node-id <guid> \
   --state approved --expected-revision <current revision> --seen <code> [--not-built] \
-  --decided-by "<the name they want recorded>" --rationale "<why, in their words>"
+  --decided-by "<the name they want recorded>"
 ```
+
+A yes needs no reason, so don't ask for one. If they gave one, add it as `--rationale` in their words. A
+rejection needs one, because the requirement is written again from it.
 
 Put the printed text in your reply, because they can't see the output of your commands. Use the code only
 for a text they saw in this conversation. A name alone is not a yes: if they send only that, ask for the

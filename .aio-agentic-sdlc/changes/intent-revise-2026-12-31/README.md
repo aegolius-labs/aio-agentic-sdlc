@@ -28,3 +28,13 @@ individually.
 
 - Questions can't be added with this command. `dag-tool intent set` can.
 - Not yet tried again with a signed-in agent.
+
+## Result
+
+The same 8 conversations on 0.81.0: all 8 agents quoted the requirement, none took a bare
+name as the yes, and all 5 that used `intent revise` got it right the first time.
+
+Two new problems, fixed in 0.81.1: two agents held back a clear yes because the person had
+given no reason, and one took the name from the account's email address. There is still no
+command that corrects a recorded name. It would rewrite a decision's record, and it happened
+once in the 16 two-turn conversations.

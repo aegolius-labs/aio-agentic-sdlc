@@ -452,7 +452,8 @@ def intent_revise(
 )
 @click.option("--decided-at", help="Timezone-aware ISO-8601 time (default: now).")
 @click.option(
-    "--rationale", help="Why the person decided this. Needed to record the decision."
+    "--rationale",
+    help="Why the person decided this. Needed for a rejection. A yes needs no reason.",
 )
 @click.option(
     "--expected-revision",
@@ -490,8 +491,8 @@ def intent_decide(
     The decision is the person's: record it only after they made it.
 
     An approval takes two calls. The first records nothing and prints the
-    requirement to show the person. The second has the code from the first, the name
-    of the person and their reason.
+    requirement to show the person. The second has the code from the first and the
+    name of the person.
     """
     if not_built and state != ApprovalState.APPROVED.value:
         raise click.UsageError("--not-built goes with an approval.")
@@ -504,10 +505,16 @@ def intent_decide(
                 click.echo(ask_first(node, seen))
                 sys.exit(1)
         # A refusal for another reason comes first, so that nobody makes up a name for it.
-        if would_be_recorded and not (decided_by and rationale):
+        if would_be_recorded and not decided_by:
             raise click.UsageError(
                 "recording a decision needs --decided-by, the name the person wants "
-                "recorded, and --rationale, their reason."
+                "recorded."
+            )
+        if state == ApprovalState.APPROVED.value:
+            rationale = rationale or "Said yes to this text."
+        elif not rationale:
+            raise click.UsageError(
+                "a rejection needs --rationale, the person's reason."
             )
         if not_built:
             revision, found = approve_unbuilt(

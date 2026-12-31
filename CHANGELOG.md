@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.81.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.1) (2026-12-31)
+
+### Fixed
+
+- An approval with `dag-tool intent decide` needs no `--rationale`. Agents held back a
+  person's clear yes because they had given no reason. A rejection still needs one.
+- The text printed before an approval says that the name to record is never taken from
+  Git, an account or an email address.
+
 ## [0.81.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.0) (2026-12-31)
 
 ### Added
