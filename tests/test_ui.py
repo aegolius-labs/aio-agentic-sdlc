@@ -1,6 +1,7 @@
 """`aio-sdlc ui`: the project view as a page, and a person's answers from it."""
 
 import http.client
+import importlib.resources
 import json
 import os
 import shlex
@@ -480,12 +481,49 @@ def test_another_site_cannot_send_an_answer(sample, start):
     assert _ask(server, "/api/view/0", headers={"Host": "evil.example"})[0] == 403
 
 
+def test_a_refused_answer_still_says_why(sample, start):
+    server = start(sample=str(sample))
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=90)
+    sent = {**FROM_PAGE, "Origin": "https://evil.example"}
+    connection.request("POST", "/api/reset", b"x" * 60_000, sent)
+    # A body left unread makes the closing connection drop the answer.
+    time.sleep(0.5)
+
+    response = connection.getresponse()
+    assert response.status == 403
+    assert b"didn't come from the page" in response.read()
+
+    # A close right after an answer can lose it, so the connection goes on.
+    used = connection.sock
+    connection.request("GET", "/api/view/9")
+    assert connection.getresponse().read() and connection.sock is used
+    connection.close()
+
+
+@pytest.mark.parametrize(
+    "unread",
+    [{"Content-Length": "65537"}, {"Transfer-Encoding": "chunked"}],
+)
+def test_a_request_that_is_not_read_ends_the_connection(sample, start, unread):
+    server = start(sample=str(sample))
+    for method in ("GET", "POST"):
+        connection = http.client.HTTPConnection("127.0.0.1", server.server_port)
+        connection.putrequest(method, "/api/view/9")
+        for name, value in {**FROM_PAGE, **unread}.items():
+            connection.putheader(name, value)
+        connection.endheaders()
+        response = connection.getresponse()
+        assert response.status in (400, 404)
+        assert response.headers["Connection"] == "close"
+        connection.close()
+
+
 def test_the_page_loads_nothing_from_elsewhere(sample, start):
     server = start(sample=str(sample))
-    status, page = _ask(server, "/")
-
-    assert status == 200
-    text = page.decode("utf-8")
+    assert _ask(server, "/")[0] == 200
+    # The packaged file, because an ad blocker can add its own script on the way.
+    folder = importlib.resources.files("aio_agentic_sdlc").joinpath("ui")
+    text = folder.joinpath("index.html").read_text(encoding="utf-8")
     assert "innerHTML" not in text
     assert "src=" not in text and "fonts.googleapis" not in text
     assert _ask(server, "/geist.woff2")[1][:4] == b"wOF2"

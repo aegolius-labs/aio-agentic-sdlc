@@ -539,6 +539,7 @@ class _Handler(BaseHTTPRequestHandler):
     server: "UiServer"
     protocol_version = "HTTP/1.1"
     timeout = 30
+    all_read = False
 
     def log_message(self, *_args: Any) -> None:
         """Log nothing: without a console there is nowhere to write it."""
@@ -551,7 +552,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy", _POLICY)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        if status >= 400:  # part of the request may still be unread
+        if not self.all_read:  # the rest would be taken for the next request
             self.send_header("Connection", "close")
             self.close_connection = True
         self.end_headers()
@@ -572,10 +573,21 @@ class _Handler(BaseHTTPRequestHandler):
         self._send(status, json.dumps(result).encode("utf-8"), "application/json")
 
     def do_GET(self) -> None:
+        sent = self.headers.get("Content-Length"), self.headers.get("Transfer-Encoding")
+        self.all_read = sent == (None, None)
         self._answer(self._get)
 
     def do_POST(self) -> None:
-        self._answer(self._post)
+        # Read all of it before any refusal, so that the connection can stay open: on
+        # Windows an answer can get lost when the connection closes right after it.
+        length = self.headers.get("Content-Length") or ""
+        self.all_read = (
+            re.fullmatch(r"[0-9]{1,9}", length) is not None
+            and int(length) <= MAX_BODY
+            and self.headers.get("Transfer-Encoding") is None
+        )
+        body = self.rfile.read(int(length)) if self.all_read else b""
+        self._answer(lambda person: self._post(person, body))
 
     def _get(self, person: str) -> Any:
         if self.path in _FILES:
@@ -604,7 +616,7 @@ class _Handler(BaseHTTPRequestHandler):
             return self.server.projects[number]
         raise Refused(404, "This project isn't shown here.")
 
-    def _post(self, person: str) -> Any:
+    def _post(self, person: str, body: bytes) -> Any:
         # Another site can't send this header or this type without being let in.
         origin = self.headers.get("Origin")
         host = self.headers.get("Host")
@@ -613,10 +625,7 @@ class _Handler(BaseHTTPRequestHandler):
         if not own or kind != "application/json" or not self.headers.get("X-Aio-Sdlc"):
             raise Refused(403, "This request didn't come from the page.")
         try:
-            length = int(self.headers.get("Content-Length") or "")
-            if not 0 <= length <= MAX_BODY:
-                raise ValueError
-            request = json.loads(self.rfile.read(length))
+            request = json.loads(body)
             if not isinstance(request, dict):
                 raise ValueError
         except ValueError:
