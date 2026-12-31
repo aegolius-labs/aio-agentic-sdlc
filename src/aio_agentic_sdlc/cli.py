@@ -506,6 +506,31 @@ def view_cmd(_args):
     print(json.dumps(view, indent=2))
 
 
+def ui_cmd(args):
+    from .ui_server import serve_ui
+
+    projects = args.project or ([] if args.sample or args.read_only else ["."])
+    try:
+        server = serve_ui(
+            projects=projects,
+            read_only=args.read_only,
+            sample=args.sample,
+            port=args.port,
+            person=args.person,
+            tailnet_host=args.tailnet_host,
+            tailnet_user=args.tailnet_user,
+        )
+    except (OSError, ValueError) as e:
+        print(f"Error starting the page: {e}", file=sys.stderr)
+        sys.exit(1)
+    with server:
+        print(f"Open http://127.0.0.1:{server.server_port} (Ctrl+C stops it).")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
 def block_cmd(args):
     try:
         args.name = _item_name(args.name)
@@ -1274,6 +1299,41 @@ def main():
         help="Print the whole project as JSON, for a user interface",
     )
 
+    p_ui = subparsers.add_parser(
+        "ui",
+        help="Show projects as a page in your browser, and record your answers",
+    )
+    p_ui.add_argument(
+        "--project",
+        action="append",
+        default=[],
+        help="Project folder (repeatable; default: here)",
+    )
+    p_ui.add_argument(
+        "--read-only",
+        action="append",
+        default=[],
+        metavar="PROJECT",
+        help="Project folder that the page shows and can't change (repeatable)",
+    )
+    p_ui.add_argument(
+        "--sample",
+        metavar="FOLDER",
+        help="Show a made-up project to try, and write it if the folder is empty",
+    )
+    p_ui.add_argument("--port", type=int, default=8790, help="Default: 8790")
+    p_ui.add_argument(
+        "--person", help="The name to record your answers under (default: your login)"
+    )
+    p_ui.add_argument(
+        "--tailnet-host",
+        help="This computer's full Tailscale name, when Tailscale Serve passes "
+        "the page on",
+    )
+    p_ui.add_argument(
+        "--tailnet-user", help="The one Tailscale login that may use the page"
+    )
+
     p_block = subparsers.add_parser("block", help="Add a blocker to an item")
     p_block.add_argument("name")
     p_block.add_argument("reason", help="Blocker description")
@@ -1443,6 +1503,8 @@ def main():
                 status_cmd(args)
             elif args.command == "view":
                 view_cmd(args)
+            elif args.command == "ui":
+                ui_cmd(args)
             elif args.command == "block":
                 block_cmd(args)
             elif args.command == "unblock":

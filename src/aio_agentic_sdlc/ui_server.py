@@ -1,0 +1,450 @@
+"""`aio-sdlc ui`: the project view as a page in a browser.
+
+The page shows `project_view` and records a person's answers by running the
+commands that the view itself gives. It adds no state and no rule of its own.
+`doc/ui.md` describes it.
+
+The server listens on this computer only. Another device reaches it through
+Tailscale Serve, which says who is asking. Every request must come from this
+computer or from the one Tailscale user that the command names.
+"""
+
+from __future__ import annotations
+
+import getpass
+import hashlib
+import importlib.resources
+import json
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from email.errors import HeaderParseError
+from email.header import decode_header, make_header
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+from aio_agentic_sdlc.project_view import project_view
+from aio_agentic_sdlc.ui_sample import MARKER
+from aio_agentic_sdlc.workspace import REALITY_DAG_FILE, WORKSPACE_DIR
+
+LISTEN_ON = "127.0.0.1"
+DEFAULT_PORT = 8790
+LOCAL_HOSTS = ("127.0.0.1", "localhost")
+MODULES = {"aio-sdlc": "cli", "dag-tool": "dag_cli"}
+# `build` starts an agent and `revise` needs a whole Intent IR. A page offers neither.
+OFFERED = frozenset(
+    {
+        "approve_and_queue",
+        "approve",
+        "reject",
+        "answer",
+        "review_mapping",
+        "approve_mapping",
+        "decide_missing",
+        "compare",
+        "accept",
+        "send_back",
+        "report_problem",
+        "unblock",
+    }
+)
+MAX_BODY = 64 * 1024
+MAX_VALUE = 4_000
+COMMAND_SECONDS = 180
+# The view also depends on the code, which this doesn't watch. So read again at times.
+KEEP_SECONDS = 30
+_PLACEHOLDER = re.compile(r"^\{(\w+)\}$")
+_COLOR = re.compile(r"\x1b\[[0-9;]*m")
+_FILES = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/geist.woff2": ("geist.woff2", "font/woff2"),
+}
+_POLICY = (
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+    "font-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; "
+    "form-action 'none'; frame-ancestors 'none'"
+)
+
+
+class Refused(Exception):
+    """A request that can't be done. The message is for the person."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+
+
+def _stamp(entry: dict[str, Any]) -> str:
+    """Return a mark that changes when anything the person sees about it does."""
+
+    text = json.dumps(entry, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def fill(command: list[str], values: dict[str, str]) -> list[str]:
+    """Put the values in the command, each joined to its option with `=`.
+
+    Joined, a value that starts with a dash can't become another option.
+    """
+
+    filled: list[str] = []
+    for part in command:
+        if not (match := _PLACEHOLDER.match(part)):
+            filled.append(part)
+        elif not filled or not filled[-1].startswith("--"):
+            raise Refused(500, "This action can't be filled in safely.")
+        else:
+            filled[-1] += f"={values[match[1]]}"
+    return filled
+
+
+class Project:
+    """One project folder that the page shows."""
+
+    def __init__(self, root: Path, *, read_only: bool = False, sample: bool = False):
+        self.root = root.resolve()
+        self.read_only = read_only
+        self.sample = sample
+        self._lock = threading.RLock()
+        self._kept: tuple[Any, float, dict[str, Any]] | None = None
+
+    def _files(self) -> Any:
+        folder = self.root / WORKSPACE_DIR
+        paths = [
+            *folder.glob("*.yaml"),
+            *folder.glob("*.json"),
+            *folder.glob("changes/decisions.json"),
+            *folder.glob("inbox/findings/*.md"),
+        ]
+        found = []
+        for path in sorted(paths):
+            try:
+                stat = path.stat()
+            except FileNotFoundError:
+                continue
+            found.append((path.name, stat.st_mtime_ns, stat.st_size))
+        return found
+
+    def view(self) -> dict[str, Any]:
+        """Return the project view, with what the page may do with each entry."""
+
+        with self._lock:
+            files = self._files()
+            now = time.monotonic()
+            if self._kept and self._kept[0] == files:
+                if now - self._kept[1] < KEEP_SECONDS:
+                    return self._kept[2]
+            view = project_view(self.root)
+            for entry in (*view["requirements"], *view["other_work"]):
+                entry["actions"] = [
+                    action
+                    for action in entry["actions"]
+                    if action["id"] in OFFERED and not self.read_only
+                ]
+                entry["stamp"] = _stamp(entry)
+            view["read_only"] = self.read_only
+            view["sample"] = self.sample
+            self._kept = (files, now, view)
+            return view
+
+    def _run(self, command: list[str]) -> str:
+        program, *arguments = command
+        module = f"aio_agentic_sdlc.{MODULES[program]}"
+        try:
+            done = subprocess.run(
+                [sys.executable, "-X", "utf8", "-m", module, *arguments],
+                cwd=self.root,
+                capture_output=True,
+                encoding="utf-8",
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                timeout=COMMAND_SECONDS,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except subprocess.TimeoutExpired:
+            raise Refused(504, "This took too long, so it was stopped.") from None
+        finally:
+            self._kept = None
+        if done.returncode:
+            said = _COLOR.sub("", done.stderr or done.stdout).strip()
+            raise Refused(422, said or "The command failed without saying why.")
+        return done.stdout
+
+    def _find(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Return the action, if the person still sees the entry as it is now."""
+
+        if self.read_only:
+            raise Refused(
+                403, "This project is only shown here. Nothing can change it."
+            )
+        view = self.view()
+        for entry in (*view["requirements"], *view["other_work"]):
+            if entry["stamp"] != request.get("stamp"):
+                continue
+            for action in entry["actions"]:
+                if action["command"] == request.get("command"):
+                    return action
+        raise Refused(409, "This changed while you were looking. Check it again.")
+
+    def act(self, request: dict[str, Any], person: str) -> dict[str, Any]:
+        """Run one action of the view with the person's values."""
+
+        given = request.get("values") or {}
+        if not isinstance(given, dict):
+            raise Refused(400, "The values are not readable.")
+        with self._lock:
+            action = self._find(request)
+            values = {**given, "person": person}
+            for name in action["needs"]:
+                value = values.get(name)
+                if not isinstance(value, str) or not value.strip():
+                    raise Refused(400, "Something is missing from your answer.")
+                if len(value) > MAX_VALUE or "\0" in value:
+                    raise Refused(400, "Your answer is too long.")
+            command = fill(action["command"], values)
+            if action["id"] == "review_mapping":
+                return {"candidates": self._candidates(command)}
+            self._run(command)
+            if action["id"] == "approve_mapping":
+                # The link is in the code now, so the code has to be read again.
+                name = self.view()["project"]["name"]
+                self._run(
+                    ["dag-tool", "generate-reality", "--dir", "."]
+                    + [f"--system={name}", "--output", REALITY_DAG_FILE]
+                )
+            return {"view": self.view()}
+
+    def _candidates(self, command: list[str]) -> list[dict[str, Any]]:
+        """Return the code a person can link, as the mapping review shows it."""
+
+        review = json.loads(self._run([*command, "--format", "json"]))
+        # More than one match, or none, needs a choice this page can't show.
+        if len(review["candidates"]) != 1 or not review["approval"]["supported"]:
+            return []
+        found = review["candidates"][0]
+        code = review["decision_brief"]["implementation"]
+        return [
+            {
+                "candidate": found["reality"]["id"],
+                "digest": review["evidence_digest"],
+                "name": code["symbol"],
+                "location": code["location"],
+                "description": code["docstring"],
+            }
+        ]
+
+    def write_sample(self) -> None:
+        """Write the sample, and drop the one that is there."""
+
+        if not self.sample:
+            raise Refused(403, "Only the sample can be started again.")
+        with self._lock:
+            self.root.mkdir(parents=True, exist_ok=True)
+            there = list(self.root.iterdir())
+            if there and not (self.root / MARKER).is_file():
+                raise Refused(409, f"{self.root} holds something else than the sample.")
+            # The marker goes last, so a stop halfway can be repeated.
+            for path in sorted(there, key=lambda p: p.name == MARKER):
+                shutil.rmtree(path) if path.is_dir() else path.unlink()
+            done = subprocess.run(
+                [sys.executable, "-X", "utf8", "-m", "aio_agentic_sdlc.ui_sample"],
+                cwd=self.root,
+                capture_output=True,
+                encoding="utf-8",
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            self._kept = None
+            if done.returncode:
+                raise Refused(500, f"The sample wasn't written. {done.stderr.strip()}")
+
+
+def _decoded(value: str) -> str:
+    """Return a header that Tailscale may have encoded, as text."""
+
+    try:
+        return str(make_header(decode_header(value)))
+    except (HeaderParseError, LookupError, UnicodeError):
+        return value
+
+
+class Access:
+    """Who may use the page, and under which name their answers are recorded."""
+
+    def __init__(
+        self,
+        *,
+        person: str | None = None,
+        tailnet_host: str | None = None,
+        tailnet_user: str | None = None,
+    ):
+        if bool(tailnet_host) != bool(tailnet_user):
+            raise ValueError("give both --tailnet-host and --tailnet-user, or neither")
+        self.person = person
+        self.tailnet_host = (tailnet_host or "").rstrip(".").casefold()
+        self.tailnet_user = (tailnet_user or "").casefold()
+
+    def who(self, headers: Any) -> str:
+        """Return the person's name, or refuse the request."""
+
+        host = (headers.get("Host") or "").rpartition(":")
+        name = (host[0] or host[2]).rstrip(".").casefold()
+        forwarded = headers.get("X-Forwarded-For") or any(
+            key.casefold().startswith("tailscale-") for key in headers.keys()
+        )
+        if name in LOCAL_HOSTS and not forwarded:
+            return self.person or getpass.getuser()
+        if not self.tailnet_host or name != self.tailnet_host:
+            raise Refused(403, "This address isn't allowed.")
+        login = _decoded(headers.get("Tailscale-User-Login") or "").casefold()
+        if headers.get("Tailscale-Funnel-Request") or login != self.tailnet_user:
+            raise Refused(403, "This Tailscale user isn't allowed.")
+        shown = _decoded(headers.get("Tailscale-User-Name") or "").strip()
+        return self.person or shown or login
+
+
+class _Handler(BaseHTTPRequestHandler):
+    server: "UiServer"
+    protocol_version = "HTTP/1.1"
+    timeout = 30
+
+    def log_message(self, *_args: Any) -> None:
+        """Log nothing: without a console there is nowhere to write it."""
+
+    def _send(self, status: int, body: bytes, content_type: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", _POLICY)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if status >= 400:  # part of the request may still be unread
+            self.send_header("Connection", "close")
+            self.close_connection = True
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _answer(self, handle: Any) -> None:
+        try:
+            person = self.server.access.who(self.headers)
+            result = handle(person)
+            if isinstance(result, tuple):
+                self._send(200, *result)
+                return
+            status = 200
+        except Refused as error:
+            status, result = error.status, {"error": str(error)}
+        except Exception as error:  # the page shows it, and the server goes on
+            status, result = 500, {"error": f"{type(error).__name__}: {error}"}
+        self._send(status, json.dumps(result).encode("utf-8"), "application/json")
+
+    def do_GET(self) -> None:
+        self._answer(self._get)
+
+    def do_POST(self) -> None:
+        self._answer(self._post)
+
+    def _get(self, person: str) -> Any:
+        if self.path in _FILES:
+            name, content_type = _FILES[self.path]
+            folder = importlib.resources.files("aio_agentic_sdlc").joinpath("ui")
+            return folder.joinpath(name).read_bytes(), content_type
+        if self.path == "/api/projects":
+            shown = []
+            for project in self.server.projects:
+                view = project.view()
+                shown.append(
+                    {
+                        "name": view["project"]["name"],
+                        "needs_you": view["summary"]["needs_you"],
+                        "read_only": project.read_only,
+                        "sample": project.sample,
+                    }
+                )
+            return {"projects": shown, "person": person}
+        if match := re.fullmatch(r"/api/view/(\d{1,3})", self.path):
+            return self._project(int(match[1])).view()
+        raise Refused(404, "There is nothing here.")
+
+    def _project(self, number: Any) -> Project:
+        if isinstance(number, int) and 0 <= number < len(self.server.projects):
+            return self.server.projects[number]
+        raise Refused(404, "This project isn't shown here.")
+
+    def _post(self, person: str) -> Any:
+        # Another site can't send this header or this type without being let in.
+        origin = self.headers.get("Origin")
+        host = self.headers.get("Host")
+        own = origin is None or origin.partition("://")[2] == host
+        kind = (self.headers.get("Content-Type") or "").partition(";")[0]
+        if not own or kind != "application/json" or not self.headers.get("X-Aio-Sdlc"):
+            raise Refused(403, "This request didn't come from the page.")
+        try:
+            length = int(self.headers.get("Content-Length") or "")
+            if not 0 <= length <= MAX_BODY:
+                raise ValueError
+            request = json.loads(self.rfile.read(length))
+            if not isinstance(request, dict):
+                raise ValueError
+        except ValueError:
+            raise Refused(400, "This request isn't readable.") from None
+        project = self._project(request.get("project"))
+        if self.path == "/api/act":
+            return project.act(request, person)
+        if self.path == "/api/reset":
+            project.write_sample()
+            return {"view": project.view()}
+        raise Refused(404, "There is nothing here.")
+
+
+class UiServer(ThreadingHTTPServer):
+    """The page for some projects. It listens on this computer only."""
+
+    daemon_threads = True
+    # On Windows, reuse would let a second server take the same port unseen.
+    allow_reuse_address = sys.platform != "win32"
+
+    def __init__(self, projects: list[Project], access: Access, port: int):
+        self.projects = projects
+        self.access = access
+        super().__init__((LISTEN_ON, port), _Handler)
+
+
+# aio-sdlc-node: 7b0f1c52-6f0a-4b9e-9d55-2c1e64c0a8d1
+def serve_ui(
+    *,
+    projects: list[str],
+    read_only: list[str] = (),
+    sample: str | None = None,
+    port: int = DEFAULT_PORT,
+    person: str | None = None,
+    tailnet_host: str | None = None,
+    tailnet_user: str | None = None,
+) -> UiServer:
+    """Return a server that shows these projects and records a person's answers."""
+
+    access = Access(person=person, tailnet_host=tailnet_host, tailnet_user=tailnet_user)
+    shown = []
+    if sample:
+        shown.append(Project(Path(sample), sample=True))
+        if not (shown[0].root / WORKSPACE_DIR).is_dir():
+            try:
+                shown[0].write_sample()
+            except Refused as error:
+                raise ValueError(str(error)) from None
+    for folders, fixed in ((projects, False), (read_only, True)):
+        for folder in folders:
+            root = Path(folder)
+            if not (root / WORKSPACE_DIR).is_dir():
+                raise ValueError(
+                    f"{folder} doesn't use the framework yet. Run `aio-sdlc setup` "
+                    "there first."
+                )
+            shown.append(Project(root, read_only=fixed))
+    return UiServer(shown, access, port)

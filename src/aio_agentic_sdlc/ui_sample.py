@@ -1,0 +1,319 @@
+"""A small made-up project to try the user interface on.
+
+`python -m aio_agentic_sdlc.ui_sample` writes it into the current, empty folder.
+Its requirements wait for a person in every way the interface can show, and its
+commands are the real ones, so an answer does what it would do in a real project.
+No agent takes part.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import UUID
+
+from aio_agentic_sdlc import core, orchestrator_loop
+from aio_agentic_sdlc.dag_manager import DAGManager
+from aio_agentic_sdlc.dag_models import Metadata, Node
+from aio_agentic_sdlc.drift_triage import DriftTriageEngine
+from aio_agentic_sdlc.evidence import EvidenceEvaluator, load_evidence_ledger
+from aio_agentic_sdlc.outside_findings import WAITING_FINDINGS_DIR
+from aio_agentic_sdlc.variance import hold_for_variance
+from aio_agentic_sdlc.workspace import (
+    INTENTION_DAG_FILE,
+    REALITY_DAG_FILE,
+    WORKSPACE_DIR,
+)
+
+SYSTEM = "Recipe box"
+MARKER = "ui-sample.json"
+PERSON = "Sample person"
+_LEDGER = f"{WORKSPACE_DIR}/evidence.json"
+_TESTS = "tests/test_recipes.py"
+
+# key: name, approval, what the person said, description, checks
+_WANTS = {
+    "double": (
+        "Double a recipe",
+        "review_required",
+        "Adjust it when more people come",
+        "Changes every amount in a recipe to fit the number of guests.",
+        ["You can pick the number of guests", "Every amount changes to match"],
+    ),
+    "week": (
+        "Plan a week",
+        "review_required",
+        "Plan a week of dinners",
+        "Lets you put a recipe on each day of the week.",
+        [
+            "You can put any recipe on any day",
+            "You can move a dinner to another day",
+        ],
+    ),
+    "print": (
+        "Print a recipe",
+        "approved",
+        "I want it on paper",
+        "Prints a recipe on one page.",
+        ["A recipe fits on one page"],
+    ),
+    "timers": (
+        "Timers",
+        "approved",
+        "Start a timer from any step",
+        "Starts a kitchen timer from a step of a recipe.",
+        ["You can start a timer from any step"],
+    ),
+    "offline": (
+        "Offline mode",
+        "approved",
+        "It should work without a network",
+        "Opens recipes without a connection.",
+        ["Saved recipes open without a connection"],
+    ),
+    "find": (
+        "Search by ingredient",
+        "approved",
+        "What can I cook with this?",
+        "Finds the recipes that use what you have.",
+        ["You can type what is in your fridge", "Recipes that use it come first"],
+    ),
+    "share": (
+        "Share a recipe",
+        "approved",
+        "Send one to a friend",
+        "Sends a recipe to someone else.",
+        ["Your friend can open it without an account"],
+    ),
+    "save": (
+        "Save a recipe",
+        "approved",
+        "Keep my recipes",
+        "Keeps a recipe so that you can open it later.",
+        ["A recipe keeps its name and steps"],
+    ),
+    "favorites": (
+        "Favorites",
+        "approved",
+        "Keep the good ones close",
+        "Marks the recipes you like most.",
+        ["You can mark a recipe and find it again"],
+    ),
+    "list": (
+        "Shopping list",
+        "approved",
+        "Tell me what to buy",
+        "Collects what the recipes need.",
+        ["The same item is only listed once"],
+    ),
+    "backup": (
+        "Backups",
+        "approved",
+        "Never lose one",
+        "Copies the recipes every night.",
+        ["A copy is made every night"],
+    ),
+    "chat": (
+        "Recipe chat",
+        "rejected",
+        "Let me talk about it with friends",
+        "Talks about a recipe with friends.",
+        ["You can talk about a recipe"],
+    ),
+}
+_QUESTION = "A recipe says “a pinch of salt”. What happens when you double it?"
+_BUILT = {
+    "save": "def save(self, box, name, steps):\n        box[name] = list(steps)",
+    "favorites": "def mark(self, favorites, name):\n        favorites.add(name)",
+    "list": "def items(self, recipes):\n        return sorted({i for r in recipes for i in r})",
+    "find": (
+        "def search(self, recipes, have):\n"
+        "        return sorted(recipes, key=lambda n: -len(have & recipes[n]))"
+    ),
+}
+
+
+def _node(number: int, key: str, now: str) -> Node:
+    name, approval, said, description, checks = _WANTS[key]
+    decided = approval != "review_required"
+    reason = "Not needed now." if approval == "rejected" else "Agreed."
+    return Node.model_validate(
+        {
+            "id": str(UUID(int=(number << 96) | (4 << 76) | (8 << 60))),
+            "type": "component",
+            "name": name,
+            "description": description,
+            "intent": {
+                "provenance": [
+                    {
+                        "source_type": "human_statement",
+                        "reference": "sample",
+                        "statement": said,
+                    }
+                ],
+                "ambiguities": [{"question": _QUESTION}] if key == "double" else [],
+                "confidence": 0.8,
+                "acceptance_criteria": [
+                    {
+                        "id": f"AC{place}",
+                        "statement": statement,
+                        "required_evidence": [f"test:{key}-{place}"],
+                    }
+                    for place, statement in enumerate(checks, start=1)
+                ],
+                "revision_history": [
+                    {
+                        "revision": 1,
+                        "recorded_at": now,
+                        "actor": "sample",
+                        "generator_version": "1",
+                        "summary": "Written for the sample.",
+                    }
+                ],
+                "responsible_agent": "sample",
+                "generator_version": "1",
+                "approval": {
+                    "state": approval,
+                    "approved_by": PERSON if decided else None,
+                    "approved_at": now if decided else None,
+                    "rationale": reason if decided else None,
+                },
+            },
+        }
+    )
+
+
+def _write_evidence(nodes: dict[str, Node], keys: list[str], now: str) -> None:
+    records = [
+        {
+            "intent_id": nodes[key].id,
+            "criterion_id": check.id,
+            "reference": check.required_evidence[0],
+            "level": "behaviorally_verified",
+            "locator": f"{_TESTS}::test_{key}",
+            "summary": "Written for the sample.",
+            "recorded_by": "sample",
+            "recorded_at": now,
+        }
+        for key in keys
+        for check in nodes[key].intent.acceptance_criteria
+    ]
+    Path(_LEDGER).write_text(
+        json.dumps({"schema_version": 1, "records": records}), encoding="utf-8"
+    )
+
+
+def _decide(nodes: dict[str, Node], now: str) -> None:
+    """Record the decisions a person would have made before today."""
+
+    classes = {
+        nodes[key].id: "missing_implementation"
+        for key in ("share", "timers", "offline")
+    }
+    classes[nodes["backup"].id] = "framework_tooling_drift"
+    reasons = {
+        nodes[
+            "backup"
+        ].id: "Backups run outside the product, so the code can't show them."
+    }
+    engine = DriftTriageEngine(
+        DAGManager.load(INTENTION_DAG_FILE),
+        DAGManager.load(REALITY_DAG_FILE),
+        evidence=EvidenceEvaluator(load_evidence_ledger(_LEDGER), project_root="."),
+    )
+    decisions = []
+    for item in engine.analyze(max_items=100)["items"]:
+        intent_id = item["audit"].get("canonical_intent_id")
+        if intent_id in classes:
+            decisions.append(
+                {
+                    "subject_key": item["audit"]["subject_key"],
+                    "classification": classes[intent_id],
+                    "rationale": reasons.get(intent_id, "It isn't in the code yet."),
+                    "evidence": ["src/"],
+                    "decided_by": PERSON,
+                    "decided_at": now,
+                    "subject_digest": item["audit"]["subject_digest"],
+                }
+            )
+    Path(f"{WORKSPACE_DIR}/changes/decisions.json").write_text(
+        json.dumps({"schema_version": 2, "decisions": decisions}), encoding="utf-8"
+    )
+
+
+def write_sample() -> None:
+    """Write the sample into the current folder, which must be empty."""
+
+    if any(Path(".").iterdir()):
+        raise ValueError("the sample needs an empty folder")
+    # First, so that a sample that was cut short can still be replaced.
+    Path(MARKER).write_text('{"sample": true}\n', encoding="utf-8")
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+    def run(module: str, *arguments: str) -> None:
+        command = [sys.executable, "-m", f"aio_agentic_sdlc.{module}", *arguments]
+        subprocess.run(
+            command, check=True, stdin=subprocess.DEVNULL, capture_output=True
+        )
+
+    run("cli", "init", "--empty", "--yes")
+    nodes = {key: _node(n, key, now) for n, key in enumerate(_WANTS, start=1)}
+    DAGManager(Metadata(name=SYSTEM, version="1"), list(nodes.values()), []).save(
+        INTENTION_DAG_FILE
+    )
+    code = ['"""The sample recipe box."""\n']
+    for key, body in _BUILT.items():
+        name = _WANTS[key][0].title().replace(" ", "")
+        code.append(
+            f"# aio-sdlc-node: {nodes[key].id}\nclass {name}:\n"
+            f'    """{_WANTS[key][3]}"""\n\n    {body}\n'
+        )
+    # It has a matching name and no link, so a person says whether it is the one.
+    code.append(
+        'class PrintARecipe:\n    """Lays a recipe out for one page."""\n\n'
+        '    def page(self, name, steps):\n        return "\\n".join([name, *steps])\n'
+    )
+    Path("src").mkdir()
+    Path("src/recipes.py").write_text("\n\n".join(code), encoding="utf-8")
+    Path("tests").mkdir()
+    Path(_TESTS).write_text(
+        "\n\n".join(f"def test_{key}():\n    pass\n" for key in _BUILT),
+        encoding="utf-8",
+    )
+    run(
+        "dag_cli",
+        *("generate-reality", "--dir", "."),
+        *("--system", SYSTEM, "--output", REALITY_DAG_FILE),
+    )
+    working = ["save", "favorites", "list"]
+    _write_evidence(nodes, working, now)
+    _decide(nodes, now)
+    orchestrator_loop.ingest_diff()
+    # With its evidence, this one leaves the diff and waits to be accepted.
+    _write_evidence(nodes, [*working, "find"], now)
+    orchestrator_loop.ingest_diff()
+
+    def task(key: str) -> str:
+        tasks = core.load_backlog()["nodes"]
+        return next(name for name in tasks if f"'{nodes[key].name}'" in name)
+
+    core.add_blocker(task("timers"), "Waiting for the sound files.")
+    hold_for_variance(
+        task("offline"),
+        "Shared recipes come from the network, so they can't open without it.",
+        nodes["offline"],
+    )
+    findings = Path(WAITING_FINDINGS_DIR)
+    findings.mkdir(parents=True, exist_ok=True)
+    (findings / "empty-name.md").write_text(
+        "# The app closes on an empty name\n\n- Severity: high\n"
+        "- Finding: `aqk:sample/F-1`\n",
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    write_sample()

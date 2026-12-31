@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Your products</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23078b94'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Geist;src:url(/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#fff;--card:#fff;--soft:#f3f4f4;--ink:#101314;--mute:#5b6466;--line:#e3e6e6;--teal:#007f86;--ask:#c2410c;--on:#fff;--orbit:#d5dcdc;--glow:rgba(20,200,205,.30);--shadow:0 1px 2px rgba(16,19,20,.05),0 14px 40px -12px rgba(16,19,20,.16);color-scheme:light}
+:root.dark{--bg:#0b0f10;--card:#141a1b;--soft:#1d2526;--ink:#f1f5f5;--mute:#a3b0b1;--line:#283132;--teal:#4fd6d6;--ask:#ff9d66;--on:#0b0f10;--orbit:#2b3738;--glow:rgba(40,215,215,.34);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 40px -12px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 Geist,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+#app{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 56px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit;transition:transform .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+h1{font-size:clamp(34px,8.5vw,50px);line-height:1.05;letter-spacing:-.035em;font-weight:600;outline:0}
+h2{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.03em;outline:0}
+h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.mute{color:var(--mute)}.small{font-size:15px}.ask{color:var(--ask)}.teal{color:var(--teal)}.b{font-weight:600}
+.stack{display:flex;flex-direction:column;gap:12px}.wide{gap:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(16px,env(safe-area-inset-top)) 0 16px;position:relative;z-index:5}
+.pill{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:22px;background:var(--soft);padding:6px 18px 6px 8px;font-weight:600}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e9ffff,#38cfd3 45%,#05767f 100%)}
+.round{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.menu{position:absolute;top:66px;left:0;width:min(300px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:8px}
+.menu button{display:block;width:100%;min-height:52px;border-radius:14px;padding:8px 14px}
+.menu .on{background:var(--soft)}
+.toast{display:inline-flex;align-items:center;background:var(--soft);border-radius:22px;padding:8px 18px;min-height:44px;margin-bottom:14px}
+.bad{border:1px solid var(--ask)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:1px solid var(--line);border-radius:22px;padding:14px 18px}
+.row>span{min-width:0}
+.note{background:var(--soft);border-radius:18px;padding:14px 18px}
+.big{background:var(--ink);color:var(--on);border-radius:28px;min-height:56px;padding:10px 22px;font-weight:600;font-size:18px;text-align:center;width:100%}
+.mid{background:var(--soft);border-radius:26px;min-height:52px;padding:10px 20px;font-weight:600;text-align:center;width:100%}
+.low{min-height:44px;font-weight:600;color:var(--mute);text-align:center;width:100%}
+.link{min-height:44px;font-weight:600;color:var(--teal)}
+.say{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--mute);border-radius:26px;padding:4px 4px 4px 18px}
+.say textarea{flex:1;min-width:0;border:0;background:none;outline:0;resize:none;padding:9px 0;field-sizing:content;min-height:44px;max-height:220px}
+.say:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.send{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on);display:grid;place-items:center}
+.field{width:100%;border:1px solid var(--mute);border-radius:18px;background:none;padding:12px 16px;min-height:110px;resize:vertical}
+label.pick{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:18px;background:var(--soft)}
+label.pick input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--teal)}
+.checks li{display:flex;gap:12px}.checks svg{flex:none;margin-top:2px}.checks ul,.checks{display:flex;flex-direction:column;gap:14px}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border-bottom:1px solid var(--line);padding:8px 0}
+.list .t{flex:1;min-width:0}
+.head{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px}
+.map{position:relative;width:100%;max-width:480px;aspect-ratio:1;margin:0 auto}
+.map>*{position:absolute}
+.ring{border-radius:50%;border:1px solid var(--orbit)}
+.orb{inset:32%;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 0,#c9fbf8 14%,#4fd9da 42%,#078b94 78%,#045e68 100%);box-shadow:0 24px 50px -14px rgba(4,110,120,.55),inset -8px -12px 26px rgba(2,60,70,.35),inset 8px 10px 22px rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#06262a}
+.node{display:grid;place-items:center;border-radius:50%}
+.node i{position:relative;display:block;border-radius:50%}
+.node.w i::after{content:"";position:absolute;inset:-12px;border-radius:50%;background:var(--ask);opacity:.3;animation:breathe 2.6s ease-in-out infinite}
+.tag{transform:translate(-50%,-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:12px;height:12px;border-radius:50%}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--teal)}
+footer{margin-top:44px;font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 64px}
+.top{grid-column:1/-1;padding:12px 0 22px}.pane{grid-column:2;grid-row:2/4;min-width:0}.sky{grid-column:1;grid-row:2/4;padding-bottom:32px}
+.lists{grid-column:2}.needs{grid-column:2;padding-bottom:28px}
+.moved .rise{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes breathe{50%{transform:scale(1.18);opacity:.18}}
+@media(max-width:860px){.grid{display:flex;flex-direction:column}.away{display:none}.lists{order:3}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="mute" style="padding:40px 0">Opening your products…</p></div>
+<noscript>This page needs JavaScript.</noscript>
+<script>
+"use strict";
+/* Every text from the project goes in as text, never as HTML. */
+function h(tag, attrs, ...kids) {
+  const svg = ["svg", "path", "circle"].includes(tag);
+  const el = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") el.style.cssText = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat(9).filter((k) => k != null && k !== false && k !== ""));
+  return el;
+}
+const icon = (d, size = 18, color) => h("svg", { width: size, height: size, viewBox: "0 0 18 18", fill: "none", stroke: color || "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }, h("path", { d }));
+const GO = "M7 4l5 5-5 5", DOWN = "M4 7l5 5 5-5", UP = "M9 15V3M4 8l5-5 5 5";
+const TICK = "M3.5 9.5 7.5 13.5 14.5 5", RING = "M9 3.5a5.5 5.5 0 1 0 .01 0", DASH = "M4 9h10", CROSS = "M5 5l8 8M13 5l-8 8";
+
+const KIND = { question: "ask", to_approve: "draft", to_accept: "ready", to_decide: "decide", on_hold: "hold", finding: "bug", building: "build", queued: "next", not_compared: "unread", working: "ok", set_aside: "aside", rejected: "no" };
+const WAITS = ["ask", "draft", "ready", "decide", "hold", "bug"];
+const WORD = { ask: "One quick question", draft: "Plan to approve", ready: "Ready to try", decide: "Do you have this already?", hold: "On hold", bug: "Problem found", build: "Being built", next: "Up next", unread: "Not compared with the code yet", ok: "Working", aside: "Can’t be checked automatically", no: "Turned down" };
+const CTA = { draft: "See the plan", ready: "See what to try", decide: "Take a look", hold: "See why", bug: "See the problem" };
+const color = (k) => WAITS.includes(k) ? "var(--ask)" : ["aside", "no", "unread"].includes(k) ? "var(--mute)" : "var(--teal)";
+const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+const num = (n, one, many) => (NUM[n] || n) + " " + (n === 1 ? one : many);
+
+const S = { projects: [], person: "", at: 0, view: null, sel: null, form: null, found: null, menu: false, more: false, open: { next: true, ok: true }, all: {}, drafts: {}, toast: "", error: "", lost: false, busy: false };
+
+/* ---- data ---- */
+async function call(path, body) {
+  const options = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Aio-Sdlc": "1" }, body: JSON.stringify(body) } : {};
+  let response;
+  try { response = await fetch(path, options); } catch { throw Object.assign(new Error("Can’t reach the computer this runs on. It may be asleep."), { lost: true }); }
+  const data = await response.json().catch(() => ({ error: "The answer wasn’t readable." }));
+  if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status });
+  return data;
+}
+const items = () => {
+  if (!S.view) return [];
+  const list = S.view.requirements.map((r) => {
+    const p = r.plain || {};
+    return { ...r, key: r.id, kind: KIND[r.state] || "hold", t: p.title || r.name, d: p.summary || r.description, n: p.note || r.note, qs: r.questions.map((q, i) => (p.questions || [])[i] || q), rows: r.checks.map((c) => ({ ...c, t: c.plain || c.statement })), reworded: !!(p.title || p.summary || p.note || (p.questions || []).some(Boolean) || r.checks.some((c) => c.plain)) };
+  });
+  const work = S.view.other_work.filter((w) => w.state !== "set_aside").map((w) => ({ ...w, key: "w:" + w.name, kind: KIND[w.state] || "hold", t: w.name, n: w.note, qs: [], rows: [], said: [], reported: [] }));
+  const bugs = S.view.findings.map((f) => ({ ...f, key: "f:" + f.id, kind: "bug", t: f.title, n: "Testing found this problem, and it isn’t part of any plan." + (f.severity ? " It is rated " + f.severity + "." : ""), qs: [], rows: [], said: [], reported: [], actions: [] }));
+  return [...list, ...work, ...bugs];
+};
+const action = (i, id) => i.actions.find((a) => a.id === id);
+
+async function load(quiet) {
+  const at = S.at;
+  try {
+    const [view, info] = await Promise.all([call("/api/view/" + at), call("/api/projects")]);
+    if (at !== S.at) return;
+    const same = S.view && S.view.digest === view.digest && !S.lost && JSON.stringify(info.projects) === JSON.stringify(S.projects);
+    Object.assign(S, { view, projects: info.projects, person: info.person, lost: false });
+    if (!same || !quiet) draw();
+  } catch (e) {
+    if (!e.lost && quiet) return;
+    const was = S.lost;
+    S.lost = e.message;
+    if (!was || !quiet) draw();
+  }
+}
+
+async function act(item, a, values, done) {
+  if (S.busy) return null;
+  S.busy = true; S.error = ""; draw();
+  try {
+    const result = await call("/api/act", { project: S.at, stamp: item.stamp, command: a.command, values });
+    S.busy = false;
+    if (result.candidates) return result.candidates;
+    S.view = result.view; S.drafts = {}; S.form = null; S.found = null; S.toast = done;
+    const next = items().find((i) => i.key === item.key);
+    if (next && ["ask", "draft"].includes(next.kind) && item.kind === "ask") go(item.key);
+    else go("");
+    load(true);
+  } catch (e) {
+    S.busy = false; S.error = e.message;
+    if (e.status === 409) await load(true);
+    draw(true);
+  }
+  return null;
+}
+const pressed = (label) => "Pressed “" + label + "” on the page.";
+const reason = (key, label) => (S.drafts[key] || "").trim() || pressed(label);
+
+/* ---- where we are: #project/requirement ---- */
+function go(key) {
+  const hash = "#" + S.at + (key ? "/" + encodeURIComponent(key) : "");
+  if (location.hash === hash) route(); else location.hash = hash;
+}
+function route() {
+  const [at, key] = location.hash.slice(1).split("/");
+  const n = Math.max(0, parseInt(at, 10) || 0);
+  const moved = n !== S.at;
+  Object.assign(S, { at: n, sel: key ? decodeURIComponent(key) : null, form: null, found: null, menu: false, error: "" });
+  if (key) S.toast = "";
+  if (moved) { Object.assign(S, { view: null, drafts: {}, all: {}, more: false, toast: "" }); load(); }
+  draw(true);
+}
+
+/* ---- pieces ---- */
+const typed = (key, attrs) => {
+  const el = h("textarea", { ...attrs, "data-key": key, maxlength: 4000, oninput: (e) => { S.drafts[key] = e.target.value; } });
+  el.value = S.drafts[key] || "";
+  return el;
+};
+const press = (label, cls, onclick) => h("button", { class: cls, type: "button", disabled: S.busy, onclick }, label);
+function answerBox(i, n) {
+  const a = i.actions.filter((x) => x.id === "answer")[n];
+  if (!a) return null;
+  const key = i.key + ":q:" + i.questions[n];
+  const send = (e) => { e.preventDefault(); const text = (S.drafts[key] || "").trim(); if (text) act(i, a, { answer: text }, "Thanks, that’s noted."); };
+  return h("form", { class: "say", onsubmit: send }, typed(key, { rows: 1, placeholder: "Type your answer", "aria-label": "Your answer to: " + i.qs[n], enterkeyhint: "send", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e); } }), h("button", { class: "send", type: "submit", "aria-label": "Send your answer", disabled: S.busy }, icon(UP)));
+}
+function lead(i) {
+  const ask = i.kind === "ask";
+  return h("div", { class: "card rise" }, h("div", { class: "b small ask" }, WORD[i.kind]), h("button", { onclick: () => go(i.key), style: "font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.02em" }, i.t),
+    ask ? [h("p", {}, i.qs[0]), answerBox(i, 0) || press("Take a look", "mid", () => go(i.key))] : [i.n && h("p", { class: "mute" }, i.n), press(CTA[i.kind], "big", () => go(i.key))]);
+}
+const row = (i) => h("button", { class: "row", onclick: () => go(i.key) }, h("span", {}, h("span", { class: "b small ask", style: "display:block" }, WORD[i.kind]), h("span", { class: "b", style: "display:block" }, i.t)), icon(GO));
+
+function sky(list) {
+  const need = list.filter((i) => WAITS.includes(i.kind));
+  const outer = [...need, ...list.filter((i) => i.kind === "build"), ...list.filter((i) => i.kind === "next")];
+  const ok = list.filter((i) => i.kind === "ok"), inner = [...ok, ...list.filter((i) => ["aside", "unread"].includes(i.kind))];
+  const shown = inner.slice(0, 53), m = shown.length, two = m > 14, rad = two ? [25, 34.5] : [28], first = two ? Math.round(m * 25 / 59.5) : m;
+  const ringed = outer.slice(0, 36), few = ringed.length <= 4, corner = [-62, 62, 118, -118], out = [];
+  const put = (i, r, deg, hit, label) => {
+    const x = 50 + r * Math.cos(deg * Math.PI / 180), y = 50 + r * Math.sin(deg * Math.PI / 180);
+    const waits = WAITS.includes(i.kind), hollow = ["next", "aside", "unread", "build"].includes(i.kind), size = waits ? 18 : two && r < 40 ? 11 : 14, c = color(i.kind);
+    out.push(h("button", { class: "node" + (waits ? " w" : ""), onclick: () => go(i.key), title: i.t, "aria-label": i.t + ". " + WORD[i.kind], tabindex: -1, style: `left:${x}%;top:${y}%;width:${hit}px;height:${hit}px;margin:${-hit / 2}px 0 0 ${-hit / 2}px` }, h("i", { style: `width:${size}px;height:${size}px;background:${hollow ? "var(--bg)" : c};border:${hollow ? "2px " + (i.kind === "build" ? "dotted " : "solid ") + c : "0"}` })));
+    if (label) out.push(h("span", { class: "tag", "aria-hidden": "true", style: `left:${Math.min(80, Math.max(20, x))}%;top:${y + (y < 50 ? -7.5 : 7.5)}%;color:${c}` }, i.t));
+  };
+  ringed.forEach((i, k) => put(i, 43, few ? corner[k] : -62 + 360 * k / ringed.length, ringed.length > 20 ? 24 : 44, few || k === 0));
+  shown.forEach((i, k) => { const r = k < first ? 0 : 1, c = r ? m - first : first, j = r ? k - first : k; put(i, rad[r], -90 + 360 * j / Math.max(c, 1), two ? 24 : 44, false); });
+  const legend = [["Needs you", need.length, "var(--ask)", ""], ["Being built", list.filter((i) => i.kind === "build").length, "var(--teal)", "dotted"], ["Up next", list.filter((i) => i.kind === "next").length, "var(--teal)", "solid"], ["Works", ok.length, "var(--teal)", ""], ["Can’t be checked", inner.length - ok.length, "var(--mute)", "solid"]];
+  const cut = inner.length - m + outer.length - ringed.length;
+  return h("section", { class: "sky" + (S.sel ? " away" : ""), "aria-label": "Map of your product" },
+    h("div", { class: "map" }, h("div", { "aria-hidden": "true", style: "inset:8%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 66%)" }), [7, ...rad.map((r) => 50 - r)].map((i) => h("div", { class: "ring", "aria-hidden": "true", style: `inset:${i}%` })),
+      h("div", { class: "orb" }, h("span", { style: "font-size:44px;line-height:1;font-weight:600;letter-spacing:-.04em" }, String(ok.length)), h("span", { class: "b", style: "font-size:14px" }, "working")), out),
+    h("div", { class: "legend" }, legend.filter((l) => l[1]).map(([t, , c, edge]) => h("span", {}, h("i", { "aria-hidden": "true", style: edge ? `border:2px ${edge} ${c}` : `background:${c}` }), t))),
+    cut > 0 && h("p", { class: "mute small", style: "text-align:center;margin-top:8px" }, "The map leaves out " + cut + ". The lists hold them all."));
+}
+
+function group(id, title, list, d, note) {
+  if (!list.length) return null;
+  const open = !!S.open[id], shown = S.all[id] ? list : list.slice(0, 5);
+  return h("div", { style: "margin-bottom:14px" }, h("button", { class: "head", "aria-expanded": String(open), onclick: () => { S.open[id] = !open; draw(); } }, h("h3", {}, title, " ", h("span", { class: "mute", style: "font-weight:400" }, String(list.length))), icon(open ? DOWN : GO)),
+    open && [note && h("p", { class: "mute small" }, note), h("ul", { class: "list" }, shown.map((i) => h("li", {}, h("button", { onclick: () => go(i.key) }, icon(d, 18, color(i.kind)), h("span", { class: "t" }, i.t), icon(GO))))), shown.length < list.length && press("Show all " + list.length, "link", () => { S.all[id] = true; draw(); })]);
+}
+
+function home(list) {
+  const need = WAITS.flatMap((k) => list.filter((i) => i.kind === k)), by = (k) => list.filter((i) => i.kind === k), rest = need.slice(1), cap = 3;
+  const newest = by("ok").sort((a, b) => String(b.changed_at || "").localeCompare(String(a.changed_at || "")));
+  return [
+    h("section", { class: "needs stack", "aria-label": "Needs you" }, need.length ? [lead(need[0]), (S.more ? rest : rest.slice(0, cap)).map(row), !S.more && rest.length > cap && press("Show " + (rest.length - cap) + " more", "link", () => { S.more = true; draw(); })] : h("div", { class: "note mute" }, "You have nothing to answer or try."), (S.view.notices || []).map((n) => h("div", { class: "note small mute" }, n))),
+    sky(list),
+    h("section", { class: "lists" }, group("build", "Being built", by("build"), RING), group("next", "Up next", by("next"), RING), group("unread", "Not compared with the code yet", by("unread"), DASH), group("ok", "What it does today", newest, TICK), group("aside", "Can’t be checked automatically", by("aside"), DASH, "The tools can’t confirm these on their own, so they aren’t counted as working."), group("no", "Turned down", by("no"), CROSS)),
+  ];
+}
+
+function problemForm(i, a, title, label) {
+  const key = i.key + ":problem", pick = i.key + ":check", open = i.rows, chosen = S.drafts[pick] || (open.length === 1 ? open[0].id : "");
+  return h("form", { class: "stack", onsubmit: (e) => { e.preventDefault(); const text = (S.drafts[key] || "").trim(); if (!text || !chosen) { S.error = chosen ? "Say what happened first." : "Pick the point that isn’t right."; draw(); return; } act(i, a, { check: chosen, reason: text }, "Noted. It goes back to be fixed."); } },
+    h("h3", {}, title), open.length > 1 && h("div", { class: "stack", role: "radiogroup", "aria-label": "Which point isn’t right?" }, h("p", { class: "mute" }, "Which point isn’t right?"), open.map((c) => h("label", { class: "pick" }, h("input", { type: "radio", name: "check", value: c.id, checked: chosen === c.id, onchange: () => { S.drafts[pick] = c.id; draw(); } }), h("span", {}, c.t)))),
+    typed(key, { class: "field", placeholder: "Say what happened and what you expected", "aria-label": "What happened and what you expected" }), h("button", { class: "big", type: "submit", disabled: S.busy }, label), press("Cancel", "low", () => { S.form = null; S.error = ""; draw(); }));
+}
+
+function choices(i) {
+  const a = (id) => action(i, id), form = (name) => () => { S.form = name; S.error = ""; draw(); };
+  if (S.view.read_only) return h("p", { class: "mute small" }, "You can look at this project here, but not change it.");
+  if (S.form === "reject") return h("div", { class: "stack" }, h("h3", {}, "Why not?"), typed(i.key + ":no", { class: "field", placeholder: "You can leave this empty", "aria-label": "Why not? You can leave this empty" }), press("Drop it", "big", () => act(i, a("reject"), { reason: reason(i.key + ":no", "No, drop it") }, "Turned down.")), press("Cancel", "low", form(null)));
+  if (S.form === "problem") return a("send_back") ? problemForm(i, a("send_back"), "What’s off?", "Send it back") : problemForm(i, a("report_problem"), "What’s off?", "Report it");
+  if (S.found) return h("div", { class: "stack" }, S.found.length ? S.found.map((c) => [h("h3", {}, "Is this the one?"), h("div", { class: "note" }, h("div", { class: "b" }, c.name), c.description && h("div", {}, c.description), h("div", { class: "mute small" }, c.location)), press("Yes, that’s it", "big", () => act(i, a("approve_mapping"), { candidate: c.candidate, digest: c.digest, reason: pressed("Yes, that’s it") }, "Linked. Its checks come next."))]) : h("div", { class: "note" }, "The tools can’t tell which code does this. Your agent can link it with you."), press("Go back", "low", () => { S.found = null; draw(); }));
+  const look = async () => { const c = await act(i, a("review_mapping"), {}); if (c) { S.found = c; draw(); } };
+  const no = a("reject") && press("No, drop it", "low", form("reject"));
+  switch (i.kind) {
+    case "ask": return h("div", { class: "stack" }, i.qs.map((q, n) => [h("h3", {}, q), answerBox(i, n)]), no);
+    case "draft": {
+      const quick = a("approve_and_queue"), yes = quick || a("approve"), label = quick ? "Yes, build it" : "Yes, that’s what I want";
+      return h("div", { class: "stack" }, yes && press(label, "big", () => act(i, yes, { reason: pressed(label) }, quick ? "Approved. It’s up next." : "Approved.")), no, h("p", { class: "mute small" }, "Nothing is built until you say yes."));
+    }
+    case "decide": return h("div", { class: "stack" }, h("h3", {}, "Is this already in the product?"), a("decide_missing") && press("No, build it", "mid", () => act(i, a("decide_missing"), { reason: pressed("No, build it"), evidence: "The page showed: " + (i.note || i.ask) }, "It’s up next.")), a("review_mapping") && press("Yes, it’s already there", "mid", look));
+    case "hold": {
+      const lift = i.actions.filter((x) => x.id === "unblock");
+      return h("div", { class: "stack" }, a("review_mapping") && press("Show me the code", "mid", look), lift.map((x) => press(lift.length > 1 ? "Sorted: " + x.command[x.command.length - 1] : "It’s sorted, carry on", "big", () => act(i, x, {}, "Back in line."))), !lift.length && !a("review_mapping") && h("p", { class: "mute" }, "The plan has to change first. Tell your agent how. This page can’t do that yet."));
+    }
+    case "bug": return h("p", { class: "mute" }, "Tell your agent whether to fix it. This page can’t record that yet.");
+    case "ready": return h("div", { class: "stack" }, h("h3", {}, "Does it do what you wanted?"), press("Looks right", "big", () => act(i, a("accept"), { reason: pressed("Looks right") }, "Done. It now counts as working.")), press("Something’s off", "mid", form("problem")));
+    case "ok": return a("report_problem") ? press("Something’s off", "mid", form("problem")) : null;
+    case "unread": return a("compare") ? press("Compare it with the code", "big", () => act(i, a("compare"), {}, "Compared.")) : null;
+    case "next": return h("p", { class: "mute small" }, "An agent can build this next. Start one on your computer: this page can’t yet.");
+    case "build": return h("p", { class: "mute small" }, "You’ll be asked to try it when it’s done.");
+    default: return null;
+  }
+}
+
+function exact(i) {
+  if (!i.reworded) return null;
+  return h("details", {}, h("summary", {}, "Exact wording"), h("div", { class: "note small stack" }, h("div", { class: "b" }, i.name), i.description && h("div", {}, i.description), i.note && h("div", {}, i.note), i.questions.map((q) => h("div", {}, q)), i.checks.map((c) => h("div", {}, "• " + c.statement)), h("div", { class: "mute" }, "Your answer covers this wording. What you see above is a simpler version of it.")));
+}
+
+function panel(i) {
+  if (!i) return h("section", { class: "pane stack" }, press("Back", "pill", () => go("")), h("h2", { id: "view", tabindex: -1 }, "This isn’t here any more"));
+  const passed = i.rows.length > 0;
+  return h("section", { class: "pane" }, h("div", { class: "stack wide rise" },
+    h("button", { class: "pill", style: "align-self:flex-start;padding:8px 18px;font-weight:500", onclick: () => go("") }, "Back"),
+    h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "b", style: "color:" + color(i.kind) }, i.kind === "ask" && i.qs.length > 1 ? "A few quick questions" : WORD[i.kind]), h("h2", { id: "view", tabindex: -1 }, i.t), i.d && h("p", {}, i.d), (i.said || []).length > 0 && !["aside", "no"].includes(i.kind) && h("p", { class: "mute" }, "You said “" + i.said.join("” and “").replace(/^["“]|["”]$/g, "") + "”")),
+    i.n && h("div", { class: "note" }, i.n),
+    (i.reported || []).map((r) => h("div", { class: "note" }, h("div", { class: "b ask" }, r.from === "testing" ? "Testing found a problem" : "You reported a problem"), r.problem)),
+    (i.answered || []).map((q) => h("div", {}, h("div", { class: "mute small" }, q.question), h("div", {}, q.answer))),
+    passed && h("div", { class: "checks" }, h("div", { class: "b" }, "You’ll know it works when"), h("ul", {}, i.rows.map((c) => h("li", {}, h("svg", { width: 22, height: 22, viewBox: "0 0 22 22", "aria-hidden": "true" }, h("circle", { cx: 11, cy: 11, r: 9, fill: c.satisfied ? "var(--teal)" : "none", stroke: c.satisfied ? "var(--teal)" : "var(--mute)", "stroke-width": 2 }), c.satisfied && h("path", { d: "M7 11.4 9.8 14.2 15 8.4", fill: "none", stroke: "var(--bg)", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" })), h("span", {}, h("span", { style: "display:block" }, c.t), h("span", { class: "mute small", style: "display:block" }, c.satisfied ? "Checked" : "Not checked yet")))))),
+    exact(i),
+    S.error && h("div", { class: "note bad", role: "alert" }, S.error),
+    choices(i)));
+}
+
+function draw(moved) {
+  const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+  const caret = focus ? document.activeElement.selectionStart : 0;
+  const list = items(), v = S.view, P = S.projects[S.at], need = v ? v.summary.needs_you : 0;
+  const by = (k) => list.filter((i) => i.kind === k).length, sub = [];
+  if (v) {
+    sub.push(by("build") ? num(by("build"), "thing is", "things are") + " being built." : "Nothing is being built right now.");
+    if (!need && by("next")) sub.push(num(by("next"), "thing is", "things are") + " up next.");
+  }
+  const name = v ? v.project.name : P ? P.name : "Your products";
+  const app = h("div", { class: moved && "moved" },
+    h("header", {}, h("button", { class: "pill", "aria-expanded": String(S.menu), onclick: () => { S.menu = !S.menu; draw(); } }, h("span", { class: "dot", "aria-hidden": "true" }), name, icon(DOWN, 16)),
+      h("button", { class: "round", "aria-label": "Switch between light and dark", onclick: shade }, h("svg", { width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "aria-hidden": "true" }, h("circle", { cx: 10, cy: 10, r: 7.5 }), h("path", { d: "M10 2.5a7.5 7.5 0 0 1 0 15z", fill: "currentColor" }))),
+      S.menu && h("div", { class: "menu rise" }, S.projects.map((p, n) => h("button", { class: n === S.at ? "on" : "", onclick: () => { S.menu = false; if (n === S.at) go(""); else location.hash = "#" + n; } }, h("span", { class: "b", style: "display:block" }, p.name), h("span", { class: "mute", style: "display:block;font-size:14px" }, (p.sample ? "Sample. " : p.read_only ? "Only to look at. " : "") + (p.needs_you ? num(p.needs_you, "thing needs you", "things need you") : "Nothing needs you")))))),
+    S.lost && h("div", { class: "toast bad", role: "alert" }, S.lost),
+    v && h("main", { class: "grid" },
+      h("section", { class: "top" + (S.sel ? " away" : "") }, S.toast && h("div", { class: "toast rise", role: "status" }, S.toast), !S.sel && S.error && h("div", { class: "note bad", role: "alert", style: "margin-bottom:14px" }, S.error), h("h1", { id: "top", tabindex: -1 }, need ? num(need, "thing needs you", "things need you") : "Nothing needs you"), h("p", { class: "mute" }, sub.join(" "))),
+      S.sel ? [sky(list), panel(list.find((i) => i.key === S.sel))] : home(list)),
+    v && h("footer", {}, v.sample ? h("p", {}, "This is a sample. Nothing you do here touches a real product. ", h("button", { class: "teal b", disabled: S.busy, onclick: reset }, "Start over")) : v.read_only ? h("p", {}, "You can look at this project here, but not change it.") : null, !v.read_only && S.person && h("p", {}, "Your answers are recorded as " + S.person + ".")));
+  document.getElementById("app").replaceChildren(app);
+  document.title = (need ? "(" + need + ") " : "") + name;
+  if (moved) { scrollTo(0, 0); const el = document.getElementById("view") || document.getElementById("top"); if (el) el.focus({ preventScroll: true }); }
+  else if (focus) { const el = [...document.querySelectorAll("[data-key]")].find((e) => e.dataset.key === focus); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(caret, caret); } }
+}
+async function reset() {
+  if (S.busy) return;
+  S.busy = true; S.toast = "Starting over…"; draw(true);
+  try { const r = await call("/api/reset", { project: S.at }); Object.assign(S, { view: r.view, drafts: {}, toast: "The sample is as it was." }); } catch (e) { S.toast = ""; S.error = e.message; }
+  S.busy = false; go(""); load(true);
+}
+function shade() {
+  const dark = document.documentElement.classList.toggle("dark");
+  try { localStorage.setItem("shade", dark ? "dark" : "light"); } catch {}
+}
+let kept = null;
+try { kept = localStorage.getItem("shade"); } catch {}
+document.documentElement.classList.toggle("dark", kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+addEventListener("hashchange", route);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(true); });
+setInterval(() => { if (!document.hidden && !S.busy) load(true); }, 5000);
+S.at = Math.max(0, parseInt(location.hash.slice(1), 10) || 0);
+{ const key = location.hash.split("/")[1]; if (key) S.sel = decodeURIComponent(key); }
+load();
+</script>
+</body>
+</html>
