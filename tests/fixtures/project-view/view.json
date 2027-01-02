@@ -41,6 +41,8 @@
         "A recipe says a pinch of salt. What happens when you double it?"
       ],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC1",
@@ -141,6 +143,8 @@
       "said": ["Plan a week of dinners"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC2",
@@ -267,6 +271,8 @@
       "said": ["I want it on paper"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC3",
@@ -381,6 +387,8 @@
       "said": ["Send one to a friend"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC4",
@@ -444,6 +452,8 @@
       "said": ["Read my grandmother's cards"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC5",
@@ -482,6 +492,8 @@
       "said": ["Start a timer from any step"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC6",
@@ -531,6 +543,8 @@
       "said": ["It should work without a network"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC7",
@@ -606,6 +620,8 @@
       "said": ["What can I cook with this?"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC8",
@@ -673,6 +689,8 @@
       "said": ["Keep my recipes"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC9",
@@ -746,6 +764,8 @@
       "said": ["Never lose one"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC10",
@@ -784,6 +804,8 @@
       "said": ["Let me talk to it"],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC11",
@@ -822,6 +844,8 @@
       "said": ["Tell me what to buy", "Sort it by shop."],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC12",

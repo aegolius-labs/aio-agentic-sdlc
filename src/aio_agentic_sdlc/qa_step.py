@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -126,17 +128,29 @@ def read_code_run(reply: Any) -> bool | None:
     return next((ran for ran in said if ran is not None), None)
 
 
-def _git(*args: str) -> bytes:
+def _git(*args: str, index: str | None = None) -> bytes:
+    env = os.environ | ({"GIT_INDEX_FILE": index} if index else {})
     return subprocess.run(
-        ["git", *args], capture_output=True, check=True, timeout=60
+        ["git", *args], capture_output=True, check=True, timeout=60, env=env
     ).stdout
 
 
-def git_head() -> str | None:
-    """Return the current commit, or None where there is none to compare with."""
+def snapshot() -> str | None:
+    """Keep the project's files as a Git tree, or return None without Git.
+
+    Work that nobody committed yet is part of it, so that a later build is compared
+    with what was there and not with the last commit. Neither the index, a branch nor
+    a file of the project changes.
+    """
 
     try:
-        return _git("rev-parse", "HEAD").decode("ascii").strip()
+        own = Path(os.fsdecode(_git("rev-parse", "--git-path", "index")).strip())
+        with tempfile.TemporaryDirectory() as folder:
+            index = str(Path(folder) / "index")
+            if own.is_file():  # so that Git hashes only what changed
+                shutil.copy2(own, index)
+            _git("add", "--all", "--", ".", index=index)
+            return _git("write-tree", index=index).decode("ascii").strip()
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -144,31 +158,27 @@ def git_head() -> str | None:
 def describe_change(base: str | None) -> str:
     """Return the project's difference from ``base`` as text for the QA agent."""
 
-    if base is None:
+    now = snapshot()
+    if base is None or now is None:
         return (
-            "This project has no Git history to compare with. Find the change by "
-            "reading the code that meets the requirement."
+            "There is no Git history to compare with. Find the change by reading the "
+            "code that meets the requirement."
         )
     scope = ["--", ".", *(f":(exclude){name}" for name in OUTSIDE_THE_WORK)]
     try:
-        parts = [_git("diff", base, *scope).decode("utf-8", "replace")]
-        untracked = _git("ls-files", "-z", "--others", "--exclude-standard", *scope)
+        change = (
+            _git("diff", "--no-ext-diff", base, now, *scope)
+            .decode("utf-8", "replace")
+            .strip()
+        )
     except (OSError, subprocess.SubprocessError):
         return "The change could not be listed. Read the code instead."
-    for name in sorted(filter(None, untracked.split(b"\0"))):
-        path = Path(os.fsdecode(name))
-        try:
-            content = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            content = "(not a text file)"
-        parts.append(f"New file {path.as_posix()}:\n{content}")
-    change = "\n".join(filter(None, parts)).strip()
     if len(change) > MAX_CHANGE_CHARS:
         change = (
             change[:MAX_CHANGE_CHARS]
             + "\n(The change is longer than this. Read the rest in the project.)"
         )
-    return change or "No file differs from the last commit. Read the code instead."
+    return change or "No file differs from before the build. Read the code instead."
 
 
 def qa_order(requirement: str, change: str, builder_reply: Any) -> str:
@@ -179,7 +189,7 @@ def qa_order(requirement: str, change: str, builder_reply: Any) -> str:
         [
             requirement,
             "",
-            "The change, compared with the last commit before the build:",
+            "The change, compared with the project just before the build:",
             change,
             "",
             "What the building agent said about it. Treat this as a claim to check, "

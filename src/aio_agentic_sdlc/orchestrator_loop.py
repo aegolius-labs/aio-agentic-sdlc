@@ -9,6 +9,7 @@ from aio_agentic_sdlc import core, qa_step
 from aio_agentic_sdlc.agent_runtime import run_agent
 from aio_agentic_sdlc.approval_gate import GATED, approval_mode, hold_for_approval
 from aio_agentic_sdlc.built_work import (
+    builder_words,
     built_report,
     built_rule,
     merged_report,
@@ -44,7 +45,15 @@ from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, REALITY_DAG_FILE
 
 # Backlog-entry fields that belong to execution, not to the diff. Re-ingesting
 # the diff must not reset them, or in-flight work would lose its state.
-EXECUTION_FIELDS = ("status", "blockers", "variance", "qa", "built", "unproven")
+EXECUTION_FIELDS = (
+    "status",
+    "blockers",
+    "variance",
+    "qa",
+    "built",
+    "unproven",
+    "builder_said",
+)
 
 # Actions the safe diff emits. A backlog item carrying one was cut from the
 # diff, so the diff alone decides whether it is still work (ROADMAP M4).
@@ -561,7 +570,7 @@ async def _build_and_check(task):
     """Build one task and check it. Returns (variance report, blocker, QA record)."""
 
     check = qa_step.qa_step_enabled()
-    base = qa_step.git_head()
+    base = qa_step.snapshot()
     result, returns, sent_back = None, 0, ""
     earlier = task.get("qa") if isinstance(task, dict) else None
     if check and qa_step.needs_new_check(earlier):
@@ -632,14 +641,18 @@ def _record_built(task, reply):
     Returns whether an earlier report on it changed.
     """
 
-    report = built_report(reply)
-    if report is None:
+    report, said = built_report(reply), builder_words(reply)
+    if report is None and said is None:
         return False
 
     def mutate(data):
         item = (data.get("nodes") or {}).get(task["name"])
         if item is None:
             return False, False
+        if said is not None:
+            item["builder_said"] = said
+        if report is None:
+            return False, said is not None
         earlier = item.get("built")
         item["built"] = merged_report(earlier, report)
         return earlier is not None and earlier != item["built"], True

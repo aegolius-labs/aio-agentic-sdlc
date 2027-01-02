@@ -1,4 +1,4 @@
-# aio-sdlc-mapping-approval: {"candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","identity_approval":{"approved_at":"2026-12-31T01:51:40.452724+00:00","approved_by":"Felix","candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","evidence_digest":"3ed1584f1aae53c331d821a4f398d1384d2c90aeefe752cdc395ba56cdbb4026","intent_id":"a903a643-6f93-4227-8851-9217b72f5000","rationale":"built_work.py holds the whole confirmation: the report an agent makes, the test runs and what is recorded. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4"},"intent_id":"a903a643-6f93-4227-8851-9217b72f5000","maintenance_approval":{"approved_at":"2026-12-31T04:31:26.708081+00:00","approved_by":"Felix","evidence_digest":"1c3f4e84c4b9a8de8794ce76f4402c47b83f0c8a978ac25ad5c0ab786af1854a","rationale":"The module also keeps why a build could not be confirmed, for its next round. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"a88f7d2c1c2e3e6b57698c54f759cec888c1bf419723d15ba939ed93a1202023"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"ed0fd8c9d18fe41d068a76b6d0a59c2d16301bba088ddeff665dce979e0c7e82","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"ed0fd8c9d18fe41d068a76b6d0a59c2d16301bba088ddeff665dce979e0c7e82"}
+# aio-sdlc-mapping-approval: {"candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","identity_approval":{"approved_at":"2026-12-31T01:51:40.452724+00:00","approved_by":"Felix","candidate_reality_id":"86c0a2cb-5f50-505d-a51e-e76491cdd85d","evidence_digest":"3ed1584f1aae53c331d821a4f398d1384d2c90aeefe752cdc395ba56cdbb4026","intent_id":"a903a643-6f93-4227-8851-9217b72f5000","rationale":"built_work.py holds the whole confirmation: the report an agent makes, the test runs and what is recorded. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","schema_version":1,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"a6f508cead3c0563e5e8e8da1584fab77379c4d08e4516c9920cc2cb9e8cd2e4"},"intent_id":"a903a643-6f93-4227-8851-9217b72f5000","maintenance_approval":{"approved_at":"2027-01-02T04:31:03.176244+00:00","approved_by":"Felix","evidence_digest":"e6e491b4ccbdecaa121aadebdd3c67611dbb570e3304e77dcc3a2ffab6667b34","rationale":"The module also keeps the building agent's own words, for the person. Recommended by Claude and recorded under Felix's 2026-12-22 instruction to go with Claude's recommendations on all decisions (cmsg_01H6h6R14w6V5U5ujGndShfcBR6xMXwUvmueMNa6FmHukf). He did not review it individually.","supersedes_receipt_sha256":"f3ccc921b925f2c1312c9301d334997afe69220b8059008313cbac8b19306f8c"},"schema_version":2,"source_path":"src/aio_agentic_sdlc/built_work.py","source_sha256":"07a8ab34f23532e33aded808f8e665ec8cf2d459bd6dbb03cf733e5b64fbf687","symbol_kind":"module","symbol_name":"built_work.py","symbol_sha256":"07a8ab34f23532e33aded808f8e665ec8cf2d459bd6dbb03cf733e5b64fbf687"}
 # aio-sdlc-node: a903a643-6f93-4227-8851-9217b72f5000
 """Built Work Confirmation: one yes turns a finished build into proven work.
 
@@ -112,6 +112,21 @@ def built_report(reply: Any) -> dict[str, Any] | None:
         else:
             report["tests"][name] = place
     return report if report[CODE] or report["tests"] else None
+
+
+def builder_words(reply: Any) -> str | None:
+    """Return what an agent says it built, without the report under it."""
+
+    if not isinstance(reply, str):
+        return None
+    lines = reply.splitlines()
+    starts = [
+        i for i, line in enumerate(lines) if line.strip(" \t#*_`:") == BUILT_HEADING
+    ]
+    said = "\n".join(lines[: starts[-1]] if starts else lines).strip()
+    # The report is often in a code block, which leaves its first fence.
+    said = re.sub(r"\n?```\w*$", "", said).strip()
+    return said[:MAX_OUTPUT_CHARS] or None
 
 
 def merged_report(

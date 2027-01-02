@@ -648,19 +648,19 @@ async def _run_architect_subagent(inbox_files):
             )
 
 
-def _revise_requested():
+def _revise_requested(answers=False):
     """Have an agent rewrite what a person wants changed. Return what came of each."""
 
     import asyncio
 
     from .idea_intake import revise_requested
 
-    results = asyncio.run(revise_requested())
+    results = asyncio.run(revise_requested(answers))
     for found in results:
         if found["error"]:
             print(
-                f"Warning: '{found['name']}' still waits for the change a person asked "
-                f"for: {found['error']}",
+                f"Warning: '{found['name']}' still lacks what a person said about it: "
+                f"{found['error']}",
                 file=sys.stderr,
             )
         else:
@@ -670,7 +670,7 @@ def _revise_requested():
 
 def revise_cmd(_args):
     try:
-        results = _revise_requested()
+        results = _revise_requested(answers=True)
     except Exception as e:
         print(f"Nothing was rewritten: {e}", file=sys.stderr)
         sys.exit(1)

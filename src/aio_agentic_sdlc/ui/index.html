@@ -121,7 +121,7 @@ const items = () => {
   if (!S.view) return [];
   const list = S.view.requirements.map((r) => {
     const p = r.plain || {};
-    return { ...r, key: r.id, kind: action(r, "build_again") ? "proof" : KIND[r.state] || "hold", t: p.title || r.name, d: p.summary || r.description, n: action(r, "confirm_built") ? "The agent says that it’s done. Its own tests can show whether that’s true." : action(r, "build_again") ? "An agent worked on this, but it didn’t name everything that shows it works." : p.note || r.note, qs: r.questions.map((q, i) => (p.questions || [])[i] || q), rows: r.checks.map((c) => ({ ...c, t: c.plain || c.statement })), reworded: !!(p.title || p.summary || p.note || (p.questions || []).some(Boolean) || r.checks.some((c) => c.plain)) };
+    return { ...r, key: r.id, late: r.late_answers.length > 0, kind: action(r, "build_again") ? "proof" : r.late_answers.length && running("revise") ? "change" : KIND[r.state] || "hold", t: p.title || r.name, d: p.summary || r.description, n: action(r, "confirm_built") ? "The agent says that it’s done. Its own tests can show whether that’s true." : action(r, "build_again") ? "An agent worked on this, but it didn’t name everything that shows it works." : p.note || r.note, qs: r.questions.map((q, i) => (p.questions || [])[i] || q), rows: r.checks.map((c) => ({ ...c, t: c.plain || c.statement })), reworded: !!(p.title || p.summary || p.note || (p.questions || []).some(Boolean) || r.checks.some((c) => c.plain)) };
   });
   const work = S.view.other_work.filter((w) => w.state !== "set_aside").map((w) => ({ ...w, key: "w:" + w.name, kind: KIND[w.state] || "hold", t: w.name, n: w.note, qs: [], rows: [], said: [], reported: [] }));
   const bugs = S.view.findings.map((f) => ({ ...f, key: "f:" + f.id, kind: "bug", t: f.title, n: "Testing found this problem, and it isn’t part of any plan." + (f.severity ? " It is rated " + f.severity + "." : ""), qs: [], rows: [], said: [], reported: [], actions: f.actions || [] }));
@@ -159,7 +159,8 @@ async function act(item, a, values, done) {
     if (next && ["ask", "draft"].includes(next.kind) && item.kind === "ask") go(item.key);
     else go("");
     // Asking for a change means wanting it written, so that takes no second press.
-    if (values.change && S.view.agent && !running()) await revise();
+    // The same goes for the last answer: the plan has to say what was answered.
+    if ((values.change || (next && next.late && values.answer)) && S.view.agent && !running()) await revise();
     load(true);
   } catch (e) {
     S.busy = false; S.error = e.message;
@@ -174,7 +175,7 @@ function finished(job) {
   if (job.state === "stopped") { S.toast = "Stopped."; return false; }
   const made = job.requirement;
   if (job.kind === "check") { S.toast = "Every test passed. Now you decide whether you accept it."; if (!S.sel) go(made.id); return false; }
-  S.toast = job.kind === "revise" ? "The plan is rewritten. It needs your yes again." : !made ? job.said || "The agent is done." : made.created ? "The plan for “" + made.name + "” is ready." : "“" + made.name + "” covers that already.";
+  S.toast = job.kind === "revise" ? "The plan is updated. It needs your yes." : !made ? job.said || "The agent is done." : made.created ? "The plan for “" + made.name + "” is ready." : "“" + made.name + "” covers that already.";
   if (made && !S.sel && !Object.values(S.drafts).some((d) => d.trim())) { go(made.id); return true; }
   return false;
 }
@@ -227,7 +228,7 @@ function lead(i) {
 const row = (i) => h("button", { class: "row", onclick: () => go(i.key) }, h("span", {}, h("span", { class: "b small ask", style: "display:block" }, WORD[i.kind]), h("span", { class: "b", style: "display:block" }, i.t)), icon(GO));
 
 const DOING = { idea: "Working out what that means", revise: "Rewriting the plan", build: "Building", check: "Running the tests" };
-const STOPS = { idea: "You can send it again later.", revise: "The change you asked for stays noted.", build: "What the agent has written so far stays in the project’s files. It can start again later.", check: "Nothing is recorded." };
+const STOPS = { idea: "You can send it again later.", revise: "What you said stays noted.", build: "What the agent has written so far stays in the project’s files. It can start again later.", check: "Nothing is recorded." };
 function busy(j) {
   const ask = S.form === "stop", set = (form) => () => { S.form = form; draw(); };
   return h("div", { class: "card", role: "status" }, h("div", { style: "display:flex;align-items:center;gap:16px" }, h("span", { class: "dot think", "aria-hidden": "true" }), h("div", {}, h("div", { class: "b" }, DOING[j.kind]), h("div", { class: "mute small" }, (j.words ? "You said “" + j.words + "”. " : "") + "This can take a while, and you can close the page."))),
@@ -307,7 +308,7 @@ function choices(i) {
     case "ask": return h("div", { class: "stack" }, i.qs.map((q, n) => [h("h3", {}, q), answerBox(i, n)]), alter, no);
     case "draft": {
       const quick = a("approve_and_queue"), yes = quick || a("approve"), label = quick ? "Yes, build it" : "Yes, that’s what I want";
-      return h("div", { class: "stack" }, yes && press(label, "big", () => act(i, yes, { reason: pressed(label) }, quick ? "Approved. It’s up next." : "Approved.")), a("request_change") && press("Change it", "mid", form("change")), no, h("p", { class: "mute small" }, "Nothing is built until you say yes."));
+      return h("div", { class: "stack" }, i.late && h("p", { class: "mute" }, "You answered after this plan was written, so it may not say yet what you answered."), i.late && S.view.agent && !running() && press("Put my answers in the plan", "mid", revise), yes && press(label, "big", () => act(i, yes, { reason: pressed(label) }, quick ? "Approved. It’s up next." : "Approved.")), a("request_change") && press("Change it", "mid", form("change")), no, h("p", { class: "mute small" }, "Nothing is built until you say yes."));
     }
     case "decide": return h("div", { class: "stack" }, h("h3", {}, "Is this already in the product?"), a("decide_missing") && press("No, build it", "mid", () => act(i, a("decide_missing"), { reason: pressed("No, build it"), evidence: "The page showed: " + (i.note || i.ask) }, "It’s up next.")), a("review_mapping") && press("Yes, it’s already there", "mid", look), alter);
     case "proof":
@@ -316,7 +317,7 @@ function choices(i) {
       return h("div", { class: "stack" }, made(i), a("confirm_built") && (running() ? h("p", { class: "mute" }, running("check") ? "Its tests are running." : "An agent is working on something else first.") : [press("Run its tests", "big", () => act(i, a("confirm_built"), { reason: pressed("Run its tests") }, "")), h("p", { class: "mute small" }, "If they all pass, that is recorded in your name. Then you decide whether you accept it.")]), a("build_again") && !running() && press("Build it again", a("confirm_built") ? "low" : "big", () => act(i, a("build_again"), {}, "It’s up next again.")), a("request_change") && press("Change the plan", "big", form("change")), a("review_mapping") && !a("confirm_built") && press("Show me the code", "mid", look), lift.map((x) => press(lift.length > 1 ? "Sorted: " + x.command[x.command.length - 1] : "It’s sorted, carry on", "big", () => act(i, x, {}, "Back in line."))), !lift.length && !["review_mapping", "confirm_built", "request_change"].some(a) && h("p", { class: "mute" }, "The plan has to change first. Tell your agent how. This page can’t do that yet."));
     }
     case "bug": return a("request_fix") || a("leave") ? h("div", { class: "stack" }, h("h3", {}, "Should it be fixed?"), a("request_fix") && press("Yes, plan a fix", "mid", form("fix")), a("leave") && press("No, leave it", "mid", form("leave"))) : h("p", { class: "mute" }, "Tell your agent whether to fix it. This page can’t record that yet.");
-    case "ready": return h("div", { class: "stack" }, h("h3", {}, "Does it do what you wanted?"), press("Looks right", "big", () => act(i, a("accept"), { reason: pressed("Looks right") }, "Done. It now counts as working.")), press("Something’s off", "mid", form("problem")));
+    case "ready": return h("div", { class: "stack" }, made(i), h("h3", {}, "Does it do what you wanted?"), press("Looks right", "big", () => act(i, a("accept"), { reason: pressed("Looks right") }, "Done. It now counts as working.")), press("Something’s off", "mid", form("problem")));
     case "ok": return a("report_problem") ? h("div", { class: "stack" }, press("Something’s off", "mid", form("problem")), alter) : null;
     case "unread": return a("compare") ? press("Compare it with the code", "big", () => act(i, a("compare"), {}, "Compared.")) : null;
     case "next": return S.view.agent ? h("div", { class: "stack" }, running() ? h("p", { class: "mute" }, "An agent is working. This one waits its turn.") : [press("Start building", "big", build), h("p", { class: "mute small" }, "The agent takes the most important thing that is up next, which may be a different one.")], alter) : h("div", { class: "stack" }, h("p", { class: "mute small" }, "An agent can build this next. Start one on your computer."), alter);
@@ -329,7 +330,7 @@ function choices(i) {
 function made(i) {
   const b = i.built;
   if (!b) return null;
-  return [b.qa && h("div", { class: "note" }, h("div", { class: "b" }, "A second agent looked at it"), b.qa),
+  return [b.said && h("div", { class: "note" }, h("div", { class: "b" }, "What the agent says it made"), h("div", { style: "white-space:pre-wrap;overflow-wrap:anywhere" }, b.said.replace(/\*\*|`/g, ""))), b.qa && h("div", { class: "note" }, h("div", { class: "b" }, "A second agent looked at it"), b.qa),
     b.missing.length > 0 && h("div", { class: "note" }, h("div", { class: "b" }, "The agent didn’t say"), b.missing.map((m) => { const c = i.rows.find((x) => m.startsWith("a test for " + x.id + " ")); return h("div", {}, "• " + (c ? "which test shows this: " + c.t : m)); })),
     (b.code || b.tests.length > 0) && h("details", {}, h("summary", {}, "What the agent made"), h("div", { class: "note small stack" }, b.code && h("div", {}, b.code), b.tests.map((t) => h("div", {}, t.test))))];
 }
@@ -349,6 +350,7 @@ function panel(i) {
     (i.reported || []).map((r) => h("div", { class: "note" }, h("div", { class: "b ask" }, r.from === "testing" ? "Testing found a problem" : "You reported a problem"), r.problem)),
     (i.answered || []).map((q) => h("div", {}, h("div", { class: "mute small" }, q.question), h("div", {}, q.answer))),
     passed && h("div", { class: "checks" }, h("div", { class: "b" }, "You’ll know it works when"), h("ul", {}, i.rows.map((c) => h("li", {}, h("svg", { width: 22, height: 22, viewBox: "0 0 22 22", "aria-hidden": "true" }, h("circle", { cx: 11, cy: 11, r: 9, fill: c.satisfied ? "var(--teal)" : "none", stroke: c.satisfied ? "var(--teal)" : "var(--mute)", "stroke-width": 2 }), c.satisfied && h("path", { d: "M7 11.4 9.8 14.2 15 8.4", fill: "none", stroke: "var(--bg)", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" })), h("span", {}, h("span", { style: "display:block" }, c.t), h("span", { class: "mute small", style: "display:block" }, c.satisfied ? "Checked" : "Not checked yet")))))),
+    (i.assumptions || []).length > 0 && ["ask", "draft"].includes(i.kind) && h("div", { class: "note" }, h("div", { class: "b" }, "Not something you said, but assumed"), i.assumptions.map((x) => h("div", {}, "• " + x))),
     exact(i),
     S.error && h("div", { class: "note bad", role: "alert" }, S.error),
     choices(i)));
@@ -357,7 +359,7 @@ function panel(i) {
 function draw(moved) {
   const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
   const caret = focus ? document.activeElement.selectionStart : 0;
-  const list = items(), v = S.view, P = S.projects[S.at], need = v ? v.summary.needs_you : 0;
+  const list = items(), v = S.view, P = S.projects[S.at], need = v ? v.summary.needs_you - list.filter((i) => i.late && i.kind === "change").length : 0;
   const by = (k) => list.filter((i) => i.kind === k).length, sub = [];
   if (v) {
     sub.push(by("build") ? num(by("build"), "thing is", "things are") + " being built." : running("build") ? "An agent is getting to work." : running("revise") ? "An agent is changing a plan." : running("check") ? "The tests of “" + v.job.requirement.name + "” are running." : "Nothing is being built right now.");

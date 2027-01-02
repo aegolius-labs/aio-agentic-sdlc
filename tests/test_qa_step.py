@@ -75,7 +75,7 @@ def test_apply_gives_the_requirement_and_the_change_to_another_agent(apply):
     (order,) = agents.qa_orders
     assert "Requirement: Token Verifier" in order
     assert "TOKEN-AC1" in order
-    assert "New file src/tokens.py:\nBUILD = 1" in order
+    assert "+++ b/src/tokens.py" in order and "+BUILD = 1" in order
     assert "I built it." in order
     # The builder's rules are not the QA agent's.
     assert "Change source code and tests only" not in order
@@ -88,12 +88,30 @@ def test_the_change_includes_edits_and_work_the_builder_committed(apply):
     Path("src/app.py").write_text("OLD = 1\n", encoding="utf-8")
     git(".", "add", "-A")
     git(".", "commit", "-qm", "app")
-    base = qa_step.git_head()
+    base = qa_step.snapshot()
     Path("src/app.py").write_text("NEW = 1\n", encoding="utf-8")
     git(".", "commit", "-qam", "built")
 
     change = qa_step.describe_change(base)
     assert "-OLD = 1" in change and "+NEW = 1" in change
+
+
+def test_the_change_leaves_out_earlier_work_that_nobody_committed(apply):
+    Path("src/app.py").write_text("OLD = 1\n", encoding="utf-8")
+    git(".", "add", "-A")
+    git(".", "commit", "-qm", "app")
+    Path("src/app.py").write_text("OLD = 1\nEARLIER = 1\n", encoding="utf-8")
+    Path("src/earlier.py").write_text("ALSO_EARLIER = 1\n", encoding="utf-8")
+    status = git(".", "status", "--porcelain")
+
+    base = qa_step.snapshot()
+    assert git(".", "status", "--porcelain") == status
+    Path("src/app.py").write_text("OLD = 1\nEARLIER = 1\nNEW = 1\n", "utf-8")
+    Path("src/new.py").write_text("ALSO_NEW = 1\n", encoding="utf-8")
+
+    change = qa_step.describe_change(base)
+    assert "+NEW = 1" in change and "+ALSO_NEW = 1" in change
+    assert "+EARLIER" not in change and "ALSO_EARLIER" not in change
 
 
 def test_a_failure_returns_to_the_builder_with_its_reproduction(apply):
@@ -265,7 +283,7 @@ def test_a_missing_verdict_is_asked_for_again_on_the_same_build(apply):
 
     agents, item, output = apply(FAILURE, "QA PASSED\nFixed.")
 
-    assert "New file src/tokens.py:\nBUILD = 2" in agents.qa_orders[0]
+    assert "+BUILD = 2" in agents.qa_orders[0]
     (order,) = agents.builder_orders  # only because this check found a failure
     assert REPRODUCTION in order
     assert item["qa"]["verdict"] == "passed"
