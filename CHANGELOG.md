@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.81.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.2) (2027-01-02)
+
+### Fixed
+
+- `aio-sdlc plan` works with an agent that may not run commands. It told the agent to
+  write requirements with `dag-tool`, which a headless Claude Code run has no permission
+  for, so a document in the inbox could lead to nothing. Now the agent replies with the requirements, and
+  the framework checks and writes them. Each one quotes the document word for word.
+- A document that can't be used stays in the inbox, and `plan` says why.
+- `aio-sdlc plan` revises a requirement after a variance report and archives the report.
+  The report stayed in the inbox before, so each `plan` read it again.
+
 ## [0.81.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.1) (2026-12-31)
 
 ### Fixed

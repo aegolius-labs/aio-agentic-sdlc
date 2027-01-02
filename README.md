@@ -138,7 +138,9 @@ agb setup --host claude-code --use agentic-backlog-kit --decline agentic-qa-kit
 
 ### Choosing an Agent Runtime
 
-`aio-sdlc apply` and the PRD step of `aio-sdlc plan` hand work to an agent.
+`aio-sdlc apply` and the document step of `aio-sdlc plan` hand work to an agent.
+For `plan`, the agent only replies with the requirements it found in a document, and
+the framework writes them, so it needs no permission to run a command.
 Which agent runs it is configuration, so you install only what your host needs.
 `aio-sdlc setup --host claude-code` or `--host codex` sets it when nothing is set.
 To change it, edit `.aio-agentic-sdlc/config.json`:
