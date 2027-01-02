@@ -82,6 +82,7 @@ test command. With Unsloth:
     "--model", "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
     "--context-length", "65536",
     "-p", "--permission-mode", "acceptEdits", "--strict-mcp-config",
+    "--disallowedTools", "Edit(.aio-agentic-sdlc/**)",
     "--allowedTools", "Bash(npm test)"
   ]
 }
@@ -96,6 +97,7 @@ With Ollama:
     "ollama", "launch", "claude", "--model", "qwen4", "--yes", "--",
     "-p", "--permission-mode", "acceptEdits",
     "--tools", "Read,Edit,Write,Bash", "--strict-mcp-config",
+    "--disallowedTools", "Edit(.aio-agentic-sdlc/**)",
     "--allowedTools", "Bash(npm test)"
   ]
 }
@@ -106,6 +108,8 @@ With Ollama:
 - `-p --permission-mode acceptEdits` is what the `claude-code` runtime uses: the
   agent can edit files in the project, and other commands that need approval are
   denied.
+- `--disallowedTools` keeps the agent from writing the framework's own files, such as
+  approvals. The `claude-code` runtime sets it too.
 - `--allowedTools` lets it run the tests. It allows only the command as written,
   so a different spelling, such as one with a variable set in front, is denied.
   Write the exact command in the requirement's assumptions, so the agent uses
