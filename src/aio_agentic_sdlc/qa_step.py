@@ -14,18 +14,22 @@ step is on unless `qa_step` is `"off"` in `.aio-agentic-sdlc/config.json`
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
 import tempfile
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from aio_agentic_sdlc.config import load_config
 from aio_agentic_sdlc.core import BacklogOperationError
 from aio_agentic_sdlc.evidence import EVIDENCE_LEDGER_FILE
-from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
+from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, WORKSPACE_DIR
 
 ON = "on"
 OFF = "off"
@@ -258,6 +262,72 @@ def approval_records() -> str:
     except (OSError, subprocess.SubprocessError):
         receipts = b""
     return digest + hashlib.sha256(receipts).hexdigest()
+
+
+DECISIONS_FILE = f"{WORKSPACE_DIR}/changes/decisions.json"
+ADDED_APPROVALS = "Approvals were added"
+
+
+def _digest(value: Any) -> str:
+    text = json.dumps(value, sort_keys=True, default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def recorded_approvals() -> Counter[tuple[str, str]]:
+    """Return what lets work go on or count as done, as (where, what).
+
+    Moving code with its receipt changes nothing here, and neither does removing it.
+    """
+
+    found: Counter[tuple[str, str]] = Counter()
+    try:
+        content = Path(INTENTION_DAG_FILE).read_text(encoding="utf-8")
+        for node in (yaml.safe_load(content) or {}).get("nodes") or []:
+            intent = node.get("intent") or {}
+            if (intent.get("approval") or {}).get("state") in ("approved", "rejected"):
+                found[f"requirement '{node['name']}'", _digest(node)] += 1
+    except FileNotFoundError:
+        pass
+    except (AttributeError, KeyError, OSError, TypeError, ValueError, yaml.YAMLError):
+        found[INTENTION_DAG_FILE, "unreadable"] += 1
+    for file in (EVIDENCE_LEDGER_FILE, DECISIONS_FILE):
+        try:
+            kept = json.loads(Path(file).read_text(encoding="utf-8"))
+            for entries in kept.values():
+                for entry in entries if isinstance(entries, list) else ():
+                    found[file, _digest(entry)] += 1
+        except FileNotFoundError:
+            pass
+        except (AttributeError, OSError, ValueError):
+            found[file, "unreadable"] += 1
+    try:
+        receipts = subprocess.run(
+            ["git", "grep", "--untracked", "-hI", "-e", "aio-sdlc-mapping-approval:"]
+            + ["--", ".", f":(exclude){WORKSPACE_DIR}", f":(exclude){QA_SANDBOX_DIR}"],
+            capture_output=True,
+            timeout=60,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        receipts = b""
+    for line in receipts.decode("utf-8", "replace").splitlines():
+        found["a mapping approval in the source code", line.strip()] += 1
+    return found
+
+
+def added_approvals(before: Counter[tuple[str, str]]) -> str | None:
+    """Return the blocker for what was approved since ``before``, if anything was.
+
+    It doesn't say who did it: a person can use the command line during a build.
+    """
+
+    added = sorted({where for where, _what in recorded_approvals() - before})
+    if not added:
+        return None
+    return (
+        f"{ADDED_APPROVALS}: while the agents worked, this was added or changed: "
+        f"{'; '.join(added)}. If you did that yourself, go on. If not, undo it "
+        "first, because it counts from now on. `git diff` shows it."
+    )
 
 
 def _qa_ledger() -> str:

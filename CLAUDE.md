@@ -127,7 +127,7 @@ Stale quickly — re-measure rather than trusting these numbers.
 | --- | --- |
 | Intention nodes | 81 (97 edges), all carrying Intent IR |
 | Approval states | 65 `approved`, 16 `rejected` |
-| Reality nodes | 728 (tests excluded since #102) |
+| Reality nodes | 731 (tests excluded since #102) |
 | Confirmed nodes | 46; `dag-tool mapping receipt check` counts the receipts |
 | Completed dogfood cycles | 12, under `.aio-agentic-sdlc/changes/` |
 
@@ -205,7 +205,7 @@ uv sync --frozen --group dev
 uv run --no-sync pytest -W error
 ```
 
-`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1170 passed,
+`uv` 0.12.16 is installed (winget `astral-sh.uv`). On Linux, expect **1182 passed,
 5 skipped** (measured 2027-01-02, without the Codex CLI). Windows counts differ because of the symlink tests
 below.
 

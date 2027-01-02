@@ -289,6 +289,8 @@ def ingest_diff(decisions=None):
         item["implementation_authorized"] = False
         if item.get("status") == "Completed":
             continue
+        if any(b.startswith(qa_step.ADDED_APPROVALS) for b in item["blockers"]):
+            continue  # what was added may be why it left the diff
         if gated:
             hold_for_approval(item)
         else:
@@ -709,6 +711,7 @@ async def main_loop(decisions=None):
         task = {**full_task, **task}
 
     core.set_status(task_name, "In Progress")
+    approvals = qa_step.recorded_approvals()
 
     try:
         report, blocker, qa = await _build_and_check(task)
@@ -724,6 +727,9 @@ async def main_loop(decisions=None):
         # Nothing holds the task, so the next apply takes it again.
         core.set_status(task_name, "New")
         raise e
+    finally:
+        if added := qa_step.added_approvals(approvals):
+            core.add_blocker(task_name, added)
     return task_name
 
 

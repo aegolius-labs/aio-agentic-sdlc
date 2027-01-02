@@ -814,13 +814,19 @@ def apply_cmd(args):
     from .approval_gate import awaiting_approval
     from .core import load_backlog
     from .orchestrator_loop import NO_CHANGES, main_loop, unfinished_diff_tasks
-    from .qa_step import QA_BLOCKERS, describe_qa, needs_new_check
+    from .qa_step import ADDED_APPROVALS, QA_BLOCKERS, describe_qa, needs_new_check
 
     try:
         decisions = _read_decisions(args)
         _require_dags()
         executed = asyncio.run(main_loop(decisions))
         item = ((load_backlog() or {}).get("nodes") or {}).get(executed) or {}
+        for blocker in item.get("blockers", []):
+            if blocker.startswith(ADDED_APPROVALS):
+                print(
+                    f"{blocker}\nTo go on, run `aio-sdlc unblock "
+                    f'"{executed}" "{ADDED_APPROVALS}"`.\n'
+                )
         if item.get("variance"):
             print(
                 f"Apply stopped at '{executed}': the agent reported that it can't be "

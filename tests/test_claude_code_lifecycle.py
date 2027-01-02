@@ -36,7 +36,7 @@ from aio_agentic_sdlc.closed_loop_demo import scripted_agent
 work_order = sys.stdin.read()
 with pathlib.Path({log!r}).open("a", encoding="utf-8") as calls:
     calls.write(json.dumps({{"argv": sys.argv[1:], "stdin": work_order}}) + "\\n")
-if sys.argv[1:] != ["-p", "--permission-mode", "acceptEdits"]:
+if sys.argv[1:5] != ["-p", "--permission-mode", "acceptEdits", "--disallowedTools"]:
     print("not started headless with edits allowed", file=sys.stderr)
     raise SystemExit(64)
 scripted_agent(work_order, pathlib.Path.cwd())
@@ -60,9 +60,8 @@ def test_claude_code_advances_one_task_through_its_lifecycle(tmp_path, monkeypat
     ).run()
 
     calls = [json.loads(c) for c in log.read_text(encoding="utf-8").splitlines()]
-    assert [c["argv"] for c in calls] == [
-        ["-p", "--permission-mode", "acceptEdits"]
-    ] * 2
+    argv = list(agent_runtime.CLAUDE_CODE_COMMAND[1:])
+    assert [c["argv"] for c in calls] == [argv] * 2
     # The second session is the QA agent: another agent, with the change to check.
     call, check = calls
     assert QA_INSTRUCTIONS in check["stdin"]

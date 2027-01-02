@@ -166,7 +166,41 @@ def test_claude_code_runtime_lets_the_headless_agent_edit_files(tmp_path):
 
     assert isinstance(runtime, ClaudeCodeRuntime)
     assert runtime.name == "claude-code"
-    assert runtime.argv == ["claude", "-p", "--permission-mode", "acceptEdits"]
+    assert runtime.argv == [
+        *["claude", "-p", "--permission-mode", "acceptEdits"],
+        *["--disallowedTools", "Edit(.aio-agentic-sdlc/**)"],
+    ]
+
+
+@pytest.mark.asyncio
+async def test_claude_code_may_run_only_the_commands_a_person_listed(
+    tmp_path, monkeypatch
+):
+    root = _workspace(
+        tmp_path, {"runtime": "claude-code", "agent_commands": ["npm test", "ruff"]}
+    )
+    told = []
+
+    async def run(_self, instructions, _prompt):
+        told.append(instructions)
+
+    monkeypatch.setattr(CommandRuntime, "run", run)
+    runtime = resolve_runtime(root)
+
+    await runtime.run("Build it.", "p")
+
+    allowed = runtime.argv[runtime.argv.index("--allowedTools") + 1 :]
+    assert allowed == ["Bash(npm test *)", "Bash(ruff *)"]
+    assert told[0].startswith("Build it.")
+    assert "- npm test\n- ruff" in told[0]
+
+
+@pytest.mark.parametrize("commands", ["npm test", ["*"], ["a) Bash("], [""], [1]])
+def test_a_command_list_that_could_allow_more_is_refused(tmp_path, commands):
+    root = _workspace(tmp_path, {"runtime": "claude-code", "agent_commands": commands})
+
+    with pytest.raises(AgentRuntimeError, match="agent_commands"):
+        resolve_runtime(root)
 
 
 def test_codex_runtime_lets_the_headless_agent_write_files(tmp_path):

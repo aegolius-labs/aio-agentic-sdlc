@@ -132,6 +132,11 @@ goes back to the builder with the reproduction, at most twice. Then `apply` stop
 and shows you the report. This costs at least one more agent run for each task. To
 turn it off, add `"qa_step": "off"` to `.aio-agentic-sdlc/config.json`.
 
+With the `claude-code` runtime, neither agent may run your tests until you list the
+command in `.aio-agentic-sdlc/config.json`, for example
+`"agent_commands": ["npm test"]`. Code that the agent wrote then runs on your machine
+without asking you.
+
 Run the project's tests, then run the `generate-reality` command from step 2
 again.
 

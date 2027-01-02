@@ -10,8 +10,10 @@ from aio_agentic_sdlc.agent_runtime import AgentRuntimeError
 from aio_agentic_sdlc.closed_loop_demo import DEMO_INTENT_ID
 from aio_agentic_sdlc.config import load_config, save_config
 from aio_agentic_sdlc.core import BacklogOperationError
+from aio_agentic_sdlc.evidence import EVIDENCE_LEDGER_FILE
 from aio_agentic_sdlc.orchestrator_loop import AWAITING_EVIDENCE
-from aio_agentic_sdlc.qa_step import QA_BLOCKERS, QA_INSTRUCTIONS
+from aio_agentic_sdlc.qa_step import ADDED_APPROVALS, QA_BLOCKERS, QA_INSTRUCTIONS
+from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 
 from .accepted_project import git
 from .test_closed_loop_demo import _project_with_node
@@ -19,6 +21,8 @@ from .test_closed_loop_demo import _project_with_node
 TASK = "Investigate implementation for Component 'Token Verifier'"
 REPRODUCTION = "verify_token('a', 'a\\n') returns True. It should return False."
 FAILURE = f"I tried a newline.\n\nQA FAILED\n{REPRODUCTION}"
+
+RECEIPT_MARK = "# aio-sdlc-mapping-" + "approval:"
 
 
 class Agents:
@@ -335,3 +339,91 @@ def test_common_ways_to_write_a_failure_count(reply):
 
 def test_a_pass_with_a_condition_is_not_a_pass():
     assert qa_step.read_verdict("QA PASSED: except for accents")[0] == "unclear"
+
+
+def _approve_in_dag(_order):
+    path = Path(INTENTION_DAG_FILE)
+    text = path.read_text("utf-8")
+    path.write_text(text.replace("name: Token Verifier", "name: Token Maker"), "utf-8")
+
+
+def _add_receipt(_order):
+    Path("src/extra.py").write_text(f"{RECEIPT_MARK} {{}}\n", encoding="utf-8")
+
+
+def _add_evidence(_order):
+    path = Path(EVIDENCE_LEDGER_FILE)
+    path.write_text(json.dumps({"schema_version": 1, "records": [{}]}), "utf-8")
+
+
+@pytest.mark.parametrize(
+    ("forge", "where"),
+    [
+        (_approve_in_dag, "requirement 'Token Maker'"),
+        (_add_receipt, "a mapping approval in the source code"),
+        (_add_evidence, EVIDENCE_LEDGER_FILE),
+    ],
+)
+def test_an_approval_that_a_build_added_holds_the_task(
+    apply, monkeypatch, forge, where
+):
+    build = Agents.__call__
+
+    async def building(self, instructions, order):
+        if instructions != QA_INSTRUCTIONS:
+            forge(order)
+        return await build(self, instructions, order)
+
+    monkeypatch.setattr(Agents, "__call__", building)
+
+    _, item, output = apply("QA PASSED")
+
+    (held,) = [b for b in item["blockers"] if b.startswith(ADDED_APPROVALS)]
+    assert where in held and held in output
+    assert item["status"] == "Blocked"
+
+
+def test_code_that_moves_or_goes_with_its_receipt_holds_nothing(apply, monkeypatch):
+    for name in ("old", "gone"):
+        Path(f"src/{name}.py").write_text(f"{RECEIPT_MARK} {name}\n", encoding="utf-8")
+    git(".", "add", "-A")
+    git(".", "commit", "-qm", "mapped")
+    build = Agents.__call__
+
+    async def moving(self, instructions, order):
+        if instructions != QA_INSTRUCTIONS:
+            Path("src/old.py").rename("src/new.py")
+            Path("src/gone.py").unlink()
+        return await build(self, instructions, order)
+
+    monkeypatch.setattr(Agents, "__call__", moving)
+
+    _, item, _output = apply("QA PASSED")
+
+    assert item["blockers"] == [AWAITING_EVIDENCE]
+
+
+def test_work_that_left_the_diff_stays_held_after_an_added_approval(
+    tmp_path, monkeypatch
+):
+    _project_with_node(tmp_path, approve=True)
+    monkeypatch.chdir(tmp_path)
+    core.add_item(TASK, 3, 2, "Reconciliation", "Build it.")
+    backlog = core.load_backlog()
+    backlog["nodes"][TASK].update(
+        action="investigate_intent",
+        canonical_intent_id="11111111-1111-4111-8111-111111111111",
+        origin="diff",
+        status="Blocked",
+        blockers=[AWAITING_EVIDENCE, f"{ADDED_APPROVALS}: look."],
+    )
+    core.save_backlog(backlog)
+    save_config({**load_config(), "approval_mode": "bypass"})
+
+    orchestrator_loop.ingest_diff(None)
+
+    item = core.load_backlog()["nodes"][TASK]
+    assert (item["status"], item["blockers"]) == (
+        "Blocked",
+        [f"{ADDED_APPROVALS}: look."],
+    )
