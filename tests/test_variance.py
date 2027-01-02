@@ -5,8 +5,8 @@ import json
 import pytest
 
 from aio_agentic_sdlc import agent_runtime
-from aio_agentic_sdlc.cli import ARCHITECT_INSTRUCTIONS
 from aio_agentic_sdlc.dag_manager import DAGManager
+from aio_agentic_sdlc.document_intake import VARIANCE_INSTRUCTIONS
 from aio_agentic_sdlc.orchestrator_loop import work_order
 from aio_agentic_sdlc.qa_step import QA_INSTRUCTIONS
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER, variance_report
@@ -144,7 +144,7 @@ def test_agents_are_told_how_to_report_and_what_to_do_with_a_report():
     assert "a line that says only VARIANCE REPORT" in order
     # An agent that repeats its work order has not reported a variance.
     assert variance_report(order) is None
-    assert 'titled "Variance report"' in ARCHITECT_INSTRUCTIONS
+    assert "can't be built as written" in " ".join(VARIANCE_INSTRUCTIONS.split())
 
 
 @pytest.mark.asyncio
