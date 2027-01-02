@@ -233,3 +233,16 @@ def test_doctor_shows_the_kits_a_person_chose(project, monkeypatch):
     board.parent.mkdir()
     board.write_text("{}", encoding="utf-8")
     assert kits()[BACKLOG_KIT] == "chosen and set up"
+
+
+@pytest.mark.parametrize("host", ["claude-code", "codex"])
+def test_setup_says_when_the_agent_cannot_run_tests(project, monkeypatch, capsys, host):
+    _setup(monkeypatch, host=host)
+    said = "can't run the project's tests" in capsys.readouterr().out
+
+    assert said == (host == "claude-code")  # the other one has a sandbox
+
+    config = _config(project) | {"agent_commands": ["npm test"]}
+    (project / CONFIG_FILE).write_text(json.dumps(config), encoding="utf-8")
+    _setup(monkeypatch, host=host)
+    assert "can't run the project's tests" not in capsys.readouterr().out

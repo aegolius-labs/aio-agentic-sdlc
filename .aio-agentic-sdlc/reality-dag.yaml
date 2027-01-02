@@ -2335,6 +2335,11 @@ nodes:
   type: module
   name: project_status.py
   description: Module src.aio_agentic_sdlc.project_status
+- id: 15eae58a-9605-500f-bdd4-dfe2170a5dd2
+  type: component
+  name: confirm_command
+  description: Return the command that proves a build, if its agent named code and
+    tests.
 - id: 7f166a7d-a34b-5c03-b6e6-30eeb6b5d424
   type: component
   name: project_status
@@ -4819,6 +4824,9 @@ edges:
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  type: contains
+- source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
+  target: 15eae58a-9605-500f-bdd4-dfe2170a5dd2
   type: contains
 - source: 271a0756-aa02-5c04-a0ce-1bc76c1001c2
   target: 7f166a7d-a34b-5c03-b6e6-30eeb6b5d424

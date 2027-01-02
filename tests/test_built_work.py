@@ -199,6 +199,17 @@ def test_nothing_is_recorded_unless_every_test_passes(project, broken, complaint
     assert _found()["state"] == "on_hold"
 
 
+def test_apply_and_status_say_how_to_confirm_a_build(project):
+    """The long way, step by step, is only for a build without a full report."""
+
+    applied = run(project, "apply")
+    status = run(project, "status")
+
+    for said in (applied, status):
+        assert f"aio-sdlc confirm {DOUBLE} --confirmed-by" in said
+        assert "mapping review" not in said
+
+
 def test_an_incomplete_report_offers_no_confirmation(project):
     Path("report.txt").write_text("BUILT\ncode -> recipes.py::NAME\n", "utf-8")
     run(project, "apply")

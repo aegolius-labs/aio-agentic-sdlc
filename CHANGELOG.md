@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.83.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.83.1) (2027-01-02)
+
+### Fixed
+
+- After a build, `aio-sdlc apply` and `aio-sdlc status` give the one `aio-sdlc confirm`
+  command that proves it, when the agent named its code and tests. They described the
+  long way, step by step.
+- The first `aio-sdlc plan` of a project ends with what to do next. It drafted the
+  requirements and then failed, because nothing had read the code yet.
+- `aio-sdlc setup` says that Claude Code can't run the project's tests until the person
+  allows the command.
+
 ## [0.83.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.83.0) (2027-01-02)
 
 ### Added
