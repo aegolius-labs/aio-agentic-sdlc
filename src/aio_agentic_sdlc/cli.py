@@ -44,6 +44,7 @@ from .usage_evidence import SOURCES, VERDICTS, recorded
 from .workspace import (
     ARCHIVE_DIR,
     BACKLOG_FILE,
+    CONFIG_FILE,
     INBOX_DIR,
     INTENTION_DAG_FILE,
     REALITY_DAG_FILE,
@@ -349,6 +350,15 @@ def setup_cmd(args):
         print(f"No agent can build the work yet. {missing}")
     else:
         print(f"The agent that builds the work: {resolve_runtime('.').name}.")
+        if resolve_runtime(".").name == CLAUDE_CODE and not changed.get(
+            "agent_commands"
+        ):
+            print(
+                "It can't run the project's tests. To let it, ask the person first, "
+                "because code that it wrote then runs without asking them. Then list "
+                f"the command in {CONFIG_FILE}, for example "
+                '"agent_commands": ["npm test"].'
+            )
     print("\nThe kits:\n")
     print(render_products(report_products(".", changed, args.host, args.plugin_root)))
 
@@ -619,10 +629,14 @@ def next_cmd(args):
 
 
 async def _run_architect_subagent(inbox_files):
-    """Have an agent turn documents into requirements, and say what came of each."""
+    """Have an agent turn documents into requirements, and say what came of each.
+
+    Returns whether a requirement was written.
+    """
 
     from .document_intake import plan_documents
 
+    written = False
     for found in await plan_documents(inbox_files):
         document = found["document"]
         if found["error"]:
@@ -631,6 +645,7 @@ async def _run_architect_subagent(inbox_files):
                 file=sys.stderr,
             )
             continue
+        written = written or bool(found.get("created") or found.get("revised"))
         for name in found.get("created", []):
             print(
                 f"Drafted '{name}' from {document}. It waits for a person's yes.",
@@ -646,6 +661,7 @@ async def _run_architect_subagent(inbox_files):
                 f"Already covered in {document}: {', '.join(covered)}.",
                 file=sys.stderr,
             )
+    return written
 
 
 def _revise_requested(answers=False):
@@ -728,10 +744,11 @@ def plan_cmd(args):
 
     try:
         decisions = _read_decisions(args)
+        planned = False
         if os.path.exists(INBOX_DIR) and os.path.isdir(INBOX_DIR):
             inbox_files = glob.glob(os.path.join(INBOX_DIR, "*.md"))
             if inbox_files:
-                asyncio.run(_run_architect_subagent(inbox_files))
+                planned = asyncio.run(_run_architect_subagent(inbox_files))
                 archiver = PRDArchiver(archive_dir=ARCHIVE_DIR)
 
                 # Check if PRDs were reflected in the canonical Intention DAG.
@@ -778,6 +795,10 @@ def plan_cmd(args):
                         print(f"Error archiving {file_path}: {e}", file=sys.stderr)
 
         _revise_requested()
+        if planned and not os.path.exists(REALITY_DAG_FILE):
+            # Nothing is approved yet, so there is no work to compare.
+            print("Next: `aio-sdlc status` says what to read and approve.")
+            return
         _require_dags()
         intention_dag = DAGManager.load(INTENTION_DAG_FILE)
         reality_dag = DAGManager.load(REALITY_DAG_FILE)
@@ -813,7 +834,13 @@ def apply_cmd(args):
 
     from .approval_gate import awaiting_approval
     from .core import load_backlog
-    from .orchestrator_loop import NO_CHANGES, main_loop, unfinished_diff_tasks
+    from .orchestrator_loop import (
+        NO_CHANGES,
+        main_loop,
+        triage_subject_key,
+        unfinished_diff_tasks,
+    )
+    from .project_status import confirm_command
     from .qa_step import ADDED_APPROVALS, QA_BLOCKERS, describe_qa, needs_new_check
 
     try:
@@ -862,6 +889,15 @@ def apply_cmd(args):
                 print(f"{describe_qa(item['qa'])}\n")
                 if item["qa"]["report"]:
                     print(f"{item['qa']['report']}\n")
+            kind, _, intent_id = (triage_subject_key(item) or "").partition(":")
+            proof = confirm_command(item, intent_id) if kind == "intent" else None
+            if proof:
+                print(
+                    f"Apply built '{executed}'. Try it. If it is right, this runs its "
+                    "tests, and records the code and the evidence when they pass:\n\n"
+                    f"   {proof}"
+                )
+                return
             mapping = (
                 "check the mapping, because this code was mapped before (dag-tool "
                 "mapping receipt check, then receipt review and refresh)"

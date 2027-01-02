@@ -213,3 +213,16 @@ def test_an_old_or_nameless_report_changes_nothing(project, monkeypatch, capsys)
     assert "has changed since the report" in warned
     assert "names no requirement" in warned
     assert len(_names(state / "inbox")) == 2
+
+
+def test_a_first_plan_needs_no_reading_of_the_code(project, capsys):
+    state, waiting, _ = project
+    (state / "reality-dag.yaml").unlink()
+    _put(state)
+    waiting.append({"requirements": [EXPORT]})
+
+    _plan()
+
+    printed = capsys.readouterr()
+    assert "aio-sdlc status" in printed.out
+    assert "Error" not in printed.err

@@ -99,11 +99,25 @@ def _work_steps(items: list[dict[str, Any]], held: set[str]) -> list[dict[str, A
     return steps
 
 
+def confirm_command(item: dict[str, Any], intent_id: str) -> str | None:
+    """Return the command that proves a build, if its agent named code and tests."""
+
+    built = item.get("built") or {}
+    if not (built.get("code") and built.get("tests")):
+        return None
+    return f'aio-sdlc confirm {intent_id} --confirmed-by "<name>" --reason "<why>"'
+
+
 def _held_step(name: str, item: dict[str, Any]) -> dict[str, Any]:
     from aio_agentic_sdlc.orchestrator_loop import AWAITING_EVIDENCE, triage_subject_key
 
     kind, _, intent_id = (triage_subject_key(item) or "").partition(":")
     command = None
+    if kind == "intent" and AWAITING_EVIDENCE in item["blockers"]:
+        command = confirm_command(item, intent_id)
+        if command:
+            said = "was built. Try it, then confirm it or ask for a change"
+            return _step(f"{name} {said}", [], command)
     if kind == "intent":
         command = (
             f"dag-tool mapping review --project-path . --intent-id {intent_id}"
