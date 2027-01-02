@@ -24,8 +24,11 @@ Runtimes:
   headless run denies every tool call that needs approval, so without a
   permission mode the agent could read the work order but write nothing.
   ``--permission-mode acceptEdits`` lets it edit files in the project and
-  nothing more; other shell commands and network access stay denied. It
-  ignores ``runtime_command``: use ``command`` for any other argv.
+  nothing more; other shell commands and network access stay denied. The
+  framework's own state is denied too, so an agent can't write an approval.
+  ``agent_commands`` in config.json names commands it may run as well, such as
+  the project's tests. It ignores ``runtime_command``: use ``command`` for any
+  other argv.
 - ``codex``: OpenAI Codex's ``codex exec``, with its one needed adaptation.
   Its default sandbox is read-only, so the agent could write nothing.
   ``--sandbox workspace-write`` lets it write in the project (and temporary
@@ -47,10 +50,13 @@ import asyncio
 import codecs
 import importlib.util
 import os
+import re
 import shlex
 import shutil
 import sys
 from typing import Protocol, Sequence
+
+from aio_agentic_sdlc.workspace import WORKSPACE_DIR
 
 RUNTIME_ENV = "AIO_SDLC_RUNTIME"
 COMMAND_ENV = "AIO_SDLC_RUNTIME_COMMAND"
@@ -63,7 +69,11 @@ ANTIGRAVITY_NEEDS_SDK = (
     "The antigravity runtime needs the optional SDK: "
     "pip install 'aio-agentic-sdlc[antigravity]'."
 )
-CLAUDE_CODE_COMMAND = ("claude", "-p", "--permission-mode", "acceptEdits")
+CLAUDE_CODE_COMMAND = (
+    *("claude", "-p", "--permission-mode", "acceptEdits"),
+    # Only the framework writes its own state, and it checks and records each write.
+    *("--disallowedTools", f"Edit({WORKSPACE_DIR}/**)"),
+)
 CODEX_COMMAND = ("codex", "exec", "--sandbox", "workspace-write", "-")
 
 
@@ -177,13 +187,48 @@ class CommandRuntime:
         return reply
 
 
+def _agent_commands(config: dict) -> list[str]:
+    """Return the commands a person lets the agent run. None are allowed by default."""
+
+    commands = config.get("agent_commands", [])
+    if not isinstance(commands, list) or not all(
+        # A wildcard, or what ends a rule, would allow more than the text says.
+        isinstance(command, str) and re.fullmatch(r"[^*()\r\n]*[^*()\s]", command)
+        for command in commands
+    ):
+        raise AgentRuntimeError(
+            "config.json agent_commands must be a list of commands without *, ( or "
+            '), for example ["npm test"]'
+        )
+    return [command.strip() for command in commands]
+
+
 class ClaudeCodeRuntime(CommandRuntime):
     """Claude Code headless, allowed to edit files in the project."""
 
     name = CLAUDE_CODE
 
-    def __init__(self):
-        super().__init__(CLAUDE_CODE_COMMAND)
+    def __init__(self, commands: Sequence[str] = ()):
+        # The trailing " *" also matches the command without an argument.
+        allowed = [f"Bash({command} *)" for command in commands]
+        super().__init__(
+            [
+                *CLAUDE_CODE_COMMAND,
+                *(["--allowedTools", *allowed] if allowed else []),
+            ]
+        )
+        self.commands = list(commands)
+
+    async def run(self, system_instructions: str, prompt: str) -> str:
+        if self.commands:
+            # A different spelling of the same command is denied, so give the exact one.
+            system_instructions += (
+                "\n\nWhen you need to run something, you may run these commands, "
+                "spelled exactly like this, with arguments after them if you need "
+                "any. Run each one alone:\n"
+                + "\n".join(f"- {command}" for command in self.commands)
+            )
+        return await super().run(system_instructions, prompt)
 
 
 class CodexRuntime(CommandRuntime):
@@ -232,7 +277,7 @@ def resolve_runtime(
     if name == ANTIGRAVITY:
         return AntigravityRuntime()
     if name == CLAUDE_CODE:
-        return ClaudeCodeRuntime()
+        return ClaudeCodeRuntime(_agent_commands(config))
     if name == CODEX:
         return CodexRuntime()
     if name == COMMAND:

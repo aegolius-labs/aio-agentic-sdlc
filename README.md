@@ -153,7 +153,10 @@ To change it, edit `.aio-agentic-sdlc/config.json`:
   acceptEdits`, with the instructions and task on stdin. A headless run denies
   every tool call that needs approval, so the permission mode is what lets the
   agent edit files in the project. Other shell commands and network access
-  stay denied.
+  stay denied, and so is any change under `.aio-agentic-sdlc/`. By default the
+  agent can't run the project's tests. To let it, list the exact commands:
+  `"agent_commands": ["npm test"]`. Arguments may follow a listed command. This
+  also means that code the agent wrote runs on your machine without asking you.
 - `codex` runs Codex headless: `codex exec --sandbox workspace-write -`, with
   the same input. Codex's default sandbox is read-only, so the flag is what
   lets the agent write in the project. Network access stays off. Codex runs

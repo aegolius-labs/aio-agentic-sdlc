@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- `agent_commands` in `config.json` lists commands that the `claude-code` runtime lets
+  an agent run, such as the project's tests. Without it, neither the building agent nor
+  the checking agent can run a test, because Claude Code refuses it in a headless run.
+
+### Security
+
+- An agent on the `claude-code` runtime can no longer change files under
+  `.aio-agentic-sdlc/`. It was only told not to, so it could have written an approval or
+  evidence by hand.
+
 ## [0.81.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.2) (2027-01-02)
 
 ### Fixed

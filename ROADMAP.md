@@ -249,7 +249,8 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   `tests/test_harness_lifecycle.py` runs the same loop through the real Claude
   Code CLI, Codex CLI and Antigravity SDK, with a local server in place of the
   model (RUNTIME-AC2, RUNTIME-AC3). How well each model does the work is a
-  separate question, which only signed-in runs answer.
+  separate question, which only signed-in runs answer. The same file checks that
+  Claude Code's own permissions keep an agent out of the framework's state.
 - [x] Python and TypeScript parsers emit the same core ontology.
   `tests/test_typescript_parser.py` checks one project written in both
   languages (`tests/fixtures/mixed-python-typescript`) and GUID traceability
@@ -286,8 +287,8 @@ Ontology Portability (`15302505`), Product Hardening (`82579715`).
   asked for a first version to test on a phone (2026-12-31). `aio-sdlc ui` is that
   version: a page over `aio-sdlc view` that records a person's answers, takes an
   idea and starts a build (Project Page and Idea Intake, [doc/ui.md](doc/ui.md),
-  [doc/project-view.md](doc/project-view.md)). Not built: changing a plan and
-  finishing a build from the page.
+  [doc/project-view.md](doc/project-view.md)). Changing a plan and finishing a
+  build work from the page too.
   Whether the final form is this page, an integration into another tool or a mix
   is still open. It is a view over the
   layers in [doc/authority-model.md](doc/authority-model.md), so what it shows

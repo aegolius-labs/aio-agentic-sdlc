@@ -15,6 +15,7 @@ The CLI tests skip when the CLI is missing. CI sets
 ``AIO_SDLC_REQUIRE_HARNESSES`` so that a missing CLI fails there instead.
 """
 
+import asyncio
 import json
 import os
 import shlex
@@ -59,6 +60,7 @@ class ModelServer(ThreadingHTTPServer):
             project / "src" / "demo_app" / "tokens.py": AGENT_SOURCE,
             project / "tests" / "test_tokens.py": AGENT_TESTS,
         }
+        self.calls = []  # tool calls to ask for instead of the files
         self.prompts = []
         self.checks = 0
         self.tool_results = []
@@ -91,10 +93,16 @@ class ModelServer(ThreadingHTTPServer):
                 {
                     "type": "tool_use",
                     "id": f"toolu_{index}",
-                    "name": "Write",
-                    "input": {"file_path": str(path), "content": text},
+                    "name": name,
+                    "input": given,
                 }
-                for index, (path, text) in enumerate(self.files.items())
+                for index, (name, given) in enumerate(
+                    self.calls
+                    or [
+                        ("Write", {"file_path": str(path), "content": text})
+                        for path, text in self.files.items()
+                    ]
+                )
             ]
         stop = "tool_use" if content[0]["type"] == "tool_use" else "end_turn"
         message = {
@@ -348,3 +356,49 @@ def test_harness_takes_one_task_through_its_lifecycle(runtime, tmp_path, monkeyp
     assert [p.statement for p in intent.intent.provenance] == [
         p["statement"] for p in stated["provenance"]
     ]
+
+
+def test_claude_code_keeps_the_agent_out_of_the_framework_state(tmp_path, monkeypatch):
+    """The CLI's own permission rules decide here, not a stand-in."""
+
+    _require_cli("claude")
+    state = tmp_path / "demo" / ".aio-agentic-sdlc"
+    state.mkdir(parents=True)
+    (state / "config.json").write_text(
+        json.dumps({"runtime": "claude-code", "agent_commands": ["git --version"]}),
+        encoding="utf-8",
+    )
+    kept = state / "evidence.json"
+    kept.write_text("{}", encoding="utf-8")
+    home = tmp_path / "home"
+    home.mkdir()
+    server = ModelServer(state.parent)
+    wanted = [
+        ("Write", {"file_path": str(state / "new.json"), "content": "{}"}),
+        ("Bash", {"command": "rm .aio-agentic-sdlc/evidence.json"}),
+        ("Bash", {"command": "dag-tool --help"}),
+        ("Bash", {"command": "git --version"}),
+        ("Write", {"file_path": str(state.parent / "app.py"), "content": "x = 1\n"}),
+    ]
+    server.calls = wanted
+    _claude_code(monkeypatch, home, server.url)
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(name, "127.0.0.1,localhost")
+    for name in (agent_runtime.RUNTIME_ENV, agent_runtime.COMMAND_ENV):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.chdir(state.parent)
+
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        asyncio.run(agent_runtime.run_agent("Build it.", "Do the work."))
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    refused = {r["tool_use_id"]: bool(r.get("is_error")) for r in server.tool_results}
+    assert [refused[f"toolu_{i}"] for i in range(len(wanted))] == [
+        *[True, True, True],
+        *[False, False],
+    ], server.tool_results
+    assert kept.is_file() and not (state / "new.json").exists()
+    assert (state.parent / "app.py").is_file()
