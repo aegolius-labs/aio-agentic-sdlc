@@ -368,6 +368,10 @@ nodes:
   description: "Return the code and tests an agent's reply names, or None.\n\n   \
     \ Only well-formed places count. Whether they exist is checked when they are used.\n\
     \    "
+- id: b0b600cc-c299-5466-be88-bf4b9f47abd2
+  type: component
+  name: builder_words
+  description: Return what an agent says it built, without the report under it.
 - id: 153f846d-deb7-52c4-bb87-18e616dacdcf
   type: component
   name: merged_report
@@ -1527,9 +1531,11 @@ nodes:
 - id: bb322f30-cace-57f1-8cd0-a09ebfc8d075
   type: component
   name: revise_requested
-  description: "Rewrite each requirement that a person asked to change.\n\n    Returns\
-    \ them with `error` set where nothing was rewritten: one that fails\n    doesn't\
-    \ stop the others.\n    "
+  description: "Rewrite each requirement that a person asked to change.\n\n    With\
+    \ ``answers``, also those whose last question was answered after they were\n \
+    \   written and that nobody approved yet.\n\n    Returns them with `error` set\
+    \ where nothing was rewritten: one that fails\n    doesn't stop the others.\n\
+    \    "
 - id: 0e9cd8fa-6f4a-536d-8e54-d56f70fb13fb
   type: module
   name: install_check.py
@@ -2396,10 +2402,13 @@ nodes:
   name: read_code_run
   description: Return whether the agent says it ran the code, or None if it doesn't
     say.
-- id: e6945d82-9635-599d-8ff7-9ccea3333ba6
+- id: 2c917144-f570-51ec-a2a6-c7ebf246ddaa
   type: component
-  name: git_head
-  description: Return the current commit, or None where there is none to compare with.
+  name: snapshot
+  description: "Keep the project's files as a Git tree, or return None without Git.\n\
+    \n    Work that nobody committed yet is part of it, so that a later build is compared\n\
+    \    with what was there and not with the last commit. Neither the index, a branch\
+    \ nor\n    a file of the project changes.\n    "
 - id: 1103e35f-7cc6-5596-a7aa-df923336ab95
   type: component
   name: describe_change
@@ -3468,6 +3477,9 @@ edges:
   type: contains
 - source: a903a643-6f93-4227-8851-9217b72f5000
   target: ad9aec70-dd5c-5adf-b112-1a9f792f7ec0
+  type: contains
+- source: a903a643-6f93-4227-8851-9217b72f5000
+  target: b0b600cc-c299-5466-be88-bf4b9f47abd2
   type: contains
 - source: a903a643-6f93-4227-8851-9217b72f5000
   target: 153f846d-deb7-52c4-bb87-18e616dacdcf
@@ -4820,7 +4832,7 @@ edges:
   target: 347766b2-80e6-5f1d-8444-2105f441b50f
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
-  target: e6945d82-9635-599d-8ff7-9ccea3333ba6
+  target: 2c917144-f570-51ec-a2a6-c7ebf246ddaa
   type: contains
 - source: 3a26f2f5-1ccb-583a-85e7-afeac30a4d0e
   target: 1103e35f-7cc6-5596-a7aa-df923336ab95
@@ -5754,6 +5766,9 @@ edges:
   type: depends_on
 - source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  target: e135a0ee-0122-434b-9a3e-baf44d47efa6
   type: depends_on
 - source: 037f212a-991a-55c5-b7a7-28dd1ce0a715
   target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14

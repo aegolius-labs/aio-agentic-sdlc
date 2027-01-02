@@ -31,7 +31,8 @@ three more things, each only when you press the button:
 
 - **Write down an idea.** `aio-sdlc propose` hands your words to the agent and gets a draft
   back as data. The framework checks the draft and writes the requirement, with your exact
-  words. It waits for your yes like every other plan. If the agent changes a file of a
+  words. It waits for your yes like every other plan. If the draft has
+  questions, the agent works your answers into the plan once you have answered the last one. If the agent changes a file of a
   project that is in Git, nothing is proposed.
 - **Rewrite a plan.** When you ask for a change, your words are kept with the requirement
   and your earlier yes no longer counts. `aio-sdlc revise` then hands both to the agent the

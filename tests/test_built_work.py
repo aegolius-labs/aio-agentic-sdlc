@@ -7,7 +7,12 @@ from pathlib import Path
 import pytest
 
 from aio_agentic_sdlc import core, project_view
-from aio_agentic_sdlc.built_work import built_report, built_rule, merged_report
+from aio_agentic_sdlc.built_work import (
+    builder_words,
+    built_report,
+    built_rule,
+    merged_report,
+)
 from aio_agentic_sdlc.dag_manager import DAGManager
 from aio_agentic_sdlc.evidence import EVIDENCE_LEDGER_FILE
 from aio_agentic_sdlc.mapping import MappingEngine
@@ -140,6 +145,7 @@ def test_one_yes_proves_the_build_and_leaves_acceptance_to_the_person(project):
             {"check": "DOUBLE-AC1", "test": "tests/test_recipes.py::test_double"}
         ],
         "missing": [],
+        "said": "Done.",
         "qa": None,
     }
 
@@ -347,3 +353,16 @@ def test_the_work_order_asks_for_the_code_and_a_test_for_each_check(project):
     rule = built_rule(node)
     assert "test:double -> <the test that shows it>" in rule
     assert "code -> " in rule
+
+
+@pytest.mark.parametrize(
+    "reply, said",
+    [
+        ("I added it.\n\n```\nBUILT\ncode -> a.py::b\n```", "I added it."),
+        ("Nothing to report.", "Nothing to report."),
+        ("BUILT\ncode -> a.py::b", None),
+        (None, None),
+    ],
+)
+def test_the_agents_own_words_come_without_the_report(reply, said):
+    assert builder_words(reply) == said

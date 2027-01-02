@@ -36,11 +36,15 @@
       "ask": "Can you answer this before it is planned?",
       "note": null,
       "revision": 1,
-      "said": ["Adjust it when more people come"],
+      "said": [
+        "Adjust it when more people come"
+      ],
       "questions": [
         "A recipe says a pinch of salt. What happens when you double it?"
       ],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC1",
@@ -76,7 +80,10 @@
             "--answered-by",
             "{person}"
           ],
-          "needs": ["answer", "person"]
+          "needs": [
+            "answer",
+            "person"
+          ]
         },
         {
           "id": "request_change",
@@ -95,7 +102,10 @@
             "--requested-by",
             "{person}"
           ],
-          "needs": ["change", "person"]
+          "needs": [
+            "change",
+            "person"
+          ]
         },
         {
           "id": "reject",
@@ -116,7 +126,10 @@
             "--rationale",
             "{reason}"
           ],
-          "needs": ["person", "reason"]
+          "needs": [
+            "person",
+            "reason"
+          ]
         }
       ],
       "depends_on": [],
@@ -125,7 +138,9 @@
         "title": null,
         "summary": null,
         "note": null,
-        "questions": [null]
+        "questions": [
+          null
+        ]
       }
     },
     {
@@ -138,9 +153,13 @@
       "ask": "Is this what you want?",
       "note": "Nothing in the code looks like this. One yes approves it and confirms that it isn't built yet.",
       "revision": 1,
-      "said": ["Plan a week of dinners"],
+      "said": [
+        "Plan a week of dinners"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC2",
@@ -179,7 +198,10 @@
             "6ce87481",
             "--not-built"
           ],
-          "needs": ["person", "reason"]
+          "needs": [
+            "person",
+            "reason"
+          ]
         },
         {
           "id": "approve",
@@ -202,7 +224,10 @@
             "--seen",
             "6ce87481"
           ],
-          "needs": ["person", "reason"]
+          "needs": [
+            "person",
+            "reason"
+          ]
         },
         {
           "id": "reject",
@@ -223,7 +248,10 @@
             "--rationale",
             "{reason}"
           ],
-          "needs": ["person", "reason"]
+          "needs": [
+            "person",
+            "reason"
+          ]
         },
         {
           "id": "request_change",
@@ -242,7 +270,10 @@
             "--requested-by",
             "{person}"
           ],
-          "needs": ["change", "person"]
+          "needs": [
+            "change",
+            "person"
+          ]
         }
       ],
       "depends_on": [],
@@ -264,9 +295,13 @@
       "ask": "Is this already in the code?",
       "note": "No matching code was found.",
       "revision": 1,
-      "said": ["I want it on paper"],
+      "said": [
+        "I want it on paper"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC3",
@@ -315,7 +350,12 @@
             "--rationale",
             "{reason}"
           ],
-          "needs": ["candidate", "digest", "person", "reason"]
+          "needs": [
+            "candidate",
+            "digest",
+            "person",
+            "reason"
+          ]
         },
         {
           "id": "decide_missing",
@@ -337,7 +377,11 @@
             "--decided-by",
             "{person}"
           ],
-          "needs": ["reason", "evidence", "person"]
+          "needs": [
+            "reason",
+            "evidence",
+            "person"
+          ]
         },
         {
           "id": "request_change",
@@ -356,7 +400,10 @@
             "--requested-by",
             "{person}"
           ],
-          "needs": ["change", "person"]
+          "needs": [
+            "change",
+            "person"
+          ]
         }
       ],
       "depends_on": [],
@@ -378,9 +425,13 @@
       "ask": null,
       "note": "It is not in the code.",
       "revision": 1,
-      "said": ["Send one to a friend"],
+      "said": [
+        "Send one to a friend"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC4",
@@ -399,7 +450,10 @@
       "actions": [
         {
           "id": "build",
-          "command": ["aio-sdlc", "apply"],
+          "command": [
+            "aio-sdlc",
+            "apply"
+          ],
           "needs": []
         },
         {
@@ -419,7 +473,10 @@
             "--requested-by",
             "{person}"
           ],
-          "needs": ["change", "person"]
+          "needs": [
+            "change",
+            "person"
+          ]
         }
       ],
       "depends_on": [],
@@ -441,9 +498,13 @@
       "ask": null,
       "note": null,
       "revision": 1,
-      "said": ["Read my grandmother's cards"],
+      "said": [
+        "Read my grandmother's cards"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC5",
@@ -479,9 +540,13 @@
       "ask": "This is on hold. How should it go on?",
       "note": "Waiting for the sound files",
       "revision": 1,
-      "said": ["Start a timer from any step"],
+      "said": [
+        "Start a timer from any step"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC6",
@@ -528,9 +593,13 @@
       "ask": "The agent could not build this as written. What should change?",
       "note": "Shared recipes come from the network.",
       "revision": 1,
-      "said": ["It should work without a network"],
+      "said": [
+        "It should work without a network"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC7",
@@ -564,7 +633,10 @@
             "--requested-by",
             "{person}"
           ],
-          "needs": ["change", "person"]
+          "needs": [
+            "change",
+            "person"
+          ]
         },
         {
           "id": "revise",
@@ -581,7 +653,9 @@
             "--payload-file",
             "{payload_file}"
           ],
-          "needs": ["payload_file"]
+          "needs": [
+            "payload_file"
+          ]
         }
       ],
       "depends_on": [],
@@ -603,9 +677,13 @@
       "ask": "This is built and checked. Do you accept it?",
       "note": null,
       "revision": 1,
-      "said": ["What can I cook with this?"],
+      "said": [
+        "What can I cook with this?"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC8",
@@ -633,7 +711,10 @@
             "--rationale",
             "{reason}"
           ],
-          "needs": ["person", "reason"]
+          "needs": [
+            "person",
+            "reason"
+          ]
         },
         {
           "id": "send_back",
@@ -648,10 +729,16 @@
             "--reason",
             "{reason}"
           ],
-          "needs": ["check", "person", "reason"]
+          "needs": [
+            "check",
+            "person",
+            "reason"
+          ]
         }
       ],
-      "depends_on": ["00000009-0000-4000-8000-000000000000"],
+      "depends_on": [
+        "00000009-0000-4000-8000-000000000000"
+      ],
       "changed_at": "2026-12-30T12:00:00+00:00",
       "plain": {
         "title": null,
@@ -670,9 +757,13 @@
       "ask": null,
       "note": null,
       "revision": 1,
-      "said": ["Keep my recipes"],
+      "said": [
+        "Keep my recipes"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC9",
@@ -702,7 +793,11 @@
             "--reason",
             "{reason}"
           ],
-          "needs": ["check", "person", "reason"]
+          "needs": [
+            "check",
+            "person",
+            "reason"
+          ]
         },
         {
           "id": "request_change",
@@ -721,7 +816,10 @@
             "--requested-by",
             "{person}"
           ],
-          "needs": ["change", "person"]
+          "needs": [
+            "change",
+            "person"
+          ]
         }
       ],
       "depends_on": [],
@@ -743,9 +841,13 @@
       "ask": null,
       "note": "It is not in the code.",
       "revision": 1,
-      "said": ["Never lose one"],
+      "said": [
+        "Never lose one"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC10",
@@ -781,9 +883,13 @@
       "ask": null,
       "note": "Agreed.",
       "revision": 1,
-      "said": ["Let me talk to it"],
+      "said": [
+        "Let me talk to it"
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC11",
@@ -819,9 +925,14 @@
       "ask": null,
       "note": "Sort it by shop.",
       "revision": 2,
-      "said": ["Tell me what to buy", "Sort it by shop."],
+      "said": [
+        "Tell me what to buy",
+        "Sort it by shop."
+      ],
       "questions": [],
       "answered": [],
+      "late_answers": [],
+      "assumptions": [],
       "checks": [
         {
           "id": "AC12",
@@ -840,7 +951,10 @@
       "actions": [
         {
           "id": "revise_requested",
-          "command": ["aio-sdlc", "revise"],
+          "command": [
+            "aio-sdlc",
+            "revise"
+          ],
           "needs": []
         },
         {
@@ -860,7 +974,10 @@
             "--requested-by",
             "{person}"
           ],
-          "needs": ["change", "person"]
+          "needs": [
+            "change",
+            "person"
+          ]
         }
       ],
       "depends_on": [],
@@ -914,7 +1031,10 @@
             "--approved-by",
             "{person}"
           ],
-          "needs": ["reason", "person"]
+          "needs": [
+            "reason",
+            "person"
+          ]
         },
         {
           "id": "leave",
@@ -939,7 +1059,10 @@
             "--approved-by",
             "{person}"
           ],
-          "needs": ["reason", "person"]
+          "needs": [
+            "reason",
+            "person"
+          ]
         }
       ]
     }

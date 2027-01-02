@@ -540,7 +540,7 @@ def test_a_requirement_the_agent_did_not_rewrite_still_waits(
     cli.main()
 
     warned = capsys.readouterr().err
-    assert "'Shopping list' still waits for the change a person asked for" in warned
+    assert "'Shopping list' still lacks what a person said about it" in warned
     found = _by_name(project_view.project_view(project))["Shopping list"]
     assert found["state"] == "revising"
 

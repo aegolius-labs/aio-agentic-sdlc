@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.82.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.82.0) (2027-01-02)
+
+### Added
+
+- When you answer the last question about a plan, the page has the agent work your
+  answers into it before you approve. Before, a build could pass every check without
+  doing what you had answered. `aio-sdlc revise` does the same, and `aio-sdlc view`
+  lists such answers as `late_answers`.
+- The page shows what was assumed before you approve a plan (`assumptions`), and what
+  the building agent says it made when you try the result (`built.said`).
+
+### Fixed
+
+- The agent that checks a build gets only that build's changes. Before, it also got
+  all earlier work that nobody had committed yet.
+
 ## [0.81.1](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.1) (2026-12-31)
 
 ### Fixed

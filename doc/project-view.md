@@ -43,10 +43,12 @@ It holds one requirement in each state except `not_compared`.
 | `said` | What the person said, in their own words, where that was recorded |
 | `questions` | Open questions, as text. No answer options are recorded |
 | `answered` | `question` and `answer` for each question that is settled |
+| `late_answers` | Answers that came after the text was written, while it waits for a yes. Its checks may not say yet what was answered. `aio-sdlc revise` has an agent work them in |
+| `assumptions` | What was filled in without asking. Show it before a person approves |
 | `checks` | `id`, `statement`, `satisfied`: whether the evidence it requires is there, and `plain`: the statement in plain wording, or null |
 | `plain` | `title`, `summary`, `note` and `questions` in plain wording. See below |
 | `reported` | Problems that sent finished work back and aren't fixed yet: `check`, `problem` in the reporter's words, `from` (`person` or `testing`), `by` (a person's typed name, or null) and `at` |
-| `built` | What the agent says it built, once it has finished: `code`, `tests` (`check` and `test`), `missing` (what it didn't name) and `qa` (what the second agent reported, or null). Null when there is nothing to show. These are the agent's claims, not evidence |
+| `built` | What the agent says it built, once it has finished: `code`, `tests` (`check` and `test`), `missing` (what it didn't name), `said` (its own words about what it made, or null) and `qa` (what the second agent reported, or null). Null when there is nothing to show. These are the agent's claims, not evidence |
 | `approval` | `state`, `by` and `at`. `by` is a typed name, not a verified identity |
 | `changed_at` | When its text, approval, evidence, acceptance or delivery last changed |
 | `depends_on` | GUIDs of the requirements it depends on |

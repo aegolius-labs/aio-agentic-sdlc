@@ -191,6 +191,45 @@ def test_a_change_is_worked_in_and_waits_for_a_new_yes(replies):
     assert asyncio.run(revise_requested()) == []
 
 
+def _answer(question, answer, revision):
+    answer_question_file(
+        INTENTION_DAG_FILE,
+        _nodes()["Guest list"].id,
+        question=question,
+        answer=answer,
+        answered_by="Sam",
+        answered_at=datetime.now(timezone.utc),
+        expected_revision=revision,
+        generator_version="test",
+    )
+
+
+def test_answers_are_worked_in_once_the_last_one_is_there(replies):
+    waiting, asked = replies
+    waiting.append({**DRAFT, "questions": ["Allergies too?", "For one dinner?"]})
+    _propose()
+    _answer("Allergies too?", "Yes, for each guest", 1)
+    assert asyncio.run(revise_requested(answers=True)) == []
+    _answer("For one dinner?", "No, for all", 2)
+    # Only where it is asked for: `plan` doesn't start an agent for it.
+    assert asyncio.run(revise_requested()) == []
+    checks = [*DRAFT["checks"], "You can write down allergies for each guest"]
+    waiting.append({"description": DRAFT["description"], "checks": checks})
+
+    (found,) = asyncio.run(revise_requested(answers=True))
+
+    assert found["error"] is None
+    assert "The person answered:" in asked[-1]
+    assert "Allergies too? Yes, for each guest" in asked[-1]
+    intent = _nodes()["Guest list"].intent
+    assert [c.statement for c in intent.acceptance_criteria] == checks
+    assert [a.resolution for a in intent.ambiguities] == [
+        "Yes, for each guest",
+        "No, for all",
+    ]
+    assert asyncio.run(revise_requested(answers=True)) == []
+
+
 def test_a_change_that_fails_waits_and_stops_no_other(replies):
     waiting, _ = replies
     other = {**DRAFT, "name": "Table plan"}

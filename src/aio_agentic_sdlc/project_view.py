@@ -56,7 +56,7 @@ from aio_agentic_sdlc.project_status import _state, _triage, _triaged_name
 from aio_agentic_sdlc.qa_step import describe_qa
 from aio_agentic_sdlc.reality_dag_generator import unread_languages, unread_notice
 from aio_agentic_sdlc.reconciliation import ReconciliationEngine
-from aio_agentic_sdlc.seen_requirement import seen_code
+from aio_agentic_sdlc.seen_requirement import late_answers, seen_code
 from aio_agentic_sdlc.variance import VARIANCE_BLOCKER
 from aio_agentic_sdlc.workspace import (
     INTENTION_DAG_FILE,
@@ -388,6 +388,7 @@ def _built(
             if reference in report["tests"]
         ],
         "missing": lacking,
+        "said": task.get("builder_said"),
         "qa": describe_qa(task["qa"]) if task.get("qa") else None,
     }
 
@@ -423,6 +424,8 @@ def _requirement(
         "said": [],
         "questions": _open_questions(node),
         "answered": [],
+        "late_answers": [],
+        "assumptions": [],
         "checks": [],
         "reported": [],
         "built": None,
@@ -445,6 +448,8 @@ def _requirement(
                 for a in node.intent.ambiguities
                 if a.resolution
             ],
+            "late_answers": late_answers(node) if state == TO_APPROVE else [],
+            "assumptions": list(node.intent.assumptions),
             "checks": _checks(node, evidence, intent_id in (confirmed or ())),
         }
         view["reported"] = _reported(intent_id, view["checks"], evidence.ledger)
