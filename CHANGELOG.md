@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.83.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.83.0) (2027-01-02)
+
 ### Added
 
 - `agent_commands` in `config.json` lists commands that the `claude-code` runtime lets
@@ -13,6 +15,25 @@
 - An agent on the `claude-code` runtime can no longer change files under
   `.aio-agentic-sdlc/`. It was only told not to, so it could have written an approval or
   evidence by hand.
+- `aio-sdlc apply` holds a task when an approval, a decision, evidence or a mapping
+  receipt was added while its agents ran, whichever runtime ran them. It names what was
+  added. Before, only the checking agent was watched, and not the building one.
+
+## [0.82.0](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.82.0) (2027-01-02)
+
+### Added
+
+- When you answer the last question about a plan, the page has the agent work your
+  answers into it before you approve. Before, a build could pass every check without
+  doing what you had answered. `aio-sdlc revise` does the same, and `aio-sdlc view`
+  lists such answers as `late_answers`.
+- The page shows what was assumed before you approve a plan (`assumptions`), and what
+  the building agent says it made when you try the result (`built.said`).
+
+### Fixed
+
+- The agent that checks a build gets only that build's changes. Before, it also got
+  all earlier work that nobody had committed yet.
 
 ## [0.81.2](https://github.com/aegolius-labs/aio-agentic-sdlc/releases/tag/v0.81.2) (2027-01-02)
 

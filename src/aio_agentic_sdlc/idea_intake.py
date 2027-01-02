@@ -38,6 +38,7 @@ from aio_agentic_sdlc.intent_store import (
 )
 from aio_agentic_sdlc.orchestrator_loop import project_fingerprint
 from aio_agentic_sdlc.reconciliation import normalize_node_name
+from aio_agentic_sdlc.seen_requirement import late_answers
 from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
 
 ACTOR = "sdlc_intake"
@@ -89,6 +90,8 @@ Reply with one JSON object and nothing else:
 ask to change, word for word.
 - Change or drop a check, assumption or question only where their words call for it. \
 Leave out a question that their words answer.
+- Where an answer adds something that the person can do or see, make sure that a check \
+says so.
 - Where their words leave something open that changes what gets built, ask it. Do not \
 decide it for them.
 - Write new lines for someone who does not read code: short sentences, everyday words.
@@ -265,7 +268,9 @@ async def propose_requirement(words: str) -> dict[str, Any]:
     return {"id": node.id, "name": node.name, "created": True}
 
 
-def _revised(intent: IntentIR, new: _Revision, now: datetime) -> IntentIR:
+def _revised(
+    intent: IntentIR, new: _Revision, now: datetime, changes: list[str]
+) -> IntentIR:
     """Return the next revision. A check that changed gets a new id.
 
     So evidence that was recorded for the old text never counts for the new one.
@@ -284,7 +289,6 @@ def _revised(intent: IntentIR, new: _Revision, now: datetime) -> IntentIR:
         )
     answered = [a for a in intent.ambiguities if a.status == AmbiguityStatus.RESOLVED]
     settled = {a.question for a in answered}
-    changes = requested_changes(intent)
     revision = IntentRevision(
         revision=number,
         recorded_at=now,
@@ -314,8 +318,25 @@ def _revised(intent: IntentIR, new: _Revision, now: datetime) -> IntentIR:
         raise IntakeError(f"{first['loc'][0]}: {first['msg']}") from None
 
 
-async def revise_requested() -> list[dict[str, Any]]:
+def _to_work_in(node: Node, answers: bool) -> tuple[str, list[str]]:
+    """Return what a person said about a requirement that its text doesn't hold yet."""
+
+    if changes := requested_changes(node.intent):
+        return "The person asked for:", changes
+    settled = (
+        answers
+        and node.intent is not None
+        and node.intent.approval.state == ApprovalState.REVIEW_REQUIRED
+        and all(a.status != AmbiguityStatus.OPEN for a in node.intent.ambiguities)
+    )
+    return "The person answered:", late_answers(node) if settled else []
+
+
+async def revise_requested(answers: bool = False) -> list[dict[str, Any]]:
     """Rewrite each requirement that a person asked to change.
+
+    With ``answers``, also those whose last question was answered after they were
+    written and that nobody approved yet.
 
     Returns them with `error` set where nothing was rewritten: one that fails
     doesn't stop the others.
@@ -326,7 +347,8 @@ async def revise_requested() -> list[dict[str, Any]]:
     results = []
     for node in DAGManager.load(INTENTION_DAG_FILE).nodes.values():
         intent = node.intent
-        if not (changes := requested_changes(intent)):
+        heading, changes = _to_work_in(node, answers)
+        if not changes:
             continue
         now = datetime.now(timezone.utc)
         shown = {
@@ -345,14 +367,14 @@ async def revise_requested() -> list[dict[str, Any]]:
                 "The requirement:",
                 json.dumps(shown, indent=2, ensure_ascii=False),
                 "",
-                "The person asked for:",
+                heading,
                 *(f"- {change}" for change in changes),
             ]
         )
 
         def read(reply: str) -> tuple[IntentIR, str]:
             new = _parse(reply, _Revision)
-            return _revised(intent, new, now), new.description
+            return _revised(intent, new, now, changes), new.description
 
         error = None
         try:

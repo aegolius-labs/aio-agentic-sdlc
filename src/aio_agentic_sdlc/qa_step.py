@@ -14,16 +14,22 @@ step is on unless `qa_step` is `"off"` in `.aio-agentic-sdlc/config.json`
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import shutil
 import subprocess
+import tempfile
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from aio_agentic_sdlc.config import load_config
 from aio_agentic_sdlc.core import BacklogOperationError
 from aio_agentic_sdlc.evidence import EVIDENCE_LEDGER_FILE
-from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE
+from aio_agentic_sdlc.workspace import INTENTION_DAG_FILE, WORKSPACE_DIR
 
 ON = "on"
 OFF = "off"
@@ -126,17 +132,29 @@ def read_code_run(reply: Any) -> bool | None:
     return next((ran for ran in said if ran is not None), None)
 
 
-def _git(*args: str) -> bytes:
+def _git(*args: str, index: str | None = None) -> bytes:
+    env = os.environ | ({"GIT_INDEX_FILE": index} if index else {})
     return subprocess.run(
-        ["git", *args], capture_output=True, check=True, timeout=60
+        ["git", *args], capture_output=True, check=True, timeout=60, env=env
     ).stdout
 
 
-def git_head() -> str | None:
-    """Return the current commit, or None where there is none to compare with."""
+def snapshot() -> str | None:
+    """Keep the project's files as a Git tree, or return None without Git.
+
+    Work that nobody committed yet is part of it, so that a later build is compared
+    with what was there and not with the last commit. Neither the index, a branch nor
+    a file of the project changes.
+    """
 
     try:
-        return _git("rev-parse", "HEAD").decode("ascii").strip()
+        own = Path(os.fsdecode(_git("rev-parse", "--git-path", "index")).strip())
+        with tempfile.TemporaryDirectory() as folder:
+            index = str(Path(folder) / "index")
+            if own.is_file():  # so that Git hashes only what changed
+                shutil.copy2(own, index)
+            _git("add", "--all", "--", ".", index=index)
+            return _git("write-tree", index=index).decode("ascii").strip()
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -144,31 +162,27 @@ def git_head() -> str | None:
 def describe_change(base: str | None) -> str:
     """Return the project's difference from ``base`` as text for the QA agent."""
 
-    if base is None:
+    now = snapshot()
+    if base is None or now is None:
         return (
-            "This project has no Git history to compare with. Find the change by "
-            "reading the code that meets the requirement."
+            "There is no Git history to compare with. Find the change by reading the "
+            "code that meets the requirement."
         )
     scope = ["--", ".", *(f":(exclude){name}" for name in OUTSIDE_THE_WORK)]
     try:
-        parts = [_git("diff", base, *scope).decode("utf-8", "replace")]
-        untracked = _git("ls-files", "-z", "--others", "--exclude-standard", *scope)
+        change = (
+            _git("diff", "--no-ext-diff", base, now, *scope)
+            .decode("utf-8", "replace")
+            .strip()
+        )
     except (OSError, subprocess.SubprocessError):
         return "The change could not be listed. Read the code instead."
-    for name in sorted(filter(None, untracked.split(b"\0"))):
-        path = Path(os.fsdecode(name))
-        try:
-            content = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            content = "(not a text file)"
-        parts.append(f"New file {path.as_posix()}:\n{content}")
-    change = "\n".join(filter(None, parts)).strip()
     if len(change) > MAX_CHANGE_CHARS:
         change = (
             change[:MAX_CHANGE_CHARS]
             + "\n(The change is longer than this. Read the rest in the project.)"
         )
-    return change or "No file differs from the last commit. Read the code instead."
+    return change or "No file differs from before the build. Read the code instead."
 
 
 def qa_order(requirement: str, change: str, builder_reply: Any) -> str:
@@ -179,7 +193,7 @@ def qa_order(requirement: str, change: str, builder_reply: Any) -> str:
         [
             requirement,
             "",
-            "The change, compared with the last commit before the build:",
+            "The change, compared with the project just before the build:",
             change,
             "",
             "What the building agent said about it. Treat this as a claim to check, "
@@ -248,6 +262,72 @@ def approval_records() -> str:
     except (OSError, subprocess.SubprocessError):
         receipts = b""
     return digest + hashlib.sha256(receipts).hexdigest()
+
+
+DECISIONS_FILE = f"{WORKSPACE_DIR}/changes/decisions.json"
+ADDED_APPROVALS = "Approvals were added"
+
+
+def _digest(value: Any) -> str:
+    text = json.dumps(value, sort_keys=True, default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def recorded_approvals() -> Counter[tuple[str, str]]:
+    """Return what lets work go on or count as done, as (where, what).
+
+    Moving code with its receipt changes nothing here, and neither does removing it.
+    """
+
+    found: Counter[tuple[str, str]] = Counter()
+    try:
+        content = Path(INTENTION_DAG_FILE).read_text(encoding="utf-8")
+        for node in (yaml.safe_load(content) or {}).get("nodes") or []:
+            intent = node.get("intent") or {}
+            if (intent.get("approval") or {}).get("state") in ("approved", "rejected"):
+                found[f"requirement '{node['name']}'", _digest(node)] += 1
+    except FileNotFoundError:
+        pass
+    except (AttributeError, KeyError, OSError, TypeError, ValueError, yaml.YAMLError):
+        found[INTENTION_DAG_FILE, "unreadable"] += 1
+    for file in (EVIDENCE_LEDGER_FILE, DECISIONS_FILE):
+        try:
+            kept = json.loads(Path(file).read_text(encoding="utf-8"))
+            for entries in kept.values():
+                for entry in entries if isinstance(entries, list) else ():
+                    found[file, _digest(entry)] += 1
+        except FileNotFoundError:
+            pass
+        except (AttributeError, OSError, ValueError):
+            found[file, "unreadable"] += 1
+    try:
+        receipts = subprocess.run(
+            ["git", "grep", "--untracked", "-hI", "-e", "aio-sdlc-mapping-approval:"]
+            + ["--", ".", f":(exclude){WORKSPACE_DIR}", f":(exclude){QA_SANDBOX_DIR}"],
+            capture_output=True,
+            timeout=60,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        receipts = b""
+    for line in receipts.decode("utf-8", "replace").splitlines():
+        found["a mapping approval in the source code", line.strip()] += 1
+    return found
+
+
+def added_approvals(before: Counter[tuple[str, str]]) -> str | None:
+    """Return the blocker for what was approved since ``before``, if anything was.
+
+    It doesn't say who did it: a person can use the command line during a build.
+    """
+
+    added = sorted({where for where, _what in recorded_approvals() - before})
+    if not added:
+        return None
+    return (
+        f"{ADDED_APPROVALS}: while the agents worked, this was added or changed: "
+        f"{'; '.join(added)}. If you did that yourself, go on. If not, undo it "
+        "first, because it counts from now on. `git diff` shows it."
+    )
 
 
 def _qa_ledger() -> str:
