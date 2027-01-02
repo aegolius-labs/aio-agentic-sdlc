@@ -47,7 +47,6 @@ from .workspace import (
     INBOX_DIR,
     INTENTION_DAG_FILE,
     REALITY_DAG_FILE,
-    WORKSPACE_DIR,
     ensure_workspace,
     ignore_local_state,
     migrate_legacy_workspace,
@@ -619,32 +618,34 @@ def next_cmd(args):
         print(json.dumps(result, indent=2))
 
 
-ARCHITECT_INSTRUCTIONS = f"""You are the technical architect for this repository. Do not write production code.
-
-Turn each requirements document into the components the software needs. State each component as one
-Intention node that waits for a person's review, with `dag-tool intent create-node --file
-{INTENTION_DAG_FILE}`. The payload format is at
-https://github.com/aegolius-labs/aio-agentic-sdlc/blob/main/plugins/aio-agentic-sdlc/skills/manage-sdlc/references/intent-node.md
-
-- Quote the document in the node's provenance, and give the document's path as the reference.
-- Set the approval to review_required. Never approve a node: the person decides.
-- Do not add backlog tasks. Tasks come from the difference between approved intent and the code.
-- A document titled "Variance report" says that an existing node could not be built as written. Do
-  not create a node for it. Propose a new revision of that node with `dag-tool intent set`.
-- Then word each requirement for the person: `dag-tool wording missing --intent-id <guid>` prints a
-  form, and `dag-tool wording set --file <form>` stores it. Use everyday words and keep every condition.
-- Never edit files under {WORKSPACE_DIR}/ by hand.
-"""
-
-
 async def _run_architect_subagent(inbox_files):
-    from aio_agentic_sdlc.agent_runtime import run_agent
+    """Have an agent turn documents into requirements, and say what came of each."""
 
-    files_str = ", ".join(inbox_files)
-    await run_agent(
-        ARCHITECT_INSTRUCTIONS,
-        f"Turn these requirements documents into Intention nodes: {files_str}.",
-    )
+    from .document_intake import plan_documents
+
+    for found in await plan_documents(inbox_files):
+        document = found["document"]
+        if found["error"]:
+            print(
+                f"Warning: nothing was planned from {document}: {found['error']}",
+                file=sys.stderr,
+            )
+            continue
+        for name in found.get("created", []):
+            print(
+                f"Drafted '{name}' from {document}. It waits for a person's yes.",
+                file=sys.stderr,
+            )
+        for name in found.get("revised", []):
+            print(
+                f"Rewrote '{name}' after {document}. It waits for a person's yes.",
+                file=sys.stderr,
+            )
+        if covered := found.get("covered"):
+            print(
+                f"Already covered in {document}: {', '.join(covered)}.",
+                file=sys.stderr,
+            )
 
 
 def _revise_requested(answers=False):
@@ -768,8 +769,9 @@ def plan_cmd(args):
                             archiver.archive(file_path)
                         else:
                             print(
-                                f"Warning: PRD {filename} was not reflected in "
-                                f"{INTENTION_DAG_FILE}. Skipping archive.",
+                                f"Warning: no requirement cites {filename}, so it "
+                                "stays in the inbox. Delete it if it asks for "
+                                "nothing new, or the next plan reads it again.",
                                 file=sys.stderr,
                             )
                     except Exception as e:

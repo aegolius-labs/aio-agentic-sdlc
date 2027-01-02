@@ -1205,6 +1205,24 @@ nodes:
   type: component
   name: calculate_diff
   description: Calculate a bounded safe plan unless legacy behavior is explicit.
+- id: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  type: module
+  name: document_intake.py
+  description: Module src.aio_agentic_sdlc.document_intake
+- id: 5ef83391-fdaf-5b14-8857-cddb3d2be986
+  type: component
+  name: _Part
+  description: Class _Part
+- id: b7751ca5-5f6f-576c-ab04-d68482a7a2ec
+  type: entity
+  name: _Parts
+  description: Class _Parts
+- id: b1d27859-6b5c-52c1-b804-1e9130333c15
+  type: component
+  name: plan_documents
+  description: "Turn each document into requirements, or revise the one it reports\
+    \ on.\n\n    Returns what came of each, with `error` set where nothing was written:\
+    \ one that\n    fails doesn't stop the others.\n    "
 - id: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
   type: module
   name: drift_triage.py
@@ -4043,6 +4061,18 @@ edges:
   target: 49ec4886-cacf-50a5-ba6b-061df8eb6cf6
   type: contains
 - source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
+  target: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  type: contains
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 5ef83391-fdaf-5b14-8857-cddb3d2be986
+  type: contains
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: b7751ca5-5f6f-576c-ab04-d68482a7a2ec
+  type: contains
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: b1d27859-6b5c-52c1-b804-1e9130333c15
+  type: contains
+- source: 719b92f7-5e13-5bca-9990-75f7b431ec3b
   target: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
   type: contains
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
@@ -5694,6 +5724,33 @@ edges:
   type: depends_on
 - source: 193b8ecb-ff6a-5c43-aa4d-ed19e677d282
   target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: c3a8c1de-4d0c-5324-b5fc-6eb826953c7e
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 2f396232-c75e-5a6d-b04b-0fa5f940313b
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 037f212a-991a-55c5-b7a7-28dd1ce0a715
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 03ab3d9a-beb1-5a32-b3f4-5efdddeee956
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 7ea9143c-1713-41c8-93e7-987e986315fb
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 214466a1-8303-573d-abd3-6c91afc5783e
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 9015c8a3-fd14-5598-916d-d03fcf41e415
+  type: depends_on
+- source: bdc5c406-32b2-5c3a-a357-016d5a1d8b74
+  target: 1dc1d2dc-ae88-58e5-be6b-8e7f47462b14
   type: depends_on
 - source: 2d0bae0f-4c1d-5c6e-a67a-1fa09e6bdd76
   target: 32cbe30e-0414-5b27-a71a-77c392f4b4e9

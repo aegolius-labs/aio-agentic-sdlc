@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from aio_agentic_sdlc import cli, mcp_server
+from aio_agentic_sdlc import mcp_server
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ROOT / "plugins/aio-agentic-sdlc/skills/manage-sdlc/references/roles"
@@ -66,7 +66,7 @@ def test_the_architect_proposes_intent_and_never_adds_tasks():
 
     assert f"{MCP_PREFIX}create_intent_node" in frontmatter["tools"]
     assert not {t for t in frontmatter["tools"] if "task" in t or "approve" in t}
-    for text in (body, role, cli.ARCHITECT_INSTRUCTIONS):
+    for text in (body, role):
         words = " ".join(text.split())
         assert "review_required" in words
         assert re.search(r"[Dd]o not add backlog tasks", words)
